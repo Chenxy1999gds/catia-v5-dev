@@ -1,0 +1,5344 @@
+{
+  "SkewBlock_CATScript": {
+    "seconds": 0.23304979992099106,
+    "returned": "Skew_Block_120x60x35_L120_W60_H35_mm\r\nWRL=1 direct native=0 points=24 sample=0.016 solve=0 eight corners; elapsed s: 0.195",
+    "before": [
+      false,
+      true,
+      "凸台.1",
+      [],
+      1,
+      2,
+      0,
+      0
+    ],
+    "after": [
+      false,
+      true,
+      "凸台.1",
+      [],
+      1,
+      3,
+      1,
+      1
+    ],
+    "residue": [],
+    "boxes": [
+      {
+        "name": "Skew_Block_120x60x35_L120_W60_H35_mm",
+        "mm": [
+          120.0,
+          60.0,
+          35.0
+        ],
+        "mm3": 252000.0,
+        "points": 8,
+        "edges": 12,
+        "value": 0.00025200000000000005,
+        "display": "2.52e-004m3",
+        "axis_error": 1.4210854715202004e-14,
+        "axis_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "current": false,
+        "margins": [
+          -2.842170943040401e-14,
+          0.0,
+          3.552713678800501e-15,
+          0.0,
+          7.105427357601002e-15,
+          0.0
+        ],
+        "min_margin": -2.842170943040401e-14
+      }
+    ]
+  },
+  "reopen_SkewBlock_CATScript": [
+    {
+      "name": "Skew_Block_120x60x35_L120_W60_H35_mm",
+      "mm": [
+        120.0,
+        60.0,
+        35.0
+      ],
+      "mm3": 252000.0,
+      "points": 8,
+      "edges": 12,
+      "value": 0.00025200000000000005,
+      "display": "2.52e-004m3",
+      "axis_error": 1.4210854715202004e-14,
+      "axis_types": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "current": false
+    }
+  ],
+  "SkewBlock_Python": {
+    "seconds": 0.379643099848181,
+    "returned": {
+      "name": "Skew_Block_120x60x35_L120_W60_H35_mm",
+      "extents_mm": [
+        120.0,
+        60.0000000000001,
+        35.0000000000001
+      ],
+      "volume_mm3": 252000.00000000114,
+      "sample_rank": 3,
+      "sample_count": 24,
+      "sampling": "WRL=1 direct native=0",
+      "sample_s": 0.08238680008798838,
+      "parse_s": 0.0008564998861402273,
+      "solve_s": 0.00020990008488297462,
+      "write_s": 0.2858348998706788,
+      "total_s": 0.36981069995090365
+    },
+    "before": [
+      false,
+      true,
+      "凸台.1",
+      [],
+      1,
+      2,
+      0,
+      0
+    ],
+    "after": [
+      false,
+      true,
+      "凸台.1",
+      [],
+      1,
+      3,
+      1,
+      1
+    ],
+    "residue": [],
+    "boxes": [
+      {
+        "name": "Skew_Block_120x60x35_L120_W60_H35_mm",
+        "mm": [
+          120.0,
+          60.0000000000001,
+          35.0000000000001
+        ],
+        "mm3": 252000.00000000114,
+        "points": 8,
+        "edges": 12,
+        "value": 0.00025200000000000103,
+        "display": "2.52e-004m3",
+        "axis_error": 1.1013412404281553e-13,
+        "axis_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "current": false,
+        "margins": [
+          9.166001291305293e-14,
+          0.0,
+          4.973799150320701e-14,
+          5.684341886080802e-14,
+          6.394884621840902e-14,
+          7.105427357601002e-15
+        ],
+        "min_margin": 0.0
+      }
+    ]
+  },
+  "reopen_SkewBlock_Python": [
+    {
+      "name": "Skew_Block_120x60x35_L120_W60_H35_mm",
+      "mm": [
+        120.0,
+        60.0000000000001,
+        35.0000000000001
+      ],
+      "mm3": 252000.00000000114,
+      "points": 8,
+      "edges": 12,
+      "value": 0.00025200000000000103,
+      "display": "2.52e-004m3",
+      "axis_error": 1.1013412404281553e-13,
+      "axis_types": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "current": false
+    }
+  ],
+  "BentTube_CATScript": {
+    "seconds": 0.8221579999662936,
+    "returned": "Bent_Tube_OD24_ID18_L389.9088656_W86.5524925_H37.9140194_mm\r\nWRL=1 direct native=0 points=41682 sample=0.422 solve=0.203 sliced=1265 H=308 hull=0.141 normals=47 prep=0.141 projected=2033 rect=0.164; elapsed s: 0.773",
+    "before": [
+      false,
+      true,
+      "Hollow_Pipe_Sweep",
+      [],
+      1,
+      2,
+      2,
+      0
+    ],
+    "after": [
+      false,
+      true,
+      "Hollow_Pipe_Sweep",
+      [],
+      1,
+      3,
+      3,
+      1
+    ],
+    "residue": [],
+    "boxes": [
+      {
+        "name": "Bent_Tube_OD24_ID18_L389.9088656_W86.5524925_H37.9140194_mm",
+        "mm": [
+          389.908865551784,
+          86.5524924854857,
+          37.9140193674842
+        ],
+        "mm3": 1279506.5592848246,
+        "points": 8,
+        "edges": 12,
+        "value": 0.0012795065592848302,
+        "display": "0.001m3",
+        "axis_error": 4.547473508864641e-13,
+        "axis_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "current": false,
+        "margins": [
+          4.1744385725905886e-14,
+          2.4158453015843406e-13,
+          4.192202140984591e-13,
+          1.7053025658242404e-13,
+          1.9895196601282805e-13,
+          2.984279490192421e-13
+        ],
+        "min_margin": 4.1744385725905886e-14,
+        "support_margin": 2.2509425434691366e-09
+      }
+    ]
+  },
+  "reopen_BentTube_CATScript": [
+    {
+      "name": "Bent_Tube_OD24_ID18_L389.9088656_W86.5524925_H37.9140194_mm",
+      "mm": [
+        389.908865551784,
+        86.5524924854857,
+        37.9140193674842
+      ],
+      "mm3": 1279506.5592848246,
+      "points": 8,
+      "edges": 12,
+      "value": 0.0012795065592848302,
+      "display": "0.001m3",
+      "axis_error": 4.547473508864641e-13,
+      "axis_types": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "current": false
+    }
+  ],
+  "BentTube_Python": {
+    "seconds": 0.5037287999875844,
+    "returned": {
+      "name": "Bent_Tube_OD24_ID18_L389.9073268_W86.5520425_H37.8915894_mm",
+      "extents_mm": [
+        389.907326816366,
+        86.5520425340391,
+        37.8915893809124
+      ],
+      "volume_mm3": 1278737.9072945933,
+      "sample_rank": 3,
+      "sample_count": 41682,
+      "sampling": "WRL=1 direct native=0",
+      "sample_s": 0.21541009983047843,
+      "parse_s": 0.02996550011448562,
+      "solve_s": 0.07788340002298355,
+      "write_s": 0.16845729993656278,
+      "total_s": 0.49266369990073144
+    },
+    "before": [
+      false,
+      true,
+      "Hollow_Pipe_Sweep",
+      [],
+      1,
+      2,
+      2,
+      0
+    ],
+    "after": [
+      false,
+      true,
+      "Hollow_Pipe_Sweep",
+      [],
+      1,
+      3,
+      3,
+      1
+    ],
+    "residue": [],
+    "boxes": [
+      {
+        "name": "Bent_Tube_OD24_ID18_L389.9073268_W86.5520425_H37.8915894_mm",
+        "mm": [
+          389.907326816366,
+          86.5520425340391,
+          37.8915893809124
+        ],
+        "mm3": 1278737.9072945933,
+        "points": 8,
+        "edges": 12,
+        "value": 0.0012787379072945902,
+        "display": "0.001m3",
+        "axis_error": 4.867217739956686e-13,
+        "axis_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "current": false,
+        "margins": [
+          4.1744385725905886e-13,
+          2.842170943040401e-14,
+          1.1723955140041653e-13,
+          5.684341886080802e-14,
+          2.984279490192421e-13,
+          3.907985046680551e-13
+        ],
+        "min_margin": 2.842170943040401e-14,
+        "support_margin": 5.684341886080801e-13
+      }
+    ]
+  },
+  "reopen_BentTube_Python": [
+    {
+      "name": "Bent_Tube_OD24_ID18_L389.9073268_W86.5520425_H37.8915894_mm",
+      "mm": [
+        389.907326816366,
+        86.5520425340391,
+        37.8915893809124
+      ],
+      "mm3": 1278737.9072945933,
+      "points": 8,
+      "edges": 12,
+      "value": 0.0012787379072945902,
+      "display": "0.001m3",
+      "axis_error": 4.867217739956686e-13,
+      "axis_types": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "current": false
+    }
+  ],
+  "OptBenchmark_CATScript": {
+    "seconds": 3.381269000004977,
+    "returned": "Skew_Tetrahedron_100_L70.7106963_W70.7106963_H70.710683_mm\r\nWRL=1 isolated(1) native=0 points=12 sample=1.594 solve=0.039 H=4 hull=0 normals=43 prep=0 projected=157 rect=0.008; elapsed s: 3.336",
+    "before": [
+      false,
+      true,
+      "Skew_Tetrahedron_100",
+      [],
+      1,
+      2,
+      0,
+      0
+    ],
+    "after": [
+      false,
+      true,
+      "Skew_Tetrahedron_100",
+      [],
+      1,
+      3,
+      1,
+      1
+    ],
+    "residue": [],
+    "boxes": [
+      {
+        "name": "Skew_Tetrahedron_100_L70.7106963_W70.7106963_H70.710683_mm",
+        "mm": [
+          70.7106963186452,
+          70.7106963186453,
+          70.7106830386551
+        ],
+        "mm3": 353553.5971932166,
+        "points": 8,
+        "edges": 12,
+        "value": 0.00035355359719321707,
+        "display": "3.536e-004m3",
+        "axis_error": 6.394884621840902e-14,
+        "axis_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "current": false,
+        "margins": [
+          9.592326932761353e-14,
+          6.394884621840902e-14,
+          2.842170943040401e-14,
+          2.842170943040401e-14,
+          4.263256414560601e-14,
+          1.4210854715202004e-14
+        ],
+        "min_margin": 1.4210854715202004e-14
+      }
+    ]
+  },
+  "combined_CATScript": {
+    "seconds": 4.198795000091195,
+    "returned": "Skew_Tetrahedron_100_Plus1_L229.7923898_W97.712692_H85.2122093_mm\r\nWRL=1 isolated(2) native=0 points=48 sample=2.484 solve=0.07 H=12 hull=0.008 normals=149 prep=0.008 projected=1084 rect=0.023; elapsed s: 4.148",
+    "before": [
+      false,
+      true,
+      "Skew_Tetrahedron_100",
+      [],
+      1,
+      3,
+      1,
+      1
+    ],
+    "after": [
+      false,
+      true,
+      "Skew_Tetrahedron_100",
+      [],
+      1,
+      4,
+      2,
+      2
+    ],
+    "residue": [],
+    "boxes": [
+      {
+        "name": "Skew_Tetrahedron_100_Plus1_L229.7923898_W97.712692_H85.2122093_mm",
+        "mm": [
+          229.792389766342,
+          97.7126919714482,
+          85.2122093421365
+        ],
+        "mm3": 1913323.675570043,
+        "points": 8,
+        "edges": 12,
+        "value": 0.0019133236755700402,
+        "display": "0.002m3",
+        "axis_error": 3.694822225952521e-13,
+        "axis_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "current": false,
+        "margins": [
+          9.237055564881302e-14,
+          2.7711166694643907e-13,
+          3.552713678800501e-13,
+          6.821210263296962e-13,
+          4.121147867408581e-13,
+          1.9895196601282805e-13
+        ],
+        "min_margin": 9.237055564881302e-14
+      }
+    ]
+  },
+  "Skew_L_Bracket_CATScript": {
+    "seconds": 3.6526603999082,
+    "returned": "Skew_L_Bracket_L80_W50_H12_mm\r\nWRL=1 isolated(1) native=0 points=36 sample=2.328 solve=0.055 H=10 hull=0 normals=44 prep=0 projected=315 rect=0; elapsed s: 3.602",
+    "before": [
+      false,
+      true,
+      "Skew_Tetrahedron_100",
+      [],
+      1,
+      4,
+      2,
+      2
+    ],
+    "after": [
+      false,
+      true,
+      "Skew_Tetrahedron_100",
+      [],
+      1,
+      5,
+      3,
+      3
+    ],
+    "residue": [],
+    "boxes": [
+      {
+        "name": "Skew_L_Bracket_L80_W50_H12_mm",
+        "mm": [
+          80.0000000000001,
+          50.0,
+          12.0
+        ],
+        "mm3": 48000.00000000006,
+        "points": 8,
+        "edges": 12,
+        "value": 4.800000000000011e-05,
+        "display": "4.8e-005m3",
+        "axis_error": 7.105427357601002e-14,
+        "axis_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "current": false,
+        "margins": [
+          8.462563982902793e-14,
+          3.552713678800501e-15,
+          7.105427357601002e-15,
+          2.842170943040401e-14,
+          4.263256414560601e-14,
+          6.039613253960852e-14
+        ],
+        "min_margin": 3.552713678800501e-15
+      }
+    ]
+  },
+  "Thin_Plate_0p05_CATScript": {
+    "seconds": 3.207518900046125,
+    "returned": "Thin_Plate_0p05_L80_W30_H0.05_mm\r\nWRL=1 isolated(1) native=0 points=24 sample=1.844 solve=0 eight corners; elapsed s: 3.156",
+    "before": [
+      false,
+      true,
+      "Skew_Tetrahedron_100",
+      [],
+      1,
+      5,
+      3,
+      3
+    ],
+    "after": [
+      false,
+      true,
+      "Skew_Tetrahedron_100",
+      [],
+      1,
+      6,
+      4,
+      4
+    ],
+    "residue": [],
+    "boxes": [
+      {
+        "name": "Thin_Plate_0p05_L80_W30_H0.05_mm",
+        "mm": [
+          80.0,
+          30.0,
+          0.05
+        ],
+        "mm3": 120.0,
+        "points": 8,
+        "edges": 12,
+        "value": 1.2000000000000002e-07,
+        "display": "1.2e-007m3",
+        "axis_error": 0.0,
+        "axis_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "current": false,
+        "margins": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "min_margin": 0.0
+      }
+    ]
+  },
+  "Multi_Surface_Set_CATScript": {
+    "seconds": 3.296093399869278,
+    "returned": "Multi_Surface_Set_L60_W30_H30_mm\r\nWRL=1 isolated(3) native=0 points=540 sample=2.242 solve=0.188 H=220 hull=0.016 normals=85 prep=0.023 projected=7878 rect=0.094; elapsed s: 3.258",
+    "before": [
+      false,
+      true,
+      "Skew_Tetrahedron_100",
+      [],
+      1,
+      6,
+      4,
+      4
+    ],
+    "after": [
+      false,
+      true,
+      "Skew_Tetrahedron_100",
+      [],
+      1,
+      7,
+      5,
+      5
+    ],
+    "residue": [],
+    "boxes": [
+      {
+        "name": "Multi_Surface_Set_L60_W30_H30_mm",
+        "mm": [
+          60.0,
+          30.0,
+          30.0
+        ],
+        "mm3": 54000.0,
+        "points": 8,
+        "edges": 12,
+        "value": 5.4000000000000005e-05,
+        "display": "5.4e-005m3",
+        "axis_error": 1.6697754290362354e-13,
+        "axis_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "current": false,
+        "margins": [
+          0.0,
+          -3.552713678800501e-14,
+          -2.3092638912203256e-14,
+          0.0,
+          2.842170943040401e-14,
+          5.044853423896711e-13
+        ],
+        "min_margin": -3.552713678800501e-14
+      }
+    ]
+  },
+  "reopen_OptBenchmark_CATScript": [
+    {
+      "name": "Skew_Tetrahedron_100_L70.7106963_W70.7106963_H70.710683_mm",
+      "mm": [
+        70.7106963186452,
+        70.7106963186453,
+        70.7106830386551
+      ],
+      "mm3": 353553.5971932166,
+      "points": 8,
+      "edges": 12,
+      "value": 0.00035355359719321707,
+      "display": "3.536e-004m3",
+      "axis_error": 6.394884621840902e-14,
+      "axis_types": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "current": false
+    },
+    {
+      "name": "Skew_Tetrahedron_100_Plus1_L229.7923898_W97.712692_H85.2122093_mm",
+      "mm": [
+        229.792389766342,
+        97.7126919714482,
+        85.2122093421365
+      ],
+      "mm3": 1913323.675570043,
+      "points": 8,
+      "edges": 12,
+      "value": 0.0019133236755700402,
+      "display": "0.002m3",
+      "axis_error": 3.694822225952521e-13,
+      "axis_types": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "current": false
+    },
+    {
+      "name": "Skew_L_Bracket_L80_W50_H12_mm",
+      "mm": [
+        80.0000000000001,
+        50.0,
+        12.0
+      ],
+      "mm3": 48000.00000000006,
+      "points": 8,
+      "edges": 12,
+      "value": 4.800000000000011e-05,
+      "display": "4.8e-005m3",
+      "axis_error": 7.105427357601002e-14,
+      "axis_types": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "current": false
+    },
+    {
+      "name": "Thin_Plate_0p05_L80_W30_H0.05_mm",
+      "mm": [
+        80.0,
+        30.0,
+        0.05
+      ],
+      "mm3": 120.0,
+      "points": 8,
+      "edges": 12,
+      "value": 1.2000000000000002e-07,
+      "display": "1.2e-007m3",
+      "axis_error": 0.0,
+      "axis_types": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "current": false
+    },
+    {
+      "name": "Multi_Surface_Set_L60_W30_H30_mm",
+      "mm": [
+        60.0,
+        30.0,
+        30.0
+      ],
+      "mm3": 54000.0,
+      "points": 8,
+      "edges": 12,
+      "value": 5.4000000000000005e-05,
+      "display": "5.4e-005m3",
+      "axis_error": 1.6697754290362354e-13,
+      "axis_types": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "current": false
+    }
+  ],
+  "OptBenchmark_Python": {
+    "seconds": 3.486971299862489,
+    "returned": {
+      "name": "Skew_Tetrahedron_100_L70.7106963_W70.7106963_H70.710683_mm",
+      "extents_mm": [
+        70.7106963186452,
+        70.7106963186453,
+        70.7106830386551
+      ],
+      "volume_mm3": 353553.5971932166,
+      "sample_rank": 3,
+      "sample_count": 12,
+      "sampling": "WRL=1 isolated(1) native=0",
+      "sample_s": 3.2226443998515606,
+      "parse_s": 0.0006587000098079443,
+      "solve_s": 0.03980390005744994,
+      "write_s": 0.21264340006746352,
+      "total_s": 3.4766782999504358
+    },
+    "before": [
+      false,
+      true,
+      "Skew_Tetrahedron_100",
+      [],
+      1,
+      2,
+      0,
+      0
+    ],
+    "after": [
+      false,
+      true,
+      "Skew_Tetrahedron_100",
+      [],
+      1,
+      3,
+      1,
+      1
+    ],
+    "residue": [],
+    "boxes": [
+      {
+        "name": "Skew_Tetrahedron_100_L70.7106963_W70.7106963_H70.710683_mm",
+        "mm": [
+          70.7106963186452,
+          70.7106963186453,
+          70.7106830386551
+        ],
+        "mm3": 353553.5971932166,
+        "points": 8,
+        "edges": 12,
+        "value": 0.00035355359719321707,
+        "display": "3.536e-004m3",
+        "axis_error": 4.973799150320701e-14,
+        "axis_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "current": false,
+        "margins": [
+          5.684341886080802e-14,
+          7.815970093361102e-14,
+          7.105427357601002e-15,
+          8.526512829121202e-14,
+          7.105427357601002e-14,
+          1.4210854715202004e-14
+        ],
+        "min_margin": 7.105427357601002e-15
+      }
+    ]
+  },
+  "combined_Python": {
+    "seconds": 2.84226579987444,
+    "returned": {
+      "name": "Skew_Tetrahedron_100_Plus1_L229.7923898_W97.712692_H85.2122093_mm",
+      "extents_mm": [
+        229.792389766342,
+        97.7126919714482,
+        85.2122093421365
+      ],
+      "volume_mm3": 1913323.675570043,
+      "sample_rank": 3,
+      "sample_count": 48,
+      "sampling": "WRL=1 isolated(2) native=0",
+      "sample_s": 2.451940900180489,
+      "parse_s": 0.0009574999567121267,
+      "solve_s": 0.08678509993478656,
+      "write_s": 0.28761429991573095,
+      "total_s": 2.8278125000651926
+    },
+    "before": [
+      false,
+      true,
+      "Skew_Tetrahedron_100",
+      [],
+      1,
+      3,
+      1,
+      1
+    ],
+    "after": [
+      false,
+      true,
+      "Skew_Tetrahedron_100",
+      [],
+      1,
+      4,
+      2,
+      2
+    ],
+    "residue": [],
+    "boxes": [
+      {
+        "name": "Skew_Tetrahedron_100_Plus1_L229.7923898_W97.712692_H85.2122093_mm",
+        "mm": [
+          229.792389766342,
+          97.7126919714482,
+          85.2122093421365
+        ],
+        "mm3": 1913323.675570043,
+        "points": 8,
+        "edges": 12,
+        "value": 0.0019133236755700402,
+        "display": "0.002m3",
+        "axis_error": 4.831690603168681e-13,
+        "axis_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "current": false,
+        "margins": [
+          -2.1316282072803006e-14,
+          7.105427357601002e-14,
+          3.979039320256561e-13,
+          -2.842170943040401e-14,
+          5.826450433232822e-13,
+          2.4158453015843406e-13
+        ],
+        "min_margin": -2.842170943040401e-14
+      }
+    ]
+  },
+  "Skew_L_Bracket_Python": {
+    "seconds": 3.1458888999186456,
+    "returned": {
+      "name": "Skew_L_Bracket_L80_W50_H12_mm",
+      "extents_mm": [
+        80.0,
+        50.0,
+        12.0
+      ],
+      "volume_mm3": 48000.0,
+      "sample_rank": 3,
+      "sample_count": 36,
+      "sampling": "WRL=1 isolated(1) native=0",
+      "sample_s": 2.83931740000844,
+      "parse_s": 0.001098700100556016,
+      "solve_s": 0.04240339994430542,
+      "write_s": 0.2578976999502629,
+      "total_s": 3.141342099988833
+    },
+    "before": [
+      false,
+      true,
+      "Skew_Tetrahedron_100",
+      [],
+      1,
+      4,
+      2,
+      2
+    ],
+    "after": [
+      false,
+      true,
+      "Skew_Tetrahedron_100",
+      [],
+      1,
+      5,
+      3,
+      3
+    ],
+    "residue": [],
+    "boxes": [
+      {
+        "name": "Skew_L_Bracket_L80_W50_H12_mm",
+        "mm": [
+          80.0,
+          50.0,
+          12.0
+        ],
+        "mm3": 48000.0,
+        "points": 8,
+        "edges": 12,
+        "value": 4.8000000000000205e-05,
+        "display": "4.8e-005m3",
+        "axis_error": 1.865174681370263e-14,
+        "axis_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "current": false,
+        "margins": [
+          9.592326932761367e-16,
+          1.7763568394002505e-15,
+          1.0658141036401503e-14,
+          1.4210854715202004e-14,
+          0.0,
+          -7.105427357601002e-15
+        ],
+        "min_margin": -7.105427357601002e-15
+      }
+    ]
+  },
+  "Thin_Plate_0p05_Python": {
+    "seconds": 3.518700599903241,
+    "returned": {
+      "name": "Thin_Plate_0p05_L80_W30_H0.05_mm",
+      "extents_mm": [
+        80.0,
+        30.0,
+        0.05
+      ],
+      "volume_mm3": 120.0,
+      "sample_rank": 3,
+      "sample_count": 24,
+      "sampling": "WRL=1 isolated(1) native=0",
+      "sample_s": 3.3396340999752283,
+      "parse_s": 0.0007187998853623867,
+      "solve_s": 0.000130500178784132,
+      "write_s": 0.17635490000247955,
+      "total_s": 3.517411399865523
+    },
+    "before": [
+      false,
+      true,
+      "Skew_Tetrahedron_100",
+      [],
+      1,
+      5,
+      3,
+      3
+    ],
+    "after": [
+      false,
+      true,
+      "Skew_Tetrahedron_100",
+      [],
+      1,
+      6,
+      4,
+      4
+    ],
+    "residue": [],
+    "boxes": [
+      {
+        "name": "Thin_Plate_0p05_L80_W30_H0.05_mm",
+        "mm": [
+          80.0,
+          30.0,
+          0.05
+        ],
+        "mm3": 120.0,
+        "points": 8,
+        "edges": 12,
+        "value": 1.2000000000000002e-07,
+        "display": "1.2e-007m3",
+        "axis_error": 0.0,
+        "axis_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "current": false,
+        "margins": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "min_margin": 0.0
+      }
+    ]
+  },
+  "Multi_Surface_Set_Python": {
+    "seconds": 3.2581569000612944,
+    "returned": {
+      "name": "Multi_Surface_Set_L60_W30_H30_mm",
+      "extents_mm": [
+        60.0,
+        30.0,
+        30.0
+      ],
+      "volume_mm3": 54000.0,
+      "sample_rank": 3,
+      "sample_count": 540,
+      "sampling": "WRL=1 isolated(3) native=0",
+      "sample_s": 2.964309199946001,
+      "parse_s": 0.0018972000107169151,
+      "solve_s": 0.06419620011001825,
+      "write_s": 0.21753999986685812,
+      "total_s": 3.2485364999156445
+    },
+    "before": [
+      false,
+      true,
+      "Skew_Tetrahedron_100",
+      [],
+      1,
+      6,
+      4,
+      4
+    ],
+    "after": [
+      false,
+      true,
+      "Skew_Tetrahedron_100",
+      [],
+      1,
+      7,
+      5,
+      5
+    ],
+    "residue": [],
+    "boxes": [
+      {
+        "name": "Multi_Surface_Set_L60_W30_H30_mm",
+        "mm": [
+          60.0,
+          30.0,
+          30.0
+        ],
+        "mm3": 54000.0,
+        "points": 8,
+        "edges": 12,
+        "value": 5.4000000000000005e-05,
+        "display": "5.4e-005m3",
+        "axis_error": 2.8066438062523957e-13,
+        "axis_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "current": false,
+        "margins": [
+          0.0,
+          -3.552713678800501e-15,
+          5.542233338928781e-13,
+          0.0,
+          -6.394884621840902e-14,
+          -6.750155989720952e-14
+        ],
+        "min_margin": -6.750155989720952e-14
+      }
+    ]
+  },
+  "reopen_OptBenchmark_Python": [
+    {
+      "name": "Skew_Tetrahedron_100_L70.7106963_W70.7106963_H70.710683_mm",
+      "mm": [
+        70.7106963186452,
+        70.7106963186453,
+        70.7106830386551
+      ],
+      "mm3": 353553.5971932166,
+      "points": 8,
+      "edges": 12,
+      "value": 0.00035355359719321707,
+      "display": "3.536e-004m3",
+      "axis_error": 4.973799150320701e-14,
+      "axis_types": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "current": false
+    },
+    {
+      "name": "Skew_Tetrahedron_100_Plus1_L229.7923898_W97.712692_H85.2122093_mm",
+      "mm": [
+        229.792389766342,
+        97.7126919714482,
+        85.2122093421365
+      ],
+      "mm3": 1913323.675570043,
+      "points": 8,
+      "edges": 12,
+      "value": 0.0019133236755700402,
+      "display": "0.002m3",
+      "axis_error": 4.831690603168681e-13,
+      "axis_types": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "current": false
+    },
+    {
+      "name": "Skew_L_Bracket_L80_W50_H12_mm",
+      "mm": [
+        80.0,
+        50.0,
+        12.0
+      ],
+      "mm3": 48000.0,
+      "points": 8,
+      "edges": 12,
+      "value": 4.8000000000000205e-05,
+      "display": "4.8e-005m3",
+      "axis_error": 1.865174681370263e-14,
+      "axis_types": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "current": false
+    },
+    {
+      "name": "Thin_Plate_0p05_L80_W30_H0.05_mm",
+      "mm": [
+        80.0,
+        30.0,
+        0.05
+      ],
+      "mm3": 120.0,
+      "points": 8,
+      "edges": 12,
+      "value": 1.2000000000000002e-07,
+      "display": "1.2e-007m3",
+      "axis_error": 0.0,
+      "axis_types": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "current": false
+    },
+    {
+      "name": "Multi_Surface_Set_L60_W30_H30_mm",
+      "mm": [
+        60.0,
+        30.0,
+        30.0
+      ],
+      "mm3": 54000.0,
+      "points": 8,
+      "edges": 12,
+      "value": 5.4000000000000005e-05,
+      "display": "5.4e-005m3",
+      "axis_error": 2.8066438062523957e-13,
+      "axis_types": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "current": false
+    }
+  ],
+  "Tilted_rectangle_CATScript": {
+    "seconds": 0.06455689994618297,
+    "returned": "Tilted_rectangle_L40_W25_H0_mm\r\nWRL=0  native=0 points=4 sample=0 solve=0 ; elapsed s: 0.031",
+    "before": [
+      false,
+      true,
+      "Circle_wire",
+      [],
+      1,
+      6,
+      0,
+      0
+    ],
+    "after": [
+      false,
+      true,
+      "Circle_wire",
+      [],
+      1,
+      7,
+      1,
+      1
+    ],
+    "residue": [],
+    "boxes": [
+      {
+        "name": "Tilted_rectangle_L40_W25_H0_mm",
+        "mm": [
+          40.0,
+          25.0,
+          0.0
+        ],
+        "mm3": 0.0,
+        "points": 4,
+        "edges": 4,
+        "value": 0.0,
+        "display": "0m3",
+        "axis_error": 0.0,
+        "axis_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "current": false
+      }
+    ]
+  },
+  "Collinear_CATScript": {
+    "seconds": 0.06448129983618855,
+    "returned": "Collinear_L20_W0_H0_mm\r\nWRL=0  native=0 points=3 sample=0 solve=0 ; elapsed s: 0.023",
+    "before": [
+      false,
+      true,
+      "Circle_wire",
+      [],
+      1,
+      7,
+      1,
+      1
+    ],
+    "after": [
+      false,
+      true,
+      "Circle_wire",
+      [],
+      1,
+      8,
+      1,
+      2
+    ],
+    "residue": [],
+    "boxes": [
+      {
+        "name": "Collinear_L20_W0_H0_mm",
+        "mm": [
+          20.0,
+          0.0,
+          0.0
+        ],
+        "mm3": 0.0,
+        "points": 2,
+        "edges": 1,
+        "value": 0.0,
+        "display": "0m3"
+      }
+    ]
+  },
+  "One_point_CATScript": {
+    "seconds": 0.057839800138026476,
+    "returned": "One_point_L0_W0_H0_mm\r\nWRL=0  native=0 points=1 sample=0 solve=0 ; elapsed s: 0.016",
+    "before": [
+      false,
+      true,
+      "Circle_wire",
+      [],
+      1,
+      8,
+      1,
+      2
+    ],
+    "after": [
+      false,
+      true,
+      "Circle_wire",
+      [],
+      1,
+      9,
+      1,
+      3
+    ],
+    "residue": [],
+    "boxes": [
+      {
+        "name": "One_point_L0_W0_H0_mm",
+        "mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mm3": 0.0,
+        "points": 1,
+        "edges": 0,
+        "value": 0.0,
+        "display": "0m3"
+      }
+    ]
+  },
+  "Circle_wire_CATScript": {
+    "seconds": 0.24029140011407435,
+    "returned": "Circle_wire_L24_W24_H0_mm\r\nWRL=0  native=1 points=25 sample=0.102 solve=0 ; elapsed s: 0.203",
+    "before": [
+      false,
+      true,
+      "Circle_wire",
+      [],
+      1,
+      9,
+      1,
+      3
+    ],
+    "after": [
+      false,
+      true,
+      "Circle_wire",
+      [],
+      1,
+      10,
+      2,
+      4
+    ],
+    "residue": [],
+    "boxes": [
+      {
+        "name": "Circle_wire_L24_W24_H0_mm",
+        "mm": [
+          24.0,
+          24.0,
+          0.0
+        ],
+        "mm3": 0.0,
+        "points": 4,
+        "edges": 4,
+        "value": 0.0,
+        "display": "0m3",
+        "axis_error": 4.263256414560601e-14,
+        "axis_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "current": false
+      }
+    ]
+  },
+  "spline_CATScript": {
+    "seconds": 0.41904389997944236,
+    "returned": "spline_L91.7063265_W45.3856777_H21.6465476_mm\r\nWRL=0  native=1 points=41 sample=0.133 solve=0.133 H=32 hull=0 normals=186 prep=0.016 projected=4101 rect=0.062; elapsed s: 0.375",
+    "before": [
+      false,
+      true,
+      "ControlPts",
+      [],
+      1,
+      12,
+      2,
+      4
+    ],
+    "after": [
+      false,
+      true,
+      "ControlPts",
+      [],
+      1,
+      13,
+      3,
+      5
+    ],
+    "residue": [],
+    "boxes": [
+      {
+        "name": "spline_L91.7063265_W45.3856777_H21.6465476_mm",
+        "mm": [
+          91.7063265310935,
+          45.3856776827231,
+          21.6465475722328
+        ],
+        "mm3": 90096.25974558404,
+        "points": 8,
+        "edges": 12,
+        "value": 9.009625974558432e-05,
+        "display": "9.01e-005m3",
+        "axis_error": 7.105427357601002e-14,
+        "axis_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "current": false,
+        "margins": [
+          1.199040866595169e-14,
+          4.618527782440651e-14,
+          2.4868995751603507e-14,
+          2.842170943040401e-14,
+          7.105427357601002e-15,
+          -3.552713678800501e-14
+        ],
+        "min_margin": -3.552713678800501e-14
+      }
+    ]
+  },
+  "reopen_DegenerateAndWire_CATScript": [
+    {
+      "name": "Tilted_rectangle_L40_W25_H0_mm",
+      "mm": [
+        40.0,
+        25.0,
+        0.0
+      ],
+      "mm3": 0.0,
+      "points": 4,
+      "edges": 4,
+      "value": 0.0,
+      "display": "0m3",
+      "axis_error": 0.0,
+      "axis_types": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "current": false
+    },
+    {
+      "name": "Collinear_L20_W0_H0_mm",
+      "mm": [
+        20.0,
+        0.0,
+        0.0
+      ],
+      "mm3": 0.0,
+      "points": 2,
+      "edges": 1,
+      "value": 0.0,
+      "display": "0m3"
+    },
+    {
+      "name": "One_point_L0_W0_H0_mm",
+      "mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mm3": 0.0,
+      "points": 1,
+      "edges": 0,
+      "value": 0.0,
+      "display": "0m3"
+    },
+    {
+      "name": "Circle_wire_L24_W24_H0_mm",
+      "mm": [
+        24.0,
+        24.0,
+        0.0
+      ],
+      "mm3": 0.0,
+      "points": 4,
+      "edges": 4,
+      "value": 0.0,
+      "display": "0m3",
+      "axis_error": 4.263256414560601e-14,
+      "axis_types": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "current": false
+    },
+    {
+      "name": "spline_L91.7063265_W45.3856777_H21.6465476_mm",
+      "mm": [
+        91.7063265310935,
+        45.3856776827231,
+        21.6465475722328
+      ],
+      "mm3": 90096.25974558404,
+      "points": 8,
+      "edges": 12,
+      "value": 9.009625974558432e-05,
+      "display": "9.01e-005m3",
+      "axis_error": 7.105427357601002e-14,
+      "axis_types": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "current": false
+    }
+  ],
+  "Tilted_rectangle_Python": {
+    "seconds": 0.14674080000258982,
+    "returned": {
+      "name": "Tilted_rectangle_L40_W25_H0_mm",
+      "extents_mm": [
+        40.0,
+        25.0,
+        0.0
+      ],
+      "volume_mm3": 0.0,
+      "sample_rank": 2,
+      "sample_count": 4,
+      "sampling": "WRL=0  native=0",
+      "sample_s": 0.05748009984381497,
+      "parse_s": 0.0002391999587416649,
+      "solve_s": 0.001191900111734867,
+      "write_s": 0.0787939999718219,
+      "total_s": 0.13819859991781414
+    },
+    "before": [
+      false,
+      true,
+      "Circle_wire",
+      [],
+      1,
+      6,
+      0,
+      0
+    ],
+    "after": [
+      false,
+      true,
+      "Circle_wire",
+      [],
+      1,
+      7,
+      1,
+      1
+    ],
+    "residue": [],
+    "boxes": [
+      {
+        "name": "Tilted_rectangle_L40_W25_H0_mm",
+        "mm": [
+          40.0,
+          25.0,
+          0.0
+        ],
+        "mm3": 0.0,
+        "points": 4,
+        "edges": 4,
+        "value": 0.0,
+        "display": "0m3",
+        "axis_error": 0.0,
+        "axis_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "current": false
+      }
+    ]
+  },
+  "Collinear_Python": {
+    "seconds": 0.12972770002670586,
+    "returned": {
+      "name": "Collinear_L20_W0_H0_mm",
+      "extents_mm": [
+        20.0,
+        0.0,
+        0.0
+      ],
+      "volume_mm3": 0.0,
+      "sample_rank": 1,
+      "sample_count": 3,
+      "sampling": "WRL=0  native=0",
+      "sample_s": 0.05531529989093542,
+      "parse_s": 0.00021460000425577164,
+      "solve_s": 0.0001221999991685152,
+      "write_s": 0.06885490007698536,
+      "total_s": 0.12502410006709397
+    },
+    "before": [
+      false,
+      true,
+      "Circle_wire",
+      [],
+      1,
+      7,
+      1,
+      1
+    ],
+    "after": [
+      false,
+      true,
+      "Circle_wire",
+      [],
+      1,
+      8,
+      1,
+      2
+    ],
+    "residue": [],
+    "boxes": [
+      {
+        "name": "Collinear_L20_W0_H0_mm",
+        "mm": [
+          20.0,
+          0.0,
+          0.0
+        ],
+        "mm3": 0.0,
+        "points": 2,
+        "edges": 1,
+        "value": 0.0,
+        "display": "0m3"
+      }
+    ]
+  },
+  "One_point_Python": {
+    "seconds": 0.16585629992187023,
+    "returned": {
+      "name": "One_point_L0_W0_H0_mm",
+      "extents_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "volume_mm3": 0.0,
+      "sample_rank": 0,
+      "sample_count": 1,
+      "sampling": "WRL=0  native=0",
+      "sample_s": 0.06818180019035935,
+      "parse_s": 0.00028399983420968056,
+      "solve_s": 0.0003439001739025116,
+      "write_s": 0.09168099984526634,
+      "total_s": 0.16113760019652545
+    },
+    "before": [
+      false,
+      true,
+      "Circle_wire",
+      [],
+      1,
+      8,
+      1,
+      2
+    ],
+    "after": [
+      false,
+      true,
+      "Circle_wire",
+      [],
+      1,
+      9,
+      1,
+      3
+    ],
+    "residue": [],
+    "boxes": [
+      {
+        "name": "One_point_L0_W0_H0_mm",
+        "mm": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mm3": 0.0,
+        "points": 1,
+        "edges": 0,
+        "value": 0.0,
+        "display": "0m3"
+      }
+    ]
+  },
+  "Circle_wire_Python": {
+    "seconds": 0.282488799886778,
+    "returned": {
+      "name": "Circle_wire_L24_W24_H0_mm",
+      "extents_mm": [
+        24.0,
+        24.0,
+        0.0
+      ],
+      "volume_mm3": 0.0,
+      "sample_rank": 2,
+      "sample_count": 25,
+      "sampling": "WRL=0  native=1",
+      "sample_s": 0.18090800009667873,
+      "parse_s": 0.00043889996595680714,
+      "solve_s": 0.0018355001229792833,
+      "write_s": 0.09753179992549121,
+      "total_s": 0.28123660013079643
+    },
+    "before": [
+      false,
+      true,
+      "Circle_wire",
+      [],
+      1,
+      9,
+      1,
+      3
+    ],
+    "after": [
+      false,
+      true,
+      "Circle_wire",
+      [],
+      1,
+      10,
+      2,
+      4
+    ],
+    "residue": [],
+    "boxes": [
+      {
+        "name": "Circle_wire_L24_W24_H0_mm",
+        "mm": [
+          24.0,
+          24.0,
+          0.0
+        ],
+        "mm3": 0.0,
+        "points": 4,
+        "edges": 4,
+        "value": 0.0,
+        "display": "0m3",
+        "axis_error": 5.684341886080802e-14,
+        "axis_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "current": false
+      }
+    ]
+  },
+  "spline_Python": {
+    "seconds": 0.4083197999279946,
+    "returned": {
+      "name": "spline_L91.7063166_W45.3856653_H21.6465503_mm",
+      "extents_mm": [
+        91.7063166387321,
+        45.385665274143,
+        21.6465502726424
+      ],
+      "volume_mm3": 90096.23663383191,
+      "sample_rank": 3,
+      "sample_count": 41,
+      "sampling": "WRL=0  native=1",
+      "sample_s": 0.1851606999989599,
+      "parse_s": 0.00026290002278983593,
+      "solve_s": 0.08884359989315271,
+      "write_s": 0.12851869990117848,
+      "total_s": 0.4032803999725729
+    },
+    "before": [
+      false,
+      true,
+      "ControlPts",
+      [],
+      1,
+      12,
+      2,
+      4
+    ],
+    "after": [
+      false,
+      true,
+      "ControlPts",
+      [],
+      1,
+      13,
+      3,
+      5
+    ],
+    "residue": [],
+    "boxes": [
+      {
+        "name": "spline_L91.7063166_W45.3856653_H21.6465503_mm",
+        "mm": [
+          91.7063166387321,
+          45.385665274143,
+          21.6465502726424
+        ],
+        "mm3": 90096.23663383191,
+        "points": 8,
+        "edges": 12,
+        "value": 9.009623663383201e-05,
+        "display": "9.01e-005m3",
+        "axis_error": 9.85878045867139e-14,
+        "axis_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "current": false,
+        "margins": [
+          3.530509218307998e-14,
+          6.217248937900877e-14,
+          3.552713678800501e-15,
+          1.4210854715202004e-14,
+          0.0,
+          3.197442310920451e-14
+        ],
+        "min_margin": 0.0
+      }
+    ]
+  },
+  "reopen_DegenerateAndWire_Python": [
+    {
+      "name": "Tilted_rectangle_L40_W25_H0_mm",
+      "mm": [
+        40.0,
+        25.0,
+        0.0
+      ],
+      "mm3": 0.0,
+      "points": 4,
+      "edges": 4,
+      "value": 0.0,
+      "display": "0m3",
+      "axis_error": 0.0,
+      "axis_types": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "current": false
+    },
+    {
+      "name": "Collinear_L20_W0_H0_mm",
+      "mm": [
+        20.0,
+        0.0,
+        0.0
+      ],
+      "mm3": 0.0,
+      "points": 2,
+      "edges": 1,
+      "value": 0.0,
+      "display": "0m3"
+    },
+    {
+      "name": "One_point_L0_W0_H0_mm",
+      "mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mm3": 0.0,
+      "points": 1,
+      "edges": 0,
+      "value": 0.0,
+      "display": "0m3"
+    },
+    {
+      "name": "Circle_wire_L24_W24_H0_mm",
+      "mm": [
+        24.0,
+        24.0,
+        0.0
+      ],
+      "mm3": 0.0,
+      "points": 4,
+      "edges": 4,
+      "value": 0.0,
+      "display": "0m3",
+      "axis_error": 5.684341886080802e-14,
+      "axis_types": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "current": false
+    },
+    {
+      "name": "spline_L91.7063166_W45.3856653_H21.6465503_mm",
+      "mm": [
+        91.7063166387321,
+        45.385665274143,
+        21.6465502726424
+      ],
+      "mm3": 90096.23663383191,
+      "points": 8,
+      "edges": 12,
+      "value": 9.009623663383201e-05,
+      "display": "9.01e-005m3",
+      "axis_error": 9.85878045867139e-14,
+      "axis_types": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "current": false
+    }
+  ],
+  "Empty_CATScript": {
+    "seconds": 0.05555389984510839,
+    "returned": "Failed: Operation failed 513 Empty geometry.",
+    "before": [
+      false,
+      true,
+      "Circle_wire",
+      [],
+      1,
+      6,
+      0,
+      0
+    ],
+    "after": [
+      false,
+      true,
+      "Circle_wire",
+      [],
+      1,
+      6,
+      0,
+      0
+    ],
+    "residue": []
+  },
+  "emptybody_CATScript": {
+    "seconds": 0.05114739993587136,
+    "returned": "Failed: Operation failed 513 Empty geometry.",
+    "before": [
+      false,
+      true,
+      "Circle_wire",
+      [],
+      1,
+      6,
+      0,
+      0
+    ],
+    "after": [
+      false,
+      true,
+      "Circle_wire",
+      [],
+      1,
+      6,
+      0,
+      0
+    ],
+    "residue": []
+  },
+  "sketch_CATScript": {
+    "seconds": 0.049214999889954925,
+    "returned": "Failed: Operation failed 515 Set contains sketches. Use bounded 3D geometry.",
+    "before": [
+      false,
+      true,
+      "sketch",
+      [],
+      1,
+      7,
+      0,
+      0
+    ],
+    "after": [
+      false,
+      true,
+      "sketch",
+      [],
+      1,
+      7,
+      0,
+      0
+    ],
+    "residue": []
+  },
+  "plane_CATScript": {
+    "seconds": 0.04658380011096597,
+    "returned": "Failed: Operation failed 517 Set contains unbounded plane or line. Use bounded 3D geometry.",
+    "before": [
+      false,
+      true,
+      "plane",
+      [],
+      1,
+      8,
+      0,
+      0
+    ],
+    "after": [
+      false,
+      true,
+      "plane",
+      [],
+      1,
+      8,
+      0,
+      0
+    ],
+    "residue": []
+  },
+  "line_CATScript": {
+    "seconds": 0.050446399953216314,
+    "returned": "Failed: Operation failed 517 Set contains unbounded plane or line. Use bounded 3D geometry.",
+    "before": [
+      false,
+      true,
+      "ControlPts",
+      [],
+      1,
+      10,
+      0,
+      0
+    ],
+    "after": [
+      false,
+      true,
+      "ControlPts",
+      [],
+      1,
+      10,
+      0,
+      0
+    ],
+    "residue": []
+  },
+  "stop_CATScript": "Failed: Empty -  Operation failed 513 Empty geometry.\r\nCompleted: 1\r\nOne_point_L0_W0_H0_mm\r\nUnprocessed: spline",
+  "Empty_Python": {
+    "seconds": null,
+    "returned": "Failed: Operation failed 513 Empty geometry.",
+    "before": [
+      false,
+      true,
+      "Circle_wire",
+      [],
+      1,
+      6,
+      0,
+      0
+    ],
+    "after": [
+      false,
+      true,
+      "Circle_wire",
+      [],
+      1,
+      6,
+      0,
+      0
+    ],
+    "residue": []
+  },
+  "emptybody_Python": {
+    "seconds": null,
+    "returned": "Failed: Operation failed 513 Empty geometry.",
+    "before": [
+      false,
+      true,
+      "Circle_wire",
+      [],
+      1,
+      6,
+      0,
+      0
+    ],
+    "after": [
+      false,
+      true,
+      "Circle_wire",
+      [],
+      1,
+      6,
+      0,
+      0
+    ],
+    "residue": []
+  },
+  "sketch_Python": {
+    "seconds": null,
+    "returned": "Failed: Operation failed 515 Set contains sketches. Use bounded 3D geometry.",
+    "before": [
+      false,
+      true,
+      "sketch",
+      [],
+      1,
+      7,
+      0,
+      0
+    ],
+    "after": [
+      false,
+      true,
+      "sketch",
+      [],
+      1,
+      7,
+      0,
+      0
+    ],
+    "residue": []
+  },
+  "plane_Python": {
+    "seconds": null,
+    "returned": "Failed: Operation failed 517 Set contains unbounded plane or line. Use bounded 3D geometry.",
+    "before": [
+      false,
+      true,
+      "plane",
+      [],
+      1,
+      8,
+      0,
+      0
+    ],
+    "after": [
+      false,
+      true,
+      "plane",
+      [],
+      1,
+      8,
+      0,
+      0
+    ],
+    "residue": []
+  },
+  "line_Python": {
+    "seconds": null,
+    "returned": "Failed: Operation failed 517 Set contains unbounded plane or line. Use bounded 3D geometry.",
+    "before": [
+      false,
+      true,
+      "ControlPts",
+      [],
+      1,
+      10,
+      0,
+      0
+    ],
+    "after": [
+      false,
+      true,
+      "ControlPts",
+      [],
+      1,
+      10,
+      0,
+      0
+    ],
+    "residue": []
+  },
+  "stop_Python": "已完成 One_point_L0_W0_H0_mm\n失败 Empty，Failed: Operation failed 513 Empty geometry.\n未处理 spline",
+  "pads_CATScript": {
+    "seconds": 0.2552676999475807,
+    "returned": "Translation_Rotation_Scaling_L80_W40_H30_mm\r\nWRL=1 direct native=0 points=60 sample=0.008 solve=0.062 H=11 hull=0.008 normals=41 prep=0.008 projected=308 rect=0.008; elapsed s: 0.203",
+    "before": [
+      false,
+      true,
+      "凸台.3",
+      [],
+      1,
+      1,
+      0,
+      0
+    ],
+    "after": [
+      false,
+      true,
+      "凸台.3",
+      [],
+      1,
+      2,
+      1,
+      1
+    ],
+    "residue": [],
+    "boxes": [
+      {
+        "name": "Translation_Rotation_Scaling_L80_W40_H30_mm",
+        "mm": [
+          80.0,
+          40.0,
+          30.0
+        ],
+        "mm3": 96000.0,
+        "points": 8,
+        "edges": 12,
+        "value": 9.600000000000002e-05,
+        "display": "9.6e-005m3",
+        "axis_error": 0.0,
+        "axis_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "current": false,
+        "margins": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "min_margin": 0.0
+      }
+    ]
+  },
+  "pads_Python": {
+    "seconds": 0.2868797001428902,
+    "returned": {
+      "name": "Translation_Rotation_Scaling_L80_W40_H30_mm",
+      "extents_mm": [
+        80.0,
+        40.0,
+        30.0
+      ],
+      "volume_mm3": 96000.0,
+      "sample_rank": 3,
+      "sample_count": 60,
+      "sampling": "WRL=1 direct native=0",
+      "sample_s": 0.1119677999522537,
+      "parse_s": 0.0010092000011354685,
+      "solve_s": 0.036866100039333105,
+      "write_s": 0.1256285000126809,
+      "total_s": 0.27610119991004467
+    },
+    "before": [
+      false,
+      true,
+      "凸台.3",
+      [],
+      1,
+      1,
+      0,
+      0
+    ],
+    "after": [
+      false,
+      true,
+      "凸台.3",
+      [],
+      1,
+      2,
+      1,
+      1
+    ],
+    "residue": [],
+    "boxes": [
+      {
+        "name": "Translation_Rotation_Scaling_L80_W40_H30_mm",
+        "mm": [
+          80.0,
+          40.0,
+          30.0
+        ],
+        "mm3": 96000.0,
+        "points": 8,
+        "edges": 12,
+        "value": 9.600000000000002e-05,
+        "display": "9.6e-005m3",
+        "axis_error": 0.0,
+        "axis_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "current": false,
+        "margins": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "min_margin": 0.0
+      }
+    ]
+  },
+  "foil_CATScript": {
+    "seconds": 0.23969330010004342,
+    "returned": "Thin_1000_L1000_W500_H0.01_mm\r\nWRL=1 direct native=0 points=24 sample=0.039 solve=0 eight corners; elapsed s: 0.18",
+    "before": [
+      false,
+      true,
+      "凸台.1",
+      [],
+      1,
+      1,
+      0,
+      0
+    ],
+    "after": [
+      false,
+      true,
+      "凸台.1",
+      [],
+      1,
+      2,
+      1,
+      1
+    ],
+    "residue": [],
+    "boxes": [
+      {
+        "name": "Thin_1000_L1000_W500_H0.01_mm",
+        "mm": [
+          1000.0,
+          500.0,
+          0.01
+        ],
+        "mm3": 5000.0,
+        "points": 8,
+        "edges": 12,
+        "value": 5e-06,
+        "display": "5e-006m3",
+        "axis_error": 0.0,
+        "axis_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "current": false,
+        "margins": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "min_margin": 0.0
+      }
+    ]
+  },
+  "foil_Python": {
+    "seconds": 0.2937829999718815,
+    "returned": {
+      "name": "Thin_1000_L1000_W500_H0.01_mm",
+      "extents_mm": [
+        1000.0,
+        500.0,
+        0.01
+      ],
+      "volume_mm3": 5000.0,
+      "sample_rank": 3,
+      "sample_count": 24,
+      "sampling": "WRL=1 direct native=0",
+      "sample_s": 0.09948390000499785,
+      "parse_s": 0.0007015001028776169,
+      "solve_s": 0.0001216998789459467,
+      "write_s": 0.18062550015747547,
+      "total_s": 0.2814537000376731
+    },
+    "before": [
+      false,
+      true,
+      "凸台.1",
+      [],
+      1,
+      1,
+      0,
+      0
+    ],
+    "after": [
+      false,
+      true,
+      "凸台.1",
+      [],
+      1,
+      2,
+      1,
+      1
+    ],
+    "residue": [],
+    "boxes": [
+      {
+        "name": "Thin_1000_L1000_W500_H0.01_mm",
+        "mm": [
+          1000.0,
+          500.0,
+          0.01
+        ],
+        "mm3": 5000.0,
+        "points": 8,
+        "edges": 12,
+        "value": 5e-06,
+        "display": "5e-006m3",
+        "axis_error": 0.0,
+        "axis_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "current": false,
+        "margins": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "min_margin": 0.0
+      }
+    ]
+  },
+  "each_CATScript": {
+    "seconds": 6.8635179998818785,
+    "returned": "Completed: 2\r\nSkew_Tetrahedron_100_L70.7106963_W70.7106963_H70.710683_mm\r\nSkew_L_Bracket_L80_W50_H12_mm\r\n",
+    "before": [
+      false,
+      true,
+      "Skew_Tetrahedron_100",
+      [],
+      1,
+      2,
+      0,
+      0
+    ],
+    "after": [
+      false,
+      true,
+      "Skew_Tetrahedron_100",
+      [],
+      1,
+      4,
+      2,
+      2
+    ],
+    "residue": [],
+    "boxes": [
+      {
+        "name": "Skew_Tetrahedron_100_L70.7106963_W70.7106963_H70.710683_mm",
+        "mm": [
+          70.7106963186452,
+          70.7106963186453,
+          70.7106830386551
+        ],
+        "mm3": 353553.5971932166,
+        "points": 8,
+        "edges": 12,
+        "value": 0.00035355359719321707,
+        "display": "3.536e-004m3",
+        "axis_error": 6.394884621840902e-14,
+        "axis_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "current": false,
+        "margins": [
+          9.592326932761353e-14,
+          6.394884621840902e-14,
+          2.842170943040401e-14,
+          2.842170943040401e-14,
+          4.263256414560601e-14,
+          1.4210854715202004e-14
+        ],
+        "min_margin": 1.4210854715202004e-14
+      },
+      {
+        "name": "Skew_L_Bracket_L80_W50_H12_mm",
+        "mm": [
+          80.0000000000001,
+          50.0,
+          12.0
+        ],
+        "mm3": 48000.00000000006,
+        "points": 8,
+        "edges": 12,
+        "value": 4.800000000000011e-05,
+        "display": "4.8e-005m3",
+        "axis_error": 7.105427357601002e-14,
+        "axis_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "current": false,
+        "margins": [
+          8.462563982902793e-14,
+          3.552713678800501e-15,
+          7.105427357601002e-15,
+          2.842170943040401e-14,
+          4.263256414560601e-14,
+          6.039613253960852e-14
+        ],
+        "min_margin": 3.552713678800501e-15
+      }
+    ]
+  },
+  "each_Python": {
+    "seconds": 6.911020400002599,
+    "returned": [
+      {
+        "name": "Skew_Tetrahedron_100_L70.7106963_W70.7106963_H70.710683_mm",
+        "extents_mm": [
+          70.7106963186452,
+          70.7106963186453,
+          70.7106830386551
+        ],
+        "volume_mm3": 353553.5971932166,
+        "sample_rank": 3,
+        "sample_count": 12,
+        "sampling": "WRL=1 isolated(1) native=0",
+        "sample_s": 3.2265856999438256,
+        "parse_s": 0.0006172000430524349,
+        "solve_s": 0.044985400047153234,
+        "write_s": 0.27109059994108975,
+        "total_s": 3.5440458999946713
+      },
+      {
+        "name": "Skew_L_Bracket_L80_W50_H12_mm",
+        "extents_mm": [
+          80.0,
+          50.0,
+          12.0
+        ],
+        "volume_mm3": 48000.0,
+        "sample_rank": 3,
+        "sample_count": 36,
+        "sampling": "WRL=1 isolated(1) native=0",
+        "sample_s": 3.0032766999211162,
+        "parse_s": 0.0013065999373793602,
+        "solve_s": 0.044165100203827024,
+        "write_s": 0.30236609978601336,
+        "total_s": 3.3517696999479085
+      }
+    ],
+    "before": [
+      false,
+      true,
+      "Skew_Tetrahedron_100",
+      [],
+      1,
+      2,
+      0,
+      0
+    ],
+    "after": [
+      false,
+      true,
+      "Skew_Tetrahedron_100",
+      [],
+      1,
+      4,
+      2,
+      2
+    ],
+    "residue": [],
+    "boxes": [
+      {
+        "name": "Skew_Tetrahedron_100_L70.7106963_W70.7106963_H70.710683_mm",
+        "mm": [
+          70.7106963186452,
+          70.7106963186453,
+          70.7106830386551
+        ],
+        "mm3": 353553.5971932166,
+        "points": 8,
+        "edges": 12,
+        "value": 0.00035355359719321707,
+        "display": "3.536e-004m3",
+        "axis_error": 4.973799150320701e-14,
+        "axis_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "current": false,
+        "margins": [
+          5.684341886080802e-14,
+          7.815970093361102e-14,
+          7.105427357601002e-15,
+          8.526512829121202e-14,
+          7.105427357601002e-14,
+          1.4210854715202004e-14
+        ],
+        "min_margin": 7.105427357601002e-15
+      },
+      {
+        "name": "Skew_L_Bracket_L80_W50_H12_mm",
+        "mm": [
+          80.0,
+          50.0,
+          12.0
+        ],
+        "mm3": 48000.0,
+        "points": 8,
+        "edges": 12,
+        "value": 4.8000000000000205e-05,
+        "display": "4.8e-005m3",
+        "axis_error": 1.865174681370263e-14,
+        "axis_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "current": false,
+        "margins": [
+          9.592326932761367e-16,
+          1.7763568394002505e-15,
+          1.0658141036401503e-14,
+          1.4210854715202004e-14,
+          0.0,
+          -7.105427357601002e-15
+        ],
+        "min_margin": -7.105427357601002e-15
+      }
+    ]
+  },
+  "base0_CATScript": {
+    "seconds": 0.34770849999040365,
+    "returned": "Skew_Block_120x60x35_L120_W60_H35_mm\r\nWRL=1 direct native=0 points=24 sample=0.023 solve=0.047 H=8 hull=0 normals=37 prep=0 projected=223 rect=0; elapsed s: 0.312",
+    "before": [
+      false,
+      true,
+      "凸台.1",
+      [],
+      1,
+      2,
+      0,
+      0
+    ],
+    "after": [
+      false,
+      true,
+      "凸台.1",
+      [],
+      1,
+      3,
+      0,
+      1
+    ],
+    "residue": [],
+    "boxes": [
+      {
+        "name": "Skew_Block_120x60x35_L120_W60_H35_mm",
+        "mm": [
+          120.0,
+          60.0000000000001,
+          35.0
+        ],
+        "mm3": 252000.0000000004,
+        "points": 8,
+        "edges": 12
+      }
+    ]
+  },
+  "base0_Python": {
+    "seconds": 0.4641493000090122,
+    "returned": {
+      "name": "Skew_Block_120x60x35_L120_W60_H35_mm",
+      "extents_mm": [
+        120.0,
+        60.0000000000001,
+        35.0
+      ],
+      "sample_rank": 3,
+      "sample_count": 24,
+      "sampling": "WRL=1 direct native=0",
+      "sample_s": 0.09260939992964268,
+      "parse_s": 0.0006538999732583761,
+      "solve_s": 0.07210240000858903,
+      "write_s": 0.29822380002588034,
+      "total_s": 0.464135600021109
+    },
+    "before": [
+      false,
+      true,
+      "凸台.1",
+      [],
+      1,
+      2,
+      0,
+      0
+    ],
+    "after": [
+      false,
+      true,
+      "凸台.1",
+      [],
+      1,
+      3,
+      0,
+      1
+    ],
+    "residue": [],
+    "boxes": [
+      {
+        "name": "Skew_Block_120x60x35_L120_W60_H35_mm",
+        "mm": [
+          120.0,
+          60.0000000000001,
+          35.0
+        ],
+        "mm3": 252000.0000000004,
+        "points": 8,
+        "edges": 12
+      }
+    ]
+  },
+  "base3_CATScript": {
+    "seconds": 2.3128222001250833,
+    "returned": "Bent_Tube_OD24_ID18_L389.9073935_W86.5514542_H37.8878403_mm\r\nWRL=1 direct native=0 points=41682 sample=0.461 solve=1.375 H=4221 hull=0.867 normals=197 prep=0.938 projected=29726 rect=1.289; elapsed s: 2.273",
+    "before": [
+      false,
+      true,
+      "Hollow_Pipe_Sweep",
+      [],
+      1,
+      2,
+      2,
+      0
+    ],
+    "after": [
+      false,
+      true,
+      "Hollow_Pipe_Sweep",
+      [],
+      1,
+      3,
+      2,
+      1
+    ],
+    "residue": [],
+    "boxes": [
+      {
+        "name": "Bent_Tube_OD24_ID18_L389.9073935_W86.5514542_H37.8878403_mm",
+        "mm": [
+          389.907393464264,
+          86.5514541745597,
+          37.8878403358799
+        ],
+        "mm3": 1278602.9141083874,
+        "points": 8,
+        "edges": 12
+      }
+    ]
+  },
+  "base3_Python": {
+    "seconds": 1.1884882000740618,
+    "returned": {
+      "name": "Bent_Tube_OD24_ID18_L389.9073928_W86.5514543_H37.8878456_mm",
+      "extents_mm": [
+        389.907392819995,
+        86.5514542980061,
+        37.8878456171633
+      ],
+      "sample_rank": 3,
+      "sample_count": 41682,
+      "sampling": "WRL=1 direct native=0",
+      "sample_s": 0.15751189994625747,
+      "parse_s": 0.02738119987770915,
+      "solve_s": 0.5583286001347005,
+      "write_s": 0.44432109990157187,
+      "total_s": 1.1883989998605102
+    },
+    "before": [
+      false,
+      true,
+      "Hollow_Pipe_Sweep",
+      [],
+      1,
+      2,
+      2,
+      0
+    ],
+    "after": [
+      false,
+      true,
+      "Hollow_Pipe_Sweep",
+      [],
+      1,
+      3,
+      2,
+      1
+    ],
+    "residue": [],
+    "boxes": [
+      {
+        "name": "Bent_Tube_OD24_ID18_L389.9073928_W86.5514543_H37.8878456_mm",
+        "mm": [
+          389.907392819995,
+          86.5514542980061,
+          37.8878456171633
+        ],
+        "mm3": 1278603.0920470576,
+        "points": 8,
+        "edges": 12
+      }
+    ]
+  },
+  "base2_CATScript": {
+    "seconds": 3.295469299890101,
+    "returned": "Skew_Tetrahedron_100_L70.7106781_W70.7106781_H70.7106781_mm\r\nWRL=1 isolated(1) native=0 points=12 sample=1.797 solve=0.039 H=4 hull=0 normals=43 prep=0 projected=157 rect=0.008; elapsed s: 3.266",
+    "before": [
+      false,
+      true,
+      "Skew_Tetrahedron_100",
+      [],
+      1,
+      2,
+      0,
+      0
+    ],
+    "after": [
+      false,
+      true,
+      "Skew_Tetrahedron_100",
+      [],
+      1,
+      3,
+      0,
+      1
+    ],
+    "residue": [],
+    "boxes": [
+      {
+        "name": "Skew_Tetrahedron_100_L70.7106781_W70.7106781_H70.7106781_mm",
+        "mm": [
+          70.7106781189332,
+          70.7106781189332,
+          70.7106781187571
+        ],
+        "mm3": 353553.39059657,
+        "points": 8,
+        "edges": 12
+      }
+    ]
+  },
+  "base2_Python": {
+    "seconds": 3.9221584000624716,
+    "returned": {
+      "name": "Skew_Tetrahedron_100_L70.7106781_W70.7106781_H70.7106781_mm",
+      "extents_mm": [
+        70.7106781188487,
+        70.7106781189588,
+        70.7106781189588
+      ],
+      "sample_rank": 3,
+      "sample_count": 12,
+      "sampling": "WRL=1 isolated(1) native=0",
+      "sample_s": 3.5768941999413073,
+      "parse_s": 0.0005111000500619411,
+      "solve_s": 0.06750279990956187,
+      "write_s": 0.2767092001158744,
+      "total_s": 3.9221471999771893
+    },
+    "before": [
+      false,
+      true,
+      "Skew_Tetrahedron_100",
+      [],
+      1,
+      2,
+      0,
+      0
+    ],
+    "after": [
+      false,
+      true,
+      "Skew_Tetrahedron_100",
+      [],
+      1,
+      3,
+      0,
+      1
+    ],
+    "residue": [],
+    "boxes": [
+      {
+        "name": "Skew_Tetrahedron_100_L70.7106781_W70.7106781_H70.7106781_mm",
+        "mm": [
+          70.7106781188487,
+          70.7106781189588,
+          70.7106781189588
+        ],
+        "mm3": 353553.39059728396,
+        "points": 8,
+        "edges": 12
+      }
+    ]
+  },
+  "high_CATScript": {
+    "seconds": 2.2093662000261247,
+    "returned": "Bent_Tube_OD24_ID18_L389.9074146_W86.5514577_H37.887843_mm\r\nWRL=1 direct native=0 points=41682 sample=0.336 solve=1.406 H=4062 hull=0.906 normals=196 prep=0.977 projected=29300 rect=1.312; elapsed s: 2.156",
+    "before": [
+      false,
+      true,
+      "Hollow_Pipe_Sweep",
+      [],
+      1,
+      2,
+      2,
+      0
+    ],
+    "after": [
+      false,
+      true,
+      "Hollow_Pipe_Sweep",
+      [],
+      1,
+      3,
+      3,
+      1
+    ],
+    "residue": [],
+    "boxes": [
+      {
+        "name": "Bent_Tube_OD24_ID18_L389.9074146_W86.5514577_H37.887843_mm",
+        "mm": [
+          389.907414646148,
+          86.5514576810312,
+          37.8878429683559
+        ],
+        "mm3": 1278603.1242075702,
+        "points": 8,
+        "edges": 12,
+        "value": 0.0012786031242075701,
+        "display": "0.001m3",
+        "axis_error": 5.115907697472721e-13,
+        "axis_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "current": false,
+        "margins": [
+          1.3322676295501878e-14,
+          1.7763568394002505e-14,
+          -7.105427357601002e-14,
+          -5.684341886080802e-14,
+          5.826450433232822e-13,
+          1.9895196601282805e-13
+        ],
+        "min_margin": -7.105427357601002e-14,
+        "support_margin": 9.473710704810401e-11
+      }
+    ]
+  },
+  "high_Python": {
+    "seconds": 0.9523984999395907,
+    "returned": {
+      "name": "Bent_Tube_OD24_ID18_L389.907393_W86.5514611_H37.887838_mm",
+      "extents_mm": [
+        389.90739299979,
+        86.5514611111388,
+        37.8878379527873
+      ],
+      "volume_mm3": 1278602.9346352485,
+      "sample_rank": 3,
+      "sample_count": 41682,
+      "sampling": "WRL=1 direct native=0",
+      "sample_s": 0.34416209999471903,
+      "parse_s": 0.029109800001606345,
+      "solve_s": 0.07441659993492067,
+      "write_s": 0.4874586998485029,
+      "total_s": 0.936231300001964
+    },
+    "before": [
+      false,
+      true,
+      "Hollow_Pipe_Sweep",
+      [],
+      1,
+      2,
+      2,
+      0
+    ],
+    "after": [
+      false,
+      true,
+      "Hollow_Pipe_Sweep",
+      [],
+      1,
+      3,
+      3,
+      1
+    ],
+    "residue": [],
+    "boxes": [
+      {
+        "name": "Bent_Tube_OD24_ID18_L389.907393_W86.5514611_H37.887838_mm",
+        "mm": [
+          389.90739299979,
+          86.5514611111388,
+          37.8878379527873
+        ],
+        "mm3": 1278602.9346352485,
+        "points": 8,
+        "edges": 12,
+        "value": 0.00127860293463525,
+        "display": "0.001m3",
+        "axis_error": 7.351896869067787e-13,
+        "axis_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "current": false,
+        "margins": [
+          1.7053025658242404e-13,
+          2.4513724383723456e-13,
+          2.0250467969162855e-13,
+          5.684341886080802e-14,
+          2.842170943040401e-14,
+          -1.8474111129762605e-13
+        ],
+        "min_margin": -1.8474111129762605e-13,
+        "support_margin": 3.3800517940107966e-11
+      }
+    ]
+  },
+  "fault_False": {
+    "result": "Failed: Operation failed 555 After volume",
+    "before": [
+      false,
+      true,
+      "凸台.1",
+      [],
+      1,
+      2,
+      0,
+      0
+    ],
+    "after": [
+      false,
+      true,
+      "凸台.1",
+      [],
+      1,
+      2,
+      0,
+      0
+    ],
+    "residue": []
+  },
+  "fault_True": {
+    "result": "Failed: Operation failed 555 After volume",
+    "before": [
+      false,
+      true,
+      "凸台.1",
+      [],
+      1,
+      2,
+      0,
+      0
+    ],
+    "after": [
+      false,
+      true,
+      "凸台.1",
+      [],
+      1,
+      2,
+      0,
+      0
+    ],
+    "residue": []
+  },
+  "active": {
+    "seconds": 0.55762860015966,
+    "returned": {
+      "name": "Bent_Tube_OD24_ID18_L389.9073268_W86.5520425_H37.8915894_mm",
+      "extents_mm": [
+        389.907326816366,
+        86.5520425340391,
+        37.8915893809124
+      ],
+      "volume_mm3": 1278737.9072945933,
+      "sample_rank": 3,
+      "sample_count": 41682,
+      "sampling": "WRL=1 direct native=0",
+      "sample_s": 0.2588086000178009,
+      "parse_s": 0.0292217000387609,
+      "solve_s": 0.08526929980143905,
+      "write_s": 0.17658400000073016,
+      "total_s": 0.5507495999336243
+    },
+    "before": [
+      true,
+      false,
+      "Hollow_Pipe_Sweep",
+      [
+        "BBox_Aligned"
+      ],
+      1,
+      2,
+      2,
+      0
+    ],
+    "after": [
+      true,
+      false,
+      "Hollow_Pipe_Sweep",
+      [
+        "BBox_Aligned"
+      ],
+      1,
+      3,
+      3,
+      1
+    ],
+    "residue": [],
+    "boxes": [
+      {
+        "name": "Bent_Tube_OD24_ID18_L389.9073268_W86.5520425_H37.8915894_mm",
+        "mm": [
+          389.907326816366,
+          86.5520425340391,
+          37.8915893809124
+        ],
+        "mm3": 1278737.9072945933,
+        "points": 8,
+        "edges": 12,
+        "value": 0.0012787379072945902,
+        "display": "0.001m3",
+        "axis_error": 4.867217739956686e-13,
+        "axis_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "current": false,
+        "margins": [
+          4.1744385725905886e-13,
+          2.842170943040401e-14,
+          1.1723955140041653e-13,
+          5.684341886080802e-14,
+          2.984279490192421e-13,
+          3.907985046680551e-13
+        ],
+        "min_margin": 2.842170943040401e-14,
+        "support_margin": 5.684341886080801e-13
+      }
+    ]
+  },
+  "axisOnly": {
+    "seconds": 0.24200520012527704,
+    "returned": "Skew_Block_120x60x35_L120_W60_H35_mm_2\r\nWRL=1 direct native=0 points=24 sample=0.031 solve=0 eight corners; elapsed s: 0.203",
+    "before": [
+      false,
+      true,
+      "凸台.1",
+      [
+        "Skew_Block_120x60x35_L120_W60_H35_mm"
+      ],
+      1,
+      2,
+      1,
+      0
+    ],
+    "after": [
+      false,
+      true,
+      "凸台.1",
+      [
+        "Skew_Block_120x60x35_L120_W60_H35_mm"
+      ],
+      1,
+      3,
+      2,
+      1
+    ],
+    "residue": [],
+    "boxes": [
+      {
+        "name": "Skew_Block_120x60x35_L120_W60_H35_mm_2",
+        "mm": [
+          120.0,
+          60.0,
+          35.0
+        ],
+        "mm3": 252000.0,
+        "points": 8,
+        "edges": 12,
+        "value": 0.00025200000000000005,
+        "display": "2.52e-004m3",
+        "axis_error": 1.4210854715202004e-14,
+        "axis_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "current": false,
+        "margins": [
+          -2.842170943040401e-14,
+          0.0,
+          3.552713678800501e-15,
+          0.0,
+          7.105427357601002e-15,
+          0.0
+        ],
+        "min_margin": -2.842170943040401e-14
+      }
+    ]
+  },
+  "visibleOther": {
+    "seconds": 2.44391810009256,
+    "returned": "Skew_Block_120x60x35_L120_W60_H35_mm\r\nWRL=1 isolated(1) native=0 points=24 sample=1.609 solve=0 eight corners; elapsed s: 2.406",
+    "before": [
+      false,
+      true,
+      "Visible_control",
+      [],
+      1,
+      3,
+      0,
+      0
+    ],
+    "after": [
+      false,
+      true,
+      "Visible_control",
+      [],
+      1,
+      4,
+      1,
+      1
+    ],
+    "residue": [],
+    "boxes": [
+      {
+        "name": "Skew_Block_120x60x35_L120_W60_H35_mm",
+        "mm": [
+          120.0,
+          60.0,
+          35.0
+        ],
+        "mm3": 252000.0,
+        "points": 8,
+        "edges": 12,
+        "value": 0.00025200000000000103,
+        "display": "2.52e-004m3",
+        "axis_error": 1.0658141036401503e-14,
+        "axis_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "current": false,
+        "margins": [
+          -2.1760371282653068e-14,
+          -3.552713678800501e-15,
+          7.105427357601002e-15,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "min_margin": -2.1760371282653068e-14
+      }
+    ]
+  },
+  "repeat_0_False": {
+    "seconds": 0.19826190010644495,
+    "returned": "Block_Part_A_L120_W60_H35_mm\r\nWRL=1 direct native=0 points=24 sample=0.016 solve=0 eight corners; elapsed s: 0.156",
+    "before": [
+      false,
+      true,
+      "凸台.1",
+      [],
+      1,
+      2,
+      0,
+      0
+    ],
+    "after": [
+      false,
+      true,
+      "凸台.1",
+      [],
+      1,
+      3,
+      1,
+      1
+    ],
+    "residue": [],
+    "boxes": [
+      {
+        "name": "Block_Part_A_L120_W60_H35_mm",
+        "mm": [
+          120.0,
+          60.0,
+          35.0
+        ],
+        "mm3": 252000.0,
+        "points": 8,
+        "edges": 12,
+        "value": 0.00025200000000000005,
+        "display": "2.52e-004m3",
+        "axis_error": 1.4210854715202004e-14,
+        "axis_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "current": false,
+        "margins": [
+          -2.842170943040401e-14,
+          0.0,
+          3.552713678800501e-15,
+          0.0,
+          7.105427357601002e-15,
+          0.0
+        ],
+        "min_margin": -2.842170943040401e-14
+      }
+    ]
+  },
+  "repeat_1_False": {
+    "seconds": 3.9288421999663115,
+    "returned": "Block_Part_A_L120_W60_H35_mm_2\r\nWRL=1 isolated(1) native=0 points=24 sample=2.367 solve=0 eight corners; elapsed s: 3.898",
+    "before": [
+      false,
+      true,
+      "凸台.1",
+      [
+        "Block_Part_A_L120_W60_H35_mm"
+      ],
+      1,
+      3,
+      1,
+      1
+    ],
+    "after": [
+      false,
+      true,
+      "凸台.1",
+      [
+        "Block_Part_A_L120_W60_H35_mm"
+      ],
+      1,
+      4,
+      2,
+      2
+    ],
+    "residue": [],
+    "boxes": [
+      {
+        "name": "Block_Part_A_L120_W60_H35_mm_2",
+        "mm": [
+          120.0,
+          60.0,
+          35.0
+        ],
+        "mm3": 252000.0,
+        "points": 8,
+        "edges": 12,
+        "value": 0.00025200000000000005,
+        "display": "2.52e-004m3",
+        "axis_error": 3.552713678800501e-15,
+        "axis_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "current": false,
+        "margins": [
+          -3.552713678800501e-14,
+          1.7763568394002505e-15,
+          1.0658141036401503e-14,
+          1.4210854715202004e-14,
+          0.0,
+          0.0
+        ],
+        "min_margin": -3.552713678800501e-14
+      }
+    ]
+  },
+  "repeat_2_False": {
+    "seconds": 3.0548094999976456,
+    "returned": "Block_Part_A_L120_W60_H35_mm_3\r\nWRL=1 isolated(1) native=0 points=24 sample=1.992 solve=0 eight corners; elapsed s: 3.008",
+    "before": [
+      false,
+      true,
+      "凸台.1",
+      [
+        "Block_Part_A_L120_W60_H35_mm"
+      ],
+      1,
+      4,
+      2,
+      2
+    ],
+    "after": [
+      false,
+      true,
+      "凸台.1",
+      [
+        "Block_Part_A_L120_W60_H35_mm"
+      ],
+      1,
+      5,
+      3,
+      3
+    ],
+    "residue": [],
+    "boxes": [
+      {
+        "name": "Block_Part_A_L120_W60_H35_mm_3",
+        "mm": [
+          120.0,
+          60.0,
+          35.0
+        ],
+        "mm3": 252000.0,
+        "points": 8,
+        "edges": 12,
+        "value": 0.00025200000000000005,
+        "display": "2.52e-004m3",
+        "axis_error": 3.552713678800501e-15,
+        "axis_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "current": false,
+        "margins": [
+          -3.552713678800501e-14,
+          1.7763568394002505e-15,
+          1.0658141036401503e-14,
+          1.4210854715202004e-14,
+          0.0,
+          0.0
+        ],
+        "min_margin": -3.552713678800501e-14
+      }
+    ]
+  },
+  "repeat_0_True": {
+    "seconds": 0.33811910008080304,
+    "returned": {
+      "name": "Block_Part_A_L120_W60_H35_mm",
+      "extents_mm": [
+        120.0,
+        60.0000000000001,
+        35.0000000000001
+      ],
+      "volume_mm3": 252000.00000000114,
+      "sample_rank": 3,
+      "sample_count": 24,
+      "sampling": "WRL=1 direct native=0",
+      "sample_s": 0.08488640002906322,
+      "parse_s": 0.0008284000214189291,
+      "solve_s": 0.00014649983495473862,
+      "write_s": 0.24252640013583004,
+      "total_s": 0.32890890003181994
+    },
+    "before": [
+      false,
+      true,
+      "凸台.1",
+      [],
+      1,
+      2,
+      0,
+      0
+    ],
+    "after": [
+      false,
+      true,
+      "凸台.1",
+      [],
+      1,
+      3,
+      1,
+      1
+    ],
+    "residue": [],
+    "boxes": [
+      {
+        "name": "Block_Part_A_L120_W60_H35_mm",
+        "mm": [
+          120.0,
+          60.0000000000001,
+          35.0000000000001
+        ],
+        "mm3": 252000.00000000114,
+        "points": 8,
+        "edges": 12,
+        "value": 0.00025200000000000103,
+        "display": "2.52e-004m3",
+        "axis_error": 1.1013412404281553e-13,
+        "axis_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "current": false,
+        "margins": [
+          9.166001291305293e-14,
+          0.0,
+          4.973799150320701e-14,
+          5.684341886080802e-14,
+          6.394884621840902e-14,
+          7.105427357601002e-15
+        ],
+        "min_margin": 0.0
+      }
+    ]
+  },
+  "repeat_1_True": {
+    "seconds": 3.0751640999224037,
+    "returned": {
+      "name": "Block_Part_A_L120_W60_H35_mm_2",
+      "extents_mm": [
+        120.0,
+        60.0,
+        35.0000000000001
+      ],
+      "volume_mm3": 252000.00000000073,
+      "sample_rank": 3,
+      "sample_count": 24,
+      "sampling": "WRL=1 isolated(1) native=0",
+      "sample_s": 2.909440499963239,
+      "parse_s": 0.0009594999719411135,
+      "solve_s": 0.00014219991862773895,
+      "write_s": 0.15902640018612146,
+      "total_s": 3.0702265999279916
+    },
+    "before": [
+      false,
+      true,
+      "凸台.1",
+      [
+        "Block_Part_A_L120_W60_H35_mm"
+      ],
+      1,
+      3,
+      1,
+      1
+    ],
+    "after": [
+      false,
+      true,
+      "凸台.1",
+      [
+        "Block_Part_A_L120_W60_H35_mm"
+      ],
+      1,
+      4,
+      2,
+      2
+    ],
+    "residue": [],
+    "boxes": [
+      {
+        "name": "Block_Part_A_L120_W60_H35_mm_2",
+        "mm": [
+          120.0,
+          60.0,
+          35.0000000000001
+        ],
+        "mm3": 252000.00000000073,
+        "points": 8,
+        "edges": 12,
+        "value": 0.00025200000000000005,
+        "display": "2.52e-004m3",
+        "axis_error": 1.5631940186722204e-13,
+        "axis_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "current": false,
+        "margins": [
+          6.092903959142859e-14,
+          7.815970093361102e-14,
+          7.105427357601002e-14,
+          2.842170943040401e-14,
+          -7.815970093361102e-14,
+          0.0
+        ],
+        "min_margin": -7.815970093361102e-14
+      }
+    ]
+  },
+  "repeat_2_True": {
+    "seconds": 3.0085842001717538,
+    "returned": {
+      "name": "Block_Part_A_L120_W60_H35_mm_3",
+      "extents_mm": [
+        120.0,
+        60.0,
+        35.0000000000001
+      ],
+      "volume_mm3": 252000.00000000073,
+      "sample_rank": 3,
+      "sample_count": 24,
+      "sampling": "WRL=1 isolated(1) native=0",
+      "sample_s": 2.8569381998386234,
+      "parse_s": 0.0007325001060962677,
+      "solve_s": 0.00042830011807382107,
+      "write_s": 0.14574169996194541,
+      "total_s": 3.0044602998532355
+    },
+    "before": [
+      false,
+      true,
+      "凸台.1",
+      [
+        "Block_Part_A_L120_W60_H35_mm"
+      ],
+      1,
+      4,
+      2,
+      2
+    ],
+    "after": [
+      false,
+      true,
+      "凸台.1",
+      [
+        "Block_Part_A_L120_W60_H35_mm"
+      ],
+      1,
+      5,
+      3,
+      3
+    ],
+    "residue": [],
+    "boxes": [
+      {
+        "name": "Block_Part_A_L120_W60_H35_mm_3",
+        "mm": [
+          120.0,
+          60.0,
+          35.0000000000001
+        ],
+        "mm3": 252000.00000000073,
+        "points": 8,
+        "edges": 12,
+        "value": 0.00025200000000000005,
+        "display": "2.52e-004m3",
+        "axis_error": 1.5631940186722204e-13,
+        "axis_types": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "current": false,
+        "margins": [
+          6.092903959142859e-14,
+          7.815970093361102e-14,
+          7.105427357601002e-14,
+          2.842170943040401e-14,
+          -7.815970093361102e-14,
+          0.0
+        ],
+        "min_margin": -7.815970093361102e-14
+      }
+    ]
+  },
+  "timing_SkewBlock_CATScript": {
+    "median": 0.20137859997339547,
+    "rows": [
+      {
+        "seconds": 0.20137859997339547,
+        "returned": "Skew_Block_120x60x35_L120_W60_H35_mm\r\nWRL=1 direct native=0 points=24 sample=0.016 solve=0 eight corners; elapsed s: 0.148",
+        "box": {
+          "name": "Skew_Block_120x60x35_L120_W60_H35_mm",
+          "mm": [
+            120.0,
+            60.0,
+            35.0
+          ],
+          "mm3": 252000.0,
+          "points": 8,
+          "edges": 12,
+          "value": 0.00025200000000000005,
+          "display": "2.52e-004m3",
+          "axis_error": 1.4210854715202004e-14,
+          "axis_types": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "current": false
+        }
+      },
+      {
+        "seconds": 0.2788756999652833,
+        "returned": "Skew_Block_120x60x35_L120_W60_H35_mm\r\nWRL=1 direct native=0 points=24 sample=0.031 solve=0 eight corners; elapsed s: 0.242",
+        "box": {
+          "name": "Skew_Block_120x60x35_L120_W60_H35_mm",
+          "mm": [
+            120.0,
+            60.0,
+            35.0
+          ],
+          "mm3": 252000.0,
+          "points": 8,
+          "edges": 12,
+          "value": 0.00025200000000000005,
+          "display": "2.52e-004m3",
+          "axis_error": 1.4210854715202004e-14,
+          "axis_types": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "current": false
+        }
+      },
+      {
+        "seconds": 0.186663500033319,
+        "returned": "Skew_Block_120x60x35_L120_W60_H35_mm\r\nWRL=1 direct native=0 points=24 sample=0.016 solve=0 eight corners; elapsed s: 0.148",
+        "box": {
+          "name": "Skew_Block_120x60x35_L120_W60_H35_mm",
+          "mm": [
+            120.0,
+            60.0,
+            35.0
+          ],
+          "mm3": 252000.0,
+          "points": 8,
+          "edges": 12,
+          "value": 0.00025200000000000005,
+          "display": "2.52e-004m3",
+          "axis_error": 1.4210854715202004e-14,
+          "axis_types": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "current": false
+        }
+      }
+    ]
+  },
+  "timing_SkewBlock_Python": {
+    "median": 0.29306529997847974,
+    "rows": [
+      {
+        "seconds": 0.29306529997847974,
+        "returned": {
+          "name": "Skew_Block_120x60x35_L120_W60_H35_mm",
+          "extents_mm": [
+            120.0,
+            60.0000000000001,
+            35.0000000000001
+          ],
+          "volume_mm3": 252000.00000000114,
+          "sample_rank": 3,
+          "sample_count": 24,
+          "sampling": "WRL=1 direct native=0",
+          "sample_s": 0.05073549994267523,
+          "parse_s": 0.0008650000672787428,
+          "solve_s": 0.00021500000730156898,
+          "write_s": 0.23851240007206798,
+          "total_s": 0.2909027000423521
+        },
+        "box": {
+          "name": "Skew_Block_120x60x35_L120_W60_H35_mm",
+          "mm": [
+            120.0,
+            60.0000000000001,
+            35.0000000000001
+          ],
+          "mm3": 252000.00000000114,
+          "points": 8,
+          "edges": 12,
+          "value": 0.00025200000000000103,
+          "display": "2.52e-004m3",
+          "axis_error": 1.1013412404281553e-13,
+          "axis_types": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "current": false
+        }
+      },
+      {
+        "seconds": 0.3700474000070244,
+        "returned": {
+          "name": "Skew_Block_120x60x35_L120_W60_H35_mm",
+          "extents_mm": [
+            120.0,
+            60.0000000000001,
+            35.0000000000001
+          ],
+          "volume_mm3": 252000.00000000114,
+          "sample_rank": 3,
+          "sample_count": 24,
+          "sampling": "WRL=1 direct native=0",
+          "sample_s": 0.08012619987130165,
+          "parse_s": 0.0009054001420736313,
+          "solve_s": 0.0001488998532295227,
+          "write_s": 0.2794893002137542,
+          "total_s": 0.3611943998839706
+        },
+        "box": {
+          "name": "Skew_Block_120x60x35_L120_W60_H35_mm",
+          "mm": [
+            120.0,
+            60.0000000000001,
+            35.0000000000001
+          ],
+          "mm3": 252000.00000000114,
+          "points": 8,
+          "edges": 12,
+          "value": 0.00025200000000000103,
+          "display": "2.52e-004m3",
+          "axis_error": 1.1013412404281553e-13,
+          "axis_types": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "current": false
+        }
+      },
+      {
+        "seconds": 0.27887290017679334,
+        "returned": {
+          "name": "Skew_Block_120x60x35_L120_W60_H35_mm",
+          "extents_mm": [
+            120.0,
+            60.0000000000001,
+            35.0000000000001
+          ],
+          "volume_mm3": 252000.00000000114,
+          "sample_rank": 3,
+          "sample_count": 24,
+          "sampling": "WRL=1 direct native=0",
+          "sample_s": 0.04608710017055273,
+          "parse_s": 0.0006885000038892031,
+          "solve_s": 0.00013830000534653664,
+          "write_s": 0.23002509982325137,
+          "total_s": 0.2774716999847442
+        },
+        "box": {
+          "name": "Skew_Block_120x60x35_L120_W60_H35_mm",
+          "mm": [
+            120.0,
+            60.0000000000001,
+            35.0000000000001
+          ],
+          "mm3": 252000.00000000114,
+          "points": 8,
+          "edges": 12,
+          "value": 0.00025200000000000103,
+          "display": "2.52e-004m3",
+          "axis_error": 1.1013412404281553e-13,
+          "axis_types": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "current": false
+        }
+      }
+    ]
+  },
+  "timing_BentTube_CATScript": {
+    "median": 0.7148610998410732,
+    "rows": [
+      {
+        "seconds": 0.7148610998410732,
+        "returned": "Bent_Tube_OD24_ID18_L389.9088656_W86.5524925_H37.9140194_mm\r\nWRL=1 direct native=0 points=41682 sample=0.328 solve=0.203 sliced=1265 H=308 hull=0.141 normals=47 prep=0.148 projected=2033 rect=0.172; elapsed s: 0.68",
+        "box": {
+          "name": "Bent_Tube_OD24_ID18_L389.9088656_W86.5524925_H37.9140194_mm",
+          "mm": [
+            389.908865551784,
+            86.5524924854857,
+            37.9140193674842
+          ],
+          "mm3": 1279506.5592848246,
+          "points": 8,
+          "edges": 12,
+          "value": 0.0012795065592848302,
+          "display": "0.001m3",
+          "axis_error": 4.547473508864641e-13,
+          "axis_types": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "current": false
+        }
+      },
+      {
+        "seconds": 0.7364916000515223,
+        "returned": "Bent_Tube_OD24_ID18_L389.9088656_W86.5524925_H37.9140194_mm\r\nWRL=1 direct native=0 points=41682 sample=0.352 solve=0.203 sliced=1265 H=308 hull=0.141 normals=47 prep=0.141 projected=2033 rect=0.164; elapsed s: 0.68",
+        "box": {
+          "name": "Bent_Tube_OD24_ID18_L389.9088656_W86.5524925_H37.9140194_mm",
+          "mm": [
+            389.908865551784,
+            86.5524924854857,
+            37.9140193674842
+          ],
+          "mm3": 1279506.5592848246,
+          "points": 8,
+          "edges": 12,
+          "value": 0.0012795065592848302,
+          "display": "0.001m3",
+          "axis_error": 4.547473508864641e-13,
+          "axis_types": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "current": false
+        }
+      },
+      {
+        "seconds": 0.6234957999549806,
+        "returned": "Bent_Tube_OD24_ID18_L389.9088656_W86.5524925_H37.9140194_mm\r\nWRL=1 direct native=0 points=41682 sample=0.234 solve=0.203 sliced=1265 H=308 hull=0.133 normals=47 prep=0.141 projected=2033 rect=0.164; elapsed s: 0.594",
+        "box": {
+          "name": "Bent_Tube_OD24_ID18_L389.9088656_W86.5524925_H37.9140194_mm",
+          "mm": [
+            389.908865551784,
+            86.5524924854857,
+            37.9140193674842
+          ],
+          "mm3": 1279506.5592848246,
+          "points": 8,
+          "edges": 12,
+          "value": 0.0012795065592848302,
+          "display": "0.001m3",
+          "axis_error": 4.547473508864641e-13,
+          "axis_types": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "current": false
+        }
+      }
+    ]
+  },
+  "timing_BentTube_Python": {
+    "median": 0.5963405000511557,
+    "rows": [
+      {
+        "seconds": 0.7644833000376821,
+        "returned": {
+          "name": "Bent_Tube_OD24_ID18_L389.9073268_W86.5520425_H37.8915894_mm",
+          "extents_mm": [
+            389.907326816366,
+            86.5520425340391,
+            37.8915893809124
+          ],
+          "volume_mm3": 1278737.9072945933,
+          "sample_rank": 3,
+          "sample_count": 41682,
+          "sampling": "WRL=1 direct native=0",
+          "sample_s": 0.4720685000065714,
+          "parse_s": 0.03231829986907542,
+          "solve_s": 0.0794164000544697,
+          "write_s": 0.16646019998006523,
+          "total_s": 0.7511936000082642
+        },
+        "box": {
+          "name": "Bent_Tube_OD24_ID18_L389.9073268_W86.5520425_H37.8915894_mm",
+          "mm": [
+            389.907326816366,
+            86.5520425340391,
+            37.8915893809124
+          ],
+          "mm3": 1278737.9072945933,
+          "points": 8,
+          "edges": 12,
+          "value": 0.0012787379072945902,
+          "display": "0.001m3",
+          "axis_error": 4.867217739956686e-13,
+          "axis_types": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "current": false
+        }
+      },
+      {
+        "seconds": 0.5963405000511557,
+        "returned": {
+          "name": "Bent_Tube_OD24_ID18_L389.9073268_W86.5520425_H37.8915894_mm",
+          "extents_mm": [
+            389.907326816366,
+            86.5520425340391,
+            37.8915893809124
+          ],
+          "volume_mm3": 1278737.9072945933,
+          "sample_rank": 3,
+          "sample_count": 41682,
+          "sampling": "WRL=1 direct native=0",
+          "sample_s": 0.2939754999242723,
+          "parse_s": 0.028975799912586808,
+          "solve_s": 0.07207300001755357,
+          "write_s": 0.19280810002237558,
+          "total_s": 0.5889289998449385
+        },
+        "box": {
+          "name": "Bent_Tube_OD24_ID18_L389.9073268_W86.5520425_H37.8915894_mm",
+          "mm": [
+            389.907326816366,
+            86.5520425340391,
+            37.8915893809124
+          ],
+          "mm3": 1278737.9072945933,
+          "points": 8,
+          "edges": 12,
+          "value": 0.0012787379072945902,
+          "display": "0.001m3",
+          "axis_error": 4.867217739956686e-13,
+          "axis_types": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "current": false
+        }
+      },
+      {
+        "seconds": 0.5354196999687701,
+        "returned": {
+          "name": "Bent_Tube_OD24_ID18_L389.9073268_W86.5520425_H37.8915894_mm",
+          "extents_mm": [
+            389.907326816366,
+            86.5520425340391,
+            37.8915893809124
+          ],
+          "volume_mm3": 1278737.9072945933,
+          "sample_rank": 3,
+          "sample_count": 41682,
+          "sampling": "WRL=1 direct native=0",
+          "sample_s": 0.2367338000331074,
+          "parse_s": 0.027577399974688888,
+          "solve_s": 0.0753403000999242,
+          "write_s": 0.18962000007741153,
+          "total_s": 0.5301308000925928
+        },
+        "box": {
+          "name": "Bent_Tube_OD24_ID18_L389.9073268_W86.5520425_H37.8915894_mm",
+          "mm": [
+            389.907326816366,
+            86.5520425340391,
+            37.8915893809124
+          ],
+          "mm3": 1278737.9072945933,
+          "points": 8,
+          "edges": 12,
+          "value": 0.0012787379072945902,
+          "display": "0.001m3",
+          "axis_error": 4.867217739956686e-13,
+          "axis_types": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "current": false
+        }
+      }
+    ]
+  },
+  "parallel_load": {
+    "base0_CATScript": {
+      "seconds": 0.38955079996958375,
+      "returned": "Skew_Block_120x60x35_L120_W60_H35_mm\r\nWRL=1 direct native=0 points=24 sample=0.023 solve=0.047 H=8 hull=0 normals=37 prep=0 projected=223 rect=0; elapsed s: 0.344",
+      "before": [
+        false,
+        true,
+        "凸台.1",
+        [],
+        2,
+        2,
+        0,
+        0
+      ],
+      "after": [
+        false,
+        true,
+        "凸台.1",
+        [],
+        2,
+        3,
+        0,
+        1
+      ],
+      "residue": [],
+      "boxes": [
+        {
+          "name": "Skew_Block_120x60x35_L120_W60_H35_mm",
+          "mm": [
+            120.0,
+            60.0000000000001,
+            35.0
+          ],
+          "mm3": 252000.0000000004,
+          "points": 8,
+          "edges": 12
+        }
+      ]
+    },
+    "base0_Python": {
+      "seconds": 0.5202367000747472,
+      "returned": {
+        "name": "Skew_Block_120x60x35_L120_W60_H35_mm",
+        "extents_mm": [
+          120.0,
+          60.0000000000001,
+          35.0
+        ],
+        "sample_rank": 3,
+        "sample_count": 24,
+        "sampling": "WRL=1 direct native=0",
+        "sample_s": 0.09384569991379976,
+        "parse_s": 0.001196600031107664,
+        "solve_s": 0.09546329989098012,
+        "write_s": 0.3287078000139445,
+        "total_s": 0.5202213998418301
+      },
+      "before": [
+        false,
+        true,
+        "凸台.1",
+        [],
+        2,
+        2,
+        0,
+        0
+      ],
+      "after": [
+        false,
+        true,
+        "凸台.1",
+        [],
+        2,
+        3,
+        0,
+        1
+      ],
+      "residue": [],
+      "boxes": [
+        {
+          "name": "Skew_Block_120x60x35_L120_W60_H35_mm",
+          "mm": [
+            120.0,
+            60.0000000000001,
+            35.0
+          ],
+          "mm3": 252000.0000000004,
+          "points": 8,
+          "edges": 12
+        }
+      ]
+    },
+    "base3_CATScript": {
+      "seconds": 2.276261900085956,
+      "returned": "Bent_Tube_OD24_ID18_L389.9073935_W86.5514542_H37.8878403_mm\r\nWRL=1 direct native=0 points=41682 sample=0.43 solve=1.383 H=4221 hull=0.875 normals=197 prep=0.945 projected=29726 rect=1.289; elapsed s: 2.242",
+      "before": [
+        false,
+        true,
+        "Hollow_Pipe_Sweep",
+        [],
+        2,
+        2,
+        2,
+        0
+      ],
+      "after": [
+        false,
+        true,
+        "Hollow_Pipe_Sweep",
+        [],
+        2,
+        3,
+        2,
+        1
+      ],
+      "residue": [],
+      "boxes": [
+        {
+          "name": "Bent_Tube_OD24_ID18_L389.9073935_W86.5514542_H37.8878403_mm",
+          "mm": [
+            389.907393464264,
+            86.5514541745597,
+            37.8878403358799
+          ],
+          "mm3": 1278602.9141083874,
+          "points": 8,
+          "edges": 12
+        }
+      ]
+    },
+    "base3_Python": {
+      "seconds": 1.3979253999423236,
+      "returned": {
+        "name": "Bent_Tube_OD24_ID18_L389.9073928_W86.5514543_H37.8878456_mm",
+        "extents_mm": [
+          389.907392819995,
+          86.5514542980061,
+          37.8878456171633
+        ],
+        "sample_rank": 3,
+        "sample_count": 41682,
+        "sampling": "WRL=1 direct native=0",
+        "sample_s": 0.16517690010368824,
+        "parse_s": 0.02932209987193346,
+        "solve_s": 0.6851463001221418,
+        "write_s": 0.5172655999194831,
+        "total_s": 1.397843699902296
+      },
+      "before": [
+        false,
+        true,
+        "Hollow_Pipe_Sweep",
+        [],
+        2,
+        2,
+        2,
+        0
+      ],
+      "after": [
+        false,
+        true,
+        "Hollow_Pipe_Sweep",
+        [],
+        2,
+        3,
+        2,
+        1
+      ],
+      "residue": [],
+      "boxes": [
+        {
+          "name": "Bent_Tube_OD24_ID18_L389.9073928_W86.5514543_H37.8878456_mm",
+          "mm": [
+            389.907392819995,
+            86.5514542980061,
+            37.8878456171633
+          ],
+          "mm3": 1278603.0920470576,
+          "points": 8,
+          "edges": 12
+        }
+      ]
+    },
+    "base2_CATScript": {
+      "seconds": 6.249822000041604,
+      "returned": "Skew_Tetrahedron_100_L70.7106781_W70.7106781_H70.7106781_mm\r\nWRL=1 isolated(1) native=0 points=12 sample=4.82 solve=0.031 H=4 hull=0 normals=43 prep=0 projected=157 rect=0; elapsed s: 6.211",
+      "before": [
+        false,
+        true,
+        "Skew_Tetrahedron_100",
+        [],
+        2,
+        2,
+        0,
+        0
+      ],
+      "after": [
+        false,
+        true,
+        "Skew_Tetrahedron_100",
+        [],
+        2,
+        3,
+        0,
+        1
+      ],
+      "residue": [],
+      "boxes": [
+        {
+          "name": "Skew_Tetrahedron_100_L70.7106781_W70.7106781_H70.7106781_mm",
+          "mm": [
+            70.7106781189332,
+            70.7106781189332,
+            70.7106781187571
+          ],
+          "mm3": 353553.39059657,
+          "points": 8,
+          "edges": 12
+        }
+      ]
+    },
+    "base2_Python": {
+      "seconds": 5.4906874999869615,
+      "returned": {
+        "name": "Skew_Tetrahedron_100_L70.7106781_W70.7106781_H70.7106781_mm",
+        "extents_mm": [
+          70.7106781188487,
+          70.7106781189588,
+          70.7106781189588
+        ],
+        "sample_rank": 3,
+        "sample_count": 12,
+        "sampling": "WRL=1 isolated(1) native=0",
+        "sample_s": 5.073309400118887,
+        "parse_s": 0.0005488998722285032,
+        "solve_s": 0.0752789000980556,
+        "write_s": 0.340974299935624,
+        "total_s": 5.490675100125372
+      },
+      "before": [
+        false,
+        true,
+        "Skew_Tetrahedron_100",
+        [],
+        2,
+        2,
+        0,
+        0
+      ],
+      "after": [
+        false,
+        true,
+        "Skew_Tetrahedron_100",
+        [],
+        2,
+        3,
+        0,
+        1
+      ],
+      "residue": [],
+      "boxes": [
+        {
+          "name": "Skew_Tetrahedron_100_L70.7106781_W70.7106781_H70.7106781_mm",
+          "mm": [
+            70.7106781188487,
+            70.7106781189588,
+            70.7106781189588
+          ],
+          "mm3": 353553.39059728396,
+          "points": 8,
+          "edges": 12
+        }
+      ]
+    },
+    "timing_SkewBlock_CATScript": {
+      "median": 0.3450704999268055,
+      "rows": [
+        {
+          "seconds": 0.3450704999268055,
+          "returned": "Skew_Block_120x60x35_L120_W60_H35_mm\r\nWRL=1 direct native=0 points=24 sample=0.023 solve=0.055 H=8 hull=0.008 normals=37 prep=0.008 projected=223 rect=0.008; elapsed s: 0.305",
+          "box": {
+            "name": "Skew_Block_120x60x35_L120_W60_H35_mm",
+            "mm": [
+              120.0,
+              60.0,
+              35.0
+            ],
+            "mm3": 252000.0,
+            "points": 8,
+            "edges": 12,
+            "value": 0.00025200000000000005,
+            "display": "2.52e-004m3",
+            "axis_error": 3.552713678800501e-15,
+            "axis_types": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "current": false
+          }
+        },
+        {
+          "seconds": 0.30367280007340014,
+          "returned": "Skew_Block_120x60x35_L120_W60_H35_mm\r\nWRL=1 direct native=0 points=24 sample=0.047 solve=0.047 H=8 hull=0 normals=37 prep=0 projected=223 rect=0; elapsed s: 0.266",
+          "box": {
+            "name": "Skew_Block_120x60x35_L120_W60_H35_mm",
+            "mm": [
+              120.0,
+              60.0,
+              35.0
+            ],
+            "mm3": 252000.0,
+            "points": 8,
+            "edges": 12,
+            "value": 0.00025200000000000005,
+            "display": "2.52e-004m3",
+            "axis_error": 3.552713678800501e-15,
+            "axis_types": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "current": false
+          }
+        },
+        {
+          "seconds": 0.36774250003509223,
+          "returned": "Skew_Block_120x60x35_L120_W60_H35_mm\r\nWRL=1 direct native=0 points=24 sample=0.039 solve=0.055 H=8 hull=0 normals=37 prep=0.008 projected=223 rect=0.008; elapsed s: 0.312",
+          "box": {
+            "name": "Skew_Block_120x60x35_L120_W60_H35_mm",
+            "mm": [
+              120.0,
+              60.0,
+              35.0
+            ],
+            "mm3": 252000.0,
+            "points": 8,
+            "edges": 12,
+            "value": 0.00025200000000000005,
+            "display": "2.52e-004m3",
+            "axis_error": 3.552713678800501e-15,
+            "axis_types": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "current": false
+          }
+        }
+      ]
+    },
+    "timing_SkewBlock_Python": {
+      "median": 0.4933335999958217,
+      "rows": [
+        {
+          "seconds": 0.4300452000461519,
+          "returned": {
+            "name": "Skew_Block_120x60x35_L120_W60_H35_mm",
+            "extents_mm": [
+              120.0,
+              60.0,
+              35.0
+            ],
+            "volume_mm3": 252000.0,
+            "sample_rank": 3,
+            "sample_count": 24,
+            "sampling": "WRL=1 direct native=0",
+            "sample_s": 0.11441730009391904,
+            "parse_s": 0.0009200999047607183,
+            "solve_s": 0.039809799985960126,
+            "write_s": 0.26268730009905994,
+            "total_s": 0.41847839998081326
+          },
+          "box": {
+            "name": "Skew_Block_120x60x35_L120_W60_H35_mm",
+            "mm": [
+              120.0,
+              60.0,
+              35.0
+            ],
+            "mm3": 252000.0,
+            "points": 8,
+            "edges": 12,
+            "value": 0.00025200000000000005,
+            "display": "2.52e-004m3",
+            "axis_error": 2.842170943040401e-14,
+            "axis_types": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "current": false
+          }
+        },
+        {
+          "seconds": 0.4933335999958217,
+          "returned": {
+            "name": "Skew_Block_120x60x35_L120_W60_H35_mm",
+            "extents_mm": [
+              120.0,
+              60.0,
+              35.0
+            ],
+            "volume_mm3": 252000.0,
+            "sample_rank": 3,
+            "sample_count": 24,
+            "sampling": "WRL=1 direct native=0",
+            "sample_s": 0.1587793999351561,
+            "parse_s": 0.000780200120061636,
+            "solve_s": 0.03941069985739887,
+            "write_s": 0.2822230001911521,
+            "total_s": 0.48175229993648827
+          },
+          "box": {
+            "name": "Skew_Block_120x60x35_L120_W60_H35_mm",
+            "mm": [
+              120.0,
+              60.0,
+              35.0
+            ],
+            "mm3": 252000.0,
+            "points": 8,
+            "edges": 12,
+            "value": 0.00025200000000000005,
+            "display": "2.52e-004m3",
+            "axis_error": 2.842170943040401e-14,
+            "axis_types": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "current": false
+          }
+        },
+        {
+          "seconds": 0.5356632000766695,
+          "returned": {
+            "name": "Skew_Block_120x60x35_L120_W60_H35_mm",
+            "extents_mm": [
+              120.0,
+              60.0,
+              35.0
+            ],
+            "volume_mm3": 252000.0,
+            "sample_rank": 3,
+            "sample_count": 24,
+            "sampling": "WRL=1 direct native=0",
+            "sample_s": 0.0808860999532044,
+            "parse_s": 0.0007181998807936907,
+            "solve_s": 0.04107780009508133,
+            "write_s": 0.4064108000602573,
+            "total_s": 0.5297015998512506
+          },
+          "box": {
+            "name": "Skew_Block_120x60x35_L120_W60_H35_mm",
+            "mm": [
+              120.0,
+              60.0,
+              35.0
+            ],
+            "mm3": 252000.0,
+            "points": 8,
+            "edges": 12,
+            "value": 0.00025200000000000005,
+            "display": "2.52e-004m3",
+            "axis_error": 2.842170943040401e-14,
+            "axis_types": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "current": false
+          }
+        }
+      ]
+    },
+    "timing_BentTube_CATScript": {
+      "median": 0.9994276000652462,
+      "rows": [
+        {
+          "seconds": 0.9994276000652462,
+          "returned": "Bent_Tube_OD24_ID18_L389.9088656_W86.5524925_H37.9140194_mm\r\nWRL=1 direct native=0 points=41682 sample=0.555 solve=0.203 sliced=1265 H=308 hull=0.141 normals=47 prep=0.141 projected=2033 rect=0.164; elapsed s: 0.945",
+          "box": {
+            "name": "Bent_Tube_OD24_ID18_L389.9088656_W86.5524925_H37.9140194_mm",
+            "mm": [
+              389.908865551784,
+              86.5524924854857,
+              37.9140193674842
+            ],
+            "mm3": 1279506.5592848246,
+            "points": 8,
+            "edges": 12,
+            "value": 0.0012795065592848302,
+            "display": "0.001m3",
+            "axis_error": 4.547473508864641e-13,
+            "axis_types": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "current": false
+          }
+        },
+        {
+          "seconds": 1.0087630001362413,
+          "returned": "Bent_Tube_OD24_ID18_L389.9088656_W86.5524925_H37.9140194_mm\r\nWRL=1 direct native=0 points=41682 sample=0.594 solve=0.211 sliced=1265 H=308 hull=0.141 normals=47 prep=0.148 projected=2033 rect=0.172; elapsed s: 0.969",
+          "box": {
+            "name": "Bent_Tube_OD24_ID18_L389.9088656_W86.5524925_H37.9140194_mm",
+            "mm": [
+              389.908865551784,
+              86.5524924854857,
+              37.9140193674842
+            ],
+            "mm3": 1279506.5592848246,
+            "points": 8,
+            "edges": 12,
+            "value": 0.0012795065592848302,
+            "display": "0.001m3",
+            "axis_error": 4.547473508864641e-13,
+            "axis_types": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "current": false
+          }
+        },
+        {
+          "seconds": 0.9947440999094397,
+          "returned": "Bent_Tube_OD24_ID18_L389.9088656_W86.5524925_H37.9140194_mm\r\nWRL=1 direct native=0 points=41682 sample=0.547 solve=0.203 sliced=1265 H=308 hull=0.141 normals=47 prep=0.148 projected=2033 rect=0.172; elapsed s: 0.945",
+          "box": {
+            "name": "Bent_Tube_OD24_ID18_L389.9088656_W86.5524925_H37.9140194_mm",
+            "mm": [
+              389.908865551784,
+              86.5524924854857,
+              37.9140193674842
+            ],
+            "mm3": 1279506.5592848246,
+            "points": 8,
+            "edges": 12,
+            "value": 0.0012795065592848302,
+            "display": "0.001m3",
+            "axis_error": 4.547473508864641e-13,
+            "axis_types": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "current": false
+          }
+        }
+      ]
+    },
+    "timing_BentTube_Python": {
+      "median": 0.622433700133115,
+      "rows": [
+        {
+          "seconds": 0.622433700133115,
+          "returned": {
+            "name": "Bent_Tube_OD24_ID18_L389.9073268_W86.5520425_H37.8915894_mm",
+            "extents_mm": [
+              389.907326816366,
+              86.5520425340391,
+              37.8915893809124
+            ],
+            "volume_mm3": 1278737.9072945933,
+            "sample_rank": 3,
+            "sample_count": 41682,
+            "sampling": "WRL=1 direct native=0",
+            "sample_s": 0.2870083001907915,
+            "parse_s": 0.029211699962615967,
+            "solve_s": 0.07548909983597696,
+            "write_s": 0.2240465001668781,
+            "total_s": 0.6168339001014829
+          },
+          "box": {
+            "name": "Bent_Tube_OD24_ID18_L389.9073268_W86.5520425_H37.8915894_mm",
+            "mm": [
+              389.907326816366,
+              86.5520425340391,
+              37.8915893809124
+            ],
+            "mm3": 1278737.9072945933,
+            "points": 8,
+            "edges": 12,
+            "value": 0.0012787379072945902,
+            "display": "0.001m3",
+            "axis_error": 4.867217739956686e-13,
+            "axis_types": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "current": false
+          }
+        },
+        {
+          "seconds": 0.6992693999782205,
+          "returned": {
+            "name": "Bent_Tube_OD24_ID18_L389.9073268_W86.5520425_H37.8915894_mm",
+            "extents_mm": [
+              389.907326816366,
+              86.5520425340391,
+              37.8915893809124
+            ],
+            "volume_mm3": 1278737.9072945933,
+            "sample_rank": 3,
+            "sample_count": 41682,
+            "sampling": "WRL=1 direct native=0",
+            "sample_s": 0.3458535000681877,
+            "parse_s": 0.03076580003835261,
+            "solve_s": 0.08270579995587468,
+            "write_s": 0.23073949990794063,
+            "total_s": 0.6914214000571519
+          },
+          "box": {
+            "name": "Bent_Tube_OD24_ID18_L389.9073268_W86.5520425_H37.8915894_mm",
+            "mm": [
+              389.907326816366,
+              86.5520425340391,
+              37.8915893809124
+            ],
+            "mm3": 1278737.9072945933,
+            "points": 8,
+            "edges": 12,
+            "value": 0.0012787379072945902,
+            "display": "0.001m3",
+            "axis_error": 4.867217739956686e-13,
+            "axis_types": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "current": false
+          }
+        },
+        {
+          "seconds": 0.5871280001010746,
+          "returned": {
+            "name": "Bent_Tube_OD24_ID18_L389.9073268_W86.5520425_H37.8915894_mm",
+            "extents_mm": [
+              389.907326816366,
+              86.5520425340391,
+              37.8915893809124
+            ],
+            "volume_mm3": 1278737.9072945933,
+            "sample_rank": 3,
+            "sample_count": 41682,
+            "sampling": "WRL=1 direct native=0",
+            "sample_s": 0.2775737999472767,
+            "parse_s": 0.02826160006225109,
+            "solve_s": 0.07656949991360307,
+            "write_s": 0.19911919999867678,
+            "total_s": 0.5823119999840856
+          },
+          "box": {
+            "name": "Bent_Tube_OD24_ID18_L389.9073268_W86.5520425_H37.8915894_mm",
+            "mm": [
+              389.907326816366,
+              86.5520425340391,
+              37.8915893809124
+            ],
+            "mm3": 1278737.9072945933,
+            "points": 8,
+            "edges": 12,
+            "value": 0.0012787379072945902,
+            "display": "0.001m3",
+            "axis_error": 4.867217739956686e-13,
+            "axis_types": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "current": false
+          }
+        }
+      ]
+    }
+  },
+  "before_final_optimizations": {
+    "timing_SkewBlock_CATScript": {
+      "median": 0.2985186001751572,
+      "rows": [
+        {
+          "seconds": 0.2985186001751572,
+          "returned": "Skew_Block_120x60x35_L120_W60_H35_mm\r\nWRL=1 direct native=0 points=24 sample=0.031 solve=0.055 H=8 hull=0 normals=37 prep=0 projected=223 rect=0.008; elapsed s: 0.258",
+          "box": {
+            "name": "Skew_Block_120x60x35_L120_W60_H35_mm",
+            "mm": [
+              120.0,
+              60.0,
+              35.0
+            ],
+            "mm3": 252000.0,
+            "points": 8,
+            "edges": 12,
+            "value": 0.00025200000000000005,
+            "display": "2.52e-004m3",
+            "axis_error": 3.552713678800501e-15,
+            "axis_types": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "current": false
+          }
+        },
+        {
+          "seconds": 0.26577289984561503,
+          "returned": "Skew_Block_120x60x35_L120_W60_H35_mm\r\nWRL=1 direct native=0 points=24 sample=0.016 solve=0.047 H=8 hull=0 normals=37 prep=0 projected=223 rect=0.008; elapsed s: 0.227",
+          "box": {
+            "name": "Skew_Block_120x60x35_L120_W60_H35_mm",
+            "mm": [
+              120.0,
+              60.0,
+              35.0
+            ],
+            "mm3": 252000.0,
+            "points": 8,
+            "edges": 12,
+            "value": 0.00025200000000000005,
+            "display": "2.52e-004m3",
+            "axis_error": 3.552713678800501e-15,
+            "axis_types": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "current": false
+          }
+        },
+        {
+          "seconds": 0.36933170002885163,
+          "returned": "Skew_Block_120x60x35_L120_W60_H35_mm\r\nWRL=1 direct native=0 points=24 sample=0.039 solve=0.055 H=8 hull=0 normals=37 prep=0 projected=223 rect=0.008; elapsed s: 0.312",
+          "box": {
+            "name": "Skew_Block_120x60x35_L120_W60_H35_mm",
+            "mm": [
+              120.0,
+              60.0,
+              35.0
+            ],
+            "mm3": 252000.0,
+            "points": 8,
+            "edges": 12,
+            "value": 0.00025200000000000005,
+            "display": "2.52e-004m3",
+            "axis_error": 3.552713678800501e-15,
+            "axis_types": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "current": false
+          }
+        }
+      ]
+    },
+    "timing_SkewBlock_Python": {
+      "median": 0.417460500029847,
+      "rows": [
+        {
+          "seconds": 0.4008215998765081,
+          "returned": {
+            "name": "Skew_Block_120x60x35_L120_W60_H35_mm",
+            "extents_mm": [
+              120.0,
+              60.0,
+              35.0
+            ],
+            "volume_mm3": 252000.0,
+            "sample_rank": 3,
+            "sample_count": 24,
+            "sampling": "WRL=1 direct native=0",
+            "sample_s": 0.11698989989235997,
+            "parse_s": 0.0008825999684631824,
+            "solve_s": 0.03587529994547367,
+            "write_s": 0.23529490013606846,
+            "total_s": 0.3895451999269426
+          },
+          "box": {
+            "name": "Skew_Block_120x60x35_L120_W60_H35_mm",
+            "mm": [
+              120.0,
+              60.0,
+              35.0
+            ],
+            "mm3": 252000.0,
+            "points": 8,
+            "edges": 12,
+            "value": 0.00025200000000000005,
+            "display": "2.52e-004m3",
+            "axis_error": 2.842170943040401e-14,
+            "axis_types": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "current": false
+          }
+        },
+        {
+          "seconds": 0.45146140013821423,
+          "returned": {
+            "name": "Skew_Block_120x60x35_L120_W60_H35_mm",
+            "extents_mm": [
+              120.0,
+              60.0,
+              35.0
+            ],
+            "volume_mm3": 252000.0,
+            "sample_rank": 3,
+            "sample_count": 24,
+            "sampling": "WRL=1 direct native=0",
+            "sample_s": 0.10864349990151823,
+            "parse_s": 0.0007537000346928835,
+            "solve_s": 0.03463530004955828,
+            "write_s": 0.29879179992713034,
+            "total_s": 0.44332259986549616
+          },
+          "box": {
+            "name": "Skew_Block_120x60x35_L120_W60_H35_mm",
+            "mm": [
+              120.0,
+              60.0,
+              35.0
+            ],
+            "mm3": 252000.0,
+            "points": 8,
+            "edges": 12,
+            "value": 0.00025200000000000005,
+            "display": "2.52e-004m3",
+            "axis_error": 2.842170943040401e-14,
+            "axis_types": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "current": false
+          }
+        },
+        {
+          "seconds": 0.417460500029847,
+          "returned": {
+            "name": "Skew_Block_120x60x35_L120_W60_H35_mm",
+            "extents_mm": [
+              120.0,
+              60.0,
+              35.0
+            ],
+            "volume_mm3": 252000.0,
+            "sample_rank": 3,
+            "sample_count": 24,
+            "sampling": "WRL=1 direct native=0",
+            "sample_s": 0.11153039988130331,
+            "parse_s": 0.0007337999995797873,
+            "solve_s": 0.03441630001179874,
+            "write_s": 0.25920159998349845,
+            "total_s": 0.4064012998715043
+          },
+          "box": {
+            "name": "Skew_Block_120x60x35_L120_W60_H35_mm",
+            "mm": [
+              120.0,
+              60.0,
+              35.0
+            ],
+            "mm3": 252000.0,
+            "points": 8,
+            "edges": 12,
+            "value": 0.00025200000000000005,
+            "display": "2.52e-004m3",
+            "axis_error": 2.842170943040401e-14,
+            "axis_types": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "current": false
+          }
+        }
+      ]
+    },
+    "timing_BentTube_CATScript": {
+      "median": 1.0221842001192272,
+      "rows": [
+        {
+          "seconds": 1.1229557001497597,
+          "returned": "Bent_Tube_OD24_ID18_L389.9088656_W86.5524925_H37.9140194_mm\r\nWRL=1 direct native=0 points=41682 sample=0.688 solve=0.211 sliced=1265 H=308 hull=0.148 normals=47 prep=0.148 projected=2033 rect=0.172; elapsed s: 1.07",
+          "box": {
+            "name": "Bent_Tube_OD24_ID18_L389.9088656_W86.5524925_H37.9140194_mm",
+            "mm": [
+              389.908865551784,
+              86.5524924854857,
+              37.9140193674842
+            ],
+            "mm3": 1279506.5592848246,
+            "points": 8,
+            "edges": 12,
+            "value": 0.0012795065592848302,
+            "display": "0.001m3",
+            "axis_error": 4.547473508864641e-13,
+            "axis_types": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "current": false
+          }
+        },
+        {
+          "seconds": 1.0221842001192272,
+          "returned": "Bent_Tube_OD24_ID18_L389.9088656_W86.5524925_H37.9140194_mm\r\nWRL=1 direct native=0 points=41682 sample=0.625 solve=0.203 sliced=1265 H=308 hull=0.141 normals=47 prep=0.141 projected=2033 rect=0.164; elapsed s: 0.969",
+          "box": {
+            "name": "Bent_Tube_OD24_ID18_L389.9088656_W86.5524925_H37.9140194_mm",
+            "mm": [
+              389.908865551784,
+              86.5524924854857,
+              37.9140193674842
+            ],
+            "mm3": 1279506.5592848246,
+            "points": 8,
+            "edges": 12,
+            "value": 0.0012795065592848302,
+            "display": "0.001m3",
+            "axis_error": 4.547473508864641e-13,
+            "axis_types": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "current": false
+          }
+        },
+        {
+          "seconds": 0.8985697999596596,
+          "returned": "Bent_Tube_OD24_ID18_L389.9088656_W86.5524925_H37.9140194_mm\r\nWRL=1 direct native=0 points=41682 sample=0.531 solve=0.203 sliced=1265 H=308 hull=0.133 normals=47 prep=0.141 projected=2033 rect=0.164; elapsed s: 0.852",
+          "box": {
+            "name": "Bent_Tube_OD24_ID18_L389.9088656_W86.5524925_H37.9140194_mm",
+            "mm": [
+              389.908865551784,
+              86.5524924854857,
+              37.9140193674842
+            ],
+            "mm3": 1279506.5592848246,
+            "points": 8,
+            "edges": 12,
+            "value": 0.0012795065592848302,
+            "display": "0.001m3",
+            "axis_error": 4.547473508864641e-13,
+            "axis_types": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "current": false
+          }
+        }
+      ]
+    },
+    "timing_BentTube_Python": {
+      "median": 0.536937199998647,
+      "rows": [
+        {
+          "seconds": 0.4892990000080317,
+          "returned": {
+            "name": "Bent_Tube_OD24_ID18_L389.9073268_W86.5520425_H37.8915894_mm",
+            "extents_mm": [
+              389.907326816366,
+              86.5520425340391,
+              37.8915893809124
+            ],
+            "volume_mm3": 1278737.9072945933,
+            "sample_rank": 3,
+            "sample_count": 41682,
+            "sampling": "WRL=1 direct native=0",
+            "sample_s": 0.19763179984875023,
+            "parse_s": 0.02918040007352829,
+            "solve_s": 0.07681420003063977,
+            "write_s": 0.18222439987584949,
+            "total_s": 0.4866786999627948
+          },
+          "box": {
+            "name": "Bent_Tube_OD24_ID18_L389.9073268_W86.5520425_H37.8915894_mm",
+            "mm": [
+              389.907326816366,
+              86.5520425340391,
+              37.8915893809124
+            ],
+            "mm3": 1278737.9072945933,
+            "points": 8,
+            "edges": 12,
+            "value": 0.0012787379072945902,
+            "display": "0.001m3",
+            "axis_error": 4.867217739956686e-13,
+            "axis_types": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "current": false
+          }
+        },
+        {
+          "seconds": 0.6663386998698115,
+          "returned": {
+            "name": "Bent_Tube_OD24_ID18_L389.9073268_W86.5520425_H37.8915894_mm",
+            "extents_mm": [
+              389.907326816366,
+              86.5520425340391,
+              37.8915893809124
+            ],
+            "volume_mm3": 1278737.9072945933,
+            "sample_rank": 3,
+            "sample_count": 41682,
+            "sampling": "WRL=1 direct native=0",
+            "sample_s": 0.3359137000516057,
+            "parse_s": 0.029270999832078815,
+            "solve_s": 0.08178040012717247,
+            "write_s": 0.20858089998364449,
+            "total_s": 0.6563730000052601
+          },
+          "box": {
+            "name": "Bent_Tube_OD24_ID18_L389.9073268_W86.5520425_H37.8915894_mm",
+            "mm": [
+              389.907326816366,
+              86.5520425340391,
+              37.8915893809124
+            ],
+            "mm3": 1278737.9072945933,
+            "points": 8,
+            "edges": 12,
+            "value": 0.0012787379072945902,
+            "display": "0.001m3",
+            "axis_error": 4.867217739956686e-13,
+            "axis_types": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "current": false
+          }
+        },
+        {
+          "seconds": 0.536937199998647,
+          "returned": {
+            "name": "Bent_Tube_OD24_ID18_L389.9073268_W86.5520425_H37.8915894_mm",
+            "extents_mm": [
+              389.907326816366,
+              86.5520425340391,
+              37.8915893809124
+            ],
+            "volume_mm3": 1278737.9072945933,
+            "sample_rank": 3,
+            "sample_count": 41682,
+            "sampling": "WRL=1 direct native=0",
+            "sample_s": 0.23547169985249639,
+            "parse_s": 0.03071250021457672,
+            "solve_s": 0.09035089984536171,
+            "write_s": 0.17017329996451735,
+            "total_s": 0.5280410998966545
+          },
+          "box": {
+            "name": "Bent_Tube_OD24_ID18_L389.9073268_W86.5520425_H37.8915894_mm",
+            "mm": [
+              389.907326816366,
+              86.5520425340391,
+              37.8915893809124
+            ],
+            "mm3": 1278737.9072945933,
+            "points": 8,
+            "edges": 12,
+            "value": 0.0012787379072945902,
+            "display": "0.001m3",
+            "axis_error": 4.867217739956686e-13,
+            "axis_types": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "current": false
+          }
+        }
+      ]
+    }
+  }
+}

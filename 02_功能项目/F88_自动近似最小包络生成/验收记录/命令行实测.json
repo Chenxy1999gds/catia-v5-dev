@@ -1,0 +1,49 @@
+{
+  "resolved": "\"E:\\CATIA Developent\\02_功能项目\\F88_自动近似最小包络生成\\.venv\\Scripts\\python.exe\" -B -X utf8 \"E:\\CATIA Developent\\02_功能项目\\F88_自动近似最小包络生成\\源码\\F88_AutoBoundingBox.py\" --from-catia",
+  "default": {
+    "seconds": 0.33964879997074604,
+    "code": 0,
+    "out": "对 Skew_Block_120x60x35 自动求包络并写入当前零件？[y/N] 已取消。\n按 Enter 关闭窗口。",
+    "err": ""
+  },
+  "cancel": {
+    "seconds": 0.3481024999637157,
+    "code": 0,
+    "out": "对 Skew_Block_120x60x35 自动求包络并写入当前零件？[y/N] 已取消。\n按 Enter 关闭窗口。",
+    "err": ""
+  },
+  "accept": {
+    "seconds": 0.764467699918896,
+    "code": 0,
+    "out": "对 Skew_Block_120x60x35 自动求包络并写入当前零件？[y/N] Skew_Block_120x60x35_L120_W60_H35_mm · 120.0000000 × 60.0000000 × 35.0000000 mm · 252000.000000 mm³\n采样 0.112 秒，Python 解析 0.001 秒，寻优 0.000 秒，CATIA 写入 0.302 秒，总耗时 0.416 秒。\n按 Enter 关闭窗口。",
+    "err": ""
+  },
+  "multiCancel": {
+    "seconds": 0.26896240003407,
+    "code": 0,
+    "out": "已选 2 项 Skew_Tetrahedron_100、Skew_L_Bracket\n[c] 联合总包络 / [e] 逐个分别生成 / [N] 取消 已取消。\n按 Enter 关闭窗口。",
+    "err": ""
+  },
+  "each": {
+    "seconds": 8.049270000075921,
+    "code": 0,
+    "out": "已选 2 项 Skew_Tetrahedron_100、Skew_L_Bracket\n[c] 联合总包络 / [e] 逐个分别生成 / [N] 取消 Skew_Tetrahedron_100_L70.7106963_W70.7106963_H70.710683_mm · 70.7106963 × 70.7106963 × 70.7106830 mm · 353553.597193 mm³\n采样 4.147 秒，Python 解析 0.001 秒，寻优 0.039 秒，CATIA 写入 0.259 秒，总耗时 4.447 秒。\nSkew_L_Bracket_L80_W50_H12_mm · 80.0000000 × 50.0000000 × 12.0000000 mm · 48000.000000 mm³\n采样 2.976 秒，Python 解析 0.001 秒，寻优 0.041 秒，CATIA 写入 0.304 秒，总耗时 3.324 秒。\n按 Enter 关闭窗口。",
+    "err": ""
+  },
+  "both": {
+    "seconds": 4.766499100020155,
+    "code": 0,
+    "out": "对 Skew_Tetrahedron_100、Skew_L_Bracket 生成联合总包络并写入当前零件？[y/N] Skew_Tetrahedron_100_Plus1_L229.7923898_W97.712692_H85.2122093_mm · 229.7923898 × 97.7126920 × 85.2122093 mm · 1913323.675570 mm³\n采样 3.987 秒，Python 解析 0.001 秒，寻优 0.082 秒，CATIA 写入 0.363 秒，总耗时 4.434 秒。\n按 Enter 关闭窗口。",
+    "err": ""
+  },
+  "async": {
+    "return_s": 0.09897119994275272,
+    "seconds": 4.41346549987793,
+    "code": 0,
+    "out": "已选 2 项 Skew_Tetrahedron_100、Skew_L_Bracket\n[c] 联合总包络 / [e] 逐个分别生成 / [N] 取消 Skew_Tetrahedron_100_Plus1_L229.7923898_W97.712692_H85.2122093_mm_2 · 229.7923898 × 97.7126920 × 85.2122093 mm · 1913323.675570 mm³\n采样 3.119 秒，Python 解析 0.001 秒，寻优 0.076 秒，CATIA 写入 0.162 秒，总耗时 3.359 秒。\n按 Enter 关闭窗口。",
+    "err": "",
+    "argv": [
+      "--from-catia"
+    ]
+  }
+}

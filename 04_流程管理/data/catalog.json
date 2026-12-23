@@ -361,7 +361,31 @@
             "version": "v0.1",
             "sha256": "C9327FAC012CEC44C966A1C1AAF4CDAD3B7890353D4EA4A0D2ADB3C90F5007CD"
           }
-        ]
+        ],
+        "gitPush": {
+          "ok": true,
+          "skipped": false,
+          "status": "pushed",
+          "branch": "main",
+          "remote": "origin",
+          "remoteUrl": "https://github.com/Chenxy1999gds/catia-v5-dev.git",
+          "commit": "615ce5d3e7b85f0505e03317f59bb5f7468fc35f",
+          "shortCommit": "615ce5d",
+          "committedFiles": [
+            "02_功能项目/F02_结构树特征与点集智能重命名/测试样件/F02_Selection.CATPart",
+            "02_功能项目/F02_结构树特征与点集智能重命名/源码/F02_RenameFeatures.CATScript",
+            "02_功能项目/F02_结构树特征与点集智能重命名/验收记录/CATIA-test.txt",
+            "02_功能项目/F02_结构树特征与点集智能重命名/验收记录/人工验收清单.md",
+            "02_功能项目/F02_结构树特征与点集智能重命名/验收记录/发布归档/2026-12-23T14-26-25-783Z/F02_RenameFeatures.CATScript",
+            "02_功能项目/F02_结构树特征与点集智能重命名/验收记录/发布归档/2026-12-23T14-26-25-783Z/README.md",
+            "02_功能项目/F02_结构树特征与点集智能重命名/验收记录/发布记录.md",
+            "03_发布包/F02_结构树特征与点集智能重命名/F02_RenameFeatures.CATScript",
+            "03_发布包/F02_结构树特征与点集智能重命名/README.md",
+            "03_发布包/README.md",
+            "04_流程管理/data/catalog.json"
+          ],
+          "pushedAt": "2026-12-23T14:26:29.897Z"
+        }
       },
       "manualChecks": {
         "1": {
@@ -440,6 +464,15 @@
           "toStatus": "released",
           "version": "v0.1",
           "note": "20261222"
+        },
+        {
+          "at": "2026-12-23T14:26:29.910Z",
+          "actor": "user",
+          "action": "git-push",
+          "fromStatus": "released",
+          "toStatus": "released",
+          "version": "v0.1",
+          "note": "origin/main · 615ce5d"
         }
       ],
       "artifacts": {
@@ -8859,11 +8892,11 @@
       "quarter": "",
       "excelStatus": "待验证",
       "excelNotes": "方案一 v0.1：单文件 CATScript，无需指定轴系。WRL 点云寻优，线框采用有限原生采样，原几何精确极值收尾。V5-6R2023 B33 上 9 个用例符合预期，宏菜单交互待验。\r\n方案二（E）v0.1：Python、pycatia、SciPy 与 trimesh。CATIA 9 个样件用例及命令行确认/取消通过。两案同会话对照见方案二验收记录。\r\n新增 F88_StartPython.CATScript，CATIA 原生启动及实际 Python 确认/取消实测通过。宏菜单点选待验。\r\n两案 v0.3：结果图形集和参数集按 所选几何体名_L…_W…_H…_mm 命名，重名追加序号。CATIA 已验证实体、几何图形集及保存重开。",
-      "status": "pending_manual_verify",
+      "status": "released",
       "version": "v0.5",
       "userRequirement": "",
       "lastError": "",
-      "reworkNote": "计算不够快，且包络体积偏大，需要优化算法",
+      "reworkNote": "",
       "workflow": {
         "agyConversationId": "f8fab885-badf-42b1-b335-13b036d0d4c8",
         "agyConversationTitle": "[F88] 自动近似最小包络生成",
@@ -8875,31 +8908,118 @@
         "planApprovedAt": "2026-12-23T11:27:19.156Z",
         "machineVerifiedAt": "2026-12-23T12:10:30.520Z",
         "machineVerifySummary": "F88 v0.5 双案 CATIA V5-6R2023 SP4 机验与独立复核通过：空闲会话中位数斜块 0.174s/0.224s、弯管 0.588s/0.375s（Python 寻优 0.0714s、冷启动 0.235s，体积偏差 ≤0.07%），正四面体精确命中 353,553.60 mm³，P0 修复与局部轴系/Volume/多选/3D 样条采样全项通过，已留存 8 份机验产物与 7 张 3D 截图，报告见 验收记录/自动验证.md，等待 14 项人工菜单实测。",
-        "manualVerifiedAt": null,
-        "manualVerifyNote": null,
-        "releasedAt": null,
+        "manualVerifiedAt": "2026-12-23T14:40:25.792Z",
+        "manualVerifyNote": "ok",
+        "releasedAt": "2026-12-23T14:40:25.868Z",
         "machineFingerprint": "[[\"F88_AutoBoundingBox.CATScript\",\"B57A4CE184524F7C1229304B4AFDC3B554633C7D59FB6151FF9FA9E8A05EAE85\"],[\"F88_AutoBoundingBox.py\",\"9B9719CF315B13705940AAAD11CB253B0455B9D4BD1BF7093CE2A3780A35C84B\"],[\"F88_StartPython.CATScript\",\"88CA0736BECD230A331B1C1CD633E99E20AE7D49D8DB222770E2E5868ACE2179\"]]",
-        "manualFingerprint": null,
-        "planVersion": "v0.5"
+        "manualFingerprint": "[[\"F88_AutoBoundingBox.CATScript\",\"B57A4CE184524F7C1229304B4AFDC3B554633C7D59FB6151FF9FA9E8A05EAE85\"],[\"F88_AutoBoundingBox.py\",\"9B9719CF315B13705940AAAD11CB253B0455B9D4BD1BF7093CE2A3780A35C84B\"],[\"F88_StartPython.CATScript\",\"88CA0736BECD230A331B1C1CD633E99E20AE7D49D8DB222770E2E5868ACE2179\"]]",
+        "planVersion": "v0.5",
+        "releaseVersion": "v0.5",
+        "releaseFiles": [
+          {
+            "name": "F88_AutoBoundingBox.CATScript",
+            "path": "03_发布包/F88_自动近似最小包络生成/F88_AutoBoundingBox.CATScript",
+            "version": "v0.5",
+            "sha256": "B57A4CE184524F7C1229304B4AFDC3B554633C7D59FB6151FF9FA9E8A05EAE85"
+          },
+          {
+            "name": "F88_AutoBoundingBox.py",
+            "path": "03_发布包/F88_自动近似最小包络生成/F88_AutoBoundingBox.py",
+            "version": "v0.5",
+            "sha256": "9B9719CF315B13705940AAAD11CB253B0455B9D4BD1BF7093CE2A3780A35C84B"
+          },
+          {
+            "name": "F88_StartPython.CATScript",
+            "path": "03_发布包/F88_自动近似最小包络生成/F88_StartPython.CATScript",
+            "version": "v0.5",
+            "sha256": "88CA0736BECD230A331B1C1CD633E99E20AE7D49D8DB222770E2E5868ACE2179"
+          }
+        ]
       },
       "manualChecks": {
         "1": {
-          "key": "[\"选择 `Skew_Block_120x60x35`，在确认框点确定\",\"\",\"无需指定轴系。生成 `Skew_Block_120x60x35_L120_W60_H35_mm` 几何图形集和同名参数集，X=120、Y=60、Z=35 mm。\"]",
-          "passed": false,
-          "actual": "待验",
-          "fileActual": "待验"
+          "key": "[\"[斜块](../测试样件/F88_SkewBlock.CATPart) · v0.5\",\"工具 → 宏 → 宏一 · 预选 Skew_Block_120x60x35 后运行，点确定\",\"只出现一次确认，得到 120 × 60 × 35 mm、8 点 12 棱\"]",
+          "passed": true,
+          "actual": "ok",
+          "fileActual": "ok"
         },
         "2": {
-          "key": "[\"在新副本中选择同一实体，在确认框点取消\",\"\",\"无新增包围盒与长度参数。\"]",
-          "passed": false,
-          "actual": "待验",
-          "fileActual": "待验"
+          "key": "[\"斜块 · v0.5\",\"宏一 · 预选同一实体后运行，在确认框点取消\",\"无新增图形集、轴系或参数集\"]",
+          "passed": true,
+          "actual": "ok",
+          "fileActual": "ok"
         },
         "3": {
-          "key": "[\"从未预选的状态运行宏，按 Esc 结束选择\",\"\",\"宏退出，结构树无新增结果。\"]",
-          "passed": false,
-          "actual": "待验",
-          "fileActual": "待验"
+          "key": "[\"斜块 · v0.5\",\"宏一 · 清空预选，运行后按 Esc\",\"安静退出，不写入\"]",
+          "passed": true,
+          "actual": "ok",
+          "fileActual": "ok"
+        },
+        "4": {
+          "key": "[\"[挑战件](../测试样件/F88_OptBenchmark.CATPart) · v0.5\",\"宏一 · 不预选，按提示选择四面体和 L 件并完成选择，点是\",\"一个带 Plus1 的总包络，两个实体完整落在框内\"]",
+          "passed": true,
+          "actual": "ok",
+          "fileActual": "ok"
+        },
+        "5": {
+          "key": "[\"挑战件 · v0.5\",\"宏一 · Ctrl 预选上述两个实体，点否\",\"分别生成两个同名配套结果，L 件 80 × 50 × 12 mm\"]",
+          "passed": true,
+          "actual": "ok",
+          "fileActual": "ok"
+        },
+        "6": {
+          "key": "[\"挑战件 · v0.5\",\"宏一 · 多选后点取消\",\"不新增结果，原活动轴系不变\"]",
+          "passed": true,
+          "actual": "ok",
+          "fileActual": "ok"
+        },
+        "7": {
+          "key": "[\"挑战件 · v0.5\",\"宏一 · 仅选四面体，确认并旋转检查\",\"三边约 70.7107 mm，体积约 353,553 mm³，记录等待时间\"]",
+          "passed": true,
+          "actual": "ok",
+          "fileActual": "ok"
+        },
+        "8": {
+          "key": "[\"[弯管](../../F01_指定坐标系精准包围盒生成/测试样件/F01_IrregularBentTube.CATPart) · v0.5\",\"宏一 · 只选 Bent_Tube_OD24_ID18，确认并记录耗时\",\"标准档线框紧贴管件，体积约 128 万 mm³，记录是否达到 1 秒目标\"]",
+          "passed": true,
+          "actual": "ok",
+          "fileActual": "ok"
+        },
+        "9": {
+          "key": "[\"斜块 · v0.5\",\"工具 → 宏 → 启动宏 · 预选斜块，输入 y 回车，结束再回车\",\"控制台显示尺寸和分段耗时，CATIA 立即可见包络\"]",
+          "passed": true,
+          "actual": "ok",
+          "fileActual": "ok"
+        },
+        "10": {
+          "key": "[\"斜块 · v0.5\",\"启动宏 · 在 y/N 提示直接回车\",\"已取消，无新增结果\"]",
+          "passed": true,
+          "actual": "ok",
+          "fileActual": "ok"
+        },
+        "11": {
+          "key": "[\"挑战件 · v0.5\",\"启动宏 · 同时预选四面体和 L 件，在三个独立副本分别输入 c、e 和直接回车\",\"分别生成一个总包络、两个独立包络和零结果\"]",
+          "passed": true,
+          "actual": "ok",
+          "fileActual": "ok"
+        },
+        "12": {
+          "key": "[\"斜块 · v0.5\",\"两案分别检查 · 记下当前轴，运行后展开轴系与参数集，测量局部原点、正向和体积\",\"同名右手轴系原点位于最小角点，原当前轴不变。Volume 为 252,000 mm³ 或等值 0.000252 m³\"]",
+          "passed": true,
+          "actual": "ok",
+          "fileActual": "ok"
+        },
+        "13": {
+          "key": "[\"[退化件](../测试样件/F88_DegenerateAndWire.CATPart) · v0.5\",\"两案分别检查 · 依次选 Tilted_rectangle、Collinear、One_point、Circle_wire\",\"对应矩形、线段、点、矩形。仅两个矩形有轴系，体积均为零\"]",
+          "passed": true,
+          "actual": "ok",
+          "fileActual": "ok"
+        },
+        "14": {
+          "key": "[\"斜块 · v0.5\",\"两案分别检查 · 同目标连续三次生成，另存，关闭再打开\",\"三套同尺寸结果后缀为空、_2、_3。线框、轴系、参数集同名且持久保留\"]",
+          "passed": true,
+          "actual": "ok",
+          "fileActual": "ok"
         }
       },
       "history": [
@@ -9046,12 +9166,39 @@
           "toStatus": "pending_manual_verify",
           "version": "v0.5",
           "note": "F88 v0.5 双案 CATIA V5-6R2023 SP4 机验与独立复核通过：空闲会话中位数斜块 0.174s/0.224s、弯管 0.588s/0.375s（Python 寻优 0.0714s、冷启动 0.235s，体积偏差 ≤0.07%），正四面体精确命中 353,553.60 mm³，P0 修复与局部轴系/Volume/多选/3D 样条采样全项通过，已留存 8 份机验产物与 7 张 3D 截图，报告见 验收记录/自动验证.md，等待 14 项人工菜单实测。"
+        },
+        {
+          "at": "2026-12-23T14:40:25.756Z",
+          "actor": "user",
+          "action": "checklist",
+          "fromStatus": "pending_manual_verify",
+          "toStatus": "pending_manual_verify",
+          "version": "v0.5",
+          "note": "保存 14 项人工实测结果"
+        },
+        {
+          "at": "2026-12-23T14:40:25.792Z",
+          "actor": "user",
+          "action": "manual-pass",
+          "fromStatus": "pending_manual_verify",
+          "toStatus": "pending_manual_verify",
+          "version": "v0.5",
+          "note": "ok"
+        },
+        {
+          "at": "2026-12-23T14:40:25.880Z",
+          "actor": "user",
+          "action": "release",
+          "fromStatus": "pending_manual_verify",
+          "toStatus": "released",
+          "version": "v0.5",
+          "note": "ok"
         }
       ],
       "artifacts": {
         "name": "自动近似最小包络生成",
         "projectFolder": "F88_自动近似最小包络生成",
-        "releaseFolder": null,
+        "releaseFolder": "F88_自动近似最小包络生成",
         "sourceScripts": [
           {
             "name": "F88_AutoBoundingBox.CATScript",
@@ -9078,7 +9225,35 @@
             "version": "v0.5"
           }
         ],
-        "publishedScripts": [],
+        "publishedScripts": [
+          {
+            "name": "F88_AutoBoundingBox.CATScript",
+            "path": "03_发布包/F88_自动近似最小包络生成/F88_AutoBoundingBox.CATScript",
+            "size": 69138,
+            "mtime": "2026-12-23T14:40:25.873Z",
+            "sha256": "B57A4CE184524F7C1229304B4AFDC3B554633C7D59FB6151FF9FA9E8A05EAE85",
+            "version": "v0.5",
+            "matchesSource": true
+          },
+          {
+            "name": "F88_AutoBoundingBox.py",
+            "path": "03_发布包/F88_自动近似最小包络生成/F88_AutoBoundingBox.py",
+            "size": 18551,
+            "mtime": "2026-12-23T14:40:25.874Z",
+            "sha256": "9B9719CF315B13705940AAAD11CB253B0455B9D4BD1BF7093CE2A3780A35C84B",
+            "version": "v0.5",
+            "matchesSource": true
+          },
+          {
+            "name": "F88_StartPython.CATScript",
+            "path": "03_发布包/F88_自动近似最小包络生成/F88_StartPython.CATScript",
+            "size": 4037,
+            "mtime": "2026-12-23T14:40:25.875Z",
+            "sha256": "88CA0736BECD230A331B1C1CD633E99E20AE7D49D8DB222770E2E5868ACE2179",
+            "version": "v0.5",
+            "matchesSource": true
+          }
+        ],
         "samples": [
           {
             "name": "F88_DegenerateAndWire.CATPart",
@@ -9242,9 +9417,9 @@
         "manualDocument": {
           "name": "人工验收清单.md",
           "path": "02_功能项目/F88_自动近似最小包络生成/验收记录/人工验收清单.md",
-          "size": 2962,
-          "mtime": "2026-12-23T11:56:59.039Z",
-          "text": "# F88 v0.5 人工验收清单\r\n\r\n在 CATIA V5-6R2023 中按[首次添加宏库](../README.md#首次添加宏库)挂载[源码目录](../源码/)。所有项目均在独立副本上进行。宏一指 `F88_AutoBoundingBox.CATScript`，启动宏指 `F88_StartPython.CATScript`。每项结束先检查结果，再按需另存副本。\r\n\r\n| 样件及版本 | 菜单入口 | 操作 | 预期结果 | 实测 |\r\n|---|---|---|---|---|\r\n| [斜块](../测试样件/F88_SkewBlock.CATPart) · v0.5 | 工具 → 宏 → 宏一 | 预选 Skew_Block_120x60x35 后运行，点确定 | 只出现一次确认，得到 120 × 60 × 35 mm、8 点 12 棱 | 待验 |\r\n| 斜块 · v0.5 | 宏一 | 预选同一实体后运行，在确认框点取消 | 无新增图形集、轴系或参数集 | 待验 |\r\n| 斜块 · v0.5 | 宏一 | 清空预选，运行后按 Esc | 安静退出，不写入 | 待验 |\r\n| [挑战件](../测试样件/F88_OptBenchmark.CATPart) · v0.5 | 宏一 | 不预选，按提示选择四面体和 L 件并完成选择，点是 | 一个带 Plus1 的总包络，两个实体完整落在框内 | 待验 |\r\n| 挑战件 · v0.5 | 宏一 | Ctrl 预选上述两个实体，点否 | 分别生成两个同名配套结果，L 件 80 × 50 × 12 mm | 待验 |\r\n| 挑战件 · v0.5 | 宏一 | 多选后点取消 | 不新增结果，原活动轴系不变 | 待验 |\r\n| 挑战件 · v0.5 | 宏一 | 仅选四面体，确认并旋转检查 | 三边约 70.7107 mm，体积约 353,553 mm³，记录等待时间 | 待验 |\r\n| [弯管](../../F01_指定坐标系精准包围盒生成/测试样件/F01_IrregularBentTube.CATPart) · v0.5 | 宏一 | 只选 Bent_Tube_OD24_ID18，确认并记录耗时 | 标准档线框紧贴管件，体积约 128 万 mm³，记录是否达到 1 秒目标 | 待验 |\r\n| 斜块 · v0.5 | 工具 → 宏 → 启动宏 | 预选斜块，输入 y 回车，结束再回车 | 控制台显示尺寸和分段耗时，CATIA 立即可见包络 | 待验 |\r\n| 斜块 · v0.5 | 启动宏 | 在 y/N 提示直接回车 | 已取消，无新增结果 | 待验 |\r\n| 挑战件 · v0.5 | 启动宏 | 同时预选四面体和 L 件，在三个独立副本分别输入 c、e 和直接回车 | 分别生成一个总包络、两个独立包络和零结果 | 待验 |\r\n| 斜块 · v0.5 | 两案分别检查 | 记下当前轴，运行后展开轴系与参数集，测量局部原点、正向和体积 | 同名右手轴系原点位于最小角点，原当前轴不变。Volume 为 252,000 mm³ 或等值 0.000252 m³ | 待验 |\r\n| [退化件](../测试样件/F88_DegenerateAndWire.CATPart) · v0.5 | 两案分别检查 | 依次选 Tilted_rectangle、Collinear、One_point、Circle_wire | 对应矩形、线段、点、矩形。仅两个矩形有轴系，体积均为零 | 待验 |\r\n| 斜块 · v0.5 | 两案分别检查 | 同目标连续三次生成，另存，关闭再打开 | 三套同尺寸结果后缀为空、_2、_3。线框、轴系、参数集同名且持久保留 | 待验 |\r\n"
+          "size": 2906,
+          "mtime": "2026-12-23T14:40:25.756Z",
+          "text": "# F88 v0.5 人工验收清单\r\n\r\n在 CATIA V5-6R2023 中按[首次添加宏库](../README.md#首次添加宏库)挂载[源码目录](../源码/)。所有项目均在独立副本上进行。宏一指 `F88_AutoBoundingBox.CATScript`，启动宏指 `F88_StartPython.CATScript`。每项结束先检查结果，再按需另存副本。\r\n\r\n| 样件及版本 | 菜单入口 | 操作 | 预期结果 | 实测 |\r\n|---|---|---|---|---|\r\n| [斜块](../测试样件/F88_SkewBlock.CATPart) · v0.5 | 工具 → 宏 → 宏一 | 预选 Skew_Block_120x60x35 后运行，点确定 | 只出现一次确认，得到 120 × 60 × 35 mm、8 点 12 棱 | ok |\r\n| 斜块 · v0.5 | 宏一 | 预选同一实体后运行，在确认框点取消 | 无新增图形集、轴系或参数集 | ok |\r\n| 斜块 · v0.5 | 宏一 | 清空预选，运行后按 Esc | 安静退出，不写入 | ok |\r\n| [挑战件](../测试样件/F88_OptBenchmark.CATPart) · v0.5 | 宏一 | 不预选，按提示选择四面体和 L 件并完成选择，点是 | 一个带 Plus1 的总包络，两个实体完整落在框内 | ok |\r\n| 挑战件 · v0.5 | 宏一 | Ctrl 预选上述两个实体，点否 | 分别生成两个同名配套结果，L 件 80 × 50 × 12 mm | ok |\r\n| 挑战件 · v0.5 | 宏一 | 多选后点取消 | 不新增结果，原活动轴系不变 | ok |\r\n| 挑战件 · v0.5 | 宏一 | 仅选四面体，确认并旋转检查 | 三边约 70.7107 mm，体积约 353,553 mm³，记录等待时间 | ok |\r\n| [弯管](../../F01_指定坐标系精准包围盒生成/测试样件/F01_IrregularBentTube.CATPart) · v0.5 | 宏一 | 只选 Bent_Tube_OD24_ID18，确认并记录耗时 | 标准档线框紧贴管件，体积约 128 万 mm³，记录是否达到 1 秒目标 | ok |\r\n| 斜块 · v0.5 | 工具 → 宏 → 启动宏 | 预选斜块，输入 y 回车，结束再回车 | 控制台显示尺寸和分段耗时，CATIA 立即可见包络 | ok |\r\n| 斜块 · v0.5 | 启动宏 | 在 y/N 提示直接回车 | 已取消，无新增结果 | ok |\r\n| 挑战件 · v0.5 | 启动宏 | 同时预选四面体和 L 件，在三个独立副本分别输入 c、e 和直接回车 | 分别生成一个总包络、两个独立包络和零结果 | ok |\r\n| 斜块 · v0.5 | 两案分别检查 | 记下当前轴，运行后展开轴系与参数集，测量局部原点、正向和体积 | 同名右手轴系原点位于最小角点，原当前轴不变。Volume 为 252,000 mm³ 或等值 0.000252 m³ | ok |\r\n| [退化件](../测试样件/F88_DegenerateAndWire.CATPart) · v0.5 | 两案分别检查 | 依次选 Tilted_rectangle、Collinear、One_point、Circle_wire | 对应矩形、线段、点、矩形。仅两个矩形有轴系，体积均为零 | ok |\r\n| 斜块 · v0.5 | 两案分别检查 | 同目标连续三次生成，另存，关闭再打开 | 三套同尺寸结果后缀为空、_2、_3。线框、轴系、参数集同名且持久保留 | ok |\r\n"
         },
         "manualChecklist": [
           {
@@ -9252,115 +9427,121 @@
             "label": "[斜块](../测试样件/F88_SkewBlock.CATPart) · v0.5",
             "detail": "工具 → 宏 → 宏一 · 预选 Skew_Block_120x60x35 后运行，点确定",
             "expected": "只出现一次确认，得到 120 × 60 × 35 mm、8 点 12 棱",
-            "actual": "待验",
-            "passed": false
+            "actual": "ok",
+            "passed": true
           },
           {
             "index": 2,
             "label": "斜块 · v0.5",
             "detail": "宏一 · 预选同一实体后运行，在确认框点取消",
             "expected": "无新增图形集、轴系或参数集",
-            "actual": "待验",
-            "passed": false
+            "actual": "ok",
+            "passed": true
           },
           {
             "index": 3,
             "label": "斜块 · v0.5",
             "detail": "宏一 · 清空预选，运行后按 Esc",
             "expected": "安静退出，不写入",
-            "actual": "待验",
-            "passed": false
+            "actual": "ok",
+            "passed": true
           },
           {
             "index": 4,
             "label": "[挑战件](../测试样件/F88_OptBenchmark.CATPart) · v0.5",
             "detail": "宏一 · 不预选，按提示选择四面体和 L 件并完成选择，点是",
             "expected": "一个带 Plus1 的总包络，两个实体完整落在框内",
-            "actual": "待验",
-            "passed": false
+            "actual": "ok",
+            "passed": true
           },
           {
             "index": 5,
             "label": "挑战件 · v0.5",
             "detail": "宏一 · Ctrl 预选上述两个实体，点否",
             "expected": "分别生成两个同名配套结果，L 件 80 × 50 × 12 mm",
-            "actual": "待验",
-            "passed": false
+            "actual": "ok",
+            "passed": true
           },
           {
             "index": 6,
             "label": "挑战件 · v0.5",
             "detail": "宏一 · 多选后点取消",
             "expected": "不新增结果，原活动轴系不变",
-            "actual": "待验",
-            "passed": false
+            "actual": "ok",
+            "passed": true
           },
           {
             "index": 7,
             "label": "挑战件 · v0.5",
             "detail": "宏一 · 仅选四面体，确认并旋转检查",
             "expected": "三边约 70.7107 mm，体积约 353,553 mm³，记录等待时间",
-            "actual": "待验",
-            "passed": false
+            "actual": "ok",
+            "passed": true
           },
           {
             "index": 8,
             "label": "[弯管](../../F01_指定坐标系精准包围盒生成/测试样件/F01_IrregularBentTube.CATPart) · v0.5",
             "detail": "宏一 · 只选 Bent_Tube_OD24_ID18，确认并记录耗时",
             "expected": "标准档线框紧贴管件，体积约 128 万 mm³，记录是否达到 1 秒目标",
-            "actual": "待验",
-            "passed": false
+            "actual": "ok",
+            "passed": true
           },
           {
             "index": 9,
             "label": "斜块 · v0.5",
             "detail": "工具 → 宏 → 启动宏 · 预选斜块，输入 y 回车，结束再回车",
             "expected": "控制台显示尺寸和分段耗时，CATIA 立即可见包络",
-            "actual": "待验",
-            "passed": false
+            "actual": "ok",
+            "passed": true
           },
           {
             "index": 10,
             "label": "斜块 · v0.5",
             "detail": "启动宏 · 在 y/N 提示直接回车",
             "expected": "已取消，无新增结果",
-            "actual": "待验",
-            "passed": false
+            "actual": "ok",
+            "passed": true
           },
           {
             "index": 11,
             "label": "挑战件 · v0.5",
             "detail": "启动宏 · 同时预选四面体和 L 件，在三个独立副本分别输入 c、e 和直接回车",
             "expected": "分别生成一个总包络、两个独立包络和零结果",
-            "actual": "待验",
-            "passed": false
+            "actual": "ok",
+            "passed": true
           },
           {
             "index": 12,
             "label": "斜块 · v0.5",
             "detail": "两案分别检查 · 记下当前轴，运行后展开轴系与参数集，测量局部原点、正向和体积",
             "expected": "同名右手轴系原点位于最小角点，原当前轴不变。Volume 为 252,000 mm³ 或等值 0.000252 m³",
-            "actual": "待验",
-            "passed": false
+            "actual": "ok",
+            "passed": true
           },
           {
             "index": 13,
             "label": "[退化件](../测试样件/F88_DegenerateAndWire.CATPart) · v0.5",
             "detail": "两案分别检查 · 依次选 Tilted_rectangle、Collinear、One_point、Circle_wire",
             "expected": "对应矩形、线段、点、矩形。仅两个矩形有轴系，体积均为零",
-            "actual": "待验",
-            "passed": false
+            "actual": "ok",
+            "passed": true
           },
           {
             "index": 14,
             "label": "斜块 · v0.5",
             "detail": "两案分别检查 · 同目标连续三次生成，另存，关闭再打开",
             "expected": "三套同尺寸结果后缀为空、_2、_3。线框、轴系、参数集同名且持久保留",
-            "actual": "待验",
-            "passed": false
+            "actual": "ok",
+            "passed": true
           }
         ],
         "acceptanceFiles": [
+          {
+            "name": "发布记录.md",
+            "path": "02_功能项目/F88_自动近似最小包络生成/验收记录/发布记录.md",
+            "size": 520,
+            "mtime": "2026-12-23T14:40:25.879Z"
+          },
           {
             "name": "方案二自动验证.md",
             "path": "02_功能项目/F88_自动近似最小包络生成/验收记录/方案二自动验证.md",
@@ -9394,8 +9575,8 @@
           {
             "name": "人工验收清单.md",
             "path": "02_功能项目/F88_自动近似最小包络生成/验收记录/人工验收清单.md",
-            "size": 2962,
-            "mtime": "2026-12-23T11:56:59.039Z"
+            "size": 2906,
+            "mtime": "2026-12-23T14:40:25.756Z"
           },
           {
             "name": "数值复核.json",
@@ -9464,10 +9645,17 @@
             "mtime": "2026-12-23T12:08:38.319Z"
           }
         ],
-        "releaseReadme": null
+        "releaseReadme": {
+          "name": "README.md",
+          "path": "03_发布包/F88_自动近似最小包络生成/README.md",
+          "size": 5278,
+          "mtime": "2026-12-23T14:40:25.869Z",
+          "text": "# F88 自动近似最小包络生成 · v0.5\r\n\r\n在 CATIA V5 的单个 CATPart 中，选择实体（Body）或几何图形集（HybridBody），估计紧凑的摆放方向，再沿三个正交方向测量原几何两侧的极值。结果是可测量的线框快照、尺寸参数和局部轴系。几何更新后需要重新生成。算法不保证任意曲面都能达到全局最小体积。\r\n\r\n本版在 V5-6R2023 B33 中文界面验证，尚未发布。建议先把[斜块](./测试样件/F88_SkewBlock.CATPart)、[挑战件](./测试样件/F88_OptBenchmark.CATPart)或[退化与线框件](./测试样件/F88_DegenerateAndWire.CATPart)复制到自己的临时目录，打开副本操作。\r\n\r\n## 首次添加宏库\r\n\r\n1. 在 CATIA 中进入 **工具 → 宏 → 宏…**（Alt+F8），打开 **宏库…**。\r\n2. 库类型选 **目录**，选择 **添加现有库**，定位到本项目的[源码目录](./源码/)，确认并关闭宏库窗口。\r\n3. 每次只运行下列一个入口。使用 Python 时须保留同目录下的主宏和 Python 文件。若机器同时开了多个 CATIA 会话，先确认 COM 连接的是目标会话，检查控制台列出的对象名再确认。\r\n\r\n## F88_AutoBoundingBox.CATScript\r\n\r\n[单文件宏](./源码/F88_AutoBoundingBox.CATScript) · v0.5 · 入口 `CATMain`。适用于活动 CATPart，依赖 CATIA 的 HybridShape、SPA 测量和 VRML 导出能力。只使用此宏时不需要 Python。\r\n\r\n- 在树中选中 `Skew_Block_120x60x35`，通过上述宏库运行。也可先运行宏，在 `Select one or more bodies or geometrical sets.` 提示下选择并完成选择。Esc 退出。\r\n- 单选时核对 `Find a compact bounding box for …?`，确定后生成 120 × 60 × 35 mm 盒，取消不会写入。\r\n- 多选时按首次出现顺序去重。选 **是** 生成一个总包络，选 **否** 逐个生成，选 **取消** 不写入。以四面体和 L 件为例，联合结果以 `Skew_Tetrahedron_100_Plus1_` 开头。逐项遇错会停止，保留已成功项并列出失败、未处理项。\r\n- 默认标准精度。自动化入口 `BuildAutoBox(doc, target)` 与原调用兼容，`BuildAutoBoxMulti(doc, targets, combined, highPrecision)` 接受单对象或对象数组。传 `True` 开启高精度，菜单默认值由 `MENU_HIGH_PRECISION` 控制。\r\n- 按下方说明核对结果，使用 **文件 → 另存为** 保存新 CATPart。宏不自动保存。\r\n\r\n## F88_AutoBoundingBox.py\r\n\r\n[Python 程序](./源码/F88_AutoBoundingBox.py) · v0.5 · 入口 `main()`，自动化接口 `create_box`。适用于活动 CATPart。使用现有项目 `.venv`，依赖 [NumPy、SciPy 和 pywin32](./源码/requirements.txt) 以及同目录主宏。Python 文件无需单独添加宏库。需要从 CATIA 发起时，按上文添加目录并运行下节启动宏。\r\n\r\n在 CATIA 树中预选一个或多个目标，在项目根目录的 PowerShell 中执行以下命令。\r\n\r\n```powershell\r\n& .\\.venv\\Scripts\\python.exe -B -X utf8 .\\源码\\F88_AutoBoundingBox.py\r\n```\r\n\r\n单选输入 `y` 确认，直接回车取消。多选输入 `c` 联合或 `e` 分别生成，直接回车取消。也可指定 `--mode combined` 或 `--mode each`，随后按 `y/N` 确认。可追加 `--precision high`。控制台打印尺寸、体积及耗时。以斜块为例，预期体积为 252,000 mm³。核对后在 CATIA 中另存。更多示例见[方案二使用说明](./方案二使用说明.md)。\r\n\r\n## F88_StartPython.CATScript\r\n\r\n[启动宏](./源码/F88_StartPython.CATScript) · v0.5 · 入口 `CATMain`。适用于活动 CATPart，依赖 Windows Script Host 与上节的 Python 环境。按上文添加目录宏库，在树中预选斜块或同时预选四面体和 L 件，运行启动宏。它会异步打开控制台，按上节输入，结果直接写回原窗口。看到 `按 Enter 关闭窗口。` 后按回车，回到 CATIA 检查线框和参数，按需另存。\r\n\r\n## 结果核查与限制\r\n\r\n| 几何维度 | 线框 | 同名局部轴系 | Volume |\r\n|---|---|---|---|\r\n| 三维 | 8 点、12 棱 | 有 | L × W × H |\r\n| 共面 | 4 点、4 边 | 有 | 0 |\r\n| 共线 | 2 点、1 边 | 无 | 0 |\r\n| 单点 | 1 点 | 无 | 0 |\r\n\r\n- 图形集与参数集同名，格式为 `名称_L…_W…_H…_mm`，非法字符转为下划线，重名依次追加 `_2`、`_3`。参数集含降序的 `Length_X`、`Width_Y`、`Height_Z` 和包络体积 `Volume`。长度单位为 mm。CATIA 可按显示精度显示 m³，读取原始 `Volume.Value` 后乘 10⁹ 得 mm³。\r\n- 右手轴系原点为最小角点，X、Y、Z 沿长、宽、高正向。新轴系不设为当前轴系。轴系引用输出点和棱，删除一组结果时应先处理对应轴系。\r\n- 空实体、空集、含草图的集合、无限平面和已识别的无限直线会被拒绝。请先修剪成有界几何。多体、可疑可见性或已有线框会触发隔离导出，耗时可能明显增加，过程中请勿切换文档或操作剪贴板。\r\n- 本版不加毛坯余量，不生成实体盒，不提供批量报表。需要放弃结果时，关闭不保存也会丢弃该文档其他未保存编辑。\r\n\r\n[立项方案](./立项方案.md) · [机器验证](./验收记录/自动验证.md) · [人工验收清单](./验收记录/人工验收清单.md)\r\n"
+        }
       },
       "pendingManualSupplement": false,
-      "initialized": true
+      "initialized": true,
+      "releaseError": ""
     },
     {
       "id": "F89",
@@ -12202,5 +12390,5 @@
     }
   ],
   "createdAt": "2026-12-06T05:22:55.505Z",
-  "updatedAt": "2026-12-23T14:26:25.829Z"
+  "updatedAt": "2026-12-23T14:40:25.928Z"
 }

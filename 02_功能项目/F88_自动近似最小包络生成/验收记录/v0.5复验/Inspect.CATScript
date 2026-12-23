@@ -1,0 +1,154 @@
+Language="VBSCRIPT"
+Function Inspect(doc,grp)
+    Dim item,values,spa,p,pt(2),lines
+    Set p=doc.Part
+    Set spa=doc.GetWorkbench("SPAWorkbench")
+    lines=0
+    For Each item In grp.HybridShapes
+        If Left(TypeName(item),16)="HybridShapePoint" Then
+            spa.GetMeasurable(p.CreateReferenceFromObject(item)).GetPoint pt
+            values=values & " " & Join(pt," ")
+        ElseIf InStr(TypeName(item),"Line")>0 Then
+            lines=lines+1
+        End If
+    Next
+    Inspect=lines & "|" & Trim(values)
+End Function
+
+Function Axes(ax)
+    Dim o(2),x(2),y(2),z(2)
+    ax.GetOrigin o
+    ax.GetXAxis x
+    ax.GetYAxis y
+    ax.GetZAxis z
+    Axes=Join(o," ") & " " & Join(x," ") & " " & Join(y," ") & " " & Join(z," ")
+End Function
+
+Function Six(doc,obj,frame)
+    Dim p,before,f,spa,r,v,grp,d(2),k,i,s,tie,e,pt(2),result,sel,refresh,alerts
+    Set p=doc.Part
+    Set before=p.InWorkObject
+    Set f=p.HybridShapeFactory
+    Set spa=doc.GetWorkbench("SPAWorkbench")
+    Set r=p.CreateReferenceFromObject(obj)
+    refresh=CATIA.RefreshDisplay
+    alerts=CATIA.DisplayFileAlerts
+    CATIA.RefreshDisplay=False
+    CATIA.DisplayFileAlerts=False
+    v=Split(frame," ")
+    Set grp=p.HybridBodies.Add()
+    For k=0 To 2
+        Set d(k)=f.AddNewDirectionByCoord(CDbl(v(k*3)),CDbl(v(k*3+1)),CDbl(v(k*3+2)))
+    Next
+    For tie=0 To 1
+        For i=0 To 2
+            For s=0 To 1
+                Set e=f.AddNewExtremum(r,d(i),s)
+                e.Direction2=d((i+1) Mod 3)
+                e.ExtremumType2=tie
+                e.Direction3=d((i+2) Mod 3)
+                e.ExtremumType3=tie
+                grp.AppendHybridShape e
+                p.UpdateObject e
+                spa.GetMeasurable(p.CreateReferenceFromObject(e)).GetPoint pt
+                result=result & " " & Join(pt," ")
+            Next
+        Next
+    Next
+    Set sel=doc.Selection
+    sel.Clear
+    sel.Add grp
+    sel.Delete
+    p.InWorkObject=before
+    CATIA.RefreshDisplay=refresh
+    CATIA.DisplayFileAlerts=alerts
+    Six=Trim(result)
+End Function
+
+Function Fixture(doc,kind)
+    Dim p,b,f,grp,sk,origin,feature,pts,pt,sp,coord,i,assists,ref,ln
+    Set p=doc.Part
+    Set b=p.MainBody
+    Set f=p.HybridShapeFactory
+    Set origin=p.CreateReferenceFromObject(p.OriginElements.PlaneXY)
+    If kind="pads" Or kind="foil" Then
+        If kind="pads" Then
+            b.Name="Translation_Rotation_Scaling"
+            MakePad p,b,origin,80,40,10
+            MakePad p,b,origin,60,30,20
+            MakePad p,b,origin,40,20,30
+        Else
+            b.Name="Thin_1000"
+            MakePad p,b,origin,1000,500,0.01
+        End If
+        Fixture=b.Name
+        Exit Function
+    End If
+    Set grp=p.HybridBodies.Add()
+    grp.Name=kind
+    If kind="sketch" Then
+        Set sk=grp.HybridSketches.Add(origin)
+    ElseIf kind="plane" Then
+        Set feature=f.AddNewPlaneOffset(origin,10,False)
+        grp.AppendHybridShape feature
+        p.UpdateObject feature
+    Else
+        Set assists=p.HybridBodies.Add()
+        assists.Name="ControlPts"
+        Set sp=f.AddNewSpline()
+        pts=Array(Array(0,0,0),Array(11,15,23),Array(33,4,32),Array(49,15,-7),Array(73,28,9),Array(85,-4,35))
+        For Each coord In pts
+            Set pt=f.AddNewPointCoord(coord(0),coord(1),coord(2))
+            assists.AppendHybridShape pt
+            p.UpdateObject pt
+            sp.AddPoint p.CreateReferenceFromObject(pt)
+        Next
+        If kind="line" Then
+            Set ln=f.AddNewLinePtPt(p.CreateReferenceFromObject(assists.HybridShapes.Item(1)),p.CreateReferenceFromObject(pt))
+            ln.SetLengthType 1
+            grp.AppendHybridShape ln
+            p.UpdateObject ln
+        Else
+            grp.AppendHybridShape sp
+            p.UpdateObject sp
+        End If
+    End If
+    Fixture=grp.Name
+End Function
+
+Sub MakePad(p,b,origin,x,y,height)
+    Dim sk,fac,line,pad
+    p.InWorkObject=b
+    Set sk=b.Sketches.Add(origin)
+    Set fac=sk.OpenEdition()
+    Set line=fac.CreateLine(0,0,x,0)
+    Set line=fac.CreateLine(x,0,x,y)
+    Set line=fac.CreateLine(x,y,0,y)
+    Set line=fac.CreateLine(0,y,0,0)
+    sk.CloseEdition
+    p.UpdateObject sk
+    p.InWorkObject=b
+    Set pad=p.ShapeFactory.AddNewPad(sk,height)
+    p.UpdateObject pad
+End Sub
+
+Function Scene(doc,kind)
+    Dim viewer,v,s,u
+    Set viewer=CATIA.ActiveWindow.ActiveViewer
+    Set v=viewer.Viewpoint3D
+    v.ProjectionMode=1
+    s=Array(-0.5,0.95,-0.38)
+    u=Array(0,0,1)
+    If kind=0 Then
+        s=Array(-0.97,0.2,0.05)
+        u=Array(0.64,-0.48,0.6)
+    ElseIf kind=3 Then
+        s=Array(0.004,1,-0.18)
+    End If
+    v.PutSightDirection s
+    v.PutUpDirection u
+    viewer.Viewpoint3D=v
+    viewer.Reframe
+    viewer.Update
+    Scene="OK"
+End Function

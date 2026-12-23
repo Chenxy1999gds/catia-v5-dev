@@ -1,0 +1,66 @@
+Language="VBSCRIPT"
+Const SCRIPT_VERSION = "v0.1"
+Const TITLE = "F88 - Start Python"
+
+Sub CATMain()
+    Dim doc, shell, project, problem
+    If CATIA.Documents.Count = 0 Then
+        MsgBox "Open a CATPart and preselect a body or geometrical set.", vbInformation, TITLE
+        Exit Sub
+    End If
+    Set doc = CATIA.ActiveDocument
+    If TypeName(doc) <> "PartDocument" Then
+        MsgBox "Activate a CATPart first.", vbInformation, TITLE
+        Exit Sub
+    End If
+    If doc.Selection.Count2 <> 1 Then
+        MsgBox "Preselect one body or geometrical set in the tree.", vbInformation, TITLE
+        Exit Sub
+    End If
+
+    Set shell = CreateObject("WScript.Shell")
+    project = shell.Environment("PROCESS").Item("F88_PROJECT_DIR")
+    If project = "" Then project = DefaultProjectFolder()
+    problem = LaunchF88(project)
+    If problem <> "" Then MsgBox problem, vbExclamation, TITLE & " " & SCRIPT_VERSION
+End Sub
+
+' Return immediately after starting Python so CATIA can service its COM calls.
+Function LaunchF88(project)
+    Dim fs, shell, sourceDir, script, python
+    Set fs = CreateObject("Scripting.FileSystemObject")
+    sourceDir = fs.BuildPath(project, SourceFolderName())
+    script = fs.BuildPath(sourceDir, "F88_AutoBoundingBox.py")
+    python = fs.BuildPath(project, ".venv\Scripts\python.exe")
+    If Not fs.FileExists(script) Then
+        LaunchF88 = "Python entry point not found:" & vbCrLf & script & vbCrLf & _
+            "Set F88_PROJECT_DIR before starting CATIA when moving the project."
+        Exit Function
+    End If
+    If Not fs.FileExists(fs.BuildPath(sourceDir, "F88_AutoBoundingBox.CATScript")) Then
+        LaunchF88 = "The companion F88_AutoBoundingBox.CATScript is missing."
+        Exit Function
+    End If
+    If Not fs.FileExists(python) Then
+        LaunchF88 = "Project Python environment not found:" & vbCrLf & python & vbCrLf & _
+            "Create .venv and install requirements.txt as described in the Python guide."
+        Exit Function
+    End If
+    Set shell = CreateObject("WScript.Shell")
+    On Error Resume Next
+    shell.Run Chr(34) & python & Chr(34) & " -B -X utf8 " & Chr(34) & script & Chr(34) & " --from-catia", 1, False
+    If Err.Number <> 0 Then LaunchF88 = "Could not start Python: " & Err.Description
+End Function
+
+Function SourceFolderName()
+    ' Source folder name in the workspace (Unicode).
+    SourceFolderName = ChrW(28304) & ChrW(30721)
+End Function
+
+Function DefaultProjectFolder()
+    ' Default location in this workspace. F88_PROJECT_DIR can override it.
+    DefaultProjectFolder = "E:" & "\" & _
+        "CATIA Developent" & "\" & _
+        "02_" & ChrW(21151) & ChrW(33021) & ChrW(39033) & ChrW(30446) & "\" & _
+        "F88_" & ChrW(33258) & ChrW(21160) & ChrW(36817) & ChrW(20284) & ChrW(26368) & ChrW(23567) & ChrW(21253) & ChrW(32476) & ChrW(29983) & ChrW(25104)
+End Function

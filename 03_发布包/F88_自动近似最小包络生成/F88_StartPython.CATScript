@@ -1,0 +1,105 @@
+Language="VBSCRIPT"
+Const SCRIPT_VERSION = "v0.5"
+Const TITLE = "F88 - Start Python"
+
+Sub CATMain()
+    Dim doc, problem
+    If CATIA.Documents.Count = 0 Then
+        MsgBox "Open a CATPart and preselect a body or geometrical set.", vbInformation, TITLE
+        Exit Sub
+    End If
+    Set doc = CATIA.ActiveDocument
+    If TypeName(doc) <> "PartDocument" Then
+        MsgBox "Activate a CATPart first.", vbInformation, TITLE
+        Exit Sub
+    End If
+    If doc.Selection.Count2 < 1 Then
+        MsgBox "Preselect one or more bodies or geometrical sets in the tree.", vbInformation, TITLE
+        Exit Sub
+    End If
+    problem = LaunchF88("")
+    If problem <> "" Then MsgBox problem, vbExclamation, TITLE & " " & SCRIPT_VERSION
+End Sub
+
+Function SourceFolderName()
+    SourceFolderName = ChrW(28304) & ChrW(30721)
+End Function
+
+Function DefaultProjectFolder()
+    DefaultProjectFolder = "E:\CATIA Developent\02_" & ChrW(21151) & ChrW(33021) & ChrW(39033) & ChrW(30446) & "\" & _
+        "F88_" & ChrW(33258) & ChrW(21160) & ChrW(36817) & ChrW(20284) & ChrW(26368) & ChrW(23567) & ChrW(21253) & ChrW(32476) & ChrW(29983) & ChrW(25104)
+End Function
+
+Function ReleaseFolder(fs)
+    Dim root
+    root = fs.GetParentFolderName(fs.GetParentFolderName(DefaultProjectFolder()))
+    ReleaseFolder = root & "\03_" & ChrW(21457) & ChrW(24067) & ChrW(21253) & "\" & fs.GetFileName(DefaultProjectFolder())
+End Function
+
+Function PairFolder(fs,folder)
+    Dim dir
+    If folder = "" Then Exit Function
+    For Each dir In Array(folder,fs.BuildPath(folder,SourceFolderName()))
+        If fs.FileExists(fs.BuildPath(dir,"F88_AutoBoundingBox.py")) And _
+           fs.FileExists(fs.BuildPath(dir,"F88_AutoBoundingBox.CATScript")) Then
+            PairFolder = dir
+            Exit Function
+        End If
+    Next
+End Function
+
+Function LibraryFolder(fs)
+    Dim settings,dirs,dir,candidate
+    On Error Resume Next
+    Set settings = CATIA.SettingControllers.Item("CATSysMacrosSettingCtrl")
+    dirs = settings.GetDefaultMacroLibraries()
+    If Err.Number <> 0 Then Exit Function
+    For Each dir In dirs
+        candidate = PairFolder(fs,CStr(dir))
+        If candidate <> "" Then LibraryFolder = candidate : Exit Function
+    Next
+End Function
+
+Function ResolveF88(project)
+    Dim fs,shell,dir,root,python,script,env,location
+    Set fs = CreateObject("Scripting.FileSystemObject")
+    Set shell = CreateObject("WScript.Shell")
+    env = shell.Environment("PROCESS").Item("F88_PROJECT_DIR")
+    If project = "" Then project = env
+    If project <> "" Then
+        dir = PairFolder(fs,project)
+    Else
+        dir = LibraryFolder(fs)
+        If dir = "" Then dir = PairFolder(fs,ReleaseFolder(fs))
+        If dir = "" Then dir = PairFolder(fs,DefaultProjectFolder())
+    End If
+    If dir = "" Then
+        ResolveF88 = "Missing F88 Python and CATScript pair. Set F88_PROJECT_DIR before starting CATIA."
+        Exit Function
+    End If
+    script = fs.BuildPath(dir,"F88_AutoBoundingBox.py")
+    For Each root In Array(dir,fs.GetParentFolderName(dir),DefaultProjectFolder())
+        location = fs.BuildPath(root,".venv\Scripts\python.exe")
+        If fs.FileExists(location) Then python = location : Exit For
+    Next
+    If python = "" Then
+        ResolveF88 = "Project .venv not found. See the Python guide."
+    Else
+        ResolveF88 = Chr(34) & python & Chr(34) & " -B -X utf8 " & Chr(34) & script & Chr(34) & " --from-catia"
+    End If
+End Function
+
+' Return immediately so CATIA can service COM requests from the child.
+Function LaunchF88(project)
+    Dim command,shell
+    command = ResolveF88(project)
+    If Left(command,1) <> Chr(34) Then LaunchF88 = command : Exit Function
+    Set shell = CreateObject("WScript.Shell")
+    On Error Resume Next
+    shell.Run command,1,False
+    If Err.Number <> 0 Then
+        LaunchF88 = "Could not start Python: " & Err.Description
+    Else
+        LaunchF88 = ""
+    End If
+End Function

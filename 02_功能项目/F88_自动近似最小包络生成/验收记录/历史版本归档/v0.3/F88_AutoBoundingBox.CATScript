@@ -1,0 +1,792 @@
+Language="VBSCRIPT"
+Const SCRIPT_VERSION = "v0.3"
+Const TITLE = "F88 - Automatic Bounding Box"
+Const PI = 3.14159265358979
+Const ZERO_SPAN = 0.0000001
+
+Sub CATMain()
+    Dim doc, sel, target, filters, status, result
+    If CATIA.Documents.Count = 0 Then
+        MsgBox "Open a CATPart first.", vbInformation, TITLE
+        Exit Sub
+    End If
+    Set doc = CATIA.ActiveDocument
+    If TypeName(doc) <> "PartDocument" Then
+        MsgBox "Activate a CATPart first.", vbInformation, TITLE
+        Exit Sub
+    End If
+    Set sel = doc.Selection
+    filters = Array("Body", "HybridBody")
+    status = sel.SelectElement2(filters, "Select the body or geometrical set to enclose.", True)
+    If status <> "Normal" Then Exit Sub
+    Set target = sel.Item2(1).Value
+    sel.Clear
+    If MsgBox("Find a compact bounding box for " & target.Name & "?" & vbCrLf & _
+        "The orientation is chosen automatically. The result is a geometry snapshot.", _
+        vbOKCancel + vbQuestion, TITLE) <> vbOK Then Exit Sub
+    result = BuildAutoBox(doc, target)
+    MsgBox result, vbInformation, TITLE & " " & SCRIPT_VERSION
+End Sub
+
+Function BuildAutoBox(doc, target)
+    Dim part, work, output, params, previous, sets, fso, folder, label, stage, detail
+    Dim points, count, faces, faceCount, meshCount, nativeCount, basis, low(2), high(2), sizes(2), n, i, origin
+    Dim cleanup, info, started
+    started = Timer
+    Set part = doc.Part
+    Set previous = part.InWorkObject
+    Set work = Nothing
+    Set output = Nothing
+    Set params = Nothing
+    Set fso = Nothing
+    folder = ""
+    origin = Array(0, 0, 0)
+    ReDim points(255)
+    ReDim faces(23)
+    count = 0
+    faceCount = 0
+    meshCount = 0
+    nativeCount = 0
+    On Error Resume Next
+    stage = "Prepare temporary geometry"
+    Set work = part.HybridBodies.Add()
+    If Err.Number = 0 Then work.Name = "F88_Analysis"
+    If Err.Number = 0 Then Set fso = CreateObject("Scripting.FileSystemObject")
+    If Err.Number = 0 Then folder = MakeTempFolder(fso)
+    Err.Clear
+    If work Is Nothing Then
+        BuildAutoBox = "Failed: could not create the analysis geometrical set."
+        Exit Function
+    End If
+    stage = "Sample " & target.Name
+    CollectCloud doc, target, work, fso, folder, points, count, faces, faceCount, meshCount, nativeCount
+    If Err.Number = 0 And count = 0 Then Err.Raise 513, , "Empty geometry."
+    If Err.Number = 0 Then
+        stage = "Search for a compact orientation"
+        basis = FindBasis(part, points, count, faces, faceCount)
+    End If
+    If Err.Number = 0 Then
+        stage = "Measure the original geometry in the selected orientation"
+        n = 0
+        MeasureTarget doc, target, work, origin, basis, low, high, n, False, points, count
+    End If
+    If Err.Number = 0 Then
+        stage = "Create the result"
+        OrderAxes basis, low, high
+        For i = 0 To 2
+            sizes(i) = high(i)-low(i)
+        Next
+        Set sets = part.Parameters.RootParameterSet.ParameterSets
+    End If
+    If Err.Number = 0 Then label = NextLabel(doc, target, sets, low, high)
+    If Err.Number = 0 Then Set output = part.HybridBodies.Add()
+    If Err.Number = 0 Then output.Name = label
+    If Err.Number = 0 Then WriteWire part, output, origin, basis, low, high
+    If Err.Number = 0 Then Set params = sets.CreateSet(label)
+    If Err.Number = 0 Then WriteSizes params, low, high
+    If Err.Number = 0 Then
+        info = label & " (mm): X=" & Round(sizes(0), 5) & ", Y=" & Round(sizes(1), 5) & ", Z=" & Round(sizes(2), 5)
+    Else
+        detail = stage & ": " & Err.Description
+    End If
+    Err.Clear
+    If Not previous Is Nothing Then part.InWorkObject = previous
+    If Err.Number <> 0 Then detail = detail & " Could not restore active feature: " & Err.Description
+    Err.Clear
+    cleanup = RemoveCreated(doc, work)
+    If folder <> "" Then
+        fso.DeleteFolder folder, True
+        If Err.Number <> 0 Then cleanup = cleanup & vbCrLf & "Inspect temporary folder: " & folder
+    End If
+    If detail <> "" Then
+        cleanup = cleanup & RemoveCreated(doc, params) & RemoveCreated(doc, output)
+        BuildAutoBox = "Failed: " & detail & cleanup
+    Else
+        BuildAutoBox = info & vbCrLf & "WRL sources: " & meshCount & "; native-sampled sources: " & nativeCount & _
+            "; elapsed s: " & Round((Timer-started+86400) - 86400*Int((Timer-started+86400)/86400), 2) & cleanup
+    End If
+End Function
+
+Function MakeTempFolder(fso)
+    Dim path
+    path = fso.BuildPath(fso.GetSpecialFolder(2).Path, "F88_" & fso.GetTempName())
+    fso.CreateFolder path
+    MakeTempFolder = path
+End Function
+
+Sub AddPoint(ByRef points, ByRef count, p)
+    If count > UBound(points) Then ReDim Preserve points(2*UBound(points)+1)
+    points(count) = Array(p(0), p(1), p(2))
+    count = count+1
+End Sub
+
+Sub CollectCloud(doc, target, work, fso, folder, points, count, faces, faceCount, meshCount, nativeCount)
+    Dim child, ref, meas, p(2), before, priorFaces, axis, basis, lo(2), hi(2), n, j
+    If TypeName(target) = "HybridBody" Then
+        If target.HybridSketches.Count > 0 Then Err.Raise 515, , "Set contains sketches. Use 3D points or 3D curves."
+        For Each child In target.HybridShapes
+            CollectCloud doc, child, work, fso, folder, points, count, faces, faceCount, meshCount, nativeCount
+        Next
+        For Each child In target.Bodies
+            CollectCloud doc, child, work, fso, folder, points, count, faces, faceCount, meshCount, nativeCount
+        Next
+        For Each child In target.HybridBodies
+            CollectCloud doc, child, work, fso, folder, points, count, faces, faceCount, meshCount, nativeCount
+        Next
+        Exit Sub
+    End If
+    If IsPoint(target) Then
+        Set ref = doc.Part.CreateReferenceFromObject(target)
+        doc.GetWorkbench("SPAWorkbench").GetMeasurable(ref).GetPoint p
+        AddPoint points, count, p
+        Exit Sub
+    End If
+    before = count
+    priorFaces = faceCount
+    If folder <> "" Then
+        If TryMesh(doc, target, fso, folder, points, count, faces, faceCount) Then
+            meshCount = meshCount + 1
+            Exit Sub
+        End If
+        count = before
+        faceCount = priorFaces
+    End If
+    nativeCount = nativeCount+1
+    For j = 0 To 4
+        basis = StandardBasis()
+        If j > 0 Then
+            axis = SphereDirection(j-1, 4)
+            basis = BasisFromNormal(axis)
+            basis = Twist(basis, PI/9*j)
+        End If
+        n = 0
+        MeasureOne doc, target, work, Array(0,0,0), basis, lo, hi, n, True, points, count
+    Next
+End Sub
+
+Function TryMesh(doc, target, fso, folder, points, count, faces, faceCount)
+    Dim copy, oldAlerts, sel, file, stem, reader, content, copied
+    Set copy = Nothing
+    Set reader = Nothing
+    oldAlerts = CATIA.DisplayFileAlerts
+    On Error Resume Next
+    CATIA.DisplayFileAlerts = False
+    stem = fso.BuildPath(folder, fso.GetBaseName(fso.GetTempName()))
+    file = stem & ".wrl"
+    Set copy = CATIA.Documents.Add("Part")
+    If Err.Number = 0 Then doc.Activate
+    If Err.Number = 0 Then Set sel = doc.Selection
+    If Err.Number = 0 Then sel.Clear
+    If Err.Number = 0 Then sel.Add target
+    If Err.Number = 0 Then sel.Copy
+    If Err.Number = 0 Then copy.Activate
+    If Err.Number = 0 Then Set sel = copy.Selection
+    If Err.Number = 0 Then sel.Add copy.Part
+    If Err.Number = 0 Then sel.PasteSpecial "CATPrtResultWithOutLink"
+    If Err.Number = 0 Then sel.Clear
+    If Err.Number = 0 Then copy.Part.Update
+    If Err.Number = 0 Then copy.ExportData stem, "wrl"
+    If Err.Number = 0 Then copied = fso.FileExists(file)
+    Err.Clear
+    If Not copy Is Nothing Then copy.Close
+    doc.Activate
+    CATIA.DisplayFileAlerts = oldAlerts
+    If Not copied Then Exit Function
+    Err.Clear
+    If fso.GetFile(file).Size > 24000000 Then Exit Function
+    Set reader = fso.OpenTextFile(file, 1)
+    If Err.Number = 0 Then content = reader.ReadAll()
+    If Not reader Is Nothing Then reader.Close
+    If Err.Number = 0 Then TryMesh = ParseMesh(content, points, count, faces, faceCount)
+    If Err.Number <> 0 Then TryMesh = False
+    Err.Clear
+    If fso.FileExists(file) Then fso.DeleteFile file, True
+End Function
+
+' Accept the verified CATIA VRML97 layout: vertices in millimetres under one
+' positive uniform scale of 0.001. Reject other transforms and use native sampling.
+Function ParseMesh(content, points, count, faces, faceCount)
+    Dim re, blocks, block, nums, vertices, x, y, z, p, n, i, number
+    Set re = CreateObject("VBScript.RegExp")
+    re.Global = True
+    If Left(content, 15) <> "#VRML V2.0 utf8" Then Exit Function
+    re.Pattern = "\bTransform\s*\{"
+    Set blocks = re.Execute(content)
+    If blocks.Count <> 1 Then Exit Function
+    re.Pattern = "\bTransform\s*\{\s*scale\s+0\.001\s+0\.001\s+0\.001\s+children\s*\["
+    If Not re.Test(content) Then Exit Function
+    re.Pattern = "\bIndexedFaceSet\s*\{[^{}]*\bcoord\s+(DEF\s+\w+\s+)?Coordinate\s*\{\s*point\s*\[([^\]]+)\]\s*\}"
+    Set blocks = re.Execute(content)
+    If blocks.Count = 0 Then Exit Function
+    re.Pattern = "\bIndexedFaceSet\s*\{"
+    If blocks.Count <> re.Execute(content).Count Then Exit Function
+    Set nums = CreateObject("VBScript.RegExp")
+    nums.Global = True
+    nums.Pattern = "[-+]?([0-9]+(\.[0-9]*)?|\.[0-9]+)([eE][-+]?[0-9]+)?"
+    For Each block In blocks
+        Set vertices = nums.Execute(block.SubMatches(1))
+        If vertices.Count < 9 Or vertices.Count Mod 3 <> 0 Then Exit Function
+        If count + vertices.Count/3 > 60000 Then Exit Function
+        ReDim p(vertices.Count/3-1)
+        n = 0
+        For i = 0 To vertices.Count-1 Step 3
+            x = MeshNumber(vertices(i).Value)
+            y = MeshNumber(vertices(i+1).Value)
+            z = MeshNumber(vertices(i+2).Value)
+            p(n) = Array(x, y, z)
+            AddPoint points, count, p(n)
+            n = n+1
+        Next
+        AddPlanarCandidate p, faces, faceCount
+    Next
+    ParseMesh = True
+End Function
+
+Function MeshNumber(text)
+    MeshNumber = CDbl(Replace(text, ".", Mid(CStr(1.5), 2, 1)))
+End Function
+
+Sub AddPlanarCandidate(vertices, faces, faceCount)
+    Dim a, b, normal, basis, i, j
+    If faceCount > UBound(faces) Then Exit Sub
+    a = vertices(0)
+    b = Subtract(vertices(1),a)
+    If Dot(b,b) < 0.00000001 Then Exit Sub
+    For i = 2 To UBound(vertices)
+        normal = Cross(b,Subtract(vertices(i),a))
+        If Dot(normal,normal) > 0.00000001 Then Exit For
+    Next
+    If i > UBound(vertices) Then Exit Sub
+    normal = Unit(normal)
+    For i = 2 To UBound(vertices)
+        If Abs(Dot(normal,Subtract(vertices(i),a))) > 0.005 Then Exit Sub
+    Next
+    b = Unit(b)
+    For j = 0 To faceCount-1
+        basis = faces(j)
+        If Abs(Dot(normal,basis(2))) > 0.99999 Then
+            If Abs(Dot(b,basis(0))) > 0.99999 Or Abs(Dot(b,basis(1))) > 0.99999 Then Exit Sub
+        End If
+    Next
+    faces(faceCount) = Array(b, Cross(normal,b), normal)
+    faceCount = faceCount+1
+End Sub
+
+Function Dot(a,b)
+    Dot = a(0)*b(0) + a(1)*b(1) + a(2)*b(2)
+End Function
+
+Function Cross(a,b)
+    Cross = Array(a(1)*b(2)-a(2)*b(1), a(2)*b(0)-a(0)*b(2), a(0)*b(1)-a(1)*b(0))
+End Function
+
+Function Subtract(a,b)
+    Subtract = Array(a(0)-b(0), a(1)-b(1), a(2)-b(2))
+End Function
+
+Function Unit(a)
+    Dim n
+    n = Sqr(Dot(a,a))
+    Unit = Array(a(0)/n,a(1)/n,a(2)/n)
+End Function
+
+Function StandardBasis()
+    StandardBasis = Array(Array(1,0,0),Array(0,1,0),Array(0,0,1))
+End Function
+
+Function BasisFromNormal(z)
+    Dim ref, x
+    ref = Array(0,0,1)
+    If Abs(z(2)) > 0.9 Then ref = Array(1,0,0)
+    x = Unit(Cross(ref,z))
+    BasisFromNormal = Array(x,Cross(z,x),z)
+End Function
+
+Function SphereDirection(i, n)
+    Dim h, r, a
+    h = (i+0.5)/n
+    r = Sqr(1-h*h)
+    a = i*PI*(3-Sqr(5))
+    SphereDirection = Array(r*Cos(a),r*Sin(a),h)
+End Function
+
+Function Twist(basis, angle)
+    Dim a,b,c,s,x,y,z
+    x = basis(0)
+    y = basis(1)
+    z = basis(2)
+    c = Cos(angle)
+    s = Sin(angle)
+    a = Array(c*x(0)+s*y(0),c*x(1)+s*y(1),c*x(2)+s*y(2))
+    b = Cross(z,a)
+    Twist = Array(a,b,z)
+End Function
+
+Function RotateAbout(basis, d, angle)
+    Dim rotated, i
+    i = (d+1) Mod 3
+    rotated = Twist(Array(basis(i),basis((d+2) Mod 3),basis(d)),angle)
+    RotateAbout = Array(rotated((3-i) Mod 3),rotated((4-i) Mod 3),rotated((5-i) Mod 3))
+End Function
+
+Function CloudBasis(points, count, ByRef rank)
+    Dim v, x, y, z, crossV, best, bestCross, value, i
+    rank = 0
+    best = 0
+    For i = 1 To count-1
+        v = Subtract(points(i),points(0))
+        value = Dot(v,v)
+        If value > best Then
+            best = value
+            x = v
+        End If
+    Next
+    If best <= ZERO_SPAN^2 Then
+        CloudBasis = StandardBasis()
+        Exit Function
+    End If
+    rank = 1
+    x = Unit(x)
+    best = 0
+    For i = 1 To count-1
+        crossV = Cross(x,Subtract(points(i),points(0)))
+        value = Dot(crossV,crossV)
+        If value > best Then
+            best = value
+            bestCross = crossV
+        End If
+    Next
+    If best <= ZERO_SPAN^2 Then
+        v = BasisFromNormal(x)
+        CloudBasis = Array(v(2),v(0),v(1))
+        Exit Function
+    End If
+    rank = 2
+    z = Unit(bestCross)
+    y = Cross(z,x)
+    For i = 1 To count-1
+        If Abs(Dot(z,Subtract(points(i),points(0)))) > ZERO_SPAN Then
+            rank = 3
+            Exit For
+        End If
+    Next
+    CloudBasis = Array(x,y,z)
+End Function
+
+Sub ReduceCloud(points, count, ByRef small, ByRef n)
+    Dim i,j,vec,p,l,h,a,b,q,used
+    If count <= 384 Then
+        small = points
+        n = count
+        Exit Sub
+    End If
+    ReDim small(131)
+    Set used = CreateObject("Scripting.Dictionary")
+    n = 0
+    For i = 0 To 65
+        vec = SphereDirection(i,66)
+        p = points(0)
+        l = Dot(vec,p)
+        h = l
+        a = 0
+        b = 0
+        For j = 1 To count-1
+            p = points(j)
+            q = p(0)*vec(0)+p(1)*vec(1)+p(2)*vec(2)
+            If q < l Then
+                l = q
+                a = j
+            End If
+            If q > h Then
+                h = q
+                b = j
+            End If
+        Next
+        If Not used.Exists(a) Then
+            used.Add a, True
+            AddPoint small,n,points(a)
+        End If
+        If Not used.Exists(b) Then
+            used.Add b, True
+            AddPoint small,n,points(b)
+        End If
+    Next
+End Sub
+
+Function Cost(points, n, basis, rank)
+    Dim a,b,c,p,x,y,z,lx,ly,lz,hx,hy,hz,i
+    a = basis(0)
+    b = basis(1)
+    c = basis(2)
+    p = points(0)
+    lx = Dot(a,p)
+    ly = Dot(b,p)
+    lz = Dot(c,p)
+    hx = lx
+    hy = ly
+    hz = lz
+    For i = 1 To n-1
+        p = points(i)
+        x = a(0)*p(0)+a(1)*p(1)+a(2)*p(2)
+        y = b(0)*p(0)+b(1)*p(1)+b(2)*p(2)
+        z = c(0)*p(0)+c(1)*p(1)+c(2)*p(2)
+        If x < lx Then lx = x
+        If y < ly Then ly = y
+        If z < lz Then lz = z
+        If x > hx Then hx = x
+        If y > hy Then hy = y
+        If z > hz Then hz = z
+    Next
+    If rank = 2 Then
+        Cost = (hx-lx)*(hy-ly)
+        If hz-lz > ZERO_SPAN Then Cost = 1E+100
+    Else
+        Cost = (hx-lx)*(hy-ly)*(hz-lz)
+    End If
+End Function
+
+Sub KeepCandidate(frame, value, ByRef frames, ByRef costs)
+    Dim i,j
+    For i = 0 To UBound(frames)
+        If value < costs(i) Then
+            For j = UBound(frames) To i+1 Step -1
+                frames(j) = frames(j-1)
+                costs(j) = costs(j-1)
+            Next
+            frames(i) = frame
+            costs(i) = value
+            Exit Sub
+        End If
+    Next
+End Sub
+
+' Walk the planar convex hull and test an in-plane frame along each hull edge.
+Function FindPlanarBasis(points, n, small, m, frame)
+    Dim start, a, b, i, j, turn, edge, v, z, best, score, trial, candidate
+    z = frame(2)
+    start = 0
+    For i = 1 To m-1
+        If Dot(small(i),frame(0)) < Dot(small(start),frame(0)) Then start = i
+    Next
+    best = frame
+    score = Cost(points,n,best,2)
+    a = start
+    For j = 1 To m
+        b = -1
+        For i = 0 To m-1
+            If i <> a Then
+                v = Subtract(small(i),small(a))
+                If Dot(v,v) > ZERO_SPAN^2 Then
+                    If b < 0 Then
+                        b = i
+                        edge = v
+                    Else
+                        turn = Dot(z,Cross(edge,v))
+                        If turn < -ZERO_SPAN Or (Abs(turn) <= ZERO_SPAN And Dot(v,v) > Dot(edge,edge)) Then
+                            b = i
+                            edge = v
+                        End If
+                    End If
+                End If
+            End If
+        Next
+        If b < 0 Then Exit For
+        edge = Unit(edge)
+        candidate = Array(edge,Cross(z,edge),z)
+        trial = Cost(points,n,candidate,2)
+        If trial < score Then
+            best = candidate
+            score = trial
+        End If
+        a = b
+        If a = start Then Exit For
+    Next
+    FindPlanarBasis = best
+End Function
+
+
+
+Function FindBasis(part, points, n, faces, faceCount)
+    Dim rank, initial, small, m, engineering, score, best, bestCost, candidate, frame
+    Dim i,j,k,d,angle,stepSize,stepSizes,trial,axis, vx(2),vy(2),x,y,z, frames(7),costs(7)
+    initial = CloudBasis(points,n,rank)
+    FindBasis = initial
+    If rank < 2 Then Exit Function
+    ReduceCloud points,n,small,m
+    If rank = 2 Then
+        FindBasis = FindPlanarBasis(points,n,small,m,initial)
+        Exit Function
+    End If
+    engineering = StandardBasis()
+    score = Cost(points,n,engineering,rank)
+    For Each axis In part.AxisSystems
+        axis.GetXAxis vx
+        axis.GetYAxis vy
+        x = Unit(vx)
+        z = Unit(Cross(x,vy))
+        candidate = Array(x,Cross(z,x),z)
+        trial = Cost(points,n,candidate,rank)
+        If trial < score*0.999999 Then
+            engineering = candidate
+            score = trial
+        End If
+    Next
+    For i = 0 To faceCount-1
+        candidate = faces(i)
+        trial = Cost(points,n,candidate,rank)
+        If trial < score*0.999999 Then
+            engineering = candidate
+            score = trial
+        End If
+    Next
+    best = initial
+    bestCost = Cost(points,n,best,rank)
+    If score < bestCost Then
+        best = engineering
+        bestCost = score
+    End If
+    For i = 0 To UBound(costs)
+        costs(i) = 1E+100
+    Next
+    For i = -1 To 31
+        frame = initial
+        If i >= 0 Then frame = BasisFromNormal(SphereDirection(i,32))
+        trial = 1E+100
+        For j = 0 To 17
+            candidate = Twist(frame,j*PI/36)
+            angle = Cost(small,m,candidate,rank)
+            If angle < trial Then
+                trial = angle
+                x = candidate
+            End If
+        Next
+        If trial < 1E+100 Then KeepCandidate x,trial,frames,costs
+    Next
+    For i = 0 To UBound(frames)
+        If costs(i) < 1E+100 Then
+            trial = Cost(points,n,frames(i),rank)
+            If trial < bestCost Then
+                best = frames(i)
+                bestCost = trial
+            End If
+        End If
+    Next
+    stepSizes = Array(2.5,0.5,0.1)
+    For k = 0 To 2
+        stepSize = stepSizes(k)*PI/180
+        For d = 0 To 2
+            frame = best
+            For j = -2 To 2
+                If j <> 0 Then
+                    candidate = RotateAbout(frame,d,j*stepSize)
+                    trial = Cost(points,n,candidate,rank)
+                    If trial < bestCost Then
+                        best = candidate
+                        bestCost = trial
+                    End If
+                End If
+            Next
+        Next
+    Next
+    If score <= bestCost*1.01 Then best = engineering
+    FindBasis = best
+End Function
+
+Sub OrderAxes(basis, low, high)
+    Dim i,j,axis,tmp
+    For i = 0 To 1
+        For j = i+1 To 2
+            If high(i)-low(i) < high(j)-low(j)-ZERO_SPAN Then
+                axis = basis(i)
+                basis(i) = basis(j)
+                basis(j) = axis
+                tmp = low(i)
+                low(i) = low(j)
+                low(j) = tmp
+                tmp = high(i)
+                high(i) = high(j)
+                high(j) = tmp
+            End If
+        Next
+    Next
+    axis = Cross(basis(0),basis(1))
+    If Dot(axis,basis(2)) < 0 Then
+        basis(2) = axis
+        tmp = low(2)
+        low(2) = -high(2)
+        high(2) = -tmp
+    End If
+End Sub
+
+Function IsPoint(obj)
+    IsPoint = Left(TypeName(obj),16) = "HybridShapePoint"
+End Function
+
+' Exact signed extremum and size output adapted from the workspace F01 macro.
+Function RemoveCreated(doc, obj)
+    Dim sel, name
+    If obj Is Nothing Then Exit Function
+    On Error Resume Next
+    name = obj.Name
+    Set sel = doc.Selection
+    sel.Clear
+    sel.Add obj
+    If Err.Number = 0 Then sel.Delete
+    If Err.Number <> 0 Then RemoveCreated = vbCrLf & "Inspect remaining object: " & name
+    sel.Clear
+End Function
+
+Function NextLabel(doc, target, sets, low, high)
+    Dim n, stem, label, entry, used, targetName
+    targetName = Trim(target.Name)
+    If targetName = "" Then targetName = "Geometry"
+    stem = SafeGeometryName(targetName) & "_L" & DimensionLabel(high(0)-low(0)) & _
+        "_W" & DimensionLabel(high(1)-low(1)) & "_H" & DimensionLabel(high(2)-low(2)) & "_mm"
+    n = 1
+    Do
+        label = stem
+        If n > 1 Then label = stem & "_" & CStr(n)
+        used = False
+        For Each entry In doc.Part.HybridBodies
+            If StrComp(entry.Name,label,vbTextCompare) = 0 Then used = True
+        Next
+        For Each entry In sets
+            If StrComp(entry.Name,label,vbTextCompare) = 0 Then used = True
+        Next
+        n = n+1
+    Loop While used
+    NextLabel = label
+End Function
+
+Function SafeGeometryName(name)
+    Dim invalid, i, ch, safe
+    invalid = "\/:*?" & Chr(34) & "<>|!"
+    safe = ""
+    For i = 1 To Len(name)
+        ch = Mid(name,i,1)
+        If InStr(invalid,ch) > 0 Or (AscW(ch) >= 0 And AscW(ch) < 32) Then ch = "_"
+        safe = safe & ch
+    Next
+    If safe = "" Then safe = "Geometry"
+    SafeGeometryName = safe
+End Function
+
+Function DimensionLabel(value)
+    Dim text
+    text = FormatNumber(value,7,vbTrue,vbFalse,vbFalse)
+    text = Replace(text,Mid(CStr(1.5),2,1),".")
+    Do While Right(text,1) = "0"
+        text = Left(text,Len(text)-1)
+    Loop
+    If Right(text,1) = "." Then text = Left(text,Len(text)-1)
+    DimensionLabel = text
+End Function
+
+
+Sub MeasureTarget(doc, target, work, o, basis, low, high, count, collect, points, pointCount)
+    Dim child
+    If TypeName(target) = "HybridBody" Then
+        For Each child In target.HybridShapes
+            MeasureOne doc, child, work, o, basis, low, high, count, collect, points, pointCount
+        Next
+        For Each child In target.Bodies
+            MeasureTarget doc, child, work, o, basis, low, high, count, collect, points, pointCount
+        Next
+        For Each child In target.HybridBodies
+            MeasureTarget doc, child, work, o, basis, low, high, count, collect, points, pointCount
+        Next
+        If target.HybridSketches.Count > 0 Then Err.Raise 515,,"Set contains sketches. Select a body or a set of bounded 3D geometry."
+    Else
+        MeasureOne doc, target, work, o, basis, low, high, count, collect, points, pointCount
+    End If
+End Sub
+
+Sub MeasureOne(doc, item, work, o, basis, low, high, count, collect, points, pointCount)
+    Dim part, factory, spa, ref, dirs(2), p(2), d, sign, value, ext, v, reference, pointOnly
+    Set part = doc.Part
+    Set factory = part.HybridShapeFactory
+    Set spa = doc.GetWorkbench("SPAWorkbench")
+    Set ref = part.CreateReferenceFromObject(item)
+    pointOnly = IsPoint(item)
+    If pointOnly Then
+        spa.GetMeasurable(ref).GetPoint p
+    Else
+        For d = 0 To 2
+            v = basis(d)
+            Set dirs(d) = factory.AddNewDirectionByCoord(v(0),v(1),v(2))
+        Next
+    End If
+    For d = 0 To 2
+        For sign = 0 To 1
+            If Not pointOnly Then
+                Set ext = factory.AddNewExtremum(ref,dirs(d),sign)
+                ext.Direction2 = dirs((d+1) Mod 3)
+                ext.ExtremumType2 = 0
+                ext.Direction3 = dirs((d+2) Mod 3)
+                ext.ExtremumType3 = 0
+                work.AppendHybridShape ext
+                part.UpdateObject ext
+                Set reference = part.CreateReferenceFromObject(ext)
+                spa.GetMeasurable(reference).GetPoint p
+            End If
+            If collect Then AddPoint points, pointCount, p
+            v = basis(d)
+            value = (p(0)-o(0))*v(0) + (p(1)-o(1))*v(1) + (p(2)-o(2))*v(2)
+            If sign = 0 Then
+                If count = 0 Or value < low(d) Then low(d) = value
+            Else
+                If count = 0 Or value > high(d) Then high(d) = value
+            End If
+        Next
+    Next
+    count = count+1
+End Sub
+
+Sub WriteWire(part, group, o, basis, low, high)
+    Dim refs(7), i, d, j, coord(2), v, offset, point, edge, bit, mask
+    mask = 0
+    For d = 0 To 2
+        If high(d)-low(d) > ZERO_SPAN Then mask = mask Or (2^d)
+    Next
+    For i = 0 To mask
+        If (i And mask) = i Then
+            For j = 0 To 2
+                coord(j) = o(j)
+            Next
+            For d = 0 To 2
+                v = basis(d)
+                offset = low(d)
+                If (i And (2^d)) <> 0 Then offset = high(d)
+                For j = 0 To 2
+                    coord(j) = coord(j)+offset*v(j)
+                Next
+            Next
+            Set point = part.HybridShapeFactory.AddNewPointCoord(coord(0),coord(1),coord(2))
+            group.AppendHybridShape point
+            part.UpdateObject point
+            Set refs(i) = part.CreateReferenceFromObject(point)
+        End If
+    Next
+    For i = 0 To mask
+        If (i And mask) = i Then
+            For d = 0 To 2
+                bit = 2^d
+                If (mask And bit) <> 0 And (i And bit) = 0 Then
+                    Set edge = part.HybridShapeFactory.AddNewLinePtPt(refs(i),refs(i+bit))
+                    group.AppendHybridShape edge
+                    part.UpdateObject edge
+                End If
+            Next
+        End If
+    Next
+End Sub
+
+Sub WriteSizes(params, low, high)
+    Dim d, size, names
+    names = Array("Length_X","Width_Y","Height_Z")
+    For d = 0 To 2
+        Set size = params.DirectParameters.CreateDimension(names(d),"LENGTH",0)
+        size.ValuateFromString CStr(high(d)-low(d)) & "mm"
+    Next
+End Sub
+
