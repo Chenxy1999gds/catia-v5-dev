@@ -1,0 +1,220 @@
+Language="VBSCRIPT"
+Const SCRIPT_VERSION = "v0.1"
+Const TITLE = "F01 - Bounding Box"
+
+Sub CATMain()
+    Dim doc, sel, target, axis, status, filter, result
+    If CATIA.Documents.Count = 0 Then
+        MsgBox "Open a CATPart first.", vbInformation, TITLE
+        Exit Sub
+    End If
+    Set doc = CATIA.ActiveDocument
+    If TypeName(doc) <> "PartDocument" Then
+        MsgBox "Activate a CATPart first.", vbInformation, TITLE
+        Exit Sub
+    End If
+    Set sel = doc.Selection
+    sel.Clear
+    filter = Array("Body","HybridBody")
+    status = sel.SelectElement2(filter, "Select a solid body or a geometrical set.", False)
+    If status <> "Normal" Then Exit Sub
+    Set target = sel.Item2(1).Value
+    sel.Clear
+    filter = Array("AxisSystem")
+    status = sel.SelectElement2(filter, "Select the reference axis system.", False)
+    If status <> "Normal" Then Exit Sub
+    Set axis = sel.Item2(1).Value
+    sel.Clear
+    If MsgBox("Measure " & target.Name & " along " & axis.Name & "?" & vbCrLf & _
+        "Create a snapshot: 8 corners, 12 edges and 3 length parameters.", _
+        vbOKCancel + vbQuestion, TITLE) <> vbOK Then Exit Sub
+    result = BuildBox(doc, target, axis)
+    MsgBox result, vbInformation, TITLE
+End Sub
+
+' Noninteractive entry. The result is a snapshot of the measured geometry.
+Function BuildBox(doc, target, axis)
+    Dim part, previous, work, output, params, label, errorText, info, stage
+    Dim o(2), x(2), y(2), z(2), basis, low(2), high(2), count, d, sets
+    Set part = doc.Part
+    Set previous = part.InWorkObject
+    Set work = Nothing
+    Set output = Nothing
+    Set params = Nothing
+    count = 0
+    On Error Resume Next
+    axis.GetOrigin o
+    axis.GetXAxis x
+    axis.GetYAxis y
+    axis.GetZAxis z
+    basis = Array(x,y,z)
+    stage = "Read axis and measure " & target.Name
+    If Err.Number = 0 Then Set work = part.HybridBodies.Add()
+    If Err.Number = 0 Then work.Name = "F01_Work"
+    If Err.Number = 0 Then MeasureTarget doc, target, work, o, basis, low, high, count
+    If Err.Number = 0 And count = 0 Then Err.Raise 513,,"Empty geometry."
+    If Err.Number = 0 Then
+        For d = 0 To 2
+            If high(d)-low(d) < 0.000001 Then
+                Err.Raise 514,,"Degenerate extent on " & Mid("XYZ",d+1,1) & "; a 3D wireframe requires three positive spans."
+                Exit For
+            End If
+        Next
+    End If
+    If Err.Number = 0 Then
+        stage = "Create box and parameters"
+        Set sets = part.Parameters.RootParameterSet.ParameterSets
+    End If
+    If Err.Number = 0 Then label = NextLabel(part, sets)
+    If Err.Number = 0 Then Set output = part.HybridBodies.Add()
+    If Err.Number = 0 Then output.Name = label
+    If Err.Number = 0 Then WriteWire part, output, o, basis, low, high
+    If Err.Number = 0 Then Set params = sets.CreateSet(label)
+    If Err.Number = 0 Then WriteSizes params, low, high
+    If Err.Number = 0 Then
+        info = label & " (mm): X=" & Round(high(0)-low(0),5) & _
+            ", Y=" & Round(high(1)-low(1),5) & ", Z=" & Round(high(2)-low(2),5)
+    Else
+        errorText = stage & ": " & Err.Description
+    End If
+    Err.Clear
+    If Not previous Is Nothing Then part.InWorkObject = previous
+    If Err.Number <> 0 Then errorText = errorText & " Could not restore active feature: " & Err.Description
+    Err.Clear
+    Dim cleanup
+    cleanup = RemoveCreated(doc, work)
+    If errorText <> "" Then
+        cleanup = cleanup & RemoveCreated(doc, params) & RemoveCreated(doc, output)
+        BuildBox = "Failed: " & errorText & cleanup
+    Else
+        BuildBox = info & cleanup
+    End If
+End Function
+
+Function RemoveCreated(doc, obj)
+    Dim sel, name
+    If obj Is Nothing Then Exit Function
+    On Error Resume Next
+    name = obj.Name
+    Set sel = doc.Selection
+    sel.Clear
+    sel.Add obj
+    If Err.Number = 0 Then sel.Delete
+    If Err.Number <> 0 Then RemoveCreated = vbCrLf & "Inspect remaining object: " & name
+    sel.Clear
+End Function
+
+Function NextLabel(part, sets)
+    Dim n, label, entry, used
+    n = 1
+    Do
+        label = "F01_Box_" & CStr(n)
+        used = False
+        For Each entry In part.HybridBodies
+            If entry.Name = label Then used = True
+        Next
+        For Each entry In sets
+            If entry.Name = label Then used = True
+        Next
+        n = n+1
+    Loop While used
+    NextLabel = label
+End Function
+
+Sub MeasureTarget(doc, target, work, o, basis, low, high, count)
+    Dim child
+    If TypeName(target) = "HybridBody" Then
+        For Each child In target.HybridShapes
+            MeasureOne doc, child, work, o, basis, low, high, count
+        Next
+        For Each child In target.Bodies
+            MeasureTarget doc, child, work, o, basis, low, high, count
+        Next
+        For Each child In target.HybridBodies
+            MeasureTarget doc, child, work, o, basis, low, high, count
+        Next
+        If target.HybridSketches.Count > 0 Then Err.Raise 515,,"Set contains sketches. Select a body or a set of bounded 3D geometry."
+    Else
+        MeasureOne doc, target, work, o, basis, low, high, count
+    End If
+End Sub
+
+Sub MeasureOne(doc, item, work, o, basis, low, high, count)
+    Dim part, factory, spa, ref, dirs(2), p(2), d, sign, value, ext, v, reference, pointOnly
+    Set part = doc.Part
+    Set factory = part.HybridShapeFactory
+    Set spa = doc.GetWorkbench("SPAWorkbench")
+    Set ref = part.CreateReferenceFromObject(item)
+    pointOnly = Left(TypeName(item),16) = "HybridShapePoint"
+    If pointOnly Then
+        spa.GetMeasurable(ref).GetPoint p
+    Else
+        For d = 0 To 2
+            v = basis(d)
+            Set dirs(d) = factory.AddNewDirectionByCoord(v(0),v(1),v(2))
+        Next
+    End If
+    For d = 0 To 2
+        For sign = 0 To 1
+            If Not pointOnly Then
+                Set ext = factory.AddNewExtremum(ref,dirs(d),sign)
+                ext.Direction2 = dirs((d+1) Mod 3)
+                ext.ExtremumType2 = 0
+                ext.Direction3 = dirs((d+2) Mod 3)
+                ext.ExtremumType3 = 0
+                work.AppendHybridShape ext
+                part.UpdateObject ext
+                Set reference = part.CreateReferenceFromObject(ext)
+                spa.GetMeasurable(reference).GetPoint p
+            End If
+            v = basis(d)
+            value = (p(0)-o(0))*v(0) + (p(1)-o(1))*v(1) + (p(2)-o(2))*v(2)
+            If sign = 0 Then
+                If count = 0 Or value < low(d) Then low(d) = value
+            Else
+                If count = 0 Or value > high(d) Then high(d) = value
+            End If
+        Next
+    Next
+    count = count+1
+End Sub
+
+Sub WriteWire(part, group, o, basis, low, high)
+    Dim refs(7), i, d, j, coord(2), v, offset, point, edge, bit
+    For i = 0 To 7
+        For j = 0 To 2
+            coord(j) = o(j)
+        Next
+        For d = 0 To 2
+            v = basis(d)
+            offset = low(d)
+            If (i And (2^d)) <> 0 Then offset = high(d)
+            For j = 0 To 2
+                coord(j) = coord(j)+offset*v(j)
+            Next
+        Next
+        Set point = part.HybridShapeFactory.AddNewPointCoord(coord(0),coord(1),coord(2))
+        group.AppendHybridShape point
+        part.UpdateObject point
+        Set refs(i) = part.CreateReferenceFromObject(point)
+    Next
+    For i = 0 To 7
+        For d = 0 To 2
+            bit = 2^d
+            If (i And bit) = 0 Then
+                Set edge = part.HybridShapeFactory.AddNewLinePtPt(refs(i),refs(i+bit))
+                group.AppendHybridShape edge
+                part.UpdateObject edge
+            End If
+        Next
+    Next
+End Sub
+
+Sub WriteSizes(params, low, high)
+    Dim d, size, names
+    names = Array("Length_X","Width_Y","Height_Z")
+    For d = 0 To 2
+        Set size = params.DirectParameters.CreateDimension(names(d),"LENGTH",0)
+        size.ValuateFromString CStr(high(d)-low(d)) & "mm"
+    Next
+End Sub

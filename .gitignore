@@ -1,0 +1,26 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Node.js
+node_modules/
+
+# 编辑器、临时文件与锁
+~$*
+*.tmp
+*.bak
+*.lock
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# 本机配置与凭据
+.env
+.env.*
+*.pem
+*.key
+*.pfx
