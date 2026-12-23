@@ -1,0 +1,591 @@
+Language="VBSCRIPT"
+Const SCRIPT_VERSION = "v0.2"
+
+Function Probe(unused)
+    Probe = SCRIPT_VERSION
+End Function
+
+Function CloseResult(name)
+    Dim prior
+    prior = CATIA.DisplayFileAlerts
+    CATIA.DisplayFileAlerts = False
+    On Error Resume Next
+    CATIA.Documents.Item(name).Close
+    If Err.Number <> 0 Then
+        CloseResult = "ERROR|" & Err.Description
+    Else
+        CloseResult = "OK"
+    End If
+    CATIA.DisplayFileAlerts = prior
+End Function
+
+Function SelectedSources(unused)
+    Dim sel
+    Dim doc, selected, results, i, key
+    SelectedSources = ""
+    If CATIA.Documents.Count = 0 Then Exit Function
+    Set doc = CATIA.ActiveDocument
+    If TypeName(doc) <> "ProductDocument" Then Exit Function
+    Set sel = doc.Selection
+    Set selected = CreateObject("Scripting.Dictionary")
+    For i = 1 To sel.Count2
+        key = ""
+        If TypeName(sel.Item2(i).Value) = "Product" Then
+            key = ProductKey(sel.Item2(i).Value, doc.Product)
+        Else
+            key = ProductKey(sel.Item2(i).LeafProduct, doc.Product)
+        End If
+        If key <> "" Then selected(key) = True
+    Next
+    Set results = CreateObject("Scripting.Dictionary")
+    WalkProducts doc.Product, "", Array(1,0,0,0,1,0,0,0,1,0,0,0), selected, False, results, doc.Path
+    If results.Count > 0 Then SelectedSources = Join(results.Items, vbLf)
+End Function
+
+Function ProductKey(item, root)
+    Dim parent
+    If TypeName(item) <> "Product" Then Exit Function
+    If item Is root Then
+        ProductKey = "/"
+        Exit Function
+    End If
+    Set parent = item.Parent
+    If TypeName(parent) <> "Products" Then Exit Function
+    ProductKey = ProductKey(parent.Parent, root) & item.Name & "/"
+End Function
+
+Sub WalkProducts(product, key, world, selected, include, results, folder)
+    Dim child, local(11), i, fullPath, encoded, fs, active, packed
+    If key = "" Then key = "/"
+    active = include Or selected.Exists(key)
+    If active And product.Products.Count = 0 Then
+        fullPath = ""
+        On Error Resume Next
+        fullPath = product.GetMasterShapeRepresentationPathName()
+        If fullPath = "" Then fullPath = product.ReferenceProduct.GetMasterShapeRepresentationPathName()
+        On Error GoTo 0
+        Set fs = CreateObject("Scripting.FileSystemObject")
+        If LCase(fs.GetExtensionName(fullPath)) = "cgr" Then
+            If fs.GetDriveName(fullPath) = "" And folder <> "" Then fullPath = fs.BuildPath(folder, fullPath)
+            If Not fs.FileExists(fullPath) Then Err.Raise 513, , "CGR link not found: " & fullPath
+            encoded = ""
+            For i = 0 To 11
+                encoded = encoded & " " & NumberText(world(i))
+            Next
+            results(key) = product.Name & vbTab & fullPath & vbTab & Trim(encoded)
+        End If
+    End If
+    For i = 1 To product.Products.Count
+        Set child = product.Products.Item(i)
+        child.Position.GetComponents local
+        packed = MultiplyPlacement(world, local)
+        WalkProducts child, key & child.Name & "/", packed, selected, active, results, folder
+    Next
+End Sub
+
+Function MultiplyPlacement(a, b)
+    Dim result(11), i, j
+    For j = 0 To 3
+        For i = 0 To 2
+            result(j * 3 + i) = a(i) * b(j * 3) + a(i + 3) * b(j * 3 + 1) + a(i + 6) * b(j * 3 + 2)
+            If j = 3 Then result(j * 3 + i) = result(j * 3 + i) + a(9 + i)
+        Next
+    Next
+    MultiplyPlacement = result
+End Function
+
+Function MeasureResult(name)
+    Dim doc, part, item, spa, measure, area, vol, i, openArea, surfaces
+    Set doc = CATIA.Documents.Item(name)
+    Set part = doc.Part
+    Set spa = doc.GetWorkbench("SPAWorkbench")
+    vol = SolidVolume(doc)
+    area = 0
+    openArea = 0
+    For i = 1 To part.Bodies.Count
+        Set item = part.Bodies.Item(i)
+        If item.Shapes.Count > 0 Then
+            Set measure = spa.GetMeasurable(part.CreateReferenceFromObject(item))
+            area = area + measure.Area * 1000000
+        End If
+    Next
+    Set surfaces = OutputSurfaces(part)
+    For Each item In surfaces.Items
+        Set measure = spa.GetMeasurable(part.CreateReferenceFromObject(item))
+        openArea = openArea + measure.Area * 1000000
+    Next
+    If surfaces.Count > 0 Then
+        MeasureResult = NumberText(vol) & "|" & NumberText(openArea)
+        If vol > 0 Then MeasureResult = MeasureResult & "|" & NumberText(area)
+    Else
+        MeasureResult = NumberText(vol) & "|" & NumberText(area)
+    End If
+End Function
+
+Function AxisLength(name, key)
+    Dim doc, item, spa
+    Set doc = CATIA.Documents.Item(name)
+    Set item = doc.Part.HybridBodies.Item("F89_DetectedFeatures").HybridShapes.Item(key)
+    Set spa = doc.GetWorkbench("SPAWorkbench")
+    AxisLength = NumberText(spa.GetMeasurable(doc.Part.CreateReferenceFromObject(item)).Length)
+End Function
+
+
+
+Function TestPocket(name, x, y, z)
+    Dim doc, part, body, sketch, factory, pocket, before, group, support
+    Set doc = CATIA.Documents.Item(name)
+    Set part = doc.Part
+    Set body = part.MainBody
+    part.InWorkObject = body
+    before = SolidVolume(doc)
+    Set group = part.HybridBodies.Add()
+    Set support = part.HybridShapeFactory.AddNewPlaneOffset(part.OriginElements.PlaneXY, z, False)
+    group.AppendHybridShape support
+    part.UpdateObject support
+    part.InWorkObject = body
+    Set sketch = body.Sketches.Add(part.CreateReferenceFromObject(support))
+    Set factory = sketch.OpenEdition()
+    factory.CreateClosedCircle x, y, 2
+    sketch.CloseEdition
+    part.UpdateObject sketch
+    Set pocket = part.ShapeFactory.AddNewPocket(sketch, 3)
+    part.Update
+    TestPocket = NumberText(before) & "|" & NumberText(SolidVolume(doc))
+End Function
+
+Function TestSurfaceEdit(name, operation)
+    Dim doc, part, ref, output, feature, body
+    Set doc = CATIA.Documents.Item(name)
+    Set part = doc.Part
+    Set ref = part.CreateReferenceFromObject(ResultSurface(doc))
+    If operation = "offset" Then
+        Set output = part.HybridBodies.Add()
+        Set feature = part.HybridShapeFactory.AddNewOffset(ref, 2, False, .01)
+        output.AppendHybridShape feature
+        part.UpdateObject feature
+        TestSurfaceEdit = NumberText(doc.GetWorkbench("SPAWorkbench").GetMeasurable(part.CreateReferenceFromObject(feature)).Area * 1000000)
+    Else
+        Set body = part.MainBody
+        If SolidVolume(doc) > 0 Then Set body = part.Bodies.Add()
+        If body Is Nothing Then Set body = part.Bodies.Add()
+        part.InWorkObject = body
+        Set feature = part.ShapeFactory.AddNewThickSurface(ref, 0, 2, 0)
+        part.Update
+        TestSurfaceEdit = NumberText(SolidVolume(doc))
+    End If
+End Function
+
+Function NumberText(value)
+    NumberText = Replace(CStr(value), Mid(CStr(1.5), 2, 1), ".")
+End Function
+
+Function ImportStep(path, label, values, features)
+    Dim prior, doc, problem, stage
+    prior = CATIA.DisplayFileAlerts
+    Set doc = Nothing
+    On Error Resume Next
+    CATIA.DisplayFileAlerts = False
+    Set doc = CATIA.Documents.Open(path)
+    If Err.Number = 0 Then
+        If TypeName(doc) <> "PartDocument" Then
+            If TypeName(CATIA.ActiveDocument) = "PartDocument" And InStr(1, CATIA.ActiveWindow.Caption, ".stp", 1) > 0 Then
+                Set doc = CATIA.ActiveDocument
+            Else
+                Err.Raise 513, , "STEP import did not activate a CATPart."
+            End If
+        End If
+    End If
+    If Err.Number = 0 Then PreparePart doc, label, values, features, stage
+    If Err.Number <> 0 Then problem = stage & ": " & Err.Description
+    Err.Clear
+    If problem <> "" And Not doc Is Nothing Then doc.Close
+    If Err.Number <> 0 Then problem = problem & " / close: " & Err.Description
+    CATIA.DisplayFileAlerts = prior
+    On Error GoTo 0
+    If problem = "" Then
+        ImportStep = doc.Name
+    Else
+        ImportStep = "ERROR|" & problem
+    End If
+End Function
+
+Sub CollectPartSurfaces(part, shapes)
+    Dim i
+    For i = 1 To part.HybridBodies.Count
+        CollectSurfaces part.HybridBodies.Item(i), shapes
+    Next
+End Sub
+
+Sub CollectSurfaces(container, shapes)
+    Dim i, shape
+    For i = 1 To container.HybridShapes.Count
+        Set shape = container.HybridShapes.Item(i)
+        shapes.Add CStr(shapes.Count), shape
+    Next
+    For i = 1 To container.HybridBodies.Count
+        CollectSurfaces container.HybridBodies.Item(i), shapes
+    Next
+End Sub
+
+Function ResultSurface(doc)
+    Set ResultSurface = doc.Part.HybridBodies.Item("F89_Reconstructed_Surface").HybridShapes.Item(1)
+End Function
+
+Function OutputSurfaces(part)
+    Dim group, result, i
+    Set result = CreateObject("Scripting.Dictionary")
+    For Each group In part.HybridBodies
+        If group.Name = "F89_Reconstructed_Surface" Then
+            For i = 1 To group.HybridShapes.Count
+                result.Add result.Count, group.HybridShapes.Item(i)
+            Next
+        End If
+    Next
+    Set OutputSurfaces = result
+End Function
+
+Sub RemoveTrial(doc, obj)
+    Dim sel
+    Set sel = doc.Selection
+    sel.Clear
+    sel.Add obj
+    sel.Delete
+    sel.Clear
+End Sub
+
+Function IsOpenShell(doc, source)
+    Dim part, group, boundary
+    Set part = doc.Part
+    Set group = part.HybridBodies.Add()
+    IsOpenShell = False
+    On Error Resume Next
+    Set boundary = part.HybridShapeFactory.AddNewBoundaryOfSurface(part.CreateReferenceFromObject(source))
+    If Err.Number = 0 Then group.AppendHybridShape boundary
+    If Err.Number = 0 Then part.UpdateObject boundary
+    If Err.Number = 0 Then IsOpenShell = part.IsUpToDate(boundary)
+    Err.Clear
+    On Error GoTo 0
+    RemoveTrial doc, group
+End Function
+
+Function CloseOne(doc, source)
+    Dim part, body, feature, before
+    Set part = doc.Part
+    CloseOne = False
+    before = SolidVolume(doc)
+    Set body = part.Bodies.Add()
+    part.InWorkObject = body
+    On Error Resume Next
+    Set feature = part.ShapeFactory.AddNewCloseSurface(part.CreateReferenceFromObject(source))
+    If Err.Number = 0 Then part.UpdateObject feature
+    If Err.Number = 0 Then CloseOne = SolidVolume(doc) > before
+    Err.Clear
+    On Error GoTo 0
+    If Not CloseOne Then RemoveTrial doc, body
+End Function
+
+Sub OrganizeGeometry(doc, values, ByRef stage)
+    Dim part, shapes, opened, item, group, output, source, hsf, p, body, sel, count, i, solids, domains, index
+    Set part = doc.Part
+    Set hsf = part.HybridShapeFactory
+    solids = 0
+    Set shapes = CreateObject("Scripting.Dictionary")
+    Set opened = CreateObject("Scripting.Dictionary")
+    stage = "collect surface sets"
+    CollectPartSurfaces part, shapes
+    For i = 1 To part.Bodies.Count
+        Set body = part.Bodies.Item(i)
+        stage = "inspect body " & i
+        If body.Shapes.Count > 0 Then solids = solids + 1
+        If body.Shapes.Count = 0 And shapes.Count = 0 Then CollectSurfaces body, shapes
+    Next
+    stage = "test shell topology"
+    For Each item In shapes.Items
+        If values(3) = "Surface" Then
+            opened.Add opened.Count, item
+        ElseIf IsOpenShell(doc, item) Then
+            opened.Add opened.Count, item
+        ElseIf CloseOne(doc, item) Then
+            solids = solids + 1
+        Else
+            opened.Add opened.Count, item
+        End If
+    Next
+    stage = "collect open faces"
+    If opened.Count > 0 Then
+        Set group = part.HybridBodies.Add()
+        group.Name = "F89_Reconstructed_Surface"
+        Set source = JoinSurfaces(doc, opened)
+        If opened.Count = 1 Then
+            Set output = hsf.AddNewExtract(part.CreateReferenceFromObject(source))
+        Else
+            Set output = source
+        End If
+        group.AppendHybridShape output
+        output.Name = "F89_Surface"
+        part.UpdateObject output
+        ' A translator may deliver individual faces instead of a sewn shell.
+        ' Split the joined domains before attempting any missing solids.
+        If UBound(values) >= 12 Then
+            If CLng(values(12)) > solids And opened.Count > 1 Then
+                Dim sourceSet, openIndex, openDatum, closedDatum
+                Set sourceSet = part.HybridBodies.Add()
+                sourceSet.Name = "F89_SourceShell"
+                openIndex = 0
+                domains = hsf.AddNewDatums(part.CreateReferenceFromObject(output))
+                For index = LBound(domains) To UBound(domains)
+                    Set item = domains(index)
+                    sourceSet.AppendHybridShape item
+                    part.UpdateObject item
+                    closedDatum = False
+                    If Not IsOpenShell(doc, item) Then closedDatum = CloseOne(doc, item)
+                    If closedDatum Then
+                        solids = solids + 1
+                    Else
+                        openIndex = openIndex + 1
+                        Set openDatum = hsf.AddNewExtract(part.CreateReferenceFromObject(item))
+                        group.AppendHybridShape openDatum
+                        openDatum.Name = "F89_Surface_" & openIndex
+                        part.UpdateObject openDatum
+                    End If
+                Next
+                Set sel = doc.Selection
+                sel.Clear
+                sel.Add sourceSet
+                sel.VisProperties.SetShow 1
+                sel.Clear
+                If values(3) = "Mixed" And openIndex = 0 Then Err.Raise 513, , "Missing open domain."
+                RemoveTrial doc, output
+            End If
+        End If
+    ElseIf values(3) <> "Solid" Then
+        Err.Raise 513, , "STEP contains no open surface."
+    End If
+    If shapes.Count > 0 Then
+        Set sel = doc.Selection
+        sel.Clear
+        For Each p In shapes.Items
+            sel.Add p
+        Next
+        sel.VisProperties.SetShow 1
+        sel.Clear
+    End If
+    stage = "verify solid count"
+    If values(3) <> "Surface" Then
+        If SolidVolume(doc) <= 0 Then Err.Raise 513, , "No measurable solid after STEP import."
+        If UBound(values) >= 12 Then
+            If CLng(values(12)) > solids Then Err.Raise 513, , "One or more solid shells could not be closed."
+        End If
+    End If
+End Sub
+
+Sub WriteLength(params, key, value)
+    Dim dimension
+    Set dimension = params.CreateDimension(key, "LENGTH", 0)
+    dimension.ValuateFromString NumberText(value) & "mm"
+End Sub
+
+Sub PreparePart(doc, label, values, features, ByRef stage)
+    Dim part, hsf, fields, coordinates, point, axis, line, names, params, i, p, r, featureSet
+    Dim key, ncyl, ncone, offset, kind, height, size, arc
+    stage = "organize imported shells"
+    Set part = doc.Part
+    Set hsf = part.HybridShapeFactory
+    OrganizeGeometry doc, values, stage
+    stage = "write conversion parameters"
+    doc.Product.PartNumber = label
+    Set params = part.Parameters.RootParameterSet.ParameterSets.CreateSet("F89_ConversionInfo").DirectParameters
+    names = Array("SourceFile", "SourceFormat", "ReconstructionMode", "OutputType", "InputTriangles", _
+        "OutputFaces", "FaceReductionPct", "DetectedPlanes", "DetectedCylinders", "MaxDeviation_mm", _
+        "DetectedCones", "RepairedDefects", "SolidCount", "SurfaceCount")
+    For i = 0 To UBound(names)
+        If i > UBound(values) Then
+            Set p = params.CreateInteger(names(i), 0)
+        Else
+            Select Case i
+                Case 0, 1, 2, 3
+                    Set p = params.CreateString(names(i), CStr(values(i)))
+                Case 6, 9
+                    Set p = params.CreateReal(names(i), CDbl(values(i)))
+                Case Else
+                    Set p = params.CreateInteger(names(i), CLng(values(i)))
+            End Select
+        End If
+    Next
+    Set p = params.CreateString("ScriptVersion", SCRIPT_VERSION)
+    stage = "write feature geometry"
+    Set featureSet = part.HybridBodies.Add()
+    featureSet.Name = "F89_DetectedFeatures"
+    If Len(features) > 0 Then
+        fields = Split(Replace(features, vbCr, ""), vbLf)
+        For i = 0 To UBound(fields)
+            coordinates = Split(Trim(fields(i)), " ")
+            offset = 0
+            kind = "CYL"
+            If coordinates(0) = "CYL" Or coordinates(0) = "CONE" Then
+                kind = coordinates(0)
+                offset = 1
+            End If
+            For r = offset To UBound(coordinates)
+                coordinates(r) = CDbl(Replace(coordinates(r), ".", Mid(CStr(1.5), 2, 1)))
+            Next
+            height = 0
+            arc = 360
+            size = coordinates(offset+6)
+            If UBound(coordinates) >= offset+7 Then height = coordinates(offset+7)
+            If UBound(coordinates) >= offset+8 Then arc = coordinates(offset+8)
+            If kind = "CYL" Then
+                ncyl = ncyl + 1
+                key = "Cyl_" & ncyl
+                WriteLength params, key & "_Radius_mm", size
+                WriteLength params, key & "_Diameter_mm", 2*size
+                Set p = params.CreateReal(key & "_Arc_deg", arc)
+            Else
+                ncone = ncone + 1
+                key = "Cone_" & ncone
+                Set p = params.CreateReal(key & "_HalfAngle_deg", size)
+            End If
+            WriteLength params, key & "_Height_mm", height
+            Set point = hsf.AddNewPointCoord(coordinates(offset), coordinates(offset+1), coordinates(offset+2))
+            featureSet.AppendHybridShape point
+            point.Name = key & "_Center"
+            Set axis = hsf.AddNewDirectionByCoord(coordinates(offset+3), coordinates(offset+4), coordinates(offset+5))
+            Set line = hsf.AddNewLinePtDir(part.CreateReferenceFromObject(point), axis, -3, height + 3, False)
+            featureSet.AppendHybridShape line
+            line.Name = key & "_Axis"
+        Next
+    End If
+    part.Update
+End Sub
+
+
+
+Function JoinSurfaces(doc, shapes)
+    Dim part, hsf, a, items, join, i
+    If shapes.Count = 0 Then Err.Raise 513, , "STEP contains no imported surface."
+    Set part = doc.Part
+    Set hsf = part.HybridShapeFactory
+    items = shapes.Items
+    If shapes.Count = 1 Then
+        Set JoinSurfaces = items(0)
+        Exit Function
+    End If
+    Set join = hsf.AddNewJoin(part.CreateReferenceFromObject(items(0)), part.CreateReferenceFromObject(items(1)))
+    For i = 2 To UBound(items)
+        join.AddElement part.CreateReferenceFromObject(items(i))
+    Next
+    join.SetConnex 0
+    Set JoinSurfaces = join
+End Function
+
+Function SolidVolume(doc)
+    Dim part, body, i, measure, value
+    Set part = doc.Part
+    SolidVolume = 0
+    On Error Resume Next
+    For i = 1 To part.Bodies.Count
+        Set body = part.Bodies.Item(i)
+        Err.Clear
+        Set measure = doc.GetWorkbench("SPAWorkbench").GetMeasurable(part.CreateReferenceFromObject(body))
+        If Err.Number = 0 Then value = measure.Volume
+        If Err.Number = 0 Then SolidVolume = SolidVolume + value * 1000000000
+    Next
+    Err.Clear
+    On Error GoTo 0
+End Function
+
+Function ExportCgr(path, destination)
+    Dim temp, prior, problem, fs
+    Set temp = Nothing
+    prior = CATIA.DisplayFileAlerts
+    On Error Resume Next
+    CATIA.DisplayFileAlerts = False
+    Set temp = CATIA.Documents.Add("Product")
+    If Err.Number = 0 Then temp.Product.Products.AddComponentsFromFiles Array(path), "All"
+    If Err.Number = 0 Then temp.ExportData destination, "wrl"
+    If Err.Number <> 0 Then problem = Err.Description
+    Err.Clear
+    If Not temp Is Nothing Then temp.Close
+    If Err.Number <> 0 Then problem = problem & " / close: " & Err.Description
+    CATIA.DisplayFileAlerts = prior
+    On Error GoTo 0
+    If problem = "" Then
+        ExportCgr = "OK"
+    Else
+        ExportCgr = "ERROR|" & problem
+    End If
+End Function
+
+Function MeasureBounds(name)
+    Dim sel
+    Dim doc, part, factory, spa, work, prior, problem, result
+    Set doc = CATIA.Documents.Item(name)
+    Set part = doc.Part
+    Set prior = part.InWorkObject
+    Set work = part.HybridBodies.Add()
+    On Error Resume Next
+    result = ReadBounds(doc, work)
+    If Err.Number <> 0 Then problem = Err.Description
+    Err.Clear
+    part.InWorkObject = prior
+    Set sel = doc.Selection
+    sel.Clear
+    sel.Add work
+    sel.Delete
+    sel.Clear
+    If Err.Number <> 0 Then problem = problem & " / " & Err.Description
+    On Error GoTo 0
+    If problem <> "" Then
+        MeasureBounds = "ERROR|" & problem
+    Else
+        MeasureBounds = result
+    End If
+End Function
+
+Function ReadBounds(doc, work)
+    Dim part, factory, spa, item, i, d, sign, directions(2), extrema(5), ref, ext, point(2), minp, maxp
+    Set part = doc.Part
+    Set factory = part.HybridShapeFactory
+    Set spa = doc.GetWorkbench("SPAWorkbench")
+    Set directions(0) = factory.AddNewDirectionByCoord(1,0,0)
+    Set directions(1) = factory.AddNewDirectionByCoord(0,1,0)
+    Set directions(2) = factory.AddNewDirectionByCoord(0,0,1)
+    Set item = Nothing
+    Dim surfaces
+    Set surfaces = OutputSurfaces(part)
+    For i = 1 To part.Bodies.Count + surfaces.Count
+        If i <= part.Bodies.Count Then
+            Set item = part.Bodies.Item(i)
+            If item.Shapes.Count = 0 Then Set item = Nothing
+        Else
+            Set item = surfaces.Item(i - part.Bodies.Count - 1)
+        End If
+        If Not item Is Nothing Then
+            Set ref = part.CreateReferenceFromObject(item)
+            For d = 0 To 2
+                For sign = 0 To 1
+                    Set ext = factory.AddNewExtremum(ref, directions(d), sign)
+                    ext.Direction2 = directions((d+1) Mod 3)
+                    ext.ExtremumType2 = 0
+                    ext.Direction3 = directions((d+2) Mod 3)
+                    ext.ExtremumType3 = 0
+                    work.AppendHybridShape ext
+                    part.UpdateObject ext
+                    spa.GetMeasurable(part.CreateReferenceFromObject(ext)).GetPoint point
+                    minp = d
+                    maxp = d + 3
+                    If sign = 0 Then
+                        If IsEmpty(extrema(minp)) Or point(d) < extrema(minp) Then extrema(minp) = point(d)
+                    Else
+                        If IsEmpty(extrema(maxp)) Or point(d) > extrema(maxp) Then extrema(maxp) = point(d)
+                    End If
+                Next
+            Next
+        End If
+    Next
+    For i = 0 To 5
+        extrema(i) = NumberText(extrema(i))
+    Next
+    ReadBounds = Join(extrema, "|")
+End Function

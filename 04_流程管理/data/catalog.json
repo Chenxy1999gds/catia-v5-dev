@@ -8934,7 +8934,116 @@
             "version": "v0.5",
             "sha256": "88CA0736BECD230A331B1C1CD633E99E20AE7D49D8DB222770E2E5868ACE2179"
           }
-        ]
+        ],
+        "gitPush": {
+          "ok": true,
+          "skipped": false,
+          "status": "pushed",
+          "branch": "main",
+          "remote": "origin",
+          "remoteUrl": "https://github.com/Chenxy1999gds/catia-v5-dev.git",
+          "commit": "14d6806aa04b63dd9efa08403812a7df50a8548d",
+          "shortCommit": "14d6806",
+          "committedFiles": [
+            "02_功能项目/F88_自动近似最小包络生成/README.md",
+            "02_功能项目/F88_自动近似最小包络生成/方案二使用说明.md",
+            "02_功能项目/F88_自动近似最小包络生成/测试样件/F88_DegenerateAndWire.CATPart",
+            "02_功能项目/F88_自动近似最小包络生成/测试样件/F88_OptBenchmark.CATPart",
+            "02_功能项目/F88_自动近似最小包络生成/测试样件/F88_SkewBlock.CATPart",
+            "02_功能项目/F88_自动近似最小包络生成/源码/F88_AutoBoundingBox.CATScript",
+            "02_功能项目/F88_自动近似最小包络生成/源码/F88_AutoBoundingBox.py",
+            "02_功能项目/F88_自动近似最小包络生成/源码/F88_StartPython.CATScript",
+            "02_功能项目/F88_自动近似最小包络生成/源码/requirements.txt",
+            "02_功能项目/F88_自动近似最小包络生成/源码/源码.7z",
+            "02_功能项目/F88_自动近似最小包络生成/立项方案.md",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/v0.2命名验收.md",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/v0.4文件清单.sha256",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/v0.5复验/Inspect.CATScript",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/v0.5复验/README.md",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/v0.5复验/audit.py",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/v0.5复验/checks.py",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/v0.5复验/common.py",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/v0.5复验/idle.py",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/v0.5复验/idle_ab.py",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/v0.5复验/interactive.py",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/v0.5复验/manifest.py",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/v0.5复验/matrix.py",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/v0.5复验/numerical.py",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/v0.5复验/repeat.py",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/v0.5复验/safety.py",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/v0.5复验/static.py",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/v0.5文件清单.sha256",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/人工验收清单.md",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/历史版本归档/v0.3/F88_AutoBoundingBox.CATScript",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/历史版本归档/v0.3/F88_AutoBoundingBox.py",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/历史版本归档/v0.3/F88_StartPython.CATScript",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/历史版本归档/v0.4/F88_AutoBoundingBox.CATScript",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/历史版本归档/v0.4/F88_AutoBoundingBox.py",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/历史版本归档/v0.4/F88_StartPython.CATScript",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/历史版本归档/v0.4/requirements.txt",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/历史版本归档/v0.4/原机验/README.md",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/历史版本归档/v0.4/原机验/人工验收清单.md",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/历史版本归档/v0.4/原机验/方案二使用说明.md",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/历史版本归档/v0.4/原机验/方案二自动验证.md",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/历史版本归档/v0.4/原机验/机验产物/F88_BentTube_CATScript.CATPart",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/历史版本归档/v0.4/原机验/机验产物/F88_BentTube_Python.CATPart",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/历史版本归档/v0.4/原机验/机验产物/F88_DegenerateAndWire_CATScript.CATPart",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/历史版本归档/v0.4/原机验/机验产物/F88_DegenerateAndWire_Python.CATPart",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/历史版本归档/v0.4/原机验/机验产物/F88_OptBenchmark_CATScript.CATPart",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/历史版本归档/v0.4/原机验/机验产物/F88_OptBenchmark_Python.CATPart",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/历史版本归档/v0.4/原机验/机验产物/F88_SkewBlock_CATScript.CATPart",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/历史版本归档/v0.4/原机验/机验产物/F88_SkewBlock_Python.CATPart",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/历史版本归档/v0.4/原机验/机验截图/BentTube_after.jpg",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/历史版本归档/v0.4/原机验/机验截图/BentTube_before.jpg",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/历史版本归档/v0.4/原机验/机验截图/OptBenchmark_after.jpg",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/历史版本归档/v0.4/原机验/机验截图/OptBenchmark_before.jpg",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/历史版本归档/v0.4/原机验/机验截图/SkewBlock_after.jpg",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/历史版本归档/v0.4/原机验/机验截图/SkewBlock_before.jpg",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/历史版本归档/v0.4/原机验/机验明细.json",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/历史版本归档/v0.4/原机验/立项方案.md",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/历史版本归档/v0.4/原机验/自动验证.md",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/历史版本归档/原验收记录.md",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/发布记录.md",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/台账备份-20261202-191300.xlsx",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/台账备份-20261202-192531.xlsx",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/台账备份-20261202-193528.xlsx",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/台账备份-20261202-194456.xlsx",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/台账备份-20261202-195102.xlsx",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/台账备份-20261202-195601.xlsx",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/命令行实测.json",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/弯管下界复核/support.txt",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/弯管下界复核/verify_bound.py",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/数值复核.json",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/方案二自动验证.md",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/机验产物/F88_BentTube_CATScript.CATPart",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/机验产物/F88_BentTube_Python.CATPart",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/机验产物/F88_DegenerateAndWire_CATScript.CATPart",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/机验产物/F88_DegenerateAndWire_Python.CATPart",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/机验产物/F88_OptBenchmark_CATScript.CATPart",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/机验产物/F88_OptBenchmark_Python.CATPart",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/机验产物/F88_SkewBlock_CATScript.CATPart",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/机验产物/F88_SkewBlock_Python.CATPart",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/机验截图/BentTube_after.jpg",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/机验截图/BentTube_before.jpg",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/机验截图/OptBenchmark_after.jpg",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/机验截图/OptBenchmark_before.jpg",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/机验截图/OptBenchmark_combined.jpg",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/机验截图/SkewBlock_after.jpg",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/机验截图/SkewBlock_before.jpg",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/机验明细.json",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/空闲会话复测.json",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/自动验证.md",
+            "02_功能项目/F88_自动近似最小包络生成/验收记录/静态复核.json",
+            "03_发布包/F88_自动近似最小包络生成/F88_AutoBoundingBox.CATScript",
+            "03_发布包/F88_自动近似最小包络生成/F88_AutoBoundingBox.py",
+            "03_发布包/F88_自动近似最小包络生成/F88_StartPython.CATScript",
+            "03_发布包/F88_自动近似最小包络生成/README.md",
+            "03_发布包/F88_自动近似最小包络生成/requirements.txt",
+            "03_发布包/README.md",
+            "04_流程管理/data/catalog.json"
+          ],
+          "pushedAt": "2026-12-23T14:40:32.033Z"
+        }
       },
       "manualChecks": {
         "1": {
@@ -9193,6 +9302,15 @@
           "toStatus": "released",
           "version": "v0.5",
           "note": "ok"
+        },
+        {
+          "at": "2026-12-23T14:40:32.049Z",
+          "actor": "user",
+          "action": "git-push",
+          "fromStatus": "released",
+          "toStatus": "released",
+          "version": "v0.5",
+          "note": "origin/main · 14d6806"
         }
       ],
       "artifacts": {
@@ -9672,7 +9790,7 @@
       "quarter": "Q1",
       "excelStatus": "",
       "excelNotes": "",
-      "status": "pending_manual_verify",
+      "status": "released",
       "version": "v0.2",
       "userRequirement": "轻量化数据转为可编辑的曲面or实体",
       "lastError": "",
@@ -9688,14 +9806,120 @@
         "planApprovedAt": "2026-12-22T17:02:10.119Z",
         "machineVerifiedAt": "2026-12-22T17:47:01.185Z",
         "machineVerifySummary": "CATIA V5-6R2023 B33 SP4 全量8组无弹窗机验通过（含带圆角倒角弧槽支架混合构面、零间隙贴合装配、Mixed混合体、带Ø24孔NURBS及27384面高密度件0.048s偏差校核），留存10份CATPart与19张3D截图，报告见 02_功能项目/F89_轻量化数据参数化/验收记录/自动验证.md，13项交互用例待人工验收",
-        "manualVerifiedAt": null,
-        "manualVerifyNote": null,
-        "releasedAt": null,
+        "manualVerifiedAt": "2026-12-23T15:04:09.658Z",
+        "manualVerifyNote": "ok",
+        "releasedAt": "2026-12-23T15:04:09.697Z",
         "planVersion": "v0.2",
         "machineFingerprint": "[[\"F89_CatiaBridge.CATScript\",\"13687F9041AAF0BB4E432D6F3DA7C83424D4E1533851A2219F26833FFE1D24D8\"],[\"F89_LightweightToBRep.py\",\"59D0BE17BB7E835B1DAF26AB1A42FA88CD16F9987C52890760E4937F2DAE7213\"],[\"F89_LightweightToBRep_Native.CATScript\",\"6758ABE8C50FA13F6BD52F84A0B01CA2495FDB1602FDFDC7A20FB18A5945913A\"],[\"F89_StartPython.CATScript\",\"1B24A1ED8D41875A2A55041C3CFD8E325B04EC42EFADDA2482205982D85FABCE\"]]",
-        "manualFingerprint": null
+        "manualFingerprint": "[[\"F89_CatiaBridge.CATScript\",\"13687F9041AAF0BB4E432D6F3DA7C83424D4E1533851A2219F26833FFE1D24D8\"],[\"F89_LightweightToBRep.py\",\"59D0BE17BB7E835B1DAF26AB1A42FA88CD16F9987C52890760E4937F2DAE7213\"],[\"F89_LightweightToBRep_Native.CATScript\",\"6758ABE8C50FA13F6BD52F84A0B01CA2495FDB1602FDFDC7A20FB18A5945913A\"],[\"F89_StartPython.CATScript\",\"1B24A1ED8D41875A2A55041C3CFD8E325B04EC42EFADDA2482205982D85FABCE\"]]",
+        "releaseVersion": "v0.2",
+        "releaseFiles": [
+          {
+            "name": "F89_CatiaBridge.CATScript",
+            "path": "03_发布包/F89_轻量化数据参数化/F89_CatiaBridge.CATScript",
+            "version": "v0.2",
+            "sha256": "13687F9041AAF0BB4E432D6F3DA7C83424D4E1533851A2219F26833FFE1D24D8"
+          },
+          {
+            "name": "F89_LightweightToBRep_Native.CATScript",
+            "path": "03_发布包/F89_轻量化数据参数化/F89_LightweightToBRep_Native.CATScript",
+            "version": "v0.2",
+            "sha256": "6758ABE8C50FA13F6BD52F84A0B01CA2495FDB1602FDFDC7A20FB18A5945913A"
+          },
+          {
+            "name": "F89_LightweightToBRep.py",
+            "path": "03_发布包/F89_轻量化数据参数化/F89_LightweightToBRep.py",
+            "version": "v0.2",
+            "sha256": "59D0BE17BB7E835B1DAF26AB1A42FA88CD16F9987C52890760E4937F2DAE7213"
+          },
+          {
+            "name": "F89_StartPython.CATScript",
+            "path": "03_发布包/F89_轻量化数据参数化/F89_StartPython.CATScript",
+            "version": "v0.2",
+            "sha256": "1B24A1ED8D41875A2A55041C3CFD8E325B04EC42EFADDA2482205982D85FABCE"
+          }
+        ]
       },
-      "manualChecks": {},
+      "manualChecks": {
+        "1": {
+          "key": "[\"[机械件 STL](../测试样件/F89_MechBlockWithHole.stl) · v0.2\",\"Alt+F8 → F89_StartPython.CATScript · 浏览文件并输入 `y`\",\"新建实体，直径 16 mm、高 20 mm、轴长 26 mm，可另存重开\"]",
+          "passed": true,
+          "actual": "ok",
+          "fileActual": "ok"
+        },
+        "2": {
+          "key": "[\"机械件 STL · v0.2\",\"Alt+F8 → F89_StartPython.CATScript · 分别取消文件框、在终端直接回车、发送 EOF\",\"均不生成新文档，终端取消时可正常退出\"]",
+          "passed": true,
+          "actual": "ok",
+          "fileActual": "ok"
+        },
+        "3": {
+          "key": "[\"[供应商装配](../测试样件/F89_SupplierAssembly.CATProduct) · v0.2\",\"Alt+F8 → F89_StartPython.CATScript · 未预选时选择 Yes 后按 Esc，另两次分别点 Cancel 和 No 后取消浏览\",\"三次均安全退出，原装配不变\"]",
+          "passed": true,
+          "actual": "ok",
+          "fileActual": "ok"
+        },
+        "4": {
+          "key": "[\"供应商装配 · v0.2\",\"Alt+F8 → F89_StartPython.CATScript · 树中只选圆柱并输入 `y`\",\"单件保留平移和绕 Y 的旋转，轴随组件倾斜\"]",
+          "passed": true,
+          "actual": "ok",
+          "fileActual": "ok"
+        },
+        "5": {
+          "key": "[\"[贴合装配](../测试样件/F89_TouchingAssembly.CATProduct) · v0.2\",\"Alt+F8 → F89_StartPython.CATScript · 同时预选 A 和 B，输入 `y`\",\"一个 CATPart、两个贴合实体，无非流形错误，总体积 29,250 mm³\"]",
+          "passed": true,
+          "actual": "ok",
+          "fileActual": "ok"
+        },
+        "6": {
+          "key": "[\"贴合装配 · v0.2\",\"Alt+F8 → F89_StartPython.CATScript · 预选根装配并输入 `y per-component`\",\"两个独立 CATPart，第二件 X 起点为 40 mm\"]",
+          "passed": true,
+          "actual": "ok",
+          "fileActual": "ok"
+        },
+        "7": {
+          "key": "[\"[带孔曲面](../测试样件/F89_FreeformWithCutout.stl) · v0.2\",\"Alt+F8 → F89_StartPython.CATScript · 输入 `y surface-fit`，在 GSD 中偏置 2 mm 并用相交平面修剪\",\"孔保留，光顺边界，偏置及修剪可预览、更新\"]",
+          "passed": true,
+          "actual": "ok",
+          "fileActual": "ok"
+        },
+        "8": {
+          "key": "[\"[折弯壳](../测试样件/F89_OpenBracketShell.stl) · v0.2\",\"Alt+F8 → F89_StartPython.CATScript · 输入 `y facets`\",\"终端显示 unified_facet_brep，保持折线、面积 2,100 mm²\"]",
+          "passed": true,
+          "actual": "ok",
+          "fileActual": "ok"
+        },
+        "9": {
+          "key": "[\"[机加支架](../测试样件/F89_FilletedBracket.stl) · v0.2\",\"Alt+F8 → F89_StartPython.CATScript · 输入 `y`，检查检测集，在顶面做凹槽\",\"四圆角、半圆槽、通孔和倒角均保留，实体更新成功\"]",
+          "passed": true,
+          "actual": "ok",
+          "fileActual": "ok"
+        },
+        "10": {
+          "key": "[\"[混合件](../测试样件/F89_MixedSolidAndPatch.stl) · v0.2\",\"Alt+F8 → F89_StartPython.CATScript · 输入 `y` 后分别选择实体与独立开放面\",\"参数为 Mixed，实体可切除，开放面可加厚\"]",
+          "passed": true,
+          "actual": "ok",
+          "fileActual": "ok"
+        },
+        "11": {
+          "key": "[\"机械件 STL · v0.2\",\"Alt+F8 → F89_LightweightToBRep_Native.CATScript · 选择 ASCII STL，在确认框点 OK\",\"生成实体，结果显示压缩率与耗时，转换参数可查\"]",
+          "passed": true,
+          "actual": "ok",
+          "fileActual": "ok"
+        },
+        "12": {
+          "key": "[\"机械件 STL · v0.2\",\"Alt+F8 → F89_LightweightToBRep_Native.CATScript · 第一次取消文件框，第二次选文件后取消确认框\",\"均不生成结果或修改输入\"]",
+          "passed": true,
+          "actual": "ok",
+          "fileActual": "ok"
+        },
+        "13": {
+          "key": "[\"混合件 · v0.2\",\"Alt+F8 → F89_LightweightToBRep_Native.CATScript · 选择 ASCII STL 并点 OK\",\"混合结果保留实体与独立面，分别可选\"]",
+          "passed": true,
+          "actual": "ok",
+          "fileActual": "ok"
+        }
+      },
       "history": [
         {
           "at": "2026-12-06T06:13:46.590Z",
@@ -9822,12 +10046,39 @@
           "toStatus": "pending_manual_verify",
           "version": "v0.2",
           "note": "CATIA V5-6R2023 B33 SP4 全量8组无弹窗机验通过（含带圆角倒角弧槽支架混合构面、零间隙贴合装配、Mixed混合体、带Ø24孔NURBS及27384面高密度件0.048s偏差校核），留存10份CATPart与19张3D截图，报告见 02_功能项目/F89_轻量化数据参数化/验收记录/自动验证.md，13项交互用例待人工验收"
+        },
+        {
+          "at": "2026-12-23T15:04:09.637Z",
+          "actor": "user",
+          "action": "checklist",
+          "fromStatus": "pending_manual_verify",
+          "toStatus": "pending_manual_verify",
+          "version": "v0.2",
+          "note": "保存 13 项人工实测结果"
+        },
+        {
+          "at": "2026-12-23T15:04:09.658Z",
+          "actor": "user",
+          "action": "manual-pass",
+          "fromStatus": "pending_manual_verify",
+          "toStatus": "pending_manual_verify",
+          "version": "v0.2",
+          "note": "ok"
+        },
+        {
+          "at": "2026-12-23T15:04:09.705Z",
+          "actor": "user",
+          "action": "release",
+          "fromStatus": "pending_manual_verify",
+          "toStatus": "released",
+          "version": "v0.2",
+          "note": "ok"
         }
       ],
       "artifacts": {
         "name": "轻量化数据参数化",
         "projectFolder": "F89_轻量化数据参数化",
-        "releaseFolder": null,
+        "releaseFolder": "F89_轻量化数据参数化",
         "sourceScripts": [
           {
             "name": "F89_CatiaBridge.CATScript",
@@ -9862,7 +10113,44 @@
             "version": "v0.2"
           }
         ],
-        "publishedScripts": [],
+        "publishedScripts": [
+          {
+            "name": "F89_CatiaBridge.CATScript",
+            "path": "03_发布包/F89_轻量化数据参数化/F89_CatiaBridge.CATScript",
+            "size": 22801,
+            "mtime": "2026-12-23T15:04:09.701Z",
+            "sha256": "13687F9041AAF0BB4E432D6F3DA7C83424D4E1533851A2219F26833FFE1D24D8",
+            "version": "v0.2",
+            "matchesSource": true
+          },
+          {
+            "name": "F89_LightweightToBRep_Native.CATScript",
+            "path": "03_发布包/F89_轻量化数据参数化/F89_LightweightToBRep_Native.CATScript",
+            "size": 38257,
+            "mtime": "2026-12-23T15:04:09.702Z",
+            "sha256": "6758ABE8C50FA13F6BD52F84A0B01CA2495FDB1602FDFDC7A20FB18A5945913A",
+            "version": "v0.2",
+            "matchesSource": true
+          },
+          {
+            "name": "F89_LightweightToBRep.py",
+            "path": "03_发布包/F89_轻量化数据参数化/F89_LightweightToBRep.py",
+            "size": 56982,
+            "mtime": "2026-12-23T15:04:09.703Z",
+            "sha256": "59D0BE17BB7E835B1DAF26AB1A42FA88CD16F9987C52890760E4937F2DAE7213",
+            "version": "v0.2",
+            "matchesSource": true
+          },
+          {
+            "name": "F89_StartPython.CATScript",
+            "path": "03_发布包/F89_轻量化数据参数化/F89_StartPython.CATScript",
+            "size": 2377,
+            "mtime": "2026-12-23T15:04:09.704Z",
+            "sha256": "1B24A1ED8D41875A2A55041C3CFD8E325B04EC42EFADDA2482205982D85FABCE",
+            "version": "v0.2",
+            "matchesSource": true
+          }
+        ],
         "samples": [
           {
             "name": "F89_BasePlate.cgr",
@@ -10154,9 +10442,9 @@
         "manualDocument": {
           "name": "人工验收清单.md",
           "path": "02_功能项目/F89_轻量化数据参数化/验收记录/人工验收清单.md",
-          "size": 3201,
-          "mtime": "2026-12-22T17:22:29.188Z",
-          "text": "# F89 v0.2 人工验收清单\n\n在 CATIA V5-6R2023 B33 SP4 中使用独立临时副本。装配连同两个同名配套 CGR 一起复制，核查引用路径。各用例从干净副本开始。请在“实测结果”栏填写版本、结果、异常提示和新增文档数。另存到独立位置，放弃关闭会丢失该文档中其他未保存的编辑。\n\n| 样件及版本 | 菜单入口 | 选择或输入 | 预期结果 | 实测结果 |\n|---|---|---|---|---|\n| [机械件 STL](../测试样件/F89_MechBlockWithHole.stl) · v0.2 | Alt+F8 → F89_StartPython.CATScript | 浏览文件并输入 `y` | 新建实体，直径 16 mm、高 20 mm、轴长 26 mm，可另存重开 | 待验 |\n| 机械件 STL · v0.2 | Alt+F8 → F89_StartPython.CATScript | 分别取消文件框、在终端直接回车、发送 EOF | 均不生成新文档，终端取消时可正常退出 | 待验 |\n| [供应商装配](../测试样件/F89_SupplierAssembly.CATProduct) · v0.2 | Alt+F8 → F89_StartPython.CATScript | 未预选时选择 Yes 后按 Esc，另两次分别点 Cancel 和 No 后取消浏览 | 三次均安全退出，原装配不变 | 待验 |\n| 供应商装配 · v0.2 | Alt+F8 → F89_StartPython.CATScript | 树中只选圆柱并输入 `y` | 单件保留平移和绕 Y 的旋转，轴随组件倾斜 | 待验 |\n| [贴合装配](../测试样件/F89_TouchingAssembly.CATProduct) · v0.2 | Alt+F8 → F89_StartPython.CATScript | 同时预选 A 和 B，输入 `y` | 一个 CATPart、两个贴合实体，无非流形错误，总体积 29,250 mm³ | 待验 |\n| 贴合装配 · v0.2 | Alt+F8 → F89_StartPython.CATScript | 预选根装配并输入 `y per-component` | 两个独立 CATPart，第二件 X 起点为 40 mm | 待验 |\n| [带孔曲面](../测试样件/F89_FreeformWithCutout.stl) · v0.2 | Alt+F8 → F89_StartPython.CATScript | 输入 `y surface-fit`，在 GSD 中偏置 2 mm 并用相交平面修剪 | 孔保留，光顺边界，偏置及修剪可预览、更新 | 待验 |\n| [折弯壳](../测试样件/F89_OpenBracketShell.stl) · v0.2 | Alt+F8 → F89_StartPython.CATScript | 输入 `y facets` | 终端显示 unified_facet_brep，保持折线、面积 2,100 mm² | 待验 |\n| [机加支架](../测试样件/F89_FilletedBracket.stl) · v0.2 | Alt+F8 → F89_StartPython.CATScript | 输入 `y`，检查检测集，在顶面做凹槽 | 四圆角、半圆槽、通孔和倒角均保留，实体更新成功 | 待验 |\n| [混合件](../测试样件/F89_MixedSolidAndPatch.stl) · v0.2 | Alt+F8 → F89_StartPython.CATScript | 输入 `y` 后分别选择实体与独立开放面 | 参数为 Mixed，实体可切除，开放面可加厚 | 待验 |\n| 机械件 STL · v0.2 | Alt+F8 → F89_LightweightToBRep_Native.CATScript | 选择 ASCII STL，在确认框点 OK | 生成实体，结果显示压缩率与耗时，转换参数可查 | 待验 |\n| 机械件 STL · v0.2 | Alt+F8 → F89_LightweightToBRep_Native.CATScript | 第一次取消文件框，第二次选文件后取消确认框 | 均不生成结果或修改输入 | 待验 |\n| 混合件 · v0.2 | Alt+F8 → F89_LightweightToBRep_Native.CATScript | 选择 ASCII STL 并点 OK | 混合结果保留实体与独立面，分别可选 | 待验 |\n\r\n"
+          "size": 3149,
+          "mtime": "2026-12-23T15:04:09.637Z",
+          "text": "# F89 v0.2 人工验收清单\n\n在 CATIA V5-6R2023 B33 SP4 中使用独立临时副本。装配连同两个同名配套 CGR 一起复制，核查引用路径。各用例从干净副本开始。请在“实测结果”栏填写版本、结果、异常提示和新增文档数。另存到独立位置，放弃关闭会丢失该文档中其他未保存的编辑。\n\n| 样件及版本 | 菜单入口 | 选择或输入 | 预期结果 | 实测结果 |\n|---|---|---|---|---|\n| [机械件 STL](../测试样件/F89_MechBlockWithHole.stl) · v0.2 | Alt+F8 → F89_StartPython.CATScript | 浏览文件并输入 `y` | 新建实体，直径 16 mm、高 20 mm、轴长 26 mm，可另存重开 | ok |\n| 机械件 STL · v0.2 | Alt+F8 → F89_StartPython.CATScript | 分别取消文件框、在终端直接回车、发送 EOF | 均不生成新文档，终端取消时可正常退出 | ok |\n| [供应商装配](../测试样件/F89_SupplierAssembly.CATProduct) · v0.2 | Alt+F8 → F89_StartPython.CATScript | 未预选时选择 Yes 后按 Esc，另两次分别点 Cancel 和 No 后取消浏览 | 三次均安全退出，原装配不变 | ok |\n| 供应商装配 · v0.2 | Alt+F8 → F89_StartPython.CATScript | 树中只选圆柱并输入 `y` | 单件保留平移和绕 Y 的旋转，轴随组件倾斜 | ok |\n| [贴合装配](../测试样件/F89_TouchingAssembly.CATProduct) · v0.2 | Alt+F8 → F89_StartPython.CATScript | 同时预选 A 和 B，输入 `y` | 一个 CATPart、两个贴合实体，无非流形错误，总体积 29,250 mm³ | ok |\n| 贴合装配 · v0.2 | Alt+F8 → F89_StartPython.CATScript | 预选根装配并输入 `y per-component` | 两个独立 CATPart，第二件 X 起点为 40 mm | ok |\n| [带孔曲面](../测试样件/F89_FreeformWithCutout.stl) · v0.2 | Alt+F8 → F89_StartPython.CATScript | 输入 `y surface-fit`，在 GSD 中偏置 2 mm 并用相交平面修剪 | 孔保留，光顺边界，偏置及修剪可预览、更新 | ok |\n| [折弯壳](../测试样件/F89_OpenBracketShell.stl) · v0.2 | Alt+F8 → F89_StartPython.CATScript | 输入 `y facets` | 终端显示 unified_facet_brep，保持折线、面积 2,100 mm² | ok |\n| [机加支架](../测试样件/F89_FilletedBracket.stl) · v0.2 | Alt+F8 → F89_StartPython.CATScript | 输入 `y`，检查检测集，在顶面做凹槽 | 四圆角、半圆槽、通孔和倒角均保留，实体更新成功 | ok |\n| [混合件](../测试样件/F89_MixedSolidAndPatch.stl) · v0.2 | Alt+F8 → F89_StartPython.CATScript | 输入 `y` 后分别选择实体与独立开放面 | 参数为 Mixed，实体可切除，开放面可加厚 | ok |\n| 机械件 STL · v0.2 | Alt+F8 → F89_LightweightToBRep_Native.CATScript | 选择 ASCII STL，在确认框点 OK | 生成实体，结果显示压缩率与耗时，转换参数可查 | ok |\n| 机械件 STL · v0.2 | Alt+F8 → F89_LightweightToBRep_Native.CATScript | 第一次取消文件框，第二次选文件后取消确认框 | 均不生成结果或修改输入 | ok |\n| 混合件 · v0.2 | Alt+F8 → F89_LightweightToBRep_Native.CATScript | 选择 ASCII STL 并点 OK | 混合结果保留实体与独立面，分别可选 | ok |\n\r\n"
         },
         "manualChecklist": [
           {
@@ -10164,112 +10452,118 @@
             "label": "[机械件 STL](../测试样件/F89_MechBlockWithHole.stl) · v0.2",
             "detail": "Alt+F8 → F89_StartPython.CATScript · 浏览文件并输入 `y`",
             "expected": "新建实体，直径 16 mm、高 20 mm、轴长 26 mm，可另存重开",
-            "actual": "待验",
-            "passed": false
+            "actual": "ok",
+            "passed": true
           },
           {
             "index": 2,
             "label": "机械件 STL · v0.2",
             "detail": "Alt+F8 → F89_StartPython.CATScript · 分别取消文件框、在终端直接回车、发送 EOF",
             "expected": "均不生成新文档，终端取消时可正常退出",
-            "actual": "待验",
-            "passed": false
+            "actual": "ok",
+            "passed": true
           },
           {
             "index": 3,
             "label": "[供应商装配](../测试样件/F89_SupplierAssembly.CATProduct) · v0.2",
             "detail": "Alt+F8 → F89_StartPython.CATScript · 未预选时选择 Yes 后按 Esc，另两次分别点 Cancel 和 No 后取消浏览",
             "expected": "三次均安全退出，原装配不变",
-            "actual": "待验",
-            "passed": false
+            "actual": "ok",
+            "passed": true
           },
           {
             "index": 4,
             "label": "供应商装配 · v0.2",
             "detail": "Alt+F8 → F89_StartPython.CATScript · 树中只选圆柱并输入 `y`",
             "expected": "单件保留平移和绕 Y 的旋转，轴随组件倾斜",
-            "actual": "待验",
-            "passed": false
+            "actual": "ok",
+            "passed": true
           },
           {
             "index": 5,
             "label": "[贴合装配](../测试样件/F89_TouchingAssembly.CATProduct) · v0.2",
             "detail": "Alt+F8 → F89_StartPython.CATScript · 同时预选 A 和 B，输入 `y`",
             "expected": "一个 CATPart、两个贴合实体，无非流形错误，总体积 29,250 mm³",
-            "actual": "待验",
-            "passed": false
+            "actual": "ok",
+            "passed": true
           },
           {
             "index": 6,
             "label": "贴合装配 · v0.2",
             "detail": "Alt+F8 → F89_StartPython.CATScript · 预选根装配并输入 `y per-component`",
             "expected": "两个独立 CATPart，第二件 X 起点为 40 mm",
-            "actual": "待验",
-            "passed": false
+            "actual": "ok",
+            "passed": true
           },
           {
             "index": 7,
             "label": "[带孔曲面](../测试样件/F89_FreeformWithCutout.stl) · v0.2",
             "detail": "Alt+F8 → F89_StartPython.CATScript · 输入 `y surface-fit`，在 GSD 中偏置 2 mm 并用相交平面修剪",
             "expected": "孔保留，光顺边界，偏置及修剪可预览、更新",
-            "actual": "待验",
-            "passed": false
+            "actual": "ok",
+            "passed": true
           },
           {
             "index": 8,
             "label": "[折弯壳](../测试样件/F89_OpenBracketShell.stl) · v0.2",
             "detail": "Alt+F8 → F89_StartPython.CATScript · 输入 `y facets`",
             "expected": "终端显示 unified_facet_brep，保持折线、面积 2,100 mm²",
-            "actual": "待验",
-            "passed": false
+            "actual": "ok",
+            "passed": true
           },
           {
             "index": 9,
             "label": "[机加支架](../测试样件/F89_FilletedBracket.stl) · v0.2",
             "detail": "Alt+F8 → F89_StartPython.CATScript · 输入 `y`，检查检测集，在顶面做凹槽",
             "expected": "四圆角、半圆槽、通孔和倒角均保留，实体更新成功",
-            "actual": "待验",
-            "passed": false
+            "actual": "ok",
+            "passed": true
           },
           {
             "index": 10,
             "label": "[混合件](../测试样件/F89_MixedSolidAndPatch.stl) · v0.2",
             "detail": "Alt+F8 → F89_StartPython.CATScript · 输入 `y` 后分别选择实体与独立开放面",
             "expected": "参数为 Mixed，实体可切除，开放面可加厚",
-            "actual": "待验",
-            "passed": false
+            "actual": "ok",
+            "passed": true
           },
           {
             "index": 11,
             "label": "机械件 STL · v0.2",
             "detail": "Alt+F8 → F89_LightweightToBRep_Native.CATScript · 选择 ASCII STL，在确认框点 OK",
             "expected": "生成实体，结果显示压缩率与耗时，转换参数可查",
-            "actual": "待验",
-            "passed": false
+            "actual": "ok",
+            "passed": true
           },
           {
             "index": 12,
             "label": "机械件 STL · v0.2",
             "detail": "Alt+F8 → F89_LightweightToBRep_Native.CATScript · 第一次取消文件框，第二次选文件后取消确认框",
             "expected": "均不生成结果或修改输入",
-            "actual": "待验",
-            "passed": false
+            "actual": "ok",
+            "passed": true
           },
           {
             "index": 13,
             "label": "混合件 · v0.2",
             "detail": "Alt+F8 → F89_LightweightToBRep_Native.CATScript · 选择 ASCII STL 并点 OK",
             "expected": "混合结果保留实体与独立面，分别可选",
-            "actual": "待验",
-            "passed": false
+            "actual": "ok",
+            "passed": true
           }
         ],
         "acceptanceFiles": [
           {
+            "name": "发布记录.md",
+            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/发布记录.md",
+            "size": 661,
+            "mtime": "2026-12-23T15:04:09.705Z"
+          },
+          {
             "name": "人工验收清单.md",
             "path": "02_功能项目/F89_轻量化数据参数化/验收记录/人工验收清单.md",
-            "size": 3201,
-            "mtime": "2026-12-22T17:22:29.188Z"
+            "size": 3149,
+            "mtime": "2026-12-23T15:04:09.637Z"
           },
           {
             "name": "自动验证.md",
@@ -10278,10 +10572,17 @@
             "mtime": "2026-12-22T17:44:10.208Z"
           }
         ],
-        "releaseReadme": null
+        "releaseReadme": {
+          "name": "README.md",
+          "path": "03_发布包/F89_轻量化数据参数化/README.md",
+          "size": 8214,
+          "mtime": "2026-12-23T15:04:09.699Z",
+          "text": "# F89 轻量化数据参数化 v0.2\n\n将供应商网格或装配中的 CGR 重建为可继续切除、偏置或加厚的 CATPart。适用于 Windows 和 CATIA V5-6R2023 B33 SP4。输出保留 B-Rep、转换记录和检测出的参考几何，无法还原原设计树。输入文件与原装配保持不变。检查结果后请另存为独立的 CATPart，放弃关闭会丢失该文档中其他未保存的编辑。\n\n[机验报告和截图](验收记录/自动验证.md) · [可双击复查的 CATPart](验收记录/机验产物/) · [人工验收清单](验收记录/人工验收清单.md) · [测试样件](测试样件/)\n\n## F89_StartPython.CATScript\n\nv0.2，菜单入口 `CATMain`。适用文档为 All。独立文件可从空会话启动，预选组件需要活动 CATProduct。首次使用先按下一节配置项目环境。\n\n1. 按 **Alt+F8**，进入 **Macro libraries → Directories**，添加本项目的[源码目录](源码/)。选中 [F89_StartPython.CATScript](源码/F89_StartPython.CATScript) 并运行。宏从项目的 `.venv` 异步启动终端。移动项目后请在启动 CATIA 前把环境变量 `F89_PROJECT_DIR` 设为项目根目录。\n2. 在文件框选取独立 CGR、STL、WRL 或 OBJ，例如[机械件 STL](测试样件/F89_MechBlockWithHole.stl)。也可以先在装配树预选 CGR 或子装配。活动装配没有预选时，“Select CGR components?” 中 Yes 进入树选择，No 打开文件框，Cancel 退出。树选择可按 Esc 取消。\n3. 在终端核对来源和“转换？[y/N]”提示。输入 `y` 按默认模式生成，`y surface-fit` 优先拟合开放片，`y facets` 直接使用分片面，`y per-component` 按组件分开输出。可以组合模式与拆分选项。回车、EOF、未知选项或互斥模式会取消。查看终端结果后按 Enter 关闭终端。\n4. 在新 CATPart 检查 `F89_ConversionInfo`、几何和尺寸。机械件应有 Ø16 mm、直段高 20 mm 的孔和长 26 mm 的参考轴。按需要另存。\n\n## F89_LightweightToBRep.py\n\nv0.2，主路线。依赖 Python 3.12、[固定版本依赖清单](源码/requirements.txt)及同目录的[桥接宏](源码/F89_CatiaBridge.CATScript)。在项目目录执行以下命令配置新环境。已有本项目环境可直接运行 `pip check`。\n\n```powershell\npy -3.12 -m venv .venv\n& \".\\.venv\\Scripts\\python.exe\" -m pip install -r \".\\源码\\requirements.txt\"\n& \".\\.venv\\Scripts\\python.exe\" -m pip check\n```\n\n保持 CATIA 运行。以下命令从项目根目录执行，`--yes` 用于已经核过来源和参数的无交互转换。\n\n```powershell\n& \".\\.venv\\Scripts\\python.exe\" -B -X utf8 \".\\源码\\F89_LightweightToBRep.py\" --file \".\\测试样件\\F89_FilletedBracket.stl\" --tolerance 1e-5 --safety 0.20\n& \".\\.venv\\Scripts\\python.exe\" -B -X utf8 \".\\源码\\F89_LightweightToBRep.py\" --file \".\\测试样件\\F89_FreeformWithCutout.stl\" --mode surface-fit --yes\n& \".\\.venv\\Scripts\\python.exe\" -B -X utf8 \".\\源码\\F89_LightweightToBRep.py\" --selected --per-component --yes\n```\n\n[Python 源码](源码/F89_LightweightToBRep.py)提供 `convert(source=..., app=...)` 与 `convert(app=..., selected=True, per_component=True)`。STL 支持文本及二进制，STL、OBJ 坐标按 mm 解释。静态 VRML97 支持嵌套 Transform、IndexedFaceSet 和 DEF/USE。CATIA 导出 CGR 的 0.001 包裹缩放会被还原。\n\n| 参数 | 行为与边界 |\n|---|---|\n| `--selected`、`--per-component` | 读取预选组件的装配位姿。默认先分别清洗、重建，再合为一个 CATPart。拆分时每个组件一个 CATPart。相贴实体不做布尔并集。单个网格内的非连通块也分别重建。 |\n| `--tolerance` | 正数，默认 0.00001 mm。按簇质心合并近点，过大会消除小间隙。 |\n| `--no-repair` | 默认删除重复、反向重合、退化片及符合严格面积与重叠条件的小碎片。关闭后遇到重复或退化面会报错。真实非流形边需先修复。 |\n| `--mode auto` | 识别平面、完整或至少 45° 的圆柱弧段、斜切端口、半顶角 5°–80° 的圆锥。平面边界去共线点，非解析局部可保留三角片。 |\n| `--mode surface-fit` | 开放片优先拟合，按 21、35、51 的网格加密。内孔反向裁剪，光滑段采用 B-Spline，尖角分段。大包角按法向分片。尖折边或拟合不合格时回退。 |\n| `--mode facets` | 直接缝合三角面并合并同域面。大网格会显著增加耗时和 STEP 大小。 |\n| `--safety` | 正数，默认 0.20 mm，曲面拟合取它与 0.10 mm 的较小值。全部源顶点参与粗筛，最多 128 个候选点加 64 个边界点做精确距离检查，反向最多 4,000 点筛查异常鼓包。报告值是候选点最大值，无法作为全域误差上界。 |\n\n缝合按 0.0001、0.001、0.01、0.05 mm 依次尝试。终端 JSON 的 `fallbacks` 记录降级原因，`checks` 记录精确检查数量、反向采样值及耗时。对稀疏网格、近切交线、交叠壳体、非单值曲面等，请额外复核尺寸与拓扑。若一个 STL 中的两个部件已经共用整条边或整面，可能无法恢复原始组件身份，宜保留独立组件输入。\n\n## F89_CatiaBridge.CATScript\n\nv0.2，由 Python 通过 `SystemService.ExecuteScript` 调用，无弹窗。负责导出 CGR、读取位姿、导入 AP214 STEP，保留原有实体并尝试封闭独立闭壳。开放面整理在 `F89_Reconstructed_Surface`，类型分为 Solid、Surface、Mixed。机验接口 `MeasureResult` 的前两项为实体体积和面积，含开放面时第二项为开放面面积，Mixed 的第三项为实体表面积。`MeasureBounds` 汇总所有结果几何。\n\n`F89_ConversionInfo` 记录来源、脚本版本、模式、输入三角面、输出面、压缩率、检测数量、`RepairedDefects` 与候选点偏差。圆柱有半径、直径、高度、包角，圆锥有半顶角和高度。`F89_DetectedFeatures` 中的中心点位于轴向起点，参考轴从 −3 mm 延伸到实际高度加 3 mm。旧七列圆柱没有高度，按高度 0 处理。参考参数不驱动导入几何。通过启动宏转换后检查并另存。\n\n## F89_LightweightToBRep_Native.CATScript\n\nv0.2，独立[原生宏](源码/F89_LightweightToBRep_Native.CATScript)，入口 `CATMain` 和 `ConvertLightweightNoUI(sourcePath, \"\")`。适用 All，依赖 CATIA 的 STEP 导入和 CGR 导出，无需 Python。首次按上方步骤添加目录库。Alt+F8 运行宏，选[开放折弯壳](测试样件/F89_OpenBracketShell.stl)或[机械件](测试样件/F89_MechBlockWithHole.stl)，核对路径后点 OK。文件框和确认框均可取消。核对结果及参数后另存。\n\n该路线支持不超过 5,000 个三角面的独立 ASCII STL、简单 CATIA WRL 和 CGR。按连通壳区分开放面与实体，共面判定为法向点积大于 0.9999985 且面距小于 0.001 mm，简化直边、正交化 STEP 局部坐标，并保护引号内的 `#`。保留多边形孔和分片曲面，不做圆锥、圆柱和 NURBS 拟合或双向距离验证。自动入口返回文档名、类型、三角面数、输出面数、压缩百分比及耗时，失败返回 `ERROR|` 和诊断。装配预选、带空间变换的 WRL、二进制 STL 和大网格使用 Python 路线。\n\n## 样件与 CGR 排查\n\n- [供应商装配](测试样件/F89_SupplierAssembly.CATProduct)需连同[底板](测试样件/F89_BasePlate.cgr)及[圆柱](测试样件/F89_CylinderBoss.cgr)复制。[贴合装配](测试样件/F89_TouchingAssembly.CATProduct)需连同[块 A](测试样件/F89_TouchBlockA.cgr)和[块 B](测试样件/F89_TouchBlockB.cgr)复制。打开副本后核实实际链接指向副本。\n- [机加支架](测试样件/F89_FilletedBracket.stl)、[混合件](测试样件/F89_MixedSolidAndPatch.stl)、[带孔自由曲面](测试样件/F89_FreeformWithCutout.stl)和[高密度机械件](测试样件/F89_HighDensityMech.stl)用例详见[自动验证](验收记录/自动验证.md)。\n- 若导出的 WRL 无可用网格，先确认组件已加载，再检查 **Tools → Options → Infrastructure → CGR Management → Optimize cgr for large assembly visualization**。如已开启，可关闭后重新加载组件并重试。请在独立临时副本上操作。\r\n"
+        }
       },
       "pendingManualSupplement": false,
-      "initialized": true
+      "initialized": true,
+      "releaseError": ""
     },
     {
       "id": "F90",
@@ -12390,5 +12691,5 @@
     }
   ],
   "createdAt": "2026-12-06T05:22:55.505Z",
-  "updatedAt": "2026-12-23T14:40:25.928Z"
+  "updatedAt": "2026-12-23T15:04:09.732Z"
 }

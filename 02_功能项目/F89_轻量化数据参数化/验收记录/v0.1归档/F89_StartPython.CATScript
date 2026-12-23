@@ -1,0 +1,53 @@
+Language="VBSCRIPT"
+Const SCRIPT_VERSION = "v0.1"
+
+Sub CATMain()
+    Dim doc, sel, mode, answer, path, status, project, fs, shell, python, script
+    mode = ""
+    If CATIA.Documents.Count > 0 Then
+        Set doc = CATIA.ActiveDocument
+        If TypeName(doc) = "ProductDocument" Then
+            Set sel = doc.Selection
+            If sel.Count2 > 0 Then
+                mode = "--selected"
+            Else
+                answer = MsgBox("Select CGR components? Yes: select in tree. No: browse files.", vbYesNoCancel, "F89 " & SCRIPT_VERSION)
+                If answer = vbCancel Then Exit Sub
+                If answer = vbYes Then
+                    status = sel.SelectElement3(Array("Product"), "Select CGR components and validate", False, 2, False)
+                    If status <> "Normal" Then Exit Sub
+                    mode = "--selected"
+                End If
+            End If
+        End If
+    End If
+    If mode = "" Then
+        path = CATIA.FileSelectionBox("F89 - select CGR, STL, WRL or OBJ", "*.cgr;*.stl;*.wrl;*.obj", 0)
+        If path = "" Then Exit Sub
+        mode = "--file " & Quote(path)
+    End If
+    Set shell = CreateObject("WScript.Shell")
+    Set fs = CreateObject("Scripting.FileSystemObject")
+    project = shell.Environment("PROCESS").Item("F89_PROJECT_DIR")
+    If project = "" Then project = DefaultProject()
+    python = fs.BuildPath(project, ".venv\Scripts\python.exe")
+    script = fs.BuildPath(project, ChrW(28304) & ChrW(30721) & "\F89_LightweightToBRep.py")
+    If Not fs.FileExists(python) Or Not fs.FileExists(script) Then
+        MsgBox "F89 Python or source missing. Check .venv and F89_PROJECT_DIR." & vbCrLf & project, vbExclamation
+        Exit Sub
+    End If
+    ' Exec would redirect the terminal. Run returns immediately for CATIA COM.
+    shell.Run Quote(python) & " -B -X utf8 " & Quote(script) & " --from-catia " & mode, 1, False
+End Sub
+
+Function Quote(value)
+    Quote = Chr(34) & value & Chr(34)
+End Function
+
+Function DefaultProject()
+    DefaultProject = "E:\CATIA Developent\02_" & ChrW(21151) & ChrW(33021) & ChrW(39033) & ChrW(30446) & "\F89_" & _
+        ChrW(36731) & ChrW(37327) & ChrW(21270) & ChrW(25968) & ChrW(25454) & ChrW(21442) & ChrW(25968) & ChrW(21270)
+End Function
+Function Probe(unused)
+    Probe = SCRIPT_VERSION
+End Function
