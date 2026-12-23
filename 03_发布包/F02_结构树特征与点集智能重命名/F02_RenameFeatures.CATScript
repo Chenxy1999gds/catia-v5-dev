@@ -1,0 +1,164 @@
+Language="VBSCRIPT"
+
+' F02 v0.1 - CATIA V5. Select tree features, or one geometrical set.
+' Workflow reference: Vectia_SmartFeatureRenamer_v1.0.catvbs (MIT)
+' https://github.com/Scibourne23/Vectia-CATIA-Macros
+
+Sub CATMain()
+    Dim doc, sel, features(), original(), proposed(), count, prefix, first, msg, pick, reply
+    If CATIA.Documents.Count = 0 Then
+        MsgBox "Open a CATPart first.", vbInformation, "F02"
+        Exit Sub
+    End If
+    Set doc = CATIA.ActiveDocument
+    If TypeName(doc) <> "PartDocument" Then
+        MsgBox "Activate a CATPart first.", vbInformation, "F02"
+        Exit Sub
+    End If
+    Set sel = doc.Selection
+    If sel.Count2 = 0 Then
+        MsgBox "Preselect features in tree order, or one geometrical set.", vbInformation, "F02"
+        Exit Sub
+    End If
+    pick = ""
+    If sel.Count2 = 1 Then
+        If TypeName(sel.Item2(1).Value) = "HybridBody" Then
+            pick = InputBox("Direct features only. Enter POINT for points, ALL for all hybrid shapes, or an exact automation type.", "F02 - geometrical set", "POINT")
+            If Trim(pick) = "" Then Exit Sub
+        End If
+    End If
+    msg = CollectTargets(sel, pick, features, count)
+    If msg <> "" Then
+        MsgBox msg, vbExclamation, "F02"
+        Exit Sub
+    End If
+    reply = MsgBox("Use a prefix? Choose No for numbers only.", vbYesNoCancel + vbQuestion, "F02")
+    If reply = vbCancel Then Exit Sub
+    prefix = ""
+    If reply = vbYes Then
+        prefix = InputBox("Name prefix:", "F02", "PT_")
+        If prefix = "" Then Exit Sub
+    End If
+    first = InputBox("Starting digits (001 gives three places):", "F02", "001")
+    If first = "" Then Exit Sub
+    msg = PlanNames(features, count, prefix, first, original, proposed)
+    If msg <> "" Then
+        MsgBox msg, vbExclamation, "F02"
+        Exit Sub
+    End If
+    If MsgBox(PreviewNames(count, original, proposed), vbOKCancel + vbQuestion, "F02 - confirm") <> vbOK Then Exit Sub
+    msg = ApplyNames(features, count, original, proposed)
+    If msg <> "" Then
+        MsgBox msg, vbExclamation, "F02"
+    Else
+        MsgBox "Finished: " & count & " feature(s). Review the tree before saving.", vbInformation, "F02"
+    End If
+End Sub
+
+Function CollectTargets(sel, pick, ByRef features, ByRef count)
+    Dim i, item, group, shapes, kind, key
+    On Error Resume Next
+    count = 0
+    If pick <> "" Then
+        Set group = sel.Item2(1).Value
+        Set shapes = group.HybridShapes
+        ReDim features(shapes.Count)
+        key = UCase(Trim(pick))
+        For i = 1 To shapes.Count
+            Set item = shapes.Item(i)
+            kind = UCase(TypeName(item))
+            If key = "ALL" Or kind = key Or (key = "POINT" And Left(kind,16) = "HYBRIDSHAPEPOINT") Then
+                count = count + 1
+                Set features(count) = item
+            End If
+        Next
+    Else
+        ReDim features(sel.Count2)
+        For i = 1 To sel.Count2
+            Set item = sel.Item2(i).Value
+            kind = TypeName(item)
+            Select Case kind
+                Case "Part", "Body", "HybridBody", "Product", "PartDocument", "Face", "Edge", "Vertex"
+                    CollectTargets = "Select tree features only. Unsupported object: " & kind
+                    Exit Function
+            End Select
+            count = count + 1
+            Set features(count) = item
+        Next
+    End If
+    If Err.Number <> 0 Then
+        CollectTargets = "Could not read the selection: " & Err.Description
+    ElseIf count = 0 Then
+        CollectTargets = "No matching features in the selected set."
+    End If
+End Function
+
+Function PlanNames(features, count, prefix, first, ByRef original, ByRef proposed)
+    Dim digits, i, n, token
+    Set digits = New RegExp
+    digits.Pattern = "^[0-9]+$"
+    If Not digits.Test(first) Or Len(first) > 10 Then
+        PlanNames = "Use 1 to 10 decimal digits for the start number."
+        Exit Function
+    End If
+    n = CDbl(first)
+    If n + count - 1 > 2147483647 Then
+        PlanNames = "The last number exceeds 2147483647."
+        Exit Function
+    End If
+    ReDim original(count)
+    ReDim proposed(count)
+    On Error Resume Next
+    For i = 1 To count
+        original(i) = features(i).Name
+        If Err.Number <> 0 Then
+            PlanNames = "Cannot read the name of item " & i
+            Exit Function
+        End If
+        token = CStr(CLng(n + i - 1))
+        If Len(token) < Len(first) Then token = String(Len(first)-Len(token),"0") & token
+        proposed(i) = prefix & token
+    Next
+End Function
+
+Function PreviewNames(count, original, proposed)
+    Dim i, msg
+    msg = "Rename " & count & " feature(s)?" & vbCrLf
+    For i = 1 To count
+        If i > 6 Then Exit For
+        msg = msg & vbCrLf & original(i) & " -> " & proposed(i)
+    Next
+    If count > 6 Then msg = msg & vbCrLf & "... " & proposed(count)
+    PreviewNames = msg
+End Function
+
+Function ApplyNames(features, count, original, proposed)
+    Dim i, j, detail, failed
+    On Error Resume Next
+    For i = 1 To count
+        If original(i) <> proposed(i) Then
+            Err.Clear
+            features(i).Name = proposed(i)
+            detail = Err.Description
+            If detail = "" Then
+                If features(i).Name <> proposed(i) Then detail = "Name did not match after writing."
+                If Err.Number <> 0 Then detail = Err.Description
+            End If
+            If detail <> "" Then
+                failed = ""
+                For j = i To 1 Step -1
+                    Err.Clear
+                    If features(j).Name <> original(j) Then features(j).Name = original(j)
+                    If features(j).Name <> original(j) Or Err.Number <> 0 Then failed = failed & " #" & j
+                Next
+                ApplyNames = "Stopped at item " & i & ": " & detail
+                If failed = "" Then
+                    ApplyNames = ApplyNames & vbCrLf & "Original names restored."
+                Else
+                    ApplyNames = ApplyNames & vbCrLf & "Check original names for:" & failed
+                End If
+                Exit Function
+            End If
+        End If
+    Next
+End Function

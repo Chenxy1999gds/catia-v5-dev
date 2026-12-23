@@ -44,7 +44,36 @@
             "version": "v0.1",
             "sha256": "F43A4D3A5287C069914550674A298D9208E1D3ECE96C4B6DCBB87AFCC6E40214"
           }
-        ]
+        ],
+        "gitPush": {
+          "ok": true,
+          "skipped": false,
+          "status": "pushed",
+          "branch": "main",
+          "remote": "origin",
+          "remoteUrl": "https://github.com/Chenxy1999gds/catia-v5-dev.git",
+          "commit": "c11e23a13a740eee7ba2eb306f5dd98f23efabda",
+          "shortCommit": "c11e23a",
+          "committedFiles": [
+            ".gitignore",
+            "02_功能项目/F01_指定坐标系精准包围盒生成/README.md",
+            "02_功能项目/F01_指定坐标系精准包围盒生成/测试样件/F01_Block.CATPart",
+            "02_功能项目/F01_指定坐标系精准包围盒生成/测试样件/F01_IrregularBentTube.CATPart",
+            "02_功能项目/F01_指定坐标系精准包围盒生成/测试样件/F01_RectangularBlock_120x60x35.CATPart",
+            "02_功能项目/F01_指定坐标系精准包围盒生成/源码/F01_BoundingBox.CATScript",
+            "02_功能项目/F01_指定坐标系精准包围盒生成/验收记录/人工验收清单.md",
+            "02_功能项目/F01_指定坐标系精准包围盒生成/验收记录/发布记录.md",
+            "02_功能项目/F01_指定坐标系精准包围盒生成/验收记录/台账备份-20261202-183724.xlsx",
+            "02_功能项目/F01_指定坐标系精准包围盒生成/验收记录/台账备份-20261202-183741.xlsx",
+            "02_功能项目/F01_指定坐标系精准包围盒生成/验收记录/台账备份-20261202-184516.xlsx",
+            "02_功能项目/F01_指定坐标系精准包围盒生成/验收记录/自动验证.md",
+            "03_发布包/F01_指定坐标系精准包围盒生成/F01_BoundingBox.CATScript",
+            "03_发布包/F01_指定坐标系精准包围盒生成/README.md",
+            "03_发布包/README.md",
+            "04_流程管理/data/catalog.json"
+          ],
+          "pushedAt": "2026-12-23T14:25:04.218Z"
+        }
       },
       "manualChecks": {
         "1": {
@@ -129,6 +158,15 @@
           "toStatus": "released",
           "version": "v0.1",
           "note": "ok"
+        },
+        {
+          "at": "2026-12-23T14:25:04.225Z",
+          "actor": "user",
+          "action": "git-push",
+          "fromStatus": "released",
+          "toStatus": "released",
+          "version": "v0.1",
+          "note": "origin/main · c11e23a"
         }
       ],
       "artifacts": {
@@ -308,13 +346,22 @@
         "planMarkdown": null,
         "planUpdatedAt": null,
         "planApprovedAt": null,
-        "machineVerifiedAt": null,
-        "machineVerifySummary": null,
-        "manualVerifiedAt": "2026-12-22T14:29:05.691Z",
+        "machineVerifiedAt": "2026-12-23T14:26:15.230Z",
+        "machineVerifySummary": "",
+        "manualVerifiedAt": "2026-12-23T14:26:25.708Z",
         "manualVerifyNote": "20261222",
-        "releasedAt": "2026-12-01T16:06:46.369Z",
+        "releasedAt": "2026-12-23T14:26:25.783Z",
         "machineFingerprint": "[[\"F02_RenameFeatures.CATScript\",\"C9327FAC012CEC44C966A1C1AAF4CDAD3B7890353D4EA4A0D2ADB3C90F5007CD\"]]",
-        "manualFingerprint": "[[\"F02_RenameFeatures.CATScript\",\"C9327FAC012CEC44C966A1C1AAF4CDAD3B7890353D4EA4A0D2ADB3C90F5007CD\"]]"
+        "manualFingerprint": "[[\"F02_RenameFeatures.CATScript\",\"C9327FAC012CEC44C966A1C1AAF4CDAD3B7890353D4EA4A0D2ADB3C90F5007CD\"]]",
+        "releaseVersion": "v0.1",
+        "releaseFiles": [
+          {
+            "name": "F02_RenameFeatures.CATScript",
+            "path": "03_发布包/F02_结构树特征与点集智能重命名/F02_RenameFeatures.CATScript",
+            "version": "v0.1",
+            "sha256": "C9327FAC012CEC44C966A1C1AAF4CDAD3B7890353D4EA4A0D2ADB3C90F5007CD"
+          }
+        ]
       },
       "manualChecks": {
         "1": {
@@ -357,6 +404,42 @@
           "toStatus": "released",
           "version": "v0.1",
           "note": "20261222"
+        },
+        {
+          "at": "2026-12-23T14:26:15.230Z",
+          "actor": "user",
+          "action": "status",
+          "fromStatus": "released",
+          "toStatus": "pending_manual_verify",
+          "version": "v0.1",
+          "note": ""
+        },
+        {
+          "at": "2026-12-23T14:26:25.662Z",
+          "actor": "user",
+          "action": "checklist",
+          "fromStatus": "pending_manual_verify",
+          "toStatus": "pending_manual_verify",
+          "version": "v0.1",
+          "note": "保存 2 项人工实测结果"
+        },
+        {
+          "at": "2026-12-23T14:26:25.708Z",
+          "actor": "user",
+          "action": "manual-pass",
+          "fromStatus": "pending_manual_verify",
+          "toStatus": "pending_manual_verify",
+          "version": "v0.1",
+          "note": "20261222"
+        },
+        {
+          "at": "2026-12-23T14:26:25.789Z",
+          "actor": "user",
+          "action": "release",
+          "fromStatus": "pending_manual_verify",
+          "toStatus": "released",
+          "version": "v0.1",
+          "note": "20261222"
         }
       ],
       "artifacts": {
@@ -378,7 +461,7 @@
             "name": "F02_RenameFeatures.CATScript",
             "path": "03_发布包/F02_结构树特征与点集智能重命名/F02_RenameFeatures.CATScript",
             "size": 6312,
-            "mtime": "2026-12-01T16:06:46.369Z",
+            "mtime": "2026-12-23T14:26:25.787Z",
             "sha256": "C9327FAC012CEC44C966A1C1AAF4CDAD3B7890353D4EA4A0D2ADB3C90F5007CD",
             "version": "v0.1",
             "matchesSource": true
@@ -431,6 +514,12 @@
         ],
         "acceptanceFiles": [
           {
+            "name": "发布记录.md",
+            "path": "02_功能项目/F02_结构树特征与点集智能重命名/验收记录/发布记录.md",
+            "size": 662,
+            "mtime": "2026-12-23T14:26:25.789Z"
+          },
+          {
             "name": "人工验收清单.md",
             "path": "02_功能项目/F02_结构树特征与点集智能重命名/验收记录/人工验收清单.md",
             "size": 1214,
@@ -452,7 +541,8 @@
         }
       },
       "pendingManualSupplement": false,
-      "initialized": true
+      "initialized": true,
+      "releaseError": ""
     },
     {
       "id": "F03",
@@ -12112,5 +12202,5 @@
     }
   ],
   "createdAt": "2026-12-06T05:22:55.505Z",
-  "updatedAt": "2026-12-23T14:24:58.573Z"
+  "updatedAt": "2026-12-23T14:26:25.829Z"
 }
