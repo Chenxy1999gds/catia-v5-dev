@@ -1,0 +1,6 @@
+﻿Index,RelativePath,DocType,PartNumber,Revision,OutputPNG,Width,Height,SizeKB,Status,Note
+"1","F22_Housing.CATPart","CATPart","F22-HSG-001","A","F22-HSG-001_A.png","1920","1128","38.67","OK",""
+"2","F22_MiniAsm.CATProduct","CATProduct","F22-ASM-001","A","F22-ASM-001_A.png","1920","1128","48.81","OK",""
+"3","F22_Pin.CATPart","CATPart","F22/PIN|002*","B","F22_PIN_002__B.png","1920","1128","49.65","OK",""
+"4","SubFolder\F22_SubBracket.CATPart","CATPart","F22-BRK-003","","F22-BRK-003.png","1920","1128","50.48","OK",""
+"5","SubFolder_Dup\F22_DupPN.CATPart","CATPart","F22-HSG-001","A","F22-HSG-001_A_2.png","1920","1128","42.85","OK","Name conflict: renamed to F22-HSG-001_A_2.png"

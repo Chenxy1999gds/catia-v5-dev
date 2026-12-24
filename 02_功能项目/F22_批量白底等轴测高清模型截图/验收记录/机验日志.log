@@ -1,0 +1,159 @@
+working copy C:\Users\Chenxy\AppData\Local\Temp\F22_m1_8qsgojcp
+dedicated CNEXT 37068 B33 33 SP 4 0 0
+M1 28649 125 749 2C09235F6E3E5A4EBA05425081EF7E0CF2AF21BAD8FF5CC5A0AFC3247C9B4631 ProbeVersion v0.1
+checked links C:\Users\Chenxy\AppData\Local\Temp\F22_m1_8qsgojcp\受测副本\F22_Housing.CATPart C:\Users\Chenxy\AppData\Local\Temp\F22_m1_8qsgojcp\受测副本\F22_Pin.CATPart
+reopen SubFolder/F22_SubBracket.CATPart F22-BRK-003  mm3 90004.231
+reopen SubFolder_Dup/F22_DupPN.CATPart F22-HSG-001 A mm3 168697.109
+reopen F22_Housing.CATPart F22-HSG-001 A mm3 156358.063
+reopen F22_Pin.CATPart F22/PIN|002* B mm3 20915.677
+checked links C:\Users\Chenxy\AppData\Local\Temp\F22_m1_8qsgojcp\受测副本\F22_Housing.CATPart C:\Users\Chenxy\AppData\Local\Temp\F22_m1_8qsgojcp\受测副本\F22_Pin.CATPart
+checked links C:\Users\Chenxy\AppData\Local\Temp\F22_m1_8qsgojcp\受测副本\F22_Housing.CATPart C:\Users\Chenxy\AppData\Local\Temp\F22_m1_8qsgojcp\受测副本\F22_Pin.CATPart
+Read 1 0
+ISO 1 1 1 [-0.57735, -0.57735, -0.57735] [-0.408248, -0.408248, 0.816497]
+all five SHA-256 unchanged, documents/windows 0/0
+dedicated documents at exit 0
+removed C:\Users\Chenxy\AppData\Local\Temp\F22_m1_8qsgojcp
+PASS m1 27.98 s 2C09235F6E3E5A4EBA05425081EF7E0CF2AF21BAD8FF5CC5A0AFC3247C9B4631
+
+working copy C:\Users\Chenxy\AppData\Local\Temp\F22_m2_eqvwhrss
+dedicated CNEXT 15732 B33 33 SP 4 0 0
+checked links C:\Users\Chenxy\AppData\Local\Temp\F22_m2_eqvwhrss\受测副本\F22_Housing.CATPart C:\Users\Chenxy\AppData\Local\Temp\F22_m2_eqvwhrss\受测副本\F22_Pin.CATPart
+batch (True, True, True, 'PN') OK|total=5|ok=5|skip=0|err=0|out=C:\Users\Chenxy\AppData\Local\Temp\F22_m2_eqvwhrss\白底输出|manifest=C:\Users\Chenxy\AppData\Local\Temp\F22_m2_eqvwhrss\白底输出\F22_Screenshot_Manifest.csv 13.50s
+F22_Housing.CATPart F22-HSG-001_A.png OK 
+F22_MiniAsm.CATProduct F22-ASM-001_A.png OK 
+F22_Pin.CATPart F22_PIN_002__B.png OK 
+SubFolder\F22_SubBracket.CATPart F22-BRK-003.png OK 
+SubFolder_Dup\F22_DupPN.CATPart F22-HSG-001_A_2.png OK Name conflict: renamed to F22-HSG-001_A_2.png
+PNG F22_Housing.CATPart {'w': 1920, 'h': 1128, 'box': (484, 315, 1436, 930), 'central': 337571, 'total': 356814, 'corner': '255/255/255', 'rim': 4, 'file': 'F22-HSG-001_A.png', 'bytes': 39598, 'sha': '9A09C908F56C930F6211EE61507E662F9FB118967ECFBE94CB6CA6D3099581C9'}
+PNG F22_Pin.CATPart {'w': 1920, 'h': 1128, 'box': (716, 149, 1204, 970), 'central': 213465, 'total': 280565, 'corner': '255/255/255', 'rim': 4, 'file': 'F22_PIN_002__B.png', 'bytes': 50837, 'sha': '68A441CC66CFC2D18F965F849FDC830C73AF2906AF0943558389F22DD90B3675'}
+PNG F22_MiniAsm.CATProduct {'w': 1920, 'h': 1128, 'box': (484, 294, 1436, 930), 'central': 339425, 'total': 358668, 'corner': '255/255/255', 'rim': 4, 'file': 'F22-ASM-001_A.png', 'bytes': 49986, 'sha': 'E1E59B4524218A779E73C124887D7BC9292E51D777CDED2AEC7D722D1845EFE1'}
+PNG SubFolder/F22_SubBracket.CATPart {'w': 1920, 'h': 1128, 'box': (494, 111, 1385, 1027), 'central': 386626, 'total': 500221, 'corner': '255/255/255', 'rim': 4, 'file': 'F22-BRK-003.png', 'bytes': 51687, 'sha': 'C9097C6BEFE989364940EEB17C286AF198F48C1703C1D638B66B01CBE8AF1740'}
+PNG SubFolder_Dup/F22_DupPN.CATPart {'w': 1920, 'h': 1128, 'box': (487, 379, 1433, 1022), 'central': 370507, 'total': 424099, 'corner': '255/255/255', 'rim': 4, 'file': 'F22-HSG-001_A_2.png', 'bytes': 43876, 'sha': 'FB52B48899597EF37D4CFF7B46437D5E230561611847089C4F8821168AB4D13A'}
+same-PN differing pixels 460647
+all five SHA-256 unchanged, documents/windows 0/0
+dedicated documents at exit 0
+removed C:\Users\Chenxy\AppData\Local\Temp\F22_m2_eqvwhrss
+PASS m2 28.34 s 2C09235F6E3E5A4EBA05425081EF7E0CF2AF21BAD8FF5CC5A0AFC3247C9B4631
+
+working copy C:\Users\Chenxy\AppData\Local\Temp\F22_m3_7rz0ol9r
+dedicated CNEXT 44824 B33 33 SP 4 0 0
+checked links C:\Users\Chenxy\AppData\Local\Temp\F22_m3_7rz0ol9r\受测副本\F22_Housing.CATPart C:\Users\Chenxy\AppData\Local\Temp\F22_m3_7rz0ol9r\受测副本\F22_Pin.CATPart
+batch (False, 1, 'TRUE', 'pn') OK|total=3|ok=3|skip=0|err=0|out=C:\Users\Chenxy\AppData\Local\Temp\F22_m3_7rz0ol9r\flat|manifest=C:\Users\Chenxy\AppData\Local\Temp\F22_m3_7rz0ol9r\flat\F22_Screenshot_Manifest.csv 11.58s
+F22_Housing.CATPart F22-HSG-001_A.png OK 
+F22_MiniAsm.CATProduct F22-ASM-001_A.png OK 
+F22_Pin.CATPart F22_PIN_002__B.png OK 
+PNG F22_Housing.CATPart {'w': 1920, 'h': 1128, 'box': (484, 315, 1436, 930), 'central': 337571, 'total': 356814, 'corner': '255/255/255', 'rim': 4, 'file': 'F22-HSG-001_A.png', 'bytes': 39598, 'sha': '9A09C908F56C930F6211EE61507E662F9FB118967ECFBE94CB6CA6D3099581C9'}
+PNG F22_Pin.CATPart {'w': 1920, 'h': 1128, 'box': (716, 149, 1204, 970), 'central': 213465, 'total': 280565, 'corner': '255/255/255', 'rim': 4, 'file': 'F22_PIN_002__B.png', 'bytes': 50837, 'sha': '68A441CC66CFC2D18F965F849FDC830C73AF2906AF0943558389F22DD90B3675'}
+PNG F22_MiniAsm.CATProduct {'w': 1920, 'h': 1128, 'box': (484, 294, 1436, 930), 'central': 339425, 'total': 358668, 'corner': '255/255/255', 'rim': 4, 'file': 'F22-ASM-001_A.png', 'bytes': 49986, 'sha': 'E1E59B4524218A779E73C124887D7BC9292E51D777CDED2AEC7D722D1845EFE1'}
+batch ('Y', True, 1, 'file') OK|total=5|ok=5|skip=0|err=0|out=C:\Users\Chenxy\AppData\Local\Temp\F22_m3_7rz0ol9r\file|manifest=C:\Users\Chenxy\AppData\Local\Temp\F22_m3_7rz0ol9r\file\F22_Screenshot_Manifest.csv 14.31s
+F22_Housing.CATPart F22_Housing.png OK 
+F22_MiniAsm.CATProduct F22_MiniAsm.png OK 
+F22_Pin.CATPart F22_Pin.png OK 
+SubFolder\F22_SubBracket.CATPart F22_SubBracket.png OK 
+SubFolder_Dup\F22_DupPN.CATPart F22_DupPN.png OK 
+PNG F22_Housing.CATPart {'w': 1920, 'h': 1128, 'box': (484, 315, 1436, 930), 'central': 337571, 'total': 356814, 'corner': '255/255/255', 'rim': 4, 'file': 'F22_Housing.png', 'bytes': 39598, 'sha': '9A09C908F56C930F6211EE61507E662F9FB118967ECFBE94CB6CA6D3099581C9'}
+PNG F22_Pin.CATPart {'w': 1920, 'h': 1128, 'box': (716, 149, 1204, 970), 'central': 213465, 'total': 280565, 'corner': '255/255/255', 'rim': 4, 'file': 'F22_Pin.png', 'bytes': 50837, 'sha': '68A441CC66CFC2D18F965F849FDC830C73AF2906AF0943558389F22DD90B3675'}
+PNG F22_MiniAsm.CATProduct {'w': 1920, 'h': 1128, 'box': (484, 294, 1436, 930), 'central': 339425, 'total': 358668, 'corner': '255/255/255', 'rim': 4, 'file': 'F22_MiniAsm.png', 'bytes': 49986, 'sha': 'E1E59B4524218A779E73C124887D7BC9292E51D777CDED2AEC7D722D1845EFE1'}
+PNG SubFolder/F22_SubBracket.CATPart {'w': 1920, 'h': 1128, 'box': (494, 111, 1385, 1027), 'central': 386626, 'total': 500221, 'corner': '255/255/255', 'rim': 4, 'file': 'F22_SubBracket.png', 'bytes': 51687, 'sha': 'C9097C6BEFE989364940EEB17C286AF198F48C1703C1D638B66B01CBE8AF1740'}
+PNG SubFolder_Dup/F22_DupPN.CATPart {'w': 1920, 'h': 1128, 'box': (487, 379, 1433, 1022), 'central': 370507, 'total': 424099, 'corner': '255/255/255', 'rim': 4, 'file': 'F22_DupPN.png', 'bytes': 43876, 'sha': 'FB52B48899597EF37D4CFF7B46437D5E230561611847089C4F8821168AB4D13A'}
+rerun, original three hashes retained ['F22-HSG-001_A_2.png', 'F22-ASM-001_A_2.png', 'F22_PIN_002__B_2.png']
+all five SHA-256 unchanged, documents/windows 0/0
+dedicated documents at exit 0
+removed C:\Users\Chenxy\AppData\Local\Temp\F22_m3_7rz0ol9r
+PASS m3 47.56 s 2C09235F6E3E5A4EBA05425081EF7E0CF2AF21BAD8FF5CC5A0AFC3247C9B4631
+
+working copy C:\Users\Chenxy\AppData\Local\Temp\F22_m4_calltzfy
+dedicated CNEXT 53204 B33 33 SP 4 0 0
+checked links C:\Users\Chenxy\AppData\Local\Temp\F22_m4_calltzfy\受测副本\F22_Housing.CATPart C:\Users\Chenxy\AppData\Local\Temp\F22_m4_calltzfy\受测副本\F22_Pin.CATPart
+default layout / gradient 2 True
+default (1858, 968) (51, 51, 102) (51, 51, 102)
+before {'session': (1, 1, True, True, True, 'C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F22_m4_calltzfy\\受测副本\\F22_Housing.CATPart'), 'caption': 'F22_Housing.CATPart', 'view': (2, False, 0), 'bg': [0.24, 0.36, 0.51], 'saved': True, 'proj': 0, 'zoom': 0.01034, 'focus': 402.8457, 'camera': [[331.543427, 148.203217, 201.081345], [-0.823003, -0.367891, -0.432807], [-0.394435, -0.178172, 0.901485]], 'selection': ['Recessed_case'], 'visibility': [0, 0, 0, 0, 0, 0, 1, 0, 0]}
+batch ('N', True, 'Y', 'FILE') OK|total=3|ok=3|skip=0|err=0|out=C:\Users\Chenxy\AppData\Local\Temp\F22_m4_calltzfy\hideaux|manifest=C:\Users\Chenxy\AppData\Local\Temp\F22_m4_calltzfy\hideaux\F22_Screenshot_Manifest.csv 10.17s
+F22_Housing.CATPart F22_Housing.png OK 
+F22_MiniAsm.CATProduct F22_MiniAsm.png OK 
+F22_Pin.CATPart F22_Pin.png OK 
+PNG F22_Housing.CATPart {'w': 1920, 'h': 1128, 'box': (484, 315, 1436, 930), 'central': 337571, 'total': 356814, 'corner': '255/255/255', 'rim': 4, 'file': 'F22_Housing.png', 'bytes': 39598, 'sha': '9A09C908F56C930F6211EE61507E662F9FB118967ECFBE94CB6CA6D3099581C9'}
+PNG F22_Pin.CATPart {'w': 1920, 'h': 1128, 'box': (716, 149, 1204, 970), 'central': 213465, 'total': 280565, 'corner': '255/255/255', 'rim': 4, 'file': 'F22_Pin.png', 'bytes': 50837, 'sha': '68A441CC66CFC2D18F965F849FDC830C73AF2906AF0943558389F22DD90B3675'}
+PNG F22_MiniAsm.CATProduct {'w': 1920, 'h': 1128, 'box': (484, 294, 1436, 930), 'central': 339425, 'total': 358668, 'corner': '255/255/255', 'rim': 4, 'file': 'F22_MiniAsm.png', 'bytes': 49986, 'sha': 'E1E59B4524218A779E73C124887D7BC9292E51D777CDED2AEC7D722D1845EFE1'}
+after {'session': (1, 1, True, True, True, 'C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F22_m4_calltzfy\\受测副本\\F22_Housing.CATPart'), 'caption': 'F22_Housing.CATPart', 'view': (2, False, 0), 'bg': [0.24, 0.36, 0.51], 'saved': True, 'proj': 0, 'zoom': 0.01034, 'focus': 402.8457, 'camera': [[331.543427, 148.203217, 201.081345], [-0.823003, -0.367891, -0.432807], [-0.394435, -0.178172, 0.901485]], 'selection': ['Recessed_case'], 'visibility': [0, 0, 0, 0, 0, 0, 1, 0, 0]}
+compass native region colors / pixels changed 6 0
+before {'session': (1, 1, True, True, False, 'C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F22_m4_calltzfy\\受测副本\\F22_Housing.CATPart'), 'caption': 'F22_Housing.CATPart', 'view': (2, False, 0), 'bg': [0.24, 0.36, 0.51], 'saved': True, 'proj': 0, 'zoom': 0.01034, 'focus': 402.8457, 'camera': [[331.543427, 148.203217, 201.081345], [-0.823003, -0.367891, -0.432807], [-0.394435, -0.178172, 0.901485]], 'selection': ['Recessed_case'], 'visibility': [0, 0, 0, 0, 0, 0, 1, 0, 0]}
+batch ('N', False, 'Y', 'FILE') OK|total=3|ok=3|skip=0|err=0|out=C:\Users\Chenxy\AppData\Local\Temp\F22_m4_calltzfy\keepaux|manifest=C:\Users\Chenxy\AppData\Local\Temp\F22_m4_calltzfy\keepaux\F22_Screenshot_Manifest.csv 5.34s
+F22_Housing.CATPart F22_Housing.png OK 
+F22_MiniAsm.CATProduct F22_MiniAsm.png OK 
+F22_Pin.CATPart F22_Pin.png OK 
+PNG F22_Housing.CATPart {'w': 1920, 'h': 1128, 'box': (534, 238, 1386, 938), 'central': 264902, 'total': 287078, 'corner': '255/255/255', 'rim': 4, 'file': 'F22_Housing.png', 'bytes': 43500, 'sha': '304D145CAA2F0A531907FDD52B27265CA3B4951317E02A828121849A0555E8B1'}
+PNG F22_Pin.CATPart {'w': 1920, 'h': 1128, 'box': (716, 149, 1204, 970), 'central': 213465, 'total': 279788, 'corner': '255/255/255', 'rim': 4, 'file': 'F22_Pin.png', 'bytes': 51696, 'sha': '4BBBE981BCD5C78840B619B607FC0C913F0786002E032131B0244128BE9477AB'}
+PNG F22_MiniAsm.CATProduct {'w': 1920, 'h': 1128, 'box': (534, 238, 1386, 938), 'central': 265419, 'total': 287595, 'corner': '255/255/255', 'rim': 4, 'file': 'F22_MiniAsm.png', 'bytes': 53038, 'sha': 'DE4714F92CD18B0B7B7E0364E9E2701C22FF50D68E19986EC292E64ED5A7563B'}
+after {'session': (1, 1, True, True, False, 'C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F22_m4_calltzfy\\受测副本\\F22_Housing.CATPart'), 'caption': 'F22_Housing.CATPart', 'view': (2, False, 0), 'bg': [0.24, 0.36, 0.51], 'saved': True, 'proj': 0, 'zoom': 0.01034, 'focus': 402.8457, 'camera': [[331.543427, 148.203217, 201.081345], [-0.823003, -0.367891, -0.432807], [-0.394435, -0.178172, 0.901485]], 'selection': ['Recessed_case'], 'visibility': [0, 0, 0, 0, 0, 0, 1, 0, 0]}
+compass native region colors / pixels changed 1 0
+aux difference 223981 nonwhite 356814 287078
+inspection sketch blue / white datum edges (0, 0) (5125, 360)
+batch (0, 'Y', True, 'file') OK|total=3|ok=3|skip=0|err=0|out=C:\Users\Chenxy\AppData\Local\Temp\F22_m4_calltzfy\unsaved|manifest=C:\Users\Chenxy\AppData\Local\Temp\F22_m4_calltzfy\unsaved\F22_Screenshot_Manifest.csv 7.12s
+F22_Housing.CATPart F22_Housing.png OK 
+F22_MiniAsm.CATProduct F22_MiniAsm.png OK 
+F22_Pin.CATPart F22_Pin.png OK 
+PNG F22_Housing.CATPart {'w': 1920, 'h': 1128, 'box': (484, 315, 1436, 930), 'central': 337571, 'total': 356814, 'corner': '255/255/255', 'rim': 4, 'file': 'F22_Housing.png', 'bytes': 39598, 'sha': '9A09C908F56C930F6211EE61507E662F9FB118967ECFBE94CB6CA6D3099581C9'}
+PNG F22_Pin.CATPart {'w': 1920, 'h': 1128, 'box': (716, 149, 1204, 970), 'central': 213465, 'total': 280565, 'corner': '255/255/255', 'rim': 4, 'file': 'F22_Pin.png', 'bytes': 50837, 'sha': '68A441CC66CFC2D18F965F849FDC830C73AF2906AF0943558389F22DD90B3675'}
+PNG F22_MiniAsm.CATProduct {'w': 1920, 'h': 1128, 'box': (484, 294, 1436, 930), 'central': 339425, 'total': 358668, 'corner': '255/255/255', 'rim': 4, 'file': 'F22_MiniAsm.png', 'bytes': 49986, 'sha': 'E1E59B4524218A779E73C124887D7BC9292E51D777CDED2AEC7D722D1845EFE1'}
+unsaved live window, selection and show states restored
+all five SHA-256 unchanged, documents/windows 0/0
+dedicated documents at exit 0
+removed C:\Users\Chenxy\AppData\Local\Temp\F22_m4_calltzfy
+PASS m4 41.89 s 2C09235F6E3E5A4EBA05425081EF7E0CF2AF21BAD8FF5CC5A0AFC3247C9B4631
+
+working copy C:\Users\Chenxy\AppData\Local\Temp\F22_m5_gc61gj7n
+dedicated CNEXT 38764 B33 33 SP 4 0 0
+checked links C:\Users\Chenxy\AppData\Local\Temp\F22_m5_gc61gj7n\受测副本\F22_Housing.CATPart C:\Users\Chenxy\AppData\Local\Temp\F22_m5_gc61gj7n\受测副本\F22_Pin.CATPart
+batch (1, 'TRUE', True, 'PN') OK|total=6|ok=5|skip=0|err=1|out=C:\Users\Chenxy\AppData\Local\Temp\F22_m5_gc61gj7n\out|manifest=C:\Users\Chenxy\AppData\Local\Temp\F22_m5_gc61gj7n\out\F22_Screenshot_Manifest.csv 9.72s
+Corrupt_Bad.CATPart  ERR [open / geometry] -2147467259 方法 Open 失败
+F22_Housing.CATPart F22-HSG-001_A.png OK 
+F22_MiniAsm.CATProduct F22-ASM-001_A.png OK 
+F22_Pin.CATPart F22_PIN_002__B.png OK 
+SubFolder\F22_SubBracket.CATPart F22-BRK-003.png OK 
+SubFolder_Dup\F22_DupPN.CATPart F22-HSG-001_A_2.png OK Name conflict: renamed to F22-HSG-001_A_2.png
+PNG F22_Housing.CATPart {'w': 1920, 'h': 1128, 'box': (484, 315, 1436, 930), 'central': 337571, 'total': 356814, 'corner': '255/255/255', 'rim': 4, 'file': 'F22-HSG-001_A.png', 'bytes': 39598, 'sha': '9A09C908F56C930F6211EE61507E662F9FB118967ECFBE94CB6CA6D3099581C9'}
+PNG F22_Pin.CATPart {'w': 1920, 'h': 1128, 'box': (716, 149, 1204, 970), 'central': 213465, 'total': 280565, 'corner': '255/255/255', 'rim': 4, 'file': 'F22_PIN_002__B.png', 'bytes': 50837, 'sha': '68A441CC66CFC2D18F965F849FDC830C73AF2906AF0943558389F22DD90B3675'}
+PNG F22_MiniAsm.CATProduct {'w': 1920, 'h': 1128, 'box': (484, 294, 1436, 930), 'central': 339425, 'total': 358668, 'corner': '255/255/255', 'rim': 4, 'file': 'F22-ASM-001_A.png', 'bytes': 49986, 'sha': 'E1E59B4524218A779E73C124887D7BC9292E51D777CDED2AEC7D722D1845EFE1'}
+PNG SubFolder/F22_SubBracket.CATPart {'w': 1920, 'h': 1128, 'box': (494, 111, 1385, 1027), 'central': 386626, 'total': 500221, 'corner': '255/255/255', 'rim': 4, 'file': 'F22-BRK-003.png', 'bytes': 51687, 'sha': 'C9097C6BEFE989364940EEB17C286AF198F48C1703C1D638B66B01CBE8AF1740'}
+PNG SubFolder_Dup/F22_DupPN.CATPart {'w': 1920, 'h': 1128, 'box': (487, 379, 1433, 1022), 'central': 370507, 'total': 424099, 'corner': '255/255/255', 'rim': 4, 'file': 'F22-HSG-001_A_2.png', 'bytes': 43876, 'sha': 'FB52B48899597EF37D4CFF7B46437D5E230561611847089C4F8821168AB4D13A'}
+all five SHA-256 unchanged, documents/windows 0/0
+dedicated documents at exit 0
+removed C:\Users\Chenxy\AppData\Local\Temp\F22_m5_gc61gj7n
+PASS m5 23.64 s 2C09235F6E3E5A4EBA05425081EF7E0CF2AF21BAD8FF5CC5A0AFC3247C9B4631
+
+working copy C:\Users\Chenxy\AppData\Local\Temp\F22_m6_kz3h7s6d
+dedicated CNEXT 25428 B33 33 SP 4 0 0
+checked links C:\Users\Chenxy\AppData\Local\Temp\F22_m6_kz3h7s6d\受测副本\F22_Housing.CATPart C:\Users\Chenxy\AppData\Local\Temp\F22_m6_kz3h7s6d\受测副本\F22_Pin.CATPart
+negative SOURCE_DIR ERR|code=SOURCE_DIR|msg=Source folder
+negative SOURCE_DIR ERR|code=SOURCE_DIR|msg=Source folder
+negative NO_FILES ERR|code=NO_FILES|msg=CATPart / CATProduct
+negative OUTPUT_DIR ERR|code=OUTPUT_DIR|msg=Output folder
+negative OUTPUT_DIR ERR|code=OUTPUT_DIR|msg=Output folder
+negative OUTPUT_DIR ERR|code=OUTPUT_DIR|msg=错误的文件名或号码
+negative OPTION ERR|code=OPTION|msg=Y/N, Y/N, Y/N, PN/FILE
+negative OPTION ERR|code=OPTION|msg=Y/N, Y/N, Y/N, PN/FILE
+all five SHA-256 unchanged, documents/windows 0/0
+dedicated documents at exit 0
+removed C:\Users\Chenxy\AppData\Local\Temp\F22_m6_kz3h7s6d
+PASS m6 13.48 s 2C09235F6E3E5A4EBA05425081EF7E0CF2AF21BAD8FF5CC5A0AFC3247C9B4631
+
+working copy C:\Users\Chenxy\AppData\Local\Temp\F22_m7_iyzoxp5y
+dedicated CNEXT 17448 B33 33 SP 4 0 0
+checked links C:\Users\Chenxy\AppData\Local\Temp\F22_m7_iyzoxp5y\受测副本\F22_Housing.CATPart C:\Users\Chenxy\AppData\Local\Temp\F22_m7_iyzoxp5y\受测副本\F22_Pin.CATPart
+reopen SubFolder/F22_SubBracket.CATPart F22-BRK-003  mm3 90004.231
+reopen SubFolder_Dup/F22_DupPN.CATPart F22-HSG-001 A mm3 168697.109
+reopen F22_Housing.CATPart F22-HSG-001 A mm3 156358.063
+reopen F22_Pin.CATPart F22/PIN|002* B mm3 20915.677
+checked links C:\Users\Chenxy\AppData\Local\Temp\F22_m7_iyzoxp5y\受测副本\F22_Housing.CATPart C:\Users\Chenxy\AppData\Local\Temp\F22_m7_iyzoxp5y\受测副本\F22_Pin.CATPart
+checked links C:\Users\Chenxy\AppData\Local\Temp\F22_m7_iyzoxp5y\受测副本\F22_Housing.CATPart C:\Users\Chenxy\AppData\Local\Temp\F22_m7_iyzoxp5y\受测副本\F22_Pin.CATPart
+verified screenshot after_housing_hideaux (1920, 1128) 9A09C908F56C930F6211EE61507E662F9FB118967ECFBE94CB6CA6D3099581C9
+verified screenshot after_miniasm_iso (1920, 1128) E1E59B4524218A779E73C124887D7BC9292E51D777CDED2AEC7D722D1845EFE1
+verified screenshot after_pin_iso (1920, 1128) 68A441CC66CFC2D18F965F849FDC830C73AF2906AF0943558389F22DD90B3675
+verified screenshot after_bracket_iso (1920, 1128) C9097C6BEFE989364940EEB17C286AF198F48C1703C1D638B66B01CBE8AF1740
+verified screenshot before_housing_default (1858, 968) 88B6350C0913CF3E14F3B7521E8D265B91CCA896F2AF68C75F089772C1963B0B
+verified screenshot after_housing_keepaux (1920, 1128) 304D145CAA2F0A531907FDD52B27265CA3B4951317E02A828121849A0555E8B1
+all five SHA-256 unchanged, documents/windows 0/0
+dedicated documents at exit 0
+removed C:\Users\Chenxy\AppData\Local\Temp\F22_m7_iyzoxp5y
+PASS m7 23.81 s 2C09235F6E3E5A4EBA05425081EF7E0CF2AF21BAD8FF5CC5A0AFC3247C9B4631

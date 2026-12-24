@@ -1,0 +1,749 @@
+Language="VBSCRIPT"
+Const SCRIPT_VERSION = "v0.1"
+' Workflow references: evereux/pycatia (MIT License), https://github.com/evereux/pycatia
+' user_scripts/create_screenshots_of_parts_and_products.py
+' examples/example__specs_and_geom_window__001.py
+' Independent VBScript implementation. No Python or external script at runtime.
+Const PNG_ID = "{B96B3CAF-0728-11D3-9D7B-0000F81EF32E}"
+Const MANIFEST_NAME = "F22_Screenshot_Manifest.csv"
+Const HEADER = "Index,RelativePath,DocType,PartNumber,Revision,OutputPNG,Width,Height,SizeKB,Status,Note"
+
+Function ProbeVersion()
+    ProbeVersion = SCRIPT_VERSION
+End Function
+
+Function U(hexText)
+    Dim i, s
+    For i = 1 To Len(hexText) Step 4
+        s = s & ChrW(CLng("&H" & Mid(hexText, i, 4)))
+    Next
+    U = s
+End Function
+
+Function Dict()
+    Set Dict = CreateObject("Scripting.Dictionary")
+End Function
+
+Function Failure(code, detail)
+    Failure = "ERR|code=" & code & "|msg=" & Replace(detail, "|", "/")
+End Function
+
+Function DefaultPath()
+    On Error Resume Next
+    DefaultPath = ""
+    DefaultPath = CATIA.ActiveDocument.Path
+End Function
+
+Function ValueOf(result, key)
+    Dim s
+    For Each s In Split(result, "|")
+        If Left(s, Len(key) + 1) = key & "=" Then ValueOf = Mid(s, Len(key) + 2)
+    Next
+End Function
+
+Sub ShowProblem(result, title)
+    Dim reason
+    Select Case ValueOf(result, "code")
+        Case "OPTION": reason = U("9009987965E0654830028BF77528901753F7520696944E094E2A00200059002062160020004E0020548C547D540D6A215F0F00200050004E00206216002000460049004C00453002")
+        Case "SOURCE_DIR": reason = U("6E9065874EF659394E0D5B585728621665E06CD58BFB53D6FF0C8BF768C067E58DEF5F84548C674396503002")
+        Case "OUTPUT_DIR": reason = U("65E06CD5521B5EFA6216519951658F9351FA76EE5F55FF0C8BF768C067E58DEF5F8430016743965053CA6E055355662F542688AB536075283002")
+        Case "NO_FILES": reason = U("62409009830356F46CA167090020004300410054005000610072007400206216002000430041005400500072006F0064007500630074002065874EF63002")
+        Case "CONVERTER": reason = U("65E06CD5542F52A8002000570069006E0064006F007700730020005700490041002056FE72478F6C636256683002")
+        Case Else: reason = U("6279590474065F025E38FF0C8BF768385BF95F53524D65876863548C8F9351FA3002")
+    End Select
+    MsgBox reason & vbCrLf & ValueOf(result, "msg"), vbExclamation, title
+End Sub
+
+Sub CATMain()
+    Dim title, src, dst, answer, opt, msg, plan, result, i, files, fs
+    title = "F22 " & SCRIPT_VERSION & "  " & U("627991CF767D5E957B498F746D4B622A56FE")
+    Set fs = CreateObject("Scripting.FileSystemObject")
+    src = Trim(InputBox(U("6E9065874EF659398DEF5F84FF0853D66D88621675597A7A900051FAFF09"), title, DefaultPath()))
+    If src = "" Then Exit Sub
+    dst = Trim(InputBox(U("8F9351FA65874EF659398DEF5F84FF08786E8BA4540E521B5EFAFF09"), title, fs.BuildPath(src, "F22_ISO_PNG")))
+    If dst = "" Then Exit Sub
+    msg = U("4F9D6B21586B519956DB9879FF0C7528901753F752069694300276F463A556DE8F6691C775289ED88BA4503C3002") & vbCrLf & _
+          U("90125F525B5065874EF65939FF0C969085CF8F8552A951E04F55FF0C969085CF7F5776D8FF0C547D540D6A215F0F") & vbCrLf & _
+          U("524D4E099879002000590020662FFF0C004E0020542630020050004E002063094EF653F7548C72486B21FF0C00460049004C00450020630965874EF6540D3002") & vbCrLf & U("53D66D88621675597A7A900051FA3002")
+    answer = Trim(InputBox(msg, title, "Y,Y,Y,PN"))
+    If answer = "" Then Exit Sub
+    opt = Split(UCase(Replace(answer, ChrW(&HFF0C), ",")), ",")
+    If UBound(opt) <> 3 Then
+        ShowProblem Failure("OPTION", ""), title
+        Exit Sub
+    End If
+    result = Prepare(src, dst, opt(0), opt(1), opt(2), opt(3), plan)
+    If result <> "" Then
+        ShowProblem result, title
+        Exit Sub
+    End If
+    Set files = plan("files")
+    msg = U("6E9076EE5F5500200020") & plan("src") & vbCrLf & U("8F9351FA76EE5F5500200020") & plan("dst") & vbCrLf & _
+          "CATPart  " & plan("parts") & "    CATProduct  " & (files.Count - plan("parts")) & vbCrLf & _
+          U("90125F520020002F0020969085CF8F8552A951E04F550020002F0020969085CF7F5776D80020002F0020547D540D00200020") & Join(opt, ",") & vbCrLf & _
+          U("53EA8BFB59047406FF0C4E0D4FDD5B586E906A21578B3002540C540D56FE724781EA52A87F1653F7FF0C66F465B0540C540D6E0553553002") & vbCrLf & U("5F855904740665874EF6FF08524D53419879FF09") & vbCrLf
+    For i = 0 To files.Count - 1
+        If i = 10 Then Exit For
+        If Len(files(i)) > 62 Then
+            msg = msg & (i + 1) & ". " & Left(files(i), 28) & "..." & Right(files(i), 31) & vbCrLf
+        Else
+            msg = msg & (i + 1) & ". " & files(i) & vbCrLf
+        End If
+    Next
+    If MsgBox(msg, vbOKCancel + vbQuestion, title) <> vbOK Then Exit Sub
+    result = ExecutePlan(plan)
+    If Left(result, 3) <> "OK|" Then
+        ShowProblem result, title
+        Exit Sub
+    End If
+    MsgBox U("603B8BA100200020") & ValueOf(result, "total") & U("002000206210529F00200020") & ValueOf(result, "ok") & _
+           U("002000208DF38FC700200020") & ValueOf(result, "skip") & U("0020002059318D2500200020") & ValueOf(result, "err") & vbCrLf & _
+           U("8F9351FA76EE5F5500200020") & ValueOf(result, "out") & vbCrLf & U("6E05535500200020") & ValueOf(result, "manifest"), vbInformation, title
+End Sub
+
+Function Flag(v)
+    Select Case UCase(Trim(CStr(v)))
+        Case "Y", "TRUE", "1", "-1": Flag = True
+        Case "N", "FALSE", "0": Flag = False
+        Case Else: Err.Raise 2201, "F22", "Invalid flag"
+    End Select
+End Function
+
+' Preserve top-level priority even if a nested model has the same part number.
+Sub CollectFiles(folder, prefix, plan)
+    Dim f, subdir, ext, files, fs
+    Set fs = plan("fs")
+    Set files = plan("files")
+    For Each f In folder.Files
+        ext = LCase(fs.GetExtensionName(f.Name))
+        If ext = "catpart" Or ext = "catproduct" Then
+            files.Add files.Count, prefix & f.Name
+            If ext = "catpart" Then plan("parts") = plan("parts") + 1
+        End If
+    Next
+    If Not plan("recurse") Then Exit Sub
+    For Each subdir In folder.SubFolders
+        If (subdir.Attributes And 1024) = 0 Then CollectFiles subdir, prefix & subdir.Name & "\", plan
+    Next
+End Sub
+
+Function Prepare(src, dst, recurse, aux, compass, mode, plan)
+    On Error Resume Next
+    Dim fs, folder
+    Set fs = CreateObject("Scripting.FileSystemObject")
+    Set plan = Dict()
+    plan.Add "fs", fs
+    plan.Add "files", Dict()
+    plan.Add "parts", CLng(0)
+    Prepare = Failure("OPTION", "Y/N, Y/N, Y/N, PN/FILE")
+    plan.Add "mode", UCase(Trim(CStr(mode)))
+    plan.Add "recurse", Flag(recurse)
+    plan.Add "aux", Flag(aux)
+    plan.Add "compass", Flag(compass)
+    If Err.Number <> 0 Then Exit Function
+    If plan("mode") <> "PN" And plan("mode") <> "FILE" Then Exit Function
+    Prepare = Failure("SOURCE_DIR", "Source folder")
+    If IsNull(src) Or IsEmpty(src) Then Exit Function
+    If Len(Trim(CStr(src))) = 0 Then Exit Function
+    Set folder = fs.GetFolder(Trim(CStr(src)))
+    If Err.Number <> 0 Then Exit Function
+    plan.Add "src", folder.Path
+    CollectFiles folder, "", plan
+    If Err.Number <> 0 Then
+        Prepare = Failure("SOURCE_DIR", Err.Description)
+        Exit Function
+    End If
+    If plan("files").Count = 0 Then
+        Prepare = Failure("NO_FILES", "CATPart / CATProduct")
+        Exit Function
+    End If
+    Prepare = Failure("OUTPUT_DIR", "Output folder")
+    If IsNull(dst) Or IsEmpty(dst) Then Exit Function
+    If Len(Trim(CStr(dst))) = 0 Then Exit Function
+    plan.Add "dst", fs.GetAbsolutePathName(Trim(CStr(dst)))
+    If Err.Number <> 0 Then Exit Function
+    If fs.FileExists(plan("dst")) Then Exit Function
+    Prepare = ""
+End Function
+
+Function RunBatchIsoPngSilent(sourceDir, outputDir, recursiveFlag, hideAuxFlag, hideCompassFlag, namingMode)
+    Dim plan, result
+    result = Prepare(sourceDir, outputDir, recursiveFlag, hideAuxFlag, hideCompassFlag, namingMode, plan)
+    If result = "" Then result = ExecutePlan(plan)
+    RunBatchIsoPngSilent = result
+End Function
+
+
+Function SafeStem(raw)
+    Dim i, ch, s, head, invalid, clean, leading
+    invalid = "\/:*?" & Chr(34) & "<>|"
+    s = CStr(raw)
+    leading = Len(s) - Len(LTrim(s))
+    For i = 1 To Len(s)
+        ch = Mid(s, i, 1)
+        If InStr(invalid, ch) > 0 Or (AscW(ch) >= 0 And AscW(ch) < 32) Then ch = "_"
+        If ch = " " And i <= leading Then ch = "_"
+        clean = clean & ch
+    Next
+    s = clean
+    i = Len(s)
+    Do While i > 0
+        If InStr(". ", Mid(s, i, 1)) = 0 Then Exit Do
+        i = i - 1
+    Loop
+    s = Left(s, i) & String(Len(s) - i, "_")
+    If Len(s) = 0 Then s = "F22"
+    head = UCase(Trim(Split(s, ".")(0)))
+    Select Case head
+        Case "CON", "PRN", "AUX", "NUL", "CLOCK$": s = "_" & s
+    End Select
+    If Len(head) = 4 Then
+        If (Left(head, 3) = "COM" Or Left(head, 3) = "LPT") And InStr("123456789", Right(head, 1)) > 0 Then s = "_" & s
+    End If
+    SafeStem = s
+End Function
+
+Function FileTarget(plan, row)
+    Dim fs, s, candidate, n, maxLen
+    Set fs = plan("fs")
+    s = fs.GetBaseName(row("rel"))
+    If plan("mode") = "PN" Then
+        If Len(Trim(row("pn"))) > 0 Then s = row("pn")
+        If Len(Trim(row("rev"))) > 0 Then s = s & "_" & row("rev")
+    End If
+    maxLen = 242 - Len(plan("dst"))
+    If maxLen < 8 Then Err.Raise 2202, "F22", "Output path too long"
+    s = SafeStem(Left(s, maxLen))
+    n = 1
+    candidate = fs.BuildPath(plan("dst"), s & ".png")
+    Do While fs.FileExists(candidate) Or fs.FolderExists(candidate)
+        n = n + 1
+        candidate = fs.BuildPath(plan("dst"), s & "_" & n & ".png")
+    Loop
+    If n > 1 Then row("note") = "Name conflict: renamed to " & fs.GetFileName(candidate)
+    FileTarget = candidate
+End Function
+
+Function QuoteCsv(v)
+    Dim q
+    q = Chr(34)
+    QuoteCsv = q & Replace(CStr(v), q, q & q) & q
+End Function
+
+Function CsvLine(row)
+    Dim fields, i
+    fields = Array(row("index"), row("rel"), row("kind"), row("pn"), row("rev"), row("png"), _
+                   row("width"), row("height"), row("kb"), row("status"), row("note"))
+    For i = 0 To UBound(fields)
+        fields(i) = QuoteCsv(fields(i))
+    Next
+    CsvLine = Join(fields, ",") & vbCrLf
+End Function
+
+Sub EnsureFolder(fs, path)
+    Dim parent
+    If fs.FolderExists(path) Then Exit Sub
+    parent = fs.GetParentFolderName(path)
+    If parent = path Or parent = "" Or fs.FileExists(path) Then Err.Raise 2203, "F22", "Invalid folder"
+    EnsureFolder fs, parent
+    fs.CreateFolder path
+End Sub
+
+Function Converter()
+    Dim ip, img
+    Set img = CreateObject("WIA.ImageFile")
+    Set ip = CreateObject("WIA.ImageProcess")
+    ip.Filters.Add ip.FilterInfos("Convert").FilterID
+    ip.Filters(1).Properties("FormatID").Value = PNG_ID
+    Set Converter = ip
+End Function
+
+Sub OpenManifest(plan, stream)
+    Dim fs, path, probe, f
+    Set fs = plan("fs")
+    path = fs.BuildPath(plan("dst"), MANIFEST_NAME)
+    plan.Add "manifest", path
+    EnsureFolder fs, plan("dst")
+    If fs.FolderExists(path) Then Err.Raise 2204, "F22", "CSV path is a directory"
+    If fs.FileExists(path) Then
+        If (fs.GetFile(path).Attributes And 1) <> 0 Then Err.Raise 2205, "F22", "Read-only CSV"
+        Set f = fs.OpenTextFile(path, 8, False)
+        f.Close
+    End If
+    probe = fs.BuildPath(plan("dst"), fs.GetTempName)
+    Set f = fs.CreateTextFile(probe, False)
+    f.Close
+    fs.DeleteFile probe, True
+    Set stream = CreateObject("ADODB.Stream")
+    stream.Type = 2
+    stream.Charset = "utf-8"
+    stream.Open
+    stream.WriteText HEADER & vbCrLf
+End Sub
+
+Function DocPath(d)
+    On Error Resume Next
+    DocPath = ""
+    If Len(d.Path) > 0 Then DocPath = LCase(d.FullName)
+End Function
+
+Function SelectionCopy(sel)
+    Dim saved, i
+    Set saved = Dict()
+    For i = 1 To sel.Count2
+        saved.Add saved.Count, sel.Item2(i).Value
+    Next
+    Set SelectionCopy = saved
+End Function
+
+Sub Rebuild(sel, saved)
+    Dim i
+    sel.Clear
+    For i = 0 To saved.Count - 1
+        sel.Add saved(i)
+    Next
+End Sub
+
+Sub Snapshot(plan)
+    Dim original, paths, d, path
+    Set original = Dict()
+    Set paths = Dict()
+    For Each d In CATIA.Documents
+        original.Add d, True
+        path = DocPath(d)
+        If path <> "" Then
+            If Not paths.Exists(path) Then paths.Add path, d
+        End If
+    Next
+    plan.Add "original", original
+    plan.Add "paths", paths
+    If CATIA.Windows.Count > 0 Then
+        plan.Add "window", CATIA.ActiveWindow
+        plan.Add "active", CATIA.ActiveDocument
+        plan.Add "preselection", SelectionCopy(CATIA.ActiveDocument.Selection)
+    End If
+    plan.Add "alerts", CATIA.DisplayFileAlerts
+    plan.Add "refresh", CATIA.RefreshDisplay
+    plan.Add "ctrl", CATIA.SettingControllers.Item("CATVizVisualizationSettingCtrl")
+    plan.Add "gradient", plan("ctrl").ColorBackgroundMode
+End Sub
+
+Sub RememberError(message, phase)
+    Dim detail
+    detail = Err.Description
+    If Err.Number <> 0 Then message = message & " [" & phase & "] " & Err.Number & " " & detail
+    Err.Clear
+End Sub
+
+Sub RestoreSession(plan, message)
+    On Error Resume Next
+    Dim ctrl, doc, win
+    Set ctrl = plan("ctrl")
+    If ctrl.ColorBackgroundMode <> plan("gradient") Then ctrl.ColorBackgroundMode = plan("gradient")
+    RememberError message, "background mode"
+    If plan.Exists("window") Then
+        Set win = plan("window")
+        win.Activate
+        Set doc = plan("active")
+        Rebuild doc.Selection, plan("preselection")
+        RememberError message, "active selection"
+    End If
+    CATIA.RefreshDisplay = plan("refresh")
+    CATIA.DisplayFileAlerts = plan("alerts")
+    RememberError message, "session"
+End Sub
+
+Function ExecutePlan(plan)
+    On Error Resume Next
+    Dim ip, stream, files, i, row, good, bad, message, ctrl
+    Err.Clear
+    Set ip = Converter()
+    If Err.Number <> 0 Then
+        ExecutePlan = Failure("CONVERTER", Err.Description)
+        Exit Function
+    End If
+    Snapshot plan
+    If Err.Number <> 0 Then
+        ExecutePlan = Failure("SESSION", Err.Description)
+        Exit Function
+    End If
+    OpenManifest plan, stream
+    If Err.Number <> 0 Then
+        ExecutePlan = Failure("OUTPUT_DIR", Err.Description)
+        Exit Function
+    End If
+    Set files = plan("files")
+    good = 0
+    bad = 0
+    message = ""
+    CATIA.DisplayFileAlerts = False
+    CATIA.RefreshDisplay = True
+    Set ctrl = plan("ctrl")
+    ' PutBackgroundColor on a disposable B33 viewer is solid in BOTH modes.
+    ' Leave the user setting untouched, including during native model loads.
+    RememberError message, "prepare display"
+    If message = "" Then
+        For i = 0 To files.Count - 1
+            Set row = Dict()
+            row.Add "index", i + 1
+            row.Add "rel", files(i)
+            ProcessOne plan, row, ip
+            If Err.Number <> 0 Then
+                row("note") = "Unexpected: " & Err.Description
+                row("status") = "ERR"
+                Err.Clear
+            End If
+            If row("status") = "OK" Then
+                good = good + 1
+            Else
+                bad = bad + 1
+            End If
+            stream.WriteText CsvLine(row)
+            RememberError message, "CSV"
+            If message <> "" Then Exit For
+        Next
+    End If
+    RestoreSession plan, message
+    If message <> "" Then
+        ExecutePlan = Failure("SESSION", message)
+    Else
+        stream.SaveToFile plan("manifest"), 2
+        If Err.Number <> 0 Then
+            ExecutePlan = Failure("OUTPUT_DIR", Err.Description)
+        Else
+            ExecutePlan = "OK|total=" & files.Count & "|ok=" & good & "|skip=0|err=" & bad & _
+                          "|out=" & plan("dst") & "|manifest=" & plan("manifest")
+        End If
+    End If
+    stream.Close
+End Function
+
+
+' Only shown items of an eligible automation class enter the rollback list.
+
+Function IsAux(obj, category)
+    Dim kind, parent, depth, t
+    IsAux = False
+    kind = TypeName(obj)
+    Select Case category
+        Case "Sketch": IsAux = (kind = "Sketch"): Exit Function
+        Case "AxisSystem": IsAux = (kind = "AxisSystem"): Exit Function
+        Case "Plane": If Left(kind, 16) <> "HybridShapePlane" Then Exit Function
+        Case Else: If Left(kind, 11) <> "HybridShape" Then Exit Function
+    End Select
+    Set parent = obj
+    For depth = 1 To 256
+        Set parent = parent.Parent
+        If TypeName(parent) = "Part" Then Exit For
+        If TypeName(parent) = "Application" Then Exit Function
+    Next
+    If TypeName(parent) <> "Part" Then Exit Function
+    t = parent.HybridShapeFactory.GetGeometricalFeatureType(parent.CreateReferenceFromObject(obj))
+    Select Case category
+        Case "Point": IsAux = (t = 1)
+        Case "Curve": IsAux = (t >= 2 And t <= 4)
+        Case "Plane": IsAux = (t = 6)
+    End Select
+End Function
+
+Function ShowState(sel, obj)
+    Dim state, status
+    sel.Clear
+    sel.Add obj
+    state = CLng(-1)
+    status = sel.VisProperties.GetShow(state)
+    If status <> 0 Or (state <> 0 And state <> 1) Then Err.Raise 2206, "F22", "Ambiguous visibility"
+    ShowState = state
+End Function
+
+Sub HideAux(sel, changed)
+    Dim category, found, obj, i
+    Set found = Dict()
+    For Each category In Array("Point", "Curve", "Plane", "Sketch", "AxisSystem")
+        sel.Clear
+        sel.Search "CATPrtSearch." & category & " & Visibility=Shown,all"
+        For i = 1 To sel.Count2
+            Set obj = sel.Item2(i).Value
+            If Not found.Exists(obj) Then
+                If IsAux(obj, category) Then found.Add obj, True
+            End If
+        Next
+    Next
+    For Each obj In found.Keys
+        If ShowState(sel, obj) = 0 Then changed.Add changed.Count, obj
+    Next
+    If changed.Count > 0 Then
+        Rebuild sel, changed
+        If sel.Count2 <> changed.Count Then Err.Raise 2207, "F22", "Incomplete selection"
+        sel.VisProperties.SetShow 1
+    End If
+    sel.Clear
+End Sub
+
+Sub RestoreAux(sel, changed, message)
+    On Error Resume Next
+    Dim i, obj
+    For i = changed.Count - 1 To 0 Step -1
+        Set obj = changed(i)
+        If ShowState(sel, obj) = 1 Then sel.VisProperties.SetShow 0
+        If ShowState(sel, obj) <> 0 Then message = message & " Visibility: " & obj.Name
+        RememberError message, "visibility"
+    Next
+    sel.Clear
+End Sub
+
+' SetShow marks even a restored part as modified in B33. Use NewFrom for an
+' unchanged open model. Only disposable roots may receive replacement links.
+Function ScratchCopy(path, job)
+    Dim copy
+    Set copy = CATIA.Documents.NewFrom(path)
+    job("copies").Add job("copies").Count, copy
+    Set ScratchCopy = copy
+End Function
+
+Sub ProtectReferences(root, plan, job, depth)
+    Dim children, i, child, refDoc, path, clone, cache
+    If depth > 80 Then Err.Raise 2208, "F22", "Assembly nesting limit"
+    Set cache = job("clones")
+    Set children = root.Products
+    For i = 1 To children.Count
+        Set child = children.Item(i)
+        Set refDoc = child.ReferenceProduct.Parent
+        path = DocPath(refDoc)
+        If plan("paths").Exists(path) And refDoc.Saved Then
+            If Not cache.Exists(path) Then cache.Add path, ScratchCopy(refDoc.FullName, job)
+            Set clone = cache(path)
+            job("doc").Activate
+            children.ReplaceProduct child, clone.Product, True
+            Set child = children.Item(i)
+            If Not (child.ReferenceProduct.Parent Is clone) Then Err.Raise 2209, "F22", "Reference isolation failed"
+        End If
+        If child.Products.Count > 0 Then
+            If Not plan("original").Exists(child.ReferenceProduct.Parent) Then ProtectReferences child, plan, job, depth + 1
+        End If
+    Next
+End Sub
+
+Sub Acquire(plan, row, job)
+    Dim fs, path, d, original, win, sel, live
+    Set fs = plan("fs")
+    path = fs.BuildPath(plan("src"), row("rel"))
+    row("kind") = "CATPart"
+    If LCase(fs.GetExtensionName(path)) = "catproduct" Then row("kind") = "CATProduct"
+    live = plan("paths").Exists(LCase(path))
+    If live Then
+        Set original = plan("paths")(LCase(path))
+        Set d = original
+        If plan("aux") And d.Saved Then
+            Set d = ScratchCopy(path, job)
+        Else
+            Set win = d.NewWindow()
+            job.Add "extraWindow", win
+            win.Activate
+        End If
+    Else
+        Set d = CATIA.Documents.Open(path)
+        If plan("original").Exists(d) Then Err.Raise 2211, "F22", "Document already in use"
+        job.Add "opened", d
+        If DocPath(d) <> LCase(path) Then Err.Raise 2210, "F22", "Unexpected document path"
+    End If
+    job.Add "doc", d
+    If TypeName(d) <> "PartDocument" And TypeName(d) <> "ProductDocument" Then Err.Raise 2212, "F22", "No model"
+    row("pn") = CStr(d.Product.PartNumber)
+    row("rev") = CStr(d.Product.Revision)
+    If Not (CATIA.ActiveDocument Is d) Then Err.Raise 2213, "F22", "No independent 3D view"
+    If plan("aux") And TypeName(d) = "ProductDocument" And Not job.Exists("extraWindow") Then
+        ProtectReferences d.Product, plan, job, 0
+        d.Activate
+    End If
+    Set win = CATIA.ActiveWindow
+    If Not (CATIA.ActiveDocument Is d) Then Err.Raise 2214, "F22", "Inactive document"
+    If TypeName(win.ActiveViewer) <> "Viewer3D" Then Err.Raise 2215, "F22", "No Viewer3D"
+    job.Add "win", win
+    job.Add "viewer", win.ActiveViewer
+    job.Add "layout", win.Layout
+    job.Add "render", win.ActiveViewer.RenderingMode
+    Set sel = d.Selection
+    job.Add "selection", SelectionCopy(sel)
+    sel.Clear
+    If plan("aux") Then HideAux sel, job("changed")
+End Sub
+
+Sub FinishJob(job, message)
+    On Error Resume Next
+    Dim sel, v, win, d, i, copies
+    If job.Exists("viewer") Then
+        Set v = job("viewer")
+        Set win = job("win")
+        If v.FullScreen Then v.FullScreen = False
+        v.RenderingMode = job("render")
+        win.Layout = job("layout")
+        RememberError message, "view"
+    End If
+    If job.Exists("selection") Then
+        Set sel = job("doc").Selection
+        RestoreAux sel, job("changed"), message
+        Rebuild sel, job("selection")
+        RememberError message, "selection"
+    End If
+    If job.Exists("extraWindow") Then job("extraWindow").Close
+    If job.Exists("opened") Then job("opened").Close
+    RememberError message, "window close"
+    Set copies = job("copies")
+    For i = 0 To copies.Count - 1
+        Set d = copies(i)
+        d.Close
+        RememberError message, "copy close"
+    Next
+End Sub
+
+' An auxiliary window is disposable. Its camera, original background gradient,
+' full-screen state and rendering settings never replace the user's viewer.
+Sub Shoot(job, checkHUD)
+    Dim v, vp, sel, win, zoom, scale
+    Set v = job("viewer")
+    Set win = job("win")
+    Set sel = job("doc").Selection
+    win.Layout = 1
+    v.PutBackgroundColor Array(1, 1, 1)
+    v.RenderingMode = 1
+    Set vp = v.Viewpoint3D
+    vp.ProjectionMode = 1
+    vp.PutSightDirection Array(-1, -1, -1)
+    vp.PutUpDirection Array(0, 0, 1)
+    sel.Clear
+    v.Reframe
+    v.FullScreen = True
+    v.Reframe
+    If checkHUD Then
+        ' Reference exposure: same on-screen guides, tiny model at the centre.
+        Set vp = v.Viewpoint3D
+        zoom = vp.Zoom
+        vp.Zoom = zoom * 0.05
+        v.Update
+        v.CaptureToFile 4, job("guide")
+        vp.Zoom = zoom
+        scale = (CDbl(v.Width) - 544) / CDbl(v.Height)
+        If scale < 0.25 Then Err.Raise 2216, "F22", "Viewport too narrow"
+        If scale < 1 Then vp.Zoom = vp.Zoom * scale
+    End If
+    v.Update
+    v.CaptureToFile 4, job("bmp")
+    v.FullScreen = False
+End Sub
+
+
+Function CropArea(img, x, y, w, h)
+    Dim ip, props
+    Set ip = CreateObject("WIA.ImageProcess")
+    ip.Filters.Add ip.FilterInfos("Crop").FilterID
+    Set props = ip.Filters(1).Properties
+    props("Left").Value = x
+    props("Top").Value = y
+    props("Right").Value = img.Width - x - w
+    props("Bottom").Value = img.Height - y - h
+    Set CropArea = ip.Apply(img)
+End Function
+
+' Never call a language-specific toggle. Only remove a screen-fixed guide if
+' both exposures agree at EVERY pixel in the reserved corner. No model rescale.
+' Each WIA crop is a multiple of four pixels wide. Compare its entire 24-bit
+' scan buffer in one operation, without a COM round-trip for every pixel.
+Function CornerBits(tile)
+    Dim raw, ip, bmp, size
+    Set bmp = tile
+    If UCase(tile.FormatID) <> "{B96B3CAB-0728-11D3-9D7B-0000F81EF32E}" Then
+        Set ip = CreateObject("WIA.ImageProcess")
+        ip.Filters.Add ip.FilterInfos("Convert").FilterID
+        ip.Filters(1).Properties("FormatID").Value = "{B96B3CAB-0728-11D3-9D7B-0000F81EF32E}"
+        Set bmp = ip.Apply(tile)
+    End If
+    raw = bmp.FileData.BinaryData
+    size = CLng(tile.Width) * tile.Height * 3
+    If LenB(raw) <> size + 54 Or AscB(MidB(raw, 11, 1)) <> 54 Or AscB(MidB(raw, 29, 1)) <> 24 Then
+        Err.Raise 2222, "F22", "Unsupported WIA scan format"
+    End If
+    CornerBits = MidB(raw, 55, size)
+End Function
+
+Sub CheckCorner(image, guide, stamps, x, y, w, h)
+    Dim sample, baseline, blank, a, b, white, props
+    Set sample = CropArea(image, x, y, w, h)
+    Set baseline = CropArea(guide, x, y, w, h)
+    Set blank = CropArea(guide, 0, 0, w, h)
+    a = CornerBits(sample)
+    b = CornerBits(baseline)
+    white = CornerBits(blank)
+    If a <> b Then Err.Raise 2217, "F22", "Geometry intersects viewport guides"
+    If white <> String(Len(white), ChrW(-1)) Then Err.Raise 2218, "F22", "Reference margin is not white"
+    If a = white Then Exit Sub
+    stamps.Filters.Add stamps.FilterInfos("Stamp").FilterID
+    Set props = stamps.Filters(stamps.Filters.Count).Properties
+    Set props("ImageFile").Value = blank
+    props("Left").Value = x
+    props("Top").Value = y
+End Sub
+
+Sub WritePng(plan, row, job, ip)
+    Dim fs, img, guide, stamps, png, path, n
+    Set fs = plan("fs")
+    Set img = CreateObject("WIA.ImageFile")
+    img.LoadFile job("bmp")
+    If plan("compass") Then
+        Set guide = CreateObject("WIA.ImageFile")
+        guide.LoadFile job("guide")
+        If img.Width <> guide.Width Or img.Height <> guide.Height Then Err.Raise 2219, "F22", "Viewport changed size"
+        Set stamps = CreateObject("WIA.ImageProcess")
+        CheckCorner img, guide, stamps, img.Width - 264, 0, 264, 244
+        CheckCorner img, guide, stamps, img.Width - 160, img.Height - 172, 160, 172
+        If stamps.Filters.Count > 0 Then Set img = stamps.Apply(img)
+    End If
+    Set png = ip.Apply(img)
+    If UCase(png.FormatID) <> PNG_ID Then Err.Raise 2220, "F22", "WIA did not return PNG"
+    path = FileTarget(plan, row)
+    png.SaveFile job("stage")
+    n = fs.GetFile(job("stage")).Size
+    If n <= 8 Then Err.Raise 2221, "F22", "Empty PNG"
+    fs.MoveFile job("stage"), path
+    row("png") = fs.GetFileName(path)
+    row("width") = png.Width
+    row("height") = png.Height
+    row("kb") = Replace(CStr(Round(n / 1024, 2)), ",", ".")
+End Sub
+
+Sub ProcessOne(plan, row, ip)
+    On Error Resume Next
+    Dim job, message, fs, temp, key, path
+    Set fs = plan("fs")
+    Set job = Dict()
+    job.Add "changed", Dict()
+    job.Add "copies", Dict()
+    job.Add "clones", Dict()
+    temp = fs.BuildPath(plan("dst"), fs.GetTempName)
+    job.Add "bmp", temp & ".bmp"
+    job.Add "guide", temp & ".ref.bmp"
+    job.Add "stage", temp & ".png"
+    message = ""
+    row("status") = "ERR"
+    Acquire plan, row, job
+    RememberError message, "open / geometry"
+    If message = "" Then
+        Shoot job, plan("compass")
+        RememberError message, "capture"
+    End If
+    FinishJob job, message
+    If message = "" Then
+        WritePng plan, row, job, ip
+        RememberError message, "PNG"
+    End If
+    For Each key In Array("guide", "bmp", "stage")
+        path = job(key)
+        If fs.FileExists(path) Then fs.DeleteFile path, True
+        RememberError message, "temporary file"
+    Next
+    If message = "" Then
+        row("status") = "OK"
+    Else
+        row("note") = Trim(row("note") & " " & message)
+    End If
+End Sub
