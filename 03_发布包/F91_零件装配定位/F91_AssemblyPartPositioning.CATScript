@@ -1,0 +1,519 @@
+Language="VBSCRIPT"
+Const SCRIPT_VERSION = "v0.1"
+Const MATCH_TOL = 0.000001
+
+Function ProbeVersion()
+    ProbeVersion = SCRIPT_VERSION
+End Function
+
+Sub CATMain()
+    Dim doc, sel, status, bodies(), leaves(), seed, picked, i, n, msg
+    Dim items, matrices, summary, warnings, original, owner, result
+    If CATIA.Documents.Count = 0 Then
+        MsgBox Chinese("DOCUMENT"), vbExclamation, "F91 " & SCRIPT_VERSION
+        Exit Sub
+    End If
+    Set doc = CATIA.ActiveDocument
+    If TypeName(doc) <> "ProductDocument" Then
+        MsgBox Chinese("DOCUMENT"), vbExclamation, "F91 " & SCRIPT_VERSION
+        Exit Sub
+    End If
+    Set sel = doc.Selection
+    sel.Clear
+    status = sel.SelectElement3(Array("Body"), Chinese("PICK_BODY"), False, 2, False)
+    If status <> "Normal" Then
+        sel.Clear
+        Exit Sub
+    End If
+    n = sel.Count2
+    If n = 0 Then
+        MsgBox Chinese("COUNT"), vbExclamation, "F91 " & SCRIPT_VERSION
+        Exit Sub
+    End If
+    ReDim bodies(n-1)
+    ReDim leaves(n-1)
+    For i = 0 To n-1
+        Set picked = sel.Item2(i+1)
+        Set bodies(i) = picked.Value
+        Set leaves(i) = picked.LeafProduct
+    Next
+    sel.Clear
+    status = sel.SelectElement2(Array("Product"), Chinese("PICK_SEED"), False)
+    If status <> "Normal" Then
+        sel.Clear
+        Exit Sub
+    End If
+    Set picked = sel.Item2(1)
+    Set seed = picked.Value
+    sel.Clear
+    result = Prepare(doc, bodies, leaves, seed, matrices, original, owner, warnings)
+    If Left(result, 3) <> "OK|" Then
+        MsgBox LocalError(result), vbExclamation, "F91 " & SCRIPT_VERSION
+        Exit Sub
+    End If
+    msg = Chinese("TARGETS") & n & vbCrLf & Chinese("ADD") & (n-1) & vbCrLf & _
+          Chinese("PARENT") & owner.Name & vbCrLf
+    For i = 0 To n-1
+        If i < 8 Then msg = msg & leaves(i).Name & " / " & bodies(i).Name & vbCrLf
+    Next
+    If n > 8 Then msg = msg & "..." & vbCrLf
+    If InStr(warnings, "SYMMETRY") > 0 Then msg = msg & Chinese("WARNING") & Chinese("SYMMETRY") & vbCrLf
+    If InStr(warnings, "DEGENERATE") > 0 Then msg = msg & Chinese("WARNING") & Chinese("DEGENERATE") & vbCrLf
+    If InStr(warnings, "VOLUME") > 0 Then msg = msg & Chinese("WARNING") & Chinese("VOLUME") & vbCrLf
+    If MsgBox(msg & vbCrLf & Chinese("CONFIRM"), vbOKCancel + vbExclamation + vbDefaultButton2, Chinese("PREVIEW")) <> vbOK Then Exit Sub
+    result = Commit(doc, seed, owner, matrices, original, 0)
+    If Left(result, 3) = "OK|" Then
+        MsgBox Chinese("SUCCESS") & vbCrLf & Chinese("CLOSE"), vbInformation, "F91 " & SCRIPT_VERSION
+    Else
+        MsgBox LocalError(result) & vbCrLf & Chinese("CLOSE"), vbExclamation, "F91 " & SCRIPT_VERSION
+    End If
+End Sub
+
+Function PreviewBatchPositionSilent(doc, bodySpecsCsv, seedPath)
+    PreviewBatchPositionSilent = Silent(doc, bodySpecsCsv, seedPath, False, 0)
+End Function
+
+Function RunBatchPositionSilent(doc, bodySpecsCsv, seedPath)
+    RunBatchPositionSilent = Silent(doc, bodySpecsCsv, seedPath, True, 0)
+End Function
+
+' Machine acceptance only. Fail immediately after the specified pose write.
+Function RunBatchPositionFaultTest(doc, bodySpecsCsv, seedPath, failAfter)
+    If Not IsNumeric(failAfter) Then
+        RunBatchPositionFaultTest = "ERROR|WRITE|Invalid failure index"
+    ElseIf CLng(failAfter) < 1 Then
+        RunBatchPositionFaultTest = "ERROR|WRITE|Invalid failure index"
+    Else
+        RunBatchPositionFaultTest = Silent(doc, bodySpecsCsv, seedPath, True, CLng(failAfter))
+    End If
+End Function
+
+Function Silent(doc, csv, seedPath, writeChanges, failAfter)
+    Dim root, items, pair, leaves(), bodies(), seed, pd, i
+    Dim matrices, original, owner, warnings, status
+    Silent = "ERROR|DOCUMENT|Expected ProductDocument"
+    If TypeName(doc) <> "ProductDocument" Then Exit Function
+    Silent = "ERROR|COUNT|No target bodies"
+    If Len(Trim(csv)) = 0 Then Exit Function
+    Set root = doc.Product
+    Set seed = FindInstance(root, seedPath)
+    If seed Is Nothing Then
+        Silent = "ERROR|SEED_NOT_PART|" & seedPath
+        Exit Function
+    End If
+    items = Split(csv, ",")
+    ReDim leaves(UBound(items))
+    ReDim bodies(UBound(items))
+    On Error Resume Next
+    For i = 0 To UBound(items)
+        Silent = "ERROR|BODY|" & items(i)
+        pair = Split(Trim(items(i)), "::")
+        If UBound(pair) <> 1 Then Exit Function
+        Set leaves(i) = FindInstance(root, pair(0))
+        If leaves(i) Is Nothing Then Exit Function
+        Set pd = PartOf(leaves(i))
+        If pd Is Nothing Then Exit Function
+        Set bodies(i) = pd.Part.Bodies.Item(pair(1))
+        If Err.Number <> 0 Then Exit Function
+    Next
+    On Error GoTo 0
+    status = Prepare(doc, bodies, leaves, seed, matrices, original, owner, warnings)
+    If Left(status, 3) = "OK|" And writeChanges Then
+        status = Commit(doc, seed, owner, matrices, original, failAfter)
+    End If
+    Silent = status
+End Function
+
+Function FindInstance(root, path)
+    Dim node, part
+    Set FindInstance = Nothing
+    Set node = root
+    On Error Resume Next
+    If path <> "" Then
+        For Each part In Split(path, "/")
+            Set node = node.Products.Item(part)
+            If Err.Number <> 0 Then Exit Function
+        Next
+    End If
+    Set FindInstance = node
+End Function
+
+Function PartOf(node)
+    Dim refDoc
+    Set PartOf = Nothing
+    On Error Resume Next
+    Set refDoc = node.ReferenceProduct.Parent
+    If Err.Number <> 0 Then Exit Function
+    If TypeName(refDoc) = "PartDocument" Then Set PartOf = refDoc
+End Function
+
+Function Prepare(doc, bodies, leaves, seed, ByRef matrices, ByRef original, ByRef owner, ByRef warnings)
+    Dim root, pd, b, seedFrame, seedInv, seedVolume, parentInv, i, j, n
+    Dim frame, volume, why, localWarnings, summary, globalPose, candidate()
+    Set root = doc.Product
+    Prepare = "ERROR|SEED_NOT_PART|Seed must be a leaf CATPart occurrence"
+    If TypeName(seed) <> "Product" Then Exit Function
+    If seed Is root Then Exit Function
+    Set pd = PartOf(seed)
+    If pd Is Nothing Then Exit Function
+    Set owner = seed.Parent.Parent
+    n = UBound(bodies)+1
+    Prepare = "ERROR|COUNT|No target bodies"
+    If n < 1 Then Exit Function
+    On Error Resume Next
+    original = PoseOf(seed)
+    parentInv = InversePose(GlobalPoseOf(owner, root))
+    Set b = pd.Part.MainBody
+    If Err.Number <> 0 Then
+        Prepare = "ERROR|INTERNAL|" & Err.Description
+        Exit Function
+    End If
+    On Error GoTo 0
+    warnings = ""
+    why = FrameOf(doc, pd, b, seedFrame, seedVolume, localWarnings)
+    If why <> "" Then
+        Prepare = "ERROR|" & why & "|seed " & seed.Name
+        Exit Function
+    End If
+    warnings = localWarnings
+    seedInv = InversePose(seedFrame)
+    ReDim candidate(n-1)
+    summary = ""
+    For i = 0 To n-1
+        Prepare = "ERROR|BODY|Expected Body and its CATPart occurrence"
+        If TypeName(bodies(i)) <> "Body" Or TypeName(leaves(i)) <> "Product" Then Exit Function
+        Set pd = PartOf(leaves(i))
+        If pd Is Nothing Then Exit Function
+        If leaves(i) Is seed Then
+            Prepare = "ERROR|BODY|A target body cannot belong to the seed occurrence"
+            Exit Function
+        End If
+        For j = 0 To i-1
+            If leaves(i) Is leaves(j) Then
+                If bodies(i) Is bodies(j) Then
+                    Prepare = "ERROR|DUPLICATE|" & leaves(i).Name & "/" & bodies(i).Name
+                    Exit Function
+                End If
+            End If
+        Next
+        Set b = bodies(i)
+        why = FrameOf(doc, pd, b, frame, volume, localWarnings)
+        If why <> "" Then
+            Prepare = "ERROR|" & why & "|" & leaves(i).Name & "/" & b.Name
+            Exit Function
+        End If
+        If Abs(volume-seedVolume) > seedVolume * 0.000001 Then localWarnings = localWarnings & " VOLUME"
+        If Trim(localWarnings) <> "" Then warnings = warnings & " [" & b.Name & ":" & Trim(localWarnings) & "]"
+        On Error Resume Next
+        globalPose = GlobalPoseOf(leaves(i), root)
+        If Err.Number <> 0 Then
+            Prepare = "ERROR|BODY|" & Err.Description
+            Exit Function
+        End If
+        On Error GoTo 0
+        candidate(i) = Compose(Compose(parentInv, globalPose), Compose(frame, seedInv))
+        summary = summary & ";" & b.Name & "=" & Join(candidate(i), ",")
+    Next
+    matrices = candidate
+    Prepare = "OK|" & n & "|ADD=" & (n-1) & "|PARENT=" & owner.Name & "|WARN=" & warnings & "|POSES=" & Mid(summary, 2)
+End Function
+
+Function FrameOf(doc, pd, body, ByRef frame, ByRef volume, ByRef warnings)
+    Dim spa, measurable, ref, ins, inertia, before, g(2), a(8), m(2), errText
+    Dim order, i, j, tmp, v1, v2, v3, v1raw, v2raw, v3raw, vertices, proj
+    warnings = ""
+    FrameOf = "EMPTY_BODY"
+    On Error Resume Next
+    If body.Shapes.Count = 0 Then Exit Function
+    Set spa = pd.GetWorkbench("SPAWorkbench")
+    Set ref = pd.Part.CreateReferenceFromObject(body)
+    Set measurable = spa.GetMeasurable(ref)
+    volume = measurable.Volume
+    If Err.Number <> 0 Or volume <= 0 Then Exit Function
+    FrameOf = "INERTIA"
+    Set ins = spa.Inertias
+    before = ins.Count
+    If Err.Number <> 0 Then Exit Function
+    Set inertia = ins.Add(body)
+    If Err.Number = 0 Then
+        inertia.GetCOGPosition g
+        inertia.GetPrincipalAxes a
+        inertia.GetPrincipalMoments m
+    End If
+    errText = Err.Number
+    Err.Clear
+    If ins.Count = before+1 Then ins.Remove before+1
+    If Err.Number <> 0 Or ins.Count <> before Or errText <> 0 Then Exit Function
+    On Error GoTo 0
+    For i = 0 To 2
+        g(i) = CDbl(g(i))*1000.0
+    Next
+    order = Array(0,1,2)
+    For i = 0 To 1
+        For j = i+1 To 2
+            If m(order(j)) < m(order(i)) Then
+                tmp = order(i)
+                order(i) = order(j)
+                order(j) = tmp
+            End If
+        Next
+    Next
+    If m(order(2)) <= 0 Then Exit Function
+    If m(order(1))-m(order(0)) <= m(order(2))*0.000001 Or _
+       m(order(2))-m(order(1)) <= m(order(2))*0.000001 Then warnings = "DEGENERATE"
+    i = order(0)
+    j = order(1)
+    v1raw = Array(a(i), a(i+3), a(i+6))
+    v2raw = Array(a(j), a(j+3), a(j+6))
+    FrameOf = "VERTEX"
+    If Not ReadVertices(doc, spa, body, vertices) Then Exit Function
+    v1 = Unit(v1raw)
+    v2 = Unit(v2raw)
+    v1 = Orient(v1, vertices, g, warnings)
+    v2 = Orient(v2, vertices, g, warnings)
+    proj = Dot(v1, v2)
+    v2raw = Array(v2(0)-proj*v1(0), v2(1)-proj*v1(1), v2(2)-proj*v1(2))
+    v2 = Unit(v2raw)
+    v3raw = Array(v1(1)*v2(2)-v1(2)*v2(1), v1(2)*v2(0)-v1(0)*v2(2), v1(0)*v2(1)-v1(1)*v2(0))
+    v3 = Unit(v3raw)
+    frame = Array(v1(0),v1(1),v1(2),v2(0),v2(1),v2(2),v3(0),v3(1),v3(2),g(0),g(1),g(2))
+    FrameOf = ""
+End Function
+
+Function ReadVertices(doc, spa, body, ByRef vertices)
+    Dim sel, ref, measurable, i, p(2), points(), n, fault
+    ReadVertices = False
+    On Error Resume Next
+    Set sel = doc.Selection
+    sel.Clear
+    ' Scope the topology query to the final solid feature, excluding sketch vertices.
+    sel.Add body.Shapes.Item(body.Shapes.Count)
+    sel.Search "Topology.CGMVertex,sel"
+    n = sel.Count2
+    If Err.Number = 0 And n > 0 Then
+        ReDim points(n-1)
+        For i = 1 To n
+            Set ref = sel.Item2(i).Reference
+            Set measurable = spa.GetMeasurable(ref)
+            measurable.GetPoint p
+            If Err.Number <> 0 Then Exit For
+            points(i-1) = Array(p(0),p(1),p(2))
+        Next
+        fault = Err.Number
+        Err.Clear
+        If fault = 0 Then
+            vertices = points
+            ReadVertices = True
+        End If
+    End If
+    sel.Clear
+End Function
+
+Function Orient(axis, points, g, ByRef warnings)
+    Dim p, s, low, high, skew, flip
+    low = 0
+    high = 0
+    skew = 0
+    For Each p In points
+        s = Dot(Array(p(0)-g(0),p(1)-g(1),p(2)-g(2)), axis)
+        If s < low Then low = s
+        If s > high Then high = s
+        skew = skew+s*s*s
+    Next
+    flip = -low > high
+    If Abs(high+low) <= MATCH_TOL Then
+        flip = skew < 0
+        If InStr(warnings, "SYMMETRY") = 0 Then warnings = Trim(warnings & " SYMMETRY")
+    End If
+    Orient = axis
+    If flip Then Orient = Array(-axis(0),-axis(1),-axis(2))
+End Function
+
+Function Dot(a,b)
+    Dot = a(0)*b(0)+a(1)*b(1)+a(2)*b(2)
+End Function
+
+Function Unit(v)
+    Dim length
+    length = Sqr(Dot(v,v))
+    If length <= 0.000000000001 Then Err.Raise vbObjectError+91, "F91", "Zero axis"
+    Unit = Array(v(0)/length,v(1)/length,v(2)/length)
+End Function
+
+Function PoseOf(node)
+    Dim v(11)
+    node.Position.GetComponents v
+    PoseOf = v
+End Function
+
+Function GlobalPoseOf(node, root)
+    Dim pose, current, depth
+    pose = Array(1,0,0,0,1,0,0,0,1,0,0,0)
+    Set current = node
+    depth = 0
+    Do Until current Is root
+        If TypeName(current) <> "Product" Or depth > 256 Then Err.Raise vbObjectError+92, "F91", "Occurrence is outside root"
+        pose = Compose(PoseOf(current), pose)
+        Set current = current.Parent.Parent
+        depth = depth+1
+    Loop
+    GlobalPoseOf = pose
+End Function
+
+Function Compose(a,b)
+    Dim v(11), i, j
+    For j = 0 To 9 Step 3
+        For i = 0 To 2
+            v(i+j) = a(i)*b(j)+a(i+3)*b(j+1)+a(i+6)*b(j+2)
+        Next
+    Next
+    For i = 0 To 2
+        v(i+9) = v(i+9)+a(i+9)
+    Next
+    Compose = v
+End Function
+
+Function InversePose(a)
+    Dim v(11), i, j
+    For i = 0 To 2
+        For j = 0 To 2
+            v(i+3*j) = a(j+3*i)
+        Next
+        v(9+i) = -(a(3*i)*a(9)+a(3*i+1)*a(10)+a(3*i+2)*a(11))
+    Next
+    InversePose = v
+End Function
+
+Function SamePose(a,b)
+    Dim i
+    SamePose = False
+    For i = 0 To 11
+        If Abs(a(i)-b(i)) > MATCH_TOL Then Exit Function
+    Next
+    SamePose = True
+End Function
+
+Function Commit(doc, seed, owner, matrices, original, failAfter)
+    Dim children, count, ref, current, i, matrix, fault, n, completed, phase, delta, rollbackOK, readback
+    Commit = "ERROR|WRITE|Cannot access seed parent or reference"
+    On Error Resume Next
+    Set children = owner.Products
+    count = children.Count
+    Set ref = seed.ReferenceProduct
+    If Err.Number <> 0 Then Exit Function
+    n = UBound(matrices)+1
+    fault = ""
+    completed = 0
+    Set current = seed
+    For i = 0 To n-1
+        If i > 0 Then
+            phase = "AddComponent #" & (i+1)
+            Set current = children.AddComponent(ref)
+            If Err.Number <> 0 Then Exit For
+        End If
+        phase = "SetComponents #" & (i+1) & " " & current.Name
+        matrix = matrices(i)
+        current.Position.SetComponents matrix
+        If Err.Number <> 0 Then Exit For
+        completed = completed+1
+        If failAfter = completed Then
+            fault = "Injected after write #" & completed
+            Exit For
+        End If
+    Next
+    If Err.Number <> 0 Then fault = Err.Description
+    Err.Clear
+    If fault = "" Then
+        phase = "Product.Update"
+        doc.Product.Update
+        If Err.Number <> 0 Then fault = Err.Description
+        Err.Clear
+    End If
+    If fault = "" Then
+        phase = "Readback"
+        If children.Count <> count+n-1 Then fault = "Unexpected instance count"
+        For i = 0 To n-1
+            If fault <> "" Then Exit For
+            If i = 0 Then
+                Set current = seed
+            Else
+                Set current = children.Item(count+i)
+            End If
+            readback = PoseOf(current)
+            If Err.Number <> 0 Then
+                fault = Err.Description
+            ElseIf Not SamePose(readback, matrices(i)) Then
+                fault = "Pose mismatch #" & (i+1) & " " & current.Name
+            End If
+        Next
+    End If
+    If fault = "" Then
+        Commit = "OK|" & n & "|ADDED=" & (n-1)
+        Exit Function
+    End If
+    Err.Clear
+    delta = children.Count
+    For i = delta To count+1 Step -1
+        children.Remove i
+    Next
+    seed.Position.SetComponents original
+    doc.Product.Update
+    rollbackOK = (Err.Number = 0)
+    Err.Clear
+    readback = PoseOf(seed)
+    If Err.Number <> 0 Then
+        rollbackOK = False
+    ElseIf Not SamePose(readback, original) Or children.Count <> count Then
+        rollbackOK = False
+    End If
+    Commit = "ERROR|WRITE|" & phase & ": " & fault & "|WRITTEN=" & completed & "/" & n & "|ROLLBACK=" & CStr(rollbackOK) & "|ORIGINAL=" & Join(original, ",")
+End Function
+
+Function LocalError(result)
+    Dim parts, msg
+    parts = Split(result,"|")
+    msg = Chinese(parts(1)) & vbCrLf & result
+    If InStr(result,"ROLLBACK=True") > 0 Then msg = msg & vbCrLf & Chinese("ROLLBACK_OK")
+    If InStr(result,"ROLLBACK=False") > 0 Then msg = msg & vbCrLf & Chinese("ROLLBACK_CHECK")
+    LocalError = msg
+End Function
+
+Function HexText(hex)
+    Dim code, value
+    value = ""
+    For Each code In Split(hex," ")
+        value = value & ChrW(CLng("&H" & code))
+    Next
+    HexText = value
+End Function
+
+Function Chinese(key)
+    Select Case key
+        Case "DOCUMENT": Chinese = HexText("8bf7 5728 88c5 914d 4f53 6587 6863 4e2d 8fd0 884c 5b8f 3002")
+        Case "COUNT": Chinese = HexText("81f3 5c11 9009 62e9 4e00 4e2a 76ee 6807 5b9e 4f53 3002")
+        Case "SEED_NOT_PART": Chinese = HexText("79cd 5b50 5fc5 987b 662f 5f53 524d 88c5 914d 4f53 4e2d 7684 5df2 52a0 8f7d 96f6 4ef6 5b9e 4f8b 3002")
+        Case "BODY": Chinese = HexText("65e0 6cd5 627e 5230 76ee 6807 5b9e 4f53 6216 6240 5c5e 96f6 4ef6 5b9e 4f8b 3002")
+        Case "DUPLICATE": Chinese = HexText("540c 4e00 76ee 6807 5b9e 4f53 5b9e 4f8b 88ab 9009 4e2d 591a 6b21 3002")
+        Case "EMPTY_BODY": Chinese = HexText("5b9e 4f53 4e3a 7a7a 6216 65e0 6cd5 8bfb 53d6 6709 6548 7684 4f53 79ef 548c 62d3 6251 9876 70b9 3002")
+        Case "INERTIA": Chinese = HexText("60ef 6027 8ba1 7b97 6216 6e05 7406 5931 8d25 3002")
+        Case "VERTEX": Chinese = HexText("65e0 6cd5 8bfb 53d6 5b9e 4f53 7684 5c40 90e8 62d3 6251 9876 70b9 3002")
+        Case "INTERNAL": Chinese = HexText("43 41 54 49 41 20 8bfb 53d6 6216 6267 884c 5931 8d25 3002")
+        Case "WRITE": Chinese = HexText("5b9a 4f4d 4e2d 65ad 3002")
+        Case "PICK_BODY": Chinese = HexText("6b65 9aa4 20 31 ff1a 591a 9009 76ee 6807 5b9e 4f53 ff0c 7136 540e 786e 8ba4 3002")
+        Case "PICK_SEED": Chinese = HexText("6b65 9aa4 20 32 ff1a 9009 62e9 4e00 4e2a 79cd 5b50 96f6 4ef6 5b9e 4f8b 3002")
+        Case "PREVIEW": Chinese = HexText("6b65 9aa4 20 33 ff1a 6838 5bf9 5b9a 4f4d 9884 89c8")
+        Case "TARGETS": Chinese = HexText("76ee 6807 5b9e 4f53 6570 ff1a")
+        Case "ADD": Chinese = HexText("65b0 589e 5b9e 4f8b 6570 ff1a")
+        Case "PARENT": Chinese = HexText("79cd 5b50 6240 5728 88c5 914d ff1a")
+        Case "WARNING": Chinese = HexText("544a 8b66 ff1a")
+        Case "SYMMETRY": Chinese = HexText("4e3b 8f74 4e24 7aef 6781 503c 63a5 8fd1 ff0c 6309 4e09 9636 504f 5ea6 5224 65ad 65b9 5411 3002")
+        Case "DEGENERATE": Chinese = HexText("4e3b 60ef 6027 77e9 63a5 8fd1 ff0c 4e3b 8f74 65b9 5411 53ef 80fd 4e0d 552f 4e00 3002")
+        Case "VOLUME": Chinese = HexText("76ee 6807 4e0e 79cd 5b50 4f53 79ef 4e0d 540c ff0c 5b9a 4f4d 540e 53ef 80fd 65e0 6cd5 91cd 5408 3002")
+        Case "CONFIRM": Chinese = HexText("786e 8ba4 540e 5c06 79fb 52a8 73b0 6709 79cd 5b50 ff0c 5e76 5c06 65b0 589e 5b9e 4f8b 5b9a 4f4d 5230 5176 4ed6 76ee 6807 3002")
+        Case "SUCCESS": Chinese = HexText("5b9a 4f4d 5b8c 6210 3002 8bf7 68c0 67e5 7ed3 679c ff0c 518d 51b3 5b9a 4fdd 5b58 3001 53e6 5b58 6216 5173 95ed 3002")
+        Case "CLOSE": Chinese = HexText("5173 95ed 4e14 653e 5f03 4fdd 5b58 4f1a 4e22 5f03 8be5 6587 6863 4e2d 7684 5176 4ed6 672a 4fdd 5b58 7f16 8f91 3002")
+        Case "ROLLBACK_OK": Chinese = HexText("5df2 6838 5bf9 79cd 5b50 539f 4f4d 59ff 548c 5b50 9879 6570 91cf 3002")
+        Case "ROLLBACK_CHECK": Chinese = HexText("56de 6eda 672a 901a 8fc7 6838 5bf9 ff0c 8bf7 68c0 67e5 79cd 5b50 4f4d 59ff 548c 5b50 9879 6570 91cf 3002")
+        Case Else: Chinese = key
+    End Select
+End Function

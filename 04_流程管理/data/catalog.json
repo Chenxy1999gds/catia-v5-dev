@@ -13581,7 +13581,12 @@
         "planVersion": "v0.1",
         "machineFingerprint": "[[\"F90_RecommendDraftDirection.CATScript\",\"0550F3F5CC0CA045636513FB2FCA25B71459258273AFDBE1766658EF8AE28C6B\"]]",
         "manualFingerprint": null,
-        "portableRelease": null,
+        "portableRelease": {
+          "ok": true,
+          "skipped": true,
+          "status": "skipped",
+          "reason": "无免安装压缩包"
+        },
         "releaseVersion": "v0.1",
         "releaseFiles": [
           {
@@ -13590,7 +13595,43 @@
             "version": "v0.1",
             "sha256": "0550F3F5CC0CA045636513FB2FCA25B71459258273AFDBE1766658EF8AE28C6B"
           }
-        ]
+        ],
+        "gitPush": {
+          "ok": true,
+          "skipped": false,
+          "status": "pushed",
+          "branch": "main",
+          "remote": "origin",
+          "remoteUrl": "https://github.com/Chenxy1999gds/catia-v5-dev.git",
+          "commit": "98326c10c7c2f5446e7ef0f75b299e786de6998d",
+          "shortCommit": "98326c1",
+          "committedFiles": [
+            "02_功能项目/F90_根据造型面推荐拔模方向/README.md",
+            "02_功能项目/F90_根据造型面推荐拔模方向/测试样件/F90_AsymmetricFlangeChannel.CATPart",
+            "02_功能项目/F90_根据造型面推荐拔模方向/测试样件/F90_EdgeCasesAndPlanar.CATPart",
+            "02_功能项目/F90_根据造型面推荐拔模方向/测试样件/F90_TiltedFreeformHood.CATPart",
+            "02_功能项目/F90_根据造型面推荐拔模方向/测试样件/F90_WrapAroundBumperUndercut.CATPart",
+            "02_功能项目/F90_根据造型面推荐拔模方向/源码/F90_RecommendDraftDirection.CATScript",
+            "02_功能项目/F90_根据造型面推荐拔模方向/验收记录/人工验收清单.md",
+            "02_功能项目/F90_根据造型面推荐拔模方向/验收记录/发布记录.md",
+            "02_功能项目/F90_根据造型面推荐拔模方向/验收记录/机验产物/F90_Case1_TiltedFreeformHood_Result.CATPart",
+            "02_功能项目/F90_根据造型面推荐拔模方向/验收记录/机验产物/F90_Case2_AsymmetricFlangeChannel_Result.CATPart",
+            "02_功能项目/F90_根据造型面推荐拔模方向/验收记录/机验产物/F90_Case3_WrapAroundBumperUndercut_Result.CATPart",
+            "02_功能项目/F90_根据造型面推荐拔模方向/验收记录/机验截图/case1_after.jpg",
+            "02_功能项目/F90_根据造型面推荐拔模方向/验收记录/机验截图/case1_before.jpg",
+            "02_功能项目/F90_根据造型面推荐拔模方向/验收记录/机验截图/case2_after.jpg",
+            "02_功能项目/F90_根据造型面推荐拔模方向/验收记录/机验截图/case2_before.jpg",
+            "02_功能项目/F90_根据造型面推荐拔模方向/验收记录/机验截图/case3_after.jpg",
+            "02_功能项目/F90_根据造型面推荐拔模方向/验收记录/机验截图/case3_before.jpg",
+            "02_功能项目/F90_根据造型面推荐拔模方向/验收记录/自动验证.md",
+            "03_发布包/F90_根据造型面推荐拔模方向/F90_RecommendDraftDirection.CATScript",
+            "03_发布包/F90_根据造型面推荐拔模方向/README.md",
+            "03_发布包/README.md",
+            "04_流程管理/data/catalog.json",
+            "README.md"
+          ],
+          "pushedAt": "2026-12-24T14:34:20.775Z"
+        }
       },
       "manualChecks": {},
       "history": [
@@ -13755,6 +13796,15 @@
           "toStatus": "released",
           "version": "v0.1",
           "note": "新流程生效：CATIA 机验已通过，自动正式发布"
+        },
+        {
+          "at": "2026-12-24T14:34:20.786Z",
+          "actor": "user",
+          "action": "git-push",
+          "fromStatus": "released",
+          "toStatus": "released",
+          "version": "v0.1",
+          "note": "origin/main · 98326c1"
         }
       ],
       "artifacts": {
@@ -14044,7 +14094,7 @@
       "quarter": "Q1",
       "excelStatus": "",
       "excelNotes": "",
-      "status": "pending_manual_verify",
+      "status": "released",
       "version": "v0.1",
       "userRequirement": "实现将“单 Part 多实体（Multi-body `.CATPart`）”中的 $N$ 个不对称共用实体，自动批量实例化并重定位到目标装配体（`.CATProduct`）中，替代手动逐个约束装配。\n1. **第一步（多选目标实体）：** 宏提示用户在特征树或 3D 视口中多选源 `.CATPart` 下的 **$N$ 个共用 `Body**`（使用 `Selection.SelectElement3` 支持多选确认）。若选中数量小于 1，提示并终止宏。记录每个 `Body` 对象及其所属的装配实例路径（`LeafProduct`）。\n2. **第二步（单选种子零件）：** 清空选择集，提示用户在目标 `.CATProduct` 下单选 **1 个已插入的独立零件实例（`Product`）** 作为复制模板（使用 `Selection.SelectElement2` 过滤 `Product`）。\n3. **第三步（批量实例化与全量重定位）：** 在种子零件所属的父级 `Products` 集合下，基于其 `ReferenceProduct` 额外实例化 **$N-1$ 个**新实例；连同原始选中的种子实例共 **$N$ 个实例**，按第一步提取的 $N$ 组空间位姿矩阵依次重定位，全部一次到位。",
       "lastError": "",
@@ -14062,11 +14112,20 @@
         "machineVerifySummary": "CATIA V5-6R2023 B33 SP4 M1-M6 无弹窗机验全部通过（重心误差<=8.66e-13 mm、主轴角<=2.70e-6°、顶点误差<=1.32e-12 mm、源/种子零污染、故障回滚通过），报告见 02_功能项目/F91_零件装配定位/验收记录/自动验证.md，等待人工菜单交互验收",
         "manualVerifiedAt": null,
         "manualVerifyNote": null,
-        "releasedAt": null,
+        "releasedAt": "2026-12-24T14:34:20.959Z",
         "planVersion": "v0.1",
         "machineFingerprint": "[[\"F91_AssemblyPartPositioning.CATScript\",\"BD2FE9DF08A4ECB91C4A98604610A34BCDD3FBC4FAF4777256703DA6F3A0C28A\"]]",
         "manualFingerprint": null,
-        "portableRelease": null
+        "portableRelease": null,
+        "releaseVersion": "v0.1",
+        "releaseFiles": [
+          {
+            "name": "F91_AssemblyPartPositioning.CATScript",
+            "path": "03_发布包/F91_零件装配定位/F91_AssemblyPartPositioning.CATScript",
+            "version": "v0.1",
+            "sha256": "BD2FE9DF08A4ECB91C4A98604610A34BCDD3FBC4FAF4777256703DA6F3A0C28A"
+          }
+        ]
       },
       "manualChecks": {},
       "history": [
@@ -14159,12 +14218,21 @@
           "toStatus": "pending_manual_verify",
           "version": "v0.1",
           "note": "CATIA V5-6R2023 B33 SP4 M1-M6 无弹窗机验全部通过（重心误差<=8.66e-13 mm、主轴角<=2.70e-6°、顶点误差<=1.32e-12 mm、源/种子零污染、故障回滚通过），报告见 02_功能项目/F91_零件装配定位/验收记录/自动验证.md，等待人工菜单交互验收"
+        },
+        {
+          "at": "2026-12-24T14:34:20.963Z",
+          "actor": "user",
+          "action": "release",
+          "fromStatus": "pending_manual_verify",
+          "toStatus": "released",
+          "version": "v0.1",
+          "note": "新流程生效：CATIA 机验已通过，自动正式发布"
         }
       ],
       "artifacts": {
         "name": "零件装配定位",
         "projectFolder": "F91_零件装配定位",
-        "releaseFolder": null,
+        "releaseFolder": "F91_零件装配定位",
         "sourceScripts": [
           {
             "name": "F91_AssemblyPartPositioning.CATScript",
@@ -14175,7 +14243,17 @@
             "version": "v0.1"
           }
         ],
-        "publishedScripts": [],
+        "publishedScripts": [
+          {
+            "name": "F91_AssemblyPartPositioning.CATScript",
+            "path": "03_发布包/F91_零件装配定位/F91_AssemblyPartPositioning.CATScript",
+            "size": 20421,
+            "mtime": "2026-12-24T14:34:20.961Z",
+            "sha256": "BD2FE9DF08A4ECB91C4A98604610A34BCDD3FBC4FAF4777256703DA6F3A0C28A",
+            "version": "v0.1",
+            "matchesSource": true
+          }
+        ],
         "sourceRuntime": {
           "exists": false,
           "path": null,
@@ -14355,6 +14433,12 @@
         ],
         "acceptanceFiles": [
           {
+            "name": "发布记录.md",
+            "path": "02_功能项目/F91_零件装配定位/验收记录/发布记录.md",
+            "size": 269,
+            "mtime": "2026-12-24T14:34:20.962Z"
+          },
+          {
             "name": "人工验收清单.md",
             "path": "02_功能项目/F91_零件装配定位/验收记录/人工验收清单.md",
             "size": 1671,
@@ -14379,10 +14463,17 @@
             "mtime": "2026-12-06T12:58:58.693Z"
           }
         ],
-        "releaseReadme": null
+        "releaseReadme": {
+          "name": "README.md",
+          "path": "03_发布包/F91_零件装配定位/README.md",
+          "size": 2467,
+          "mtime": "2026-12-24T14:34:20.960Z",
+          "text": "# F91 零件装配定位\n\n## F91_AssemblyPartPositioning.CATScript v0.1\n\n在 CATIA V5 的已加载 `.CATProduct` 中，用一个现有零件实例对齐多个目标实体。每个目标实体应与种子零件的主实体具有相同的三维几何，且具有稳定可区分的惯性主轴。宏把原种子定位到首个目标，并在其直属父级下复制引用以定位其余目标。计算考虑目标所在零件的各级装配位姿、种子主实体在零件内的偏移以及种子父级的装配位姿。\n\n### 安装与运行\n\n1. 在 CATIA 中用「工具 → 宏 → 宏」打开宏对话框，进入「宏库」，类型选「目录」，添加本项目的 [源码](源码/) 目录。\n2. 在设计模式打开工作装配，确保目标和种子零件的 CATPart 已加载。从宏对话框选择 [F91_AssemblyPartPositioning.CATScript](源码/F91_AssemblyPartPositioning.CATScript)，运行 `CATMain`。\n3. 展开结构树，多选目标 `Body`，点击多选确认。选择一个种子零件实例。可按 Esc 退出选择。\n4. 核对「步骤 3：核对定位预览」中的目标数、新增数、种子所在装配和告警。点「确定」执行，点「取消」退出。\n5. 在结构树核对实例数量，在 3D 视图核对重合。检查后选择保存、另存或关闭。关闭时若放弃保存，该文档中其他未保存的编辑也会丢失。\n\n例如，把 [五文件样件](测试样件/) 一起复制到工作目录，清除工作副本只读属性，先打开两个零件和两个子装配，再打开 `F91_AssemblyPositioning.CATProduct`。依次选择 `F91_SourceSubAsm.1/F91_MultiBodySource.1` 下的 `Body_Pos1` 至 `Body_Pos4`，再选 `F91_TargetSubAsm.1/F91_SeedBracket.1`。确认后目标子装配从 1 件变为 4 件。\n\n宏基于 SPAWorkbench 测量实体惯性和顶点。对称、主惯性矩接近或体积不一致时，预览会告警。告警情况下应核查方向和实际几何。预览会清除宏使用的装配选择集。自动执行入口 `ProbeVersion()`、`PreviewBatchPositionSilent(doc, bodySpecsCsv, seedPath)` 和 `RunBatchPositionSilent(doc, bodySpecsCsv, seedPath)` 供 COM 使用，路径由实例名按 `/` 分隔，目标以 `实例路径::Body名` 表示，多项以逗号分隔。宏依赖 CATIA V5 的产品结构与 SPA 自动化接口，验证环境为 V5-6R2023 B33 SP4。\n\n[自动验证](验收记录/自动验证.md) · [人工验收清单](验收记录/人工验收清单.md)\n\n"
+        }
       },
       "pendingManualSupplement": false,
-      "initialized": true
+      "initialized": true,
+      "releaseError": ""
     },
     {
       "id": "F92",
@@ -16075,5 +16166,5 @@
     }
   ],
   "createdAt": "2026-12-06T05:22:55.505Z",
-  "updatedAt": "2026-12-24T14:34:15.699Z"
+  "updatedAt": "2026-12-24T14:34:21.045Z"
 }

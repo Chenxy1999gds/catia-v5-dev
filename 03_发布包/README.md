@@ -16,4 +16,5 @@
 | F88 自动近似最小包络生成 | v0.6 | `B57A4CE18452` · `B39FB25EC4F4` · `6484C9D8B0A9` | 2026-12-24 | [使用说明](F88_%E8%87%AA%E5%8A%A8%E8%BF%91%E4%BC%BC%E6%9C%80%E5%B0%8F%E5%8C%85%E7%BB%9C%E7%94%9F%E6%88%90/README.md) · [免安装下载](https://github.com/Chenxy1999gds/catia-v5-dev/releases/tag/F88-v0.6) |
 | F89 轻量化数据参数化 | v0.3 | `7944CFB35B15` · `6758ABE8C50F` · `6286A7C74105` · `8ED7EBFE1634` | 2026-12-24 | [使用说明](F89_%E8%BD%BB%E9%87%8F%E5%8C%96%E6%95%B0%E6%8D%AE%E5%8F%82%E6%95%B0%E5%8C%96/README.md) · [免安装下载](https://github.com/Chenxy1999gds/catia-v5-dev/releases/tag/F89-v0.3) |
 | F90 根据造型面推荐拔模方向 | v0.1 | `0550F3F5CC0C` | 2026-12-24 | [使用说明](F90_%E6%A0%B9%E6%8D%AE%E9%80%A0%E5%9E%8B%E9%9D%A2%E6%8E%A8%E8%8D%90%E6%8B%94%E6%A8%A1%E6%96%B9%E5%90%91/README.md) |
+| F91 零件装配定位 | v0.1 | `BD2FE9DF08A4` | 2026-12-24 | [使用说明](F91_%E9%9B%B6%E4%BB%B6%E8%A3%85%E9%85%8D%E5%AE%9A%E4%BD%8D/README.md) |
 | F92 曲面展平 | v0.1 | `4EDFFEB74E23` | 2026-12-24 | [使用说明](F92_%E6%9B%B2%E9%9D%A2%E5%B1%95%E5%B9%B3/README.md) |

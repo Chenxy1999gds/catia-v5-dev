@@ -1,0 +1,172 @@
+Language="VBSCRIPT"
+
+Function MakePart(folder, fileName, poses, source)
+    Dim doc, p, b, s, factory, i, j, k, coords, points, line, pad, sel, supports, plane, nx, ny, nz, offset
+    Set doc = CATIA.Documents.Add("Part")
+    Set p = doc.Part
+    doc.Product.PartNumber = fileName
+    p.Update
+    points = Array(0,0, 104,0, 85,17, 45,18, 24,38, -7,26)
+    Set supports = p.HybridBodies.Add()
+    supports.Name = "Fixture sketch supports"
+    For i = 0 To UBound(poses)
+        If i = 0 Then
+            Set b = p.MainBody
+        Else
+            Set b = p.Bodies.Add()
+        End If
+        If source Then b.Name = "Body_Pos" & CStr(i+1)
+        coords = Split(poses(i), ",")
+        For k = 0 To 8
+            coords(k) = CDbl(coords(k))
+        Next
+        nx = coords(4)*coords(8)-coords(5)*coords(7)
+        ny = coords(5)*coords(6)-coords(3)*coords(8)
+        nz = coords(3)*coords(7)-coords(4)*coords(6)
+        offset = nx*coords(0)+ny*coords(1)+nz*coords(2)
+        Set plane = p.HybridShapeFactory.AddNewPlaneEquation(nx,ny,nz,offset)
+        supports.AppendHybridShape plane
+        p.UpdateObject plane
+        p.InWorkObject = b
+        Set s = b.Sketches.Add(plane)
+        s.SetAbsoluteAxisData coords
+        Set factory = s.OpenEdition()
+        For j = 0 To UBound(points)-1 Step 2
+            k = (j+2) Mod (UBound(points)+1)
+            Set line = factory.CreateLine(points(j), points(j+1), points(k), points(k+1))
+        Next
+        s.CloseEdition
+        p.Update
+        p.InWorkObject = s
+        Set pad = p.ShapeFactory.AddNewPad(s, 9.0)
+        p.Update
+        Set sel = doc.Selection
+        sel.Clear
+        sel.Add b
+        If source Then
+            sel.VisProperties.SetRealColor 146, 225, 234, 1
+            sel.VisProperties.SetRealOpacity 115, 1
+        Else
+            sel.VisProperties.SetRealColor 255, 126, 18, 1
+        End If
+        sel.Clear
+    Next
+    If source Then
+        Set b = p.Bodies.Add()
+        b.Name = "Body_Empty"
+        p.Update
+    End If
+    sel.Add supports
+    sel.VisProperties.SetShow 1
+    sel.Clear
+    doc.SaveAs folder & "\" & fileName & ".CATPart"
+    MakePart = doc.FullName
+End Function
+
+Function SetPose(doc, path, values)
+    Dim node, name, i, coords(11)
+    Set node = doc.Product
+    For Each name In Split(path,"/")
+        Set node = node.Products.Item(name)
+    Next
+    For i = 0 To 11
+        coords(i) = CDbl(values(i))
+    Next
+    node.Position.SetComponents coords
+    SetPose = node.Name
+End Function
+
+Function Capture(doc, fileName, setup)
+    Dim viewer, vp
+    doc.Activate
+    Set viewer = CATIA.ActiveWindow.ActiveViewer
+    If setup Then
+        Set vp = viewer.Viewpoint3D
+        vp.PutSightDirection Array(-0.35, 0.48, -0.8)
+        vp.PutUpDirection Array(0,0,1)
+        viewer.Viewpoint3D = vp
+        viewer.Reframe
+    End If
+    viewer.Update
+    viewer.CaptureToFile 5, fileName
+    Capture = fileName
+End Function
+
+Function InspectBody(activeDoc, partDoc, name, useActive, query)
+    Dim body, spa, sel, ins, io, n0, n1, g(2), a(8), m(2), im(8), p(2)
+    Dim ref, meas, i, pts, volume, saved0, saved1, result, errText
+    On Error Resume Next
+    Set body = partDoc.Part.Bodies.Item(name)
+    saved0 = partDoc.Saved
+    Set spa = partDoc.GetWorkbench("SPAWorkbench")
+    Set ins = spa.Inertias
+    n0 = ins.Count
+    Set io = ins.Add(body)
+    If Err.Number <> 0 Then
+        InspectBody = "ADD|" & Err.Description
+        Exit Function
+    End If
+    io.GetCOGPosition g
+    io.GetPrincipalAxes a
+    io.GetPrincipalMoments m
+    io.GetInertiaMatrix im
+    ins.Remove n0+1
+    n1 = ins.Count
+    If Err.Number <> 0 Then
+        InspectBody = "INERTIA|" & Err.Description
+        Exit Function
+    End If
+    Set ref = partDoc.Part.CreateReferenceFromObject(body)
+    Set meas = spa.GetMeasurable(ref)
+    volume = meas.Volume
+    Err.Clear
+    If useActive = 2 Then partDoc.Activate
+    If useActive = 1 Or useActive = 3 Then
+        Set sel = activeDoc.Selection
+    Else
+        Set sel = partDoc.Selection
+    End If
+    sel.Clear
+    If useActive = 3 Then
+        sel.Add body.Shapes.Item(body.Shapes.Count)
+    Else
+        sel.Add body
+    End If
+    If Err.Number <> 0 Then
+        InspectBody = "SEARCH|Before Search: " & Err.Description
+        Exit Function
+    End If
+    sel.Search query
+    If Err.Number <> 0 Then
+        InspectBody = "SEARCH|" & Err.Description
+        sel.Clear
+        Exit Function
+    End If
+    pts = ""
+    n = sel.Count2
+    For i = 1 To sel.Count2
+        Set ref = sel.Item2(i).Reference
+        Set meas = spa.GetMeasurable(ref)
+        meas.GetPoint p
+        pts = pts & ";" & Join(p,",")
+    Next
+    errText = Err.Description
+    Err.Clear
+    sel.Clear
+    saved1 = partDoc.Saved
+    InspectBody = Join(g,",") & "|" & Join(a,",") & "|" & Join(m,",") & "|" & Join(im,",") & "|" & n0 & "," & n1 & "|" & CStr(volume) & "|" & CStr(saved0) & "," & CStr(saved1) & "|" & CStr(n) & "|" & errText & "|" & pts
+End Function
+
+Function Pose(doc, path)
+    Dim node, name, values(11)
+    Set node = doc.Product
+    For Each name In Split(path,"/")
+        Set node = node.Products.Item(name)
+    Next
+    node.Position.GetComponents values
+    Pose = Join(values,",")
+End Function
+
+Function Probe()
+Probe = "OK"
+End Function
