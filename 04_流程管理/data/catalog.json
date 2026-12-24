@@ -10118,8 +10118,8 @@
       "quarter": "",
       "excelStatus": "待验证",
       "excelNotes": "方案一 v0.1：单文件 CATScript，无需指定轴系。WRL 点云寻优，线框采用有限原生采样，原几何精确极值收尾。V5-6R2023 B33 上 9 个用例符合预期，宏菜单交互待验。\r\n方案二（E）v0.1：Python、pycatia、SciPy 与 trimesh。CATIA 9 个样件用例及命令行确认/取消通过。两案同会话对照见方案二验收记录。\r\n新增 F88_StartPython.CATScript，CATIA 原生启动及实际 Python 确认/取消实测通过。宏菜单点选待验。\r\n两案 v0.3：结果图形集和参数集按 所选几何体名_L…_W…_H…_mm 命名，重名追加序号。CATIA 已验证实体、几何图形集及保存重开。",
-      "status": "released",
-      "version": "v0.5",
+      "status": "implementing",
+      "version": "v0.6",
       "userRequirement": "",
       "lastError": "",
       "reworkNote": "",
@@ -10127,19 +10127,19 @@
         "agyConversationId": "f8fab885-badf-42b1-b335-13b036d0d4c8",
         "agyConversationTitle": "[F88] 自动近似最小包络生成",
         "agyRunState": null,
-        "cospanJobId": "codex-261223112721-1937c9",
+        "cospanJobId": "codex-261224130435-c14ef4",
         "cospanSessionId": "01a29da0-518a-7490-a46a-5b5ef6695569",
-        "planMarkdown": "# F88 自动近似最小包络生成 · v0.5 全量优化与工程增强方案（用户确认定稿）\n\n- **功能编号与名称**：`F88` 自动近似最小包络生成\n- **业务模块与适用文档**：零件与3D几何 · `CATPart`\n- **本轮版本**：`v0.5`（基于 `v0.4` 深度评审升级；升级前归档 `v0.4` 源码至 `验收记录/历史版本归档/v0.4/` 用于同会话 A/B 对照）\n- **固定交付文件（保留入口与工具栏绑定）**：\n  - `02_功能项目/F88_自动近似最小包络生成/源码/F88_AutoBoundingBox.CATScript`（`v0.5`）\n  - `02_功能项目/F88_自动近似最小包络生成/源码/F88_AutoBoundingBox.py`（`v0.5`）\n  - `02_功能项目/F88_自动近似最小包络生成/源码/F88_StartPython.CATScript`（`v0.5`）\n\n## 1. P0 · 正确性与健壮性全量修复\n1. **WRL 词法级安全解析**：剥离 `#` 行注释与 `DEF <标识符>`，仅在 VRML 节点语法层校验根节点 `Transform { scale 0.001 0.001 0.001 children [` 且无非法变换/嵌套 `Transform {`，根除含 `Translation.1`、`Rotation.1`、`Scaling.1` 等正常特征名时的误杀。\n2. **修复 `SoleBody()` 多特征单实体直出快路 + 空 Body 提前拦截**：将 `obj.Shapes.Count <> 1` 放宽为 `obj.Shapes.Count = 0`（任意多特征单实体均可直出 WRL，省 ~1.3 s），并严查无其他可见非平面几何或历史包围盒；在 `Gather()` 提前拦截空 `Body` 返回清晰错误。\n3. **无限参考元素防呆**：在 `Gather()` / `MeasureMember()` 明确拦截无限基准平面（`HybridShapePlane*` / `kind = 6`）与无限直线，返回清晰错误并干净清理。\n4. **数值鲁棒性、区域小数点与视图重绘**：Python 3D/2D `ConvexHull` 统一传 `qhull_options=\"QbB\"` 且 `_rectangle` 增加 2D 退化保护（兼容 `1000 × 500 × 0.01 mm` 超薄板）；`WriteSizes` 统一用 `InvariantNumber(...) & \"mm\"`；恢复 `CATIA.RefreshDisplay = True` 后安全调用 `ActiveWindow.ActiveViewer.Update`。\n\n## 2. P1 · 深度性能优化（较 v0.4 再提速 2×～5×）\n1. **CATScript 解析与 ε-简化 3D 凸包**：废除 `Spaces()` 对大文本循环 `Replace(\"  \", \" \")`，改单遍替换后 `Split` 跳过空串；`ExactHull` 采用受最小非零跨度保护的自适应容差 `epsHull = Min(Max(diag * 1E-5, 0.0001), minSpan * 0.01)`，大幅压低 4 万+ 点弯管凸包顶点数与 `hull`/`rect` 耗时，最终尺寸仍由原几何精测保真。\n2. **Python 3D 凸包正背面 XOR 剪影轮廓剔除**：预提取 3D 凸包 `face_normals` 与邻接边，对每个候选法向经 XOR 筛出轮廓顶点再做 2D 旋转卡壳，目标把弯管 `solve_s` 从 `0.514 s` 降至 **`≤ 0.10 s`**。\n3. **默认写回极值减负（36 次 → 6 次，保留高精度可选档）**：默认路径采用标准 6 向 `HybridShapeExtremum` 精测（取消默认 24 次 `PolishBody` 与翻倍 `lastTie = 1`），复杂零件写回提速 60%+；在扩展接口与 Python CLI 保留 `--precision high` 可选极致精修档。\n4. **隔离导出首轮跳过冗余渲染**：首次隔离跳过 `ActiveViewer.Reframe`/`Update`，仅在检测到空导出进入 `retry = True` 时再激活窗口刷新重试。\n\n## 3. P2 · 选定工程功能增强（3 项）\n1. **自动生成最优局部坐标系（`AxisSystem`）与体积参数（`Volume`）**：\n   - 对 3D 与 2D 包络，默认在 `Part.AxisSystems` 自动创建同名右手法则局部坐标系（原点在最小角点，X/Y/Z 轴对齐长/宽/高方向，设置 `IsCurrent = False` 不抢占当前激活轴系；0D/1D 不建冗余轴系；`NextLabel` 同步避让 `AxisSystems` 重名；报错时完整回滚清理）。\n   - 同名参数集除 `Length_X`、`Width_Y`、`Height_Z`（`LENGTH`）外，新增 `Volume`（`VOLUME`，`mm3`；退化维度为 `0mm3`）。\n2. **支持多选（`SelectElement3` / Python `--mode combined|each`）**：\n   - 选 **1 个**对象维持单步直出体验与原有命名规则；\n   - 选 **多个**对象（N ≥ 2）时可选「**生成 1 个联合总包络**（前缀 `<首对象名>_Plus<N-1>`）」或「**逐个分别生成独立包络**」或「**取消**」；Python 支持预选多个对象与 `--mode combined|each`。\n3. **3D 线框弧长等分采样**：\n   - 曲线/线框成员增加沿弧长等分采样（`AddNewPointOnCurveFromPercent`，每条曲线约 16 等分点）+ 12 个均匀半球方向极值，且每个方向动态构造正交次级方向（消除固定副方向共线隐患）。\n\n（注：本次聚焦上述选定项，不引入余量弹窗、实体盒及 `--batch` 批量目录模式，保持日常交互极致简洁。）\n\n## 4. 验收通过标准（机验全项）\n- **V1 格式与归档**：归档 `v0.4` 源码；新版 `.CATScript` 无 BOM、CRLF、`Language=\"VBSCRIPT\"`、`v0.5`、无类型 `Selection`，登记 SHA-256。\n- **V2 P0 回归**：含 `Translation.1`/`Rotation.1`/`Scaling.1` 特征的实体走 WRL 不误杀；多特征单实体命中 `direct` 快路 `≤ 0.4 s`；空 Body 与无限平面/直线干净拒绝且零残留；`1000 × 500 × 0.01 mm` 超薄板稳定输出 3D 盒。\n- **V3 v0.4 vs v0.5 同会话 A/B 对照**：斜放长方体 `120 × 60 × 35 mm`（两案 `≤ 0.35 s`）；空间弯管方案一 **`≤ 1.0 s`**、方案二 **`≤ 0.6 s`**（`solve_s ≤ 0.10 s`），体积与 v0.4（1,278,603 mm³）偏差 `≤ 0.1%` 且六向原几何完整包容；正四面体精确命中 `353,553.39 mm³`（误差 `< 0.01%`）。\n- **V4 P2 功能验收**：3D/2D 自动生成同名正交 `AxisSystem`（不改变当前激活轴系）及正确单位的 `Volume` 参数；多选 2 个实体分别验证联合总包络与逐个分别生成；3D 空间样条曲线线框精准包络。\n- **V5 退化、持久化、回滚、产物与截图**：全量回归点线/退化/重名/故障回滚（含 `AxisSystem` 回滚）/保存重开；留存 `.CATPart` 至 `验收记录/机验产物/`，采集 3D 前后对比截图嵌入 `验收记录/自动验证.md`，更新 `README.md`、`方案二使用说明.md` 与 `验收记录/人工验收清单.md`。\n",
-        "planUpdatedAt": "2026-12-23T11:27:03.680Z",
-        "planApprovedAt": "2026-12-23T11:27:19.156Z",
-        "machineVerifiedAt": "2026-12-23T12:10:30.520Z",
+        "planMarkdown": "# F88 自动近似最小包络生成 · v0.6 免安装独立引擎升级方案（对齐 F89 架构）\n\n- **功能编号与名称**：`F88` 自动近似最小包络生成\n- **业务模块与适用文档**：零件与3D几何 · `CATPart`\n- **本轮版本**：`v0.6`（参照已发布的 [F89 轻量化数据参数化](file:///E:/CATIA%20Developent/02_功能项目/F89_轻量化数据参数化/README.md) 免安装运行时架构升级；升级前将 `v0.5` 源码及验证记录只读归档至 `验收记录/历史版本归档/v0.5/`）\n- **核心目标**：为 F88 方案二构建零配置、整包拷贝即用的独立冻结引擎 **`runtime/F88_Engine/F88_Engine.exe`** 与 **`打包构建/F88_v0.6_免安装.zip`**，并按 F89 规范重构 `F88_StartPython.CATScript` 多级自动发现链路，实现跨 Windows x64 电脑无需安装 Python / `.venv` / Anaconda / pycatia / PATH 即可一键运行，并无缝接入本地导航台 `runtime/` 校验与发布体系。\n\n---\n\n## 1. 架构对齐清单（严格对标 F89）\n\n| 模块 | 改造与交付内容 |\n|---|---|\n| **单文件宏（零回归）** | `源码/F88_AutoBoundingBox.CATScript` **保持 `v0.5` 源码与原 SHA-256（`B57A4CE18452...`）不变**（与 F89 保持 `F89_LightweightToBRep_Native.CATScript` 原哈希一致），零算法回归风险，同时兼任方案二与冻结引擎的 CATIA 几何桥接内核。 |\n| **主引擎脚本 (`v0.6`)** | 升级 `源码/F88_AutoBoundingBox.py`（`VERSION = \"v0.6\"`）：<br>1. 新增 `resolve_kernel_dir(bridge_dir=None)`：按 `--bridge-dir` → `F88_BRIDGE_DIR` → 冻结态 `[exe, exe.parent, exe.parent.parent, exe.parent.parent/'源码', sys._MEIPASS]` / 源码态 `[here, here/'源码']` 自动定位配套 `F88_AutoBoundingBox.CATScript`，找不到时列出所有已检索路径；<br>2. 新增 `--self-check`（不连接 CATIA）：输出标准 JSON（`version`、`frozen`、`executable`、`bridge_dir`、`bridge_exists`、`libraries`（`numpy`/`scipy`/`pywin32` 精确版本）、`capabilities`（`ConvexHull`、`win32com` 可调用性））；<br>3. 新增 `--bridge-dir` 与 `--yes`（兼容无交互自动化调用），完整保留现有 `--from-catia`、`--mode combined|each`、`--precision standard|high`、多选交互及 `create_box()` API；<br>4. 继续零加载 `trimesh`、`pycatia`、`scipy.optimize`，保持毫秒级求解与高速启动。 |\n| **启动宏 (`v0.6`)** | 参照 `F89_StartPython.CATScript` 重构 `源码/F88_StartPython.CATScript`（`Const SCRIPT_VERSION = \"v0.6\"`，纯 ASCII、无 BOM、CRLF、`Language=\"VBSCRIPT\"`）：<br>1. **彻底移除硬编码的 `E:\\CATIA Developent\\...` 路径依赖**，实现跨机整包即用；<br>2. 宏目录 `D` 发现顺序：`overrideDir` → `F88_HOME` → `F88_PROJECT_DIR` → CATIA 宏设置控制器（兼容 `CATSysMacrosSettingCtrl` / `CATScriptMacrosSettingCtrl`，兼容根目录与 `源码` 子目录）→ 从 `F88_ENGINE_EXE` 或记忆文件反查；<br>3. **6 级运行时优先级**（新包内 EXE 优先于旧记忆）：<br>&nbsp;&nbsp;① `F88_ENGINE_EXE` → `D\\runtime\\F88_Engine\\F88_Engine.exe`、`D\\F88_Engine\\F88_Engine.exe`、`D\\F88_Engine.exe`、`P\\runtime\\F88_Engine\\F88_Engine.exe`<br>&nbsp;&nbsp;② 仍有效的 `%LOCALAPPDATA%\\CATIA_F88\\runtime_path.txt`<br>&nbsp;&nbsp;③ `D`、`P` 下的 `python\\python.exe`、`runtime\\python\\python.exe`<br>&nbsp;&nbsp;④ `P`、`G` 下的 `_runtime\\F88_Engine\\F88_Engine.exe` 与 `_runtime\\python\\python.exe`<br>&nbsp;&nbsp;⑤ `D`、`P` 下的 `.venv\\Scripts\\python.exe` → `PATH` 中真实 `python.exe`（跳过 `WindowsApps` 占位程序）<br>&nbsp;&nbsp;⑥ 仅交互入口弹一次 `F88 - locate F88_Engine.exe or python.exe`（选定后记住，取消安静退出）；<br>4. 启动命令行自动传入 `--from-catia --bridge-dir \"<D>\"`；提供无弹窗探针 `ResolveLaunchCommand(overrideDir, allowPrompt)` 与 `Probe(unused)`，同时保留向后兼容的 `LaunchF88(project)` 包装函数。 |\n| **运行依赖锁死** | `源码/requirements.txt` 精确锁定 `.venv` 实测版本：`numpy==1.26.4`、`scipy==1.13.1`、`pywin32==305.1`（消除 `>=305` 漂移，便于 `build_runtime.ps1` 逐行比对校验）。 |\n| **打包构建体系** | 新建 `02_功能项目/F88_自动近似最小包络生成/打包构建/`（完全对标 F89）：<br>- `requirements-build.txt`：`pyinstaller==6.20.0`、`pyinstaller-hooks-contrib==2026.11`<br>- `F88_Engine.spec`：PyInstaller `onedir` 打包 `F88_Engine.exe`；`copy_metadata` 覆盖 `numpy`/`scipy`/`pywin32`；`hiddenimports` 纳入 `pythoncom`/`win32timezone` 及 `scipy._external.array_api_compat.numpy`（按需验证）；显式 `excludes` 剔除 `trimesh`/`pycatia`/`tkinter`/`_tkinter`/`matplotlib`/`vtk`/`PyQt*`/`PySide*`/`IPython`/`pytest`/`notebook`/`win32ui`/`pythonwin` 及 `.chm` 文档；`upx=False`；<br>- `build_runtime.ps1`（支持 `-Clean`）：检查项目 `.venv`、在 `%TEMP%\\F88_pyinstaller_build` 构建缓存、执行 `pip check`、输出 `runtime/F88_Engine/`、自动运行 `F88_Engine.exe --self-check` 严格校验 `frozen=true`、`bridge_exists=true`、`version=v0.6` 及 `requirements.txt` 全部版本精确匹配；<br>- `portable_zip.py`：仅打包 2 个 `.CATScript` 宏 + `runtime/F88_Engine/` 全部文件至 `打包构建/F88_v0.6_免安装.zip`，并逐文件 SHA-256 双向核验。 |\n| **本地运行时与导航台接入** | 构建生成 `02_功能项目/F88_自动近似最小包络生成/runtime/F88_Engine/F88_Engine.exe`（及 `_internal/`），通过 `node \"E:/CATIA Developent/04_流程管理/cli.mjs\" sync` 核验导航台自动识别 `sourceRuntime` 文件数、体积与 `F88_Engine.exe` SHA-256（`.gitignore` 已忽略 `runtime/` 与 `打包构建/*.zip`，不污染 Git）。 |\n\n---\n\n## 2. 机验与便携脱离测试标准（强约束）\n\n所有机验在独立临时目录副本执行，不改既有只读基准件，不修改 `03_发布包/`，严禁触发模态弹窗：\n\n| 编号 | 验收维度 | 量化通过标准 |\n|---|---|---|\n| E1 | 静态格式、归档与依赖核查 | `v0.5` 源码及验证基线只读归档；`F88_AutoBoundingBox.CATScript` 保持原哈希 `B57A4CE18452...`；`F88_StartPython.CATScript` 通过 `validateCATScript`（`v0.6`、无 BOM、CRLF、`Language=\"VBSCRIPT\"`、ASCII）；`build_runtime.ps1 -Clean` + `portable_zip.py` 一次构建通过且 ZIP 逐文件哈希校验通过 |\n| E2 | 冻结引擎自检与依赖隔离 | 运行 `runtime\\F88_Engine\\F88_Engine.exe --self-check`（以及源码态 `--self-check`）：返回有效 JSON，`frozen=true/false`、`version=v0.6`、`bridge_exists=true`，库版本严格匹配 `requirements.txt`，且 `trimesh`/`pycatia`/`scipy.optimize` 未加载 |\n| E3 | **脱离工作区纯便携实测（核心！）** | 将 `F88_v0.6_免安装.zip` 解压至系统临时目录下**含中文与空格的全新独立目录**（目录内仅有 2 个 `.CATScript` 与 `runtime/F88_Engine/`，**无 `.py`、无 `.venv`、无 `F88_*` 环境变量**）：<br>1. `F88_Engine.exe --self-check` 自动定位便携目录中的 `F88_AutoBoundingBox.CATScript`；<br>2. `F88_Engine.exe --yes`（单选斜块、空间弯管、正四面体）与 `--mode combined --yes` / `--mode each --yes`（多选四面体+L 件）、`--precision high --yes`（弯管高精度）及空回车取消均通过，尺寸/体积/局部 `AxisSystem`/`Volume` 参数与源码态一致，六向回读无削切；<br>3. 记录冻结 EXE 的冷启动耗时与斜块/弯管总耗时（与源码态对比） |\n| E4 | 启动宏 6 级查找与异步启动实测 | 通过 CATIA 原生加载便携目录内的 `F88_StartPython.CATScript` 调用无弹窗 `Probe` 与 `ResolveLaunchCommand(overrideDir, False)`：验证① 本地 `runtime\\F88_Engine\\F88_Engine.exe` 优先于过期/旧版记忆文件；② `F88_HOME` / `F88_ENGINE_EXE` 覆盖；③ 仅源码态 `.venv` 回退；④ 缺失时返回清晰错误而不弹窗；⑤ `LaunchF88` 异步拉起冻结 EXE（< 0.2 s 返回不阻塞 CATIA）并经管道驱动真实写回 |\n| E5 | 文档、产物、截图与导航台核验 | 参照 F89 更新 `README.md`（增加“整包拷贝和首次使用”、6 级查找顺序表、冻结 EXE 命令行示例与重打包命令）、`方案二使用说明.md`、`立项方案.md`、`验收记录/自动验证.md`、`验收记录/方案二自动验证.md`、`验收记录/人工验收清单.md`（纳入免安装 EXE 菜单实测项）及全量 `验收记录/SHA256.txt`；保留关键 `.CATPart` 机验产物与 3D 截图；验证 `cli.mjs sync` 与 `show F88` 正确识别 `项目运行时 · runtime` 及 `F88_Engine.exe` SHA-256 |\n\n---\n\n## 3. 待确认要点\n\n1. 是否同意按以上 **`v0.6` 方案** 为 F88 构建对标 F89 的免安装引擎（`runtime/F88_Engine/F88_Engine.exe` + `打包构建/F88_v0.6_免安装.zip` + 6 级自动发现启动宏）？\n2. 是否同意沿用 F89 规范：**保持 `F88_AutoBoundingBox.CATScript`（`v0.5`）原源码与原哈希不变**（零回归风险），仅升级 `F88_AutoBoundingBox.py`、`F88_StartPython.CATScript`、`requirements.txt` 与独立引擎至 `v0.6`？\n",
+        "planUpdatedAt": "2026-12-24T13:02:51.094Z",
+        "planApprovedAt": "2026-12-24T13:04:23.053Z",
+        "machineVerifiedAt": null,
         "machineVerifySummary": "F88 v0.5 双案 CATIA V5-6R2023 SP4 机验与独立复核通过：空闲会话中位数斜块 0.174s/0.224s、弯管 0.588s/0.375s（Python 寻优 0.0714s、冷启动 0.235s，体积偏差 ≤0.07%），正四面体精确命中 353,553.60 mm³，P0 修复与局部轴系/Volume/多选/3D 样条采样全项通过，已留存 8 份机验产物与 7 张 3D 截图，报告见 验收记录/自动验证.md，等待 14 项人工菜单实测。",
-        "manualVerifiedAt": "2026-12-23T14:40:25.792Z",
+        "manualVerifiedAt": null,
         "manualVerifyNote": "ok",
         "releasedAt": "2026-12-23T14:40:25.868Z",
-        "machineFingerprint": "[[\"F88_AutoBoundingBox.CATScript\",\"B57A4CE184524F7C1229304B4AFDC3B554633C7D59FB6151FF9FA9E8A05EAE85\"],[\"F88_AutoBoundingBox.py\",\"9B9719CF315B13705940AAAD11CB253B0455B9D4BD1BF7093CE2A3780A35C84B\"],[\"F88_StartPython.CATScript\",\"88CA0736BECD230A331B1C1CD633E99E20AE7D49D8DB222770E2E5868ACE2179\"]]",
-        "manualFingerprint": "[[\"F88_AutoBoundingBox.CATScript\",\"B57A4CE184524F7C1229304B4AFDC3B554633C7D59FB6151FF9FA9E8A05EAE85\"],[\"F88_AutoBoundingBox.py\",\"9B9719CF315B13705940AAAD11CB253B0455B9D4BD1BF7093CE2A3780A35C84B\"],[\"F88_StartPython.CATScript\",\"88CA0736BECD230A331B1C1CD633E99E20AE7D49D8DB222770E2E5868ACE2179\"]]",
-        "planVersion": "v0.5",
+        "machineFingerprint": null,
+        "manualFingerprint": null,
+        "planVersion": "v0.6",
         "releaseVersion": "v0.5",
         "releaseFiles": [
           {
@@ -10537,6 +10537,42 @@
           "toStatus": "released",
           "version": "v0.5",
           "note": "origin/main · 14d6806"
+        },
+        {
+          "at": "2026-12-24T13:02:12.013Z",
+          "actor": "agy",
+          "action": "status",
+          "fromStatus": "released",
+          "toStatus": "planning",
+          "version": "v0.5",
+          "note": "正在参照 F89 免安装引擎架构规划 F88 v0.6 引擎升级方案"
+        },
+        {
+          "at": "2026-12-24T13:02:51.094Z",
+          "actor": "agy",
+          "action": "save-plan",
+          "fromStatus": "planning",
+          "toStatus": "plan_review",
+          "version": "v0.6",
+          "note": "参照 F89 架构起草 F88 v0.6 免安装独立引擎升级方案，等待用户确认"
+        },
+        {
+          "at": "2026-12-24T13:04:23.053Z",
+          "actor": "agy",
+          "action": "status",
+          "fromStatus": "plan_review",
+          "toStatus": "implementing",
+          "version": "v0.6",
+          "note": "用户已确认 F88 v0.6 免安装引擎升级方案，准备通过 cospan (gpt-6.3-astra xhigh) 委派 Codex 实施与便携机验"
+        },
+        {
+          "at": "2026-12-24T13:04:52.557Z",
+          "actor": "agy",
+          "action": "status",
+          "fromStatus": "implementing",
+          "toStatus": "implementing",
+          "version": "v0.6",
+          "note": "已派发 Codex (gpt-6.3-astra xhigh) 构建 F88 v0.6 免安装引擎、便携 ZIP 与脱离工作区真机机验"
         }
       ],
       "artifacts": {
@@ -10555,18 +10591,18 @@
           {
             "name": "F88_AutoBoundingBox.py",
             "path": "02_功能项目/F88_自动近似最小包络生成/源码/F88_AutoBoundingBox.py",
-            "size": 18551,
-            "mtime": "2026-12-23T11:59:44.402Z",
-            "sha256": "9B9719CF315B13705940AAAD11CB253B0455B9D4BD1BF7093CE2A3780A35C84B",
-            "version": "v0.5"
+            "size": 22122,
+            "mtime": "2026-12-24T13:07:26.917Z",
+            "sha256": "B39FB25EC4F4A5AA5B924A0AE9A1C3787C144D6F025C7D71123964DE1A931CB1",
+            "version": "v0.6"
           },
           {
             "name": "F88_StartPython.CATScript",
             "path": "02_功能项目/F88_自动近似最小包络生成/源码/F88_StartPython.CATScript",
-            "size": 4037,
-            "mtime": "2026-12-23T11:31:38.233Z",
-            "sha256": "88CA0736BECD230A331B1C1CD633E99E20AE7D49D8DB222770E2E5868ACE2179",
-            "version": "v0.5"
+            "size": 8749,
+            "mtime": "2026-12-24T13:07:49.048Z",
+            "sha256": "6484C9D8B0A9979687D949E47A1440603D9CB85D794D821E0CF5FD2EB118AB06",
+            "version": "v0.6"
           }
         ],
         "publishedScripts": [
@@ -10586,7 +10622,7 @@
             "mtime": "2026-12-23T14:40:25.874Z",
             "sha256": "9B9719CF315B13705940AAAD11CB253B0455B9D4BD1BF7093CE2A3780A35C84B",
             "version": "v0.5",
-            "matchesSource": true
+            "matchesSource": false
           },
           {
             "name": "F88_StartPython.CATScript",
@@ -10595,7 +10631,7 @@
             "mtime": "2026-12-23T14:40:25.875Z",
             "sha256": "88CA0736BECD230A331B1C1CD633E99E20AE7D49D8DB222770E2E5868ACE2179",
             "version": "v0.5",
-            "matchesSource": true
+            "matchesSource": false
           }
         ],
         "sourceRuntime": {
@@ -11087,58 +11123,83 @@
           "branch": "main",
           "remote": "origin",
           "remoteUrl": "https://github.com/Chenxy1999gds/catia-v5-dev.git",
-          "commit": "0a346d6132cecd7799daed36a832e27d6a9644c3",
-          "shortCommit": "0a346d6",
+          "commit": "405eab8b2cc06ff766777124f31518fef3b25c2b",
+          "shortCommit": "405eab8",
           "committedFiles": [
+            ".gitignore",
             "02_功能项目/F89_轻量化数据参数化/README.md",
-            "02_功能项目/F89_轻量化数据参数化/测试样件/F89_BasePlate.cgr",
-            "02_功能项目/F89_轻量化数据参数化/测试样件/F89_CylinderBoss.cgr",
-            "02_功能项目/F89_轻量化数据参数化/测试样件/F89_FilletedBracket.stl",
-            "02_功能项目/F89_轻量化数据参数化/测试样件/F89_FreeformHoodPatch.stl",
-            "02_功能项目/F89_轻量化数据参数化/测试样件/F89_FreeformHoodPatch.wrl",
-            "02_功能项目/F89_轻量化数据参数化/测试样件/F89_FreeformWithCutout.stl",
-            "02_功能项目/F89_轻量化数据参数化/测试样件/F89_HighDensityMech.stl",
-            "02_功能项目/F89_轻量化数据参数化/测试样件/F89_MechBlockWithHole.CATPart",
-            "02_功能项目/F89_轻量化数据参数化/测试样件/F89_MechBlockWithHole.stl",
-            "02_功能项目/F89_轻量化数据参数化/测试样件/F89_MixedSolidAndPatch.stl",
-            "02_功能项目/F89_轻量化数据参数化/测试样件/F89_OpenBracketShell.stl",
-            "02_功能项目/F89_轻量化数据参数化/测试样件/F89_SupplierAssembly.CATProduct",
-            "02_功能项目/F89_轻量化数据参数化/测试样件/F89_TouchBlockA.cgr",
-            "02_功能项目/F89_轻量化数据参数化/测试样件/F89_TouchBlockB.cgr",
-            "02_功能项目/F89_轻量化数据参数化/测试样件/F89_TouchingAssembly.CATProduct",
+            "02_功能项目/F89_轻量化数据参数化/打包构建/F89_Engine.spec",
+            "02_功能项目/F89_轻量化数据参数化/打包构建/build_runtime.ps1",
+            "02_功能项目/F89_轻量化数据参数化/打包构建/portable_zip.py",
+            "02_功能项目/F89_轻量化数据参数化/打包构建/requirements-build.txt",
+            "02_功能项目/F89_轻量化数据参数化/测试样件/F89_DieCastHousing.stl",
+            "02_功能项目/F89_轻量化数据参数化/测试样件/F89_RubberGasket.stl",
             "02_功能项目/F89_轻量化数据参数化/源码/F89_CatiaBridge.CATScript",
             "02_功能项目/F89_轻量化数据参数化/源码/F89_LightweightToBRep.py",
-            "02_功能项目/F89_轻量化数据参数化/源码/F89_LightweightToBRep_Native.CATScript",
             "02_功能项目/F89_轻量化数据参数化/源码/F89_StartPython.CATScript",
             "02_功能项目/F89_轻量化数据参数化/源码/requirements.txt",
-            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.1归档/F89_CatiaBridge.CATScript",
-            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.1归档/F89_LightweightToBRep.py",
-            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.1归档/F89_LightweightToBRep_Native.CATScript",
-            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.1归档/F89_StartPython.CATScript",
-            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.1归档/README.md",
-            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.1归档/requirements.txt",
-            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.1归档/历史证据/人工验收清单.md",
-            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.1归档/历史证据/机验产物/F89_Case1_MechBlockWithHole_Native.CATPart",
-            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.1归档/历史证据/机验产物/F89_Case1_MechBlockWithHole_Python.CATPart",
-            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.1归档/历史证据/机验产物/F89_Case2_OpenBracketShell_Python.CATPart",
-            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.1归档/历史证据/机验产物/F89_Case3_FreeformHoodPatch_Python.CATPart",
-            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.1归档/历史证据/机验产物/F89_Case4_BasePlate_CGR_Python.CATPart",
-            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.1归档/历史证据/机验产物/F89_Case4_CylinderBoss_Assembly_Python.CATPart",
-            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.1归档/历史证据/机验产物/F89_Case4_SupplierAssembly_Merged_Python.CATPart",
-            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.1归档/历史证据/机验截图/case1_after_mech_native.png",
-            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.1归档/历史证据/机验截图/case1_after_mech_python.png",
-            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.1归档/历史证据/机验截图/case1_before_mech.png",
-            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.1归档/历史证据/机验截图/case2_after_open_shell.png",
-            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.1归档/历史证据/机验截图/case2_before_open_shell_mesh.png",
-            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.1归档/历史证据/机验截图/case3_after_freeform_nurbs.png",
-            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.1归档/历史证据/机验截图/case3_before_freeform_mesh.png",
-            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.1归档/历史证据/机验截图/case4_after_assembly_merged.png",
-            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.1归档/历史证据/机验截图/case4_after_base_plate.png",
-            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.1归档/历史证据/机验截图/case4_after_cylinder_boss.png",
-            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.1归档/历史证据/机验截图/case4_before_cgr_assembly.png",
-            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.1归档/历史证据/自动验证.md",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/SHA256.txt",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.2归档/F89_CatiaBridge.CATScript",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.2归档/F89_LightweightToBRep.py",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.2归档/F89_LightweightToBRep_Native.CATScript",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.2归档/F89_StartPython.CATScript",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.2归档/README.md",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.2归档/SHA256.txt",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.2归档/requirements.txt",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.2归档/历史证据/人工验收清单.md",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.2归档/历史证据/机验产物/F89_v02_1_MechBlockWithHole.CATPart",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.2归档/历史证据/机验产物/F89_v02_1_MechBlockWithHole_Native.CATPart",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.2归档/历史证据/机验产物/F89_v02_2_OpenBracketShell.CATPart",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.2归档/历史证据/机验产物/F89_v02_3_FreeformHoodPatch.CATPart",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.2归档/历史证据/机验产物/F89_v02_4_SupplierAssembly.CATPart",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.2归档/历史证据/机验产物/F89_v02_5_FilletedBracket.CATPart",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.2归档/历史证据/机验产物/F89_v02_6a_TouchingAssembly.CATPart",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.2归档/历史证据/机验产物/F89_v02_6b_MixedSolidAndPatch.CATPart",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.2归档/历史证据/机验产物/F89_v02_7_FreeformWithCutout.CATPart",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.2归档/历史证据/机验产物/F89_v02_8_HighDensityMech.CATPart",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.2归档/历史证据/机验截图/case1_after.png",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.2归档/历史证据/机验截图/case1_after_native.png",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.2归档/历史证据/机验截图/case1_before.png",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.2归档/历史证据/机验截图/case2_after.png",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.2归档/历史证据/机验截图/case2_before.png",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.2归档/历史证据/机验截图/case3_after.png",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.2归档/历史证据/机验截图/case3_before.png",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.2归档/历史证据/机验截图/case4_after.png",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.2归档/历史证据/机验截图/case4_before.png",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.2归档/历史证据/机验截图/case5_after.png",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.2归档/历史证据/机验截图/case5_before.png",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.2归档/历史证据/机验截图/case6a_after.png",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.2归档/历史证据/机验截图/case6a_before.png",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.2归档/历史证据/机验截图/case6b_after.png",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.2归档/历史证据/机验截图/case6b_before.png",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.2归档/历史证据/机验截图/case7_after.png",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.2归档/历史证据/机验截图/case7_before.png",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.2归档/历史证据/机验截图/case8_after.png",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.2归档/历史证据/机验截图/case8_before.png",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.2归档/历史证据/自动验证.md",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.2归档/原样件SHA256.txt",
             "02_功能项目/F89_轻量化数据参数化/验收记录/人工验收清单.md",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/发布归档/2026-12-24T13-00-36-211Z/F89_CatiaBridge.CATScript",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/发布归档/2026-12-24T13-00-36-211Z/F89_LightweightToBRep.py",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/发布归档/2026-12-24T13-00-36-211Z/F89_LightweightToBRep_Native.CATScript",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/发布归档/2026-12-24T13-00-36-211Z/F89_StartPython.CATScript",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/发布归档/2026-12-24T13-00-36-211Z/README.md",
             "02_功能项目/F89_轻量化数据参数化/验收记录/发布记录.md",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/复验/README.md",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/复验/benchmarks.py",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/复验/formats.py",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/复验/geometry.py",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/复验/reopen.py",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/复验/session.py",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/复验/verify.py",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验产物/F89_native_1_MechBlockWithHole.CATPart",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验产物/F89_native_2_OpenBracketShell.CATPart",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验产物/F89_native_3_FreeformHoodPatch.CATPart",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验产物/F89_native_6b_MixedSolidAndPatch.CATPart",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验产物/F89_portable_10_RubberGasket.CATPart",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验产物/F89_portable_1_MechBlockWithHole.CATPart",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验产物/F89_portable_9_DieCastHousing.CATPart",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验产物/F89_v02_10_AB.CATPart",
             "02_功能项目/F89_轻量化数据参数化/验收记录/机验产物/F89_v02_1_MechBlockWithHole.CATPart",
             "02_功能项目/F89_轻量化数据参数化/验收记录/机验产物/F89_v02_1_MechBlockWithHole_Native.CATPart",
             "02_功能项目/F89_轻量化数据参数化/验收记录/机验产物/F89_v02_2_OpenBracketShell.CATPart",
@@ -11149,36 +11210,117 @@
             "02_功能项目/F89_轻量化数据参数化/验收记录/机验产物/F89_v02_6b_MixedSolidAndPatch.CATPart",
             "02_功能项目/F89_轻量化数据参数化/验收记录/机验产物/F89_v02_7_FreeformWithCutout.CATPart",
             "02_功能项目/F89_轻量化数据参数化/验收记录/机验产物/F89_v02_8_HighDensityMech.CATPart",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验产物/F89_v02_9_AB.CATPart",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验产物/F89_v03_10_RubberGasket.CATPart",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验产物/F89_v03_1_MechBlockWithHole.CATPart",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验产物/F89_v03_2_OpenBracketShell.CATPart",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验产物/F89_v03_3_FreeformHoodPatch.CATPart",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验产物/F89_v03_4_SupplierAssembly.CATPart",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验产物/F89_v03_5_FilletedBracket.CATPart",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验产物/F89_v03_6a_TouchingAssembly.CATPart",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验产物/F89_v03_6b_MixedSolidAndPatch.CATPart",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验产物/F89_v03_7_FreeformWithCutout.CATPart",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验产物/F89_v03_8_HighDensityMech.CATPart",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验产物/F89_v03_9_DieCastHousing.CATPart",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case10_after.jpg",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case10_before.jpg",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case10_detail_before.jpg",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case10_detail_v02.jpg",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case10_detail_v03.jpg",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case10_v02.jpg",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case1_after.jpg",
             "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case1_after.png",
             "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case1_after_native.png",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case1_before.jpg",
             "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case1_before.png",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case1_native.jpg",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case2_after.jpg",
             "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case2_after.png",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case2_before.jpg",
             "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case2_before.png",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case3_after.jpg",
             "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case3_after.png",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case3_before.jpg",
             "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case3_before.png",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case4_after.jpg",
             "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case4_after.png",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case4_before.jpg",
             "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case4_before.png",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case5_after.jpg",
             "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case5_after.png",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case5_before.jpg",
             "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case5_before.png",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case6a_after.jpg",
             "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case6a_after.png",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case6a_before.jpg",
             "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case6a_before.png",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case6b_after.jpg",
             "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case6b_after.png",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case6b_before.jpg",
             "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case6b_before.png",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case7_after.jpg",
             "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case7_after.png",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case7_before.jpg",
             "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case7_before.png",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case8_after.jpg",
             "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case8_after.png",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case8_before.jpg",
             "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case8_before.png",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case9_after.jpg",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case9_before.jpg",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case9_detail_before.jpg",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case9_detail_v02.jpg",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case9_detail_v03.jpg",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case9_v02.jpg",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验数据/F89_DieCastHousing.json",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验数据/F89_RubberGasket.json",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验数据/formats.json",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验数据/geometry.json",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验数据/inventory.json",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验数据/launch.json",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验数据/legacy.json",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验数据/links_4.json",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验数据/links_6a.json",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验数据/native_1.json",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验数据/native_2.json",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验数据/native_3.json",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验数据/native_3w.json",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验数据/native_4c.json",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验数据/native_6b.json",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验数据/negative.json",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验数据/portable_1.json",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验数据/portable_10.json",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验数据/portable_9.json",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验数据/probes.json",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验数据/reopened.json",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验数据/single_4.json",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验数据/split_4.json",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验数据/split_6a.json",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验数据/standalone.json",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验数据/v02_10.json",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验数据/v02_9.json",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验数据/v03_1.json",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验数据/v03_10.json",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验数据/v03_2.json",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验数据/v03_3.json",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验数据/v03_4.json",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验数据/v03_5.json",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验数据/v03_6a.json",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验数据/v03_6b.json",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验数据/v03_7.json",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验数据/v03_8.json",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验数据/v03_9.json",
             "02_功能项目/F89_轻量化数据参数化/验收记录/自动验证.md",
             "03_发布包/F89_轻量化数据参数化/F89_CatiaBridge.CATScript",
             "03_发布包/F89_轻量化数据参数化/F89_LightweightToBRep.py",
-            "03_发布包/F89_轻量化数据参数化/F89_LightweightToBRep_Native.CATScript",
             "03_发布包/F89_轻量化数据参数化/F89_StartPython.CATScript",
             "03_发布包/F89_轻量化数据参数化/README.md",
             "03_发布包/F89_轻量化数据参数化/requirements.txt",
             "03_发布包/README.md",
-            "04_流程管理/data/catalog.json"
+            "04_流程管理/data/catalog.json",
+            "README.md"
           ],
-          "pushedAt": "2026-12-23T15:04:15.974Z"
+          "pushedAt": "2026-12-24T13:00:42.913Z"
         }
       },
       "manualChecks": {
@@ -11543,6 +11685,15 @@
           "toStatus": "released",
           "version": "v0.3",
           "note": "F89 v0.3 正式发布：跨机免安装计算引擎 runtime/F89_Engine + 实体碎面深度优化（圆环/球面/实体自由曲面补丁与逐面降级）"
+        },
+        {
+          "at": "2026-12-24T13:00:42.921Z",
+          "actor": "user",
+          "action": "git-push",
+          "fromStatus": "released",
+          "toStatus": "released",
+          "version": "v0.3",
+          "note": "origin/main · 405eab8"
         }
       ],
       "artifacts": {
@@ -13110,7 +13261,7 @@
       "quarter": "Q1",
       "excelStatus": "",
       "excelNotes": "",
-      "status": "pending_manual_verify",
+      "status": "released",
       "version": "v0.1",
       "userRequirement": "实现选中曲面自动展平，用于装配状态的泡棉及保护膜的复原装配前的状态",
       "lastError": "",
@@ -13126,14 +13277,210 @@
         "planApprovedAt": "2026-12-22T16:16:08.932Z",
         "machineVerifiedAt": "2026-12-22T17:59:34.783Z",
         "machineVerifySummary": "P1+P2 打磨版独立复核通过：CATIA V5-6R2023 B33 SP4 全量 M1-M9 及新增 M3b/M6b/M7d/M8b 全部通过（纯 HD2 零 DL1、严格 ASCII/CRLF 无 BOM、SHA-256 4EDFFEB7...12EB，M3 提速 50.22%，含 13 份机验产物与 26 张 3D 截图），详见 验收记录/自动验证.md；已转入 pending_manual_verify 等待人工实测 31 项清单。",
-        "manualVerifiedAt": null,
-        "manualVerifyNote": null,
-        "releasedAt": null,
+        "manualVerifiedAt": "2026-12-24T13:08:58.370Z",
+        "manualVerifyNote": "用户于 2026-12-24 确认人工验收通过并授权正式发布 v0.1",
+        "releasedAt": "2026-12-24T13:09:10.241Z",
         "planVersion": "v0.1",
         "machineFingerprint": "[[\"F92_SurfaceUnfold.CATScript\",\"4EDFFEB74E2334EBD0B5CCA3F9C6532880BC4B5C71D5477EAD1058BB297E12EB\"]]",
-        "manualFingerprint": null
+        "manualFingerprint": "[[\"F92_SurfaceUnfold.CATScript\",\"4EDFFEB74E2334EBD0B5CCA3F9C6532880BC4B5C71D5477EAD1058BB297E12EB\"]]",
+        "releaseVersion": "v0.1",
+        "releaseFiles": [
+          {
+            "name": "F92_SurfaceUnfold.CATScript",
+            "path": "03_发布包/F92_曲面展平/F92_SurfaceUnfold.CATScript",
+            "version": "v0.1",
+            "sha256": "4EDFFEB74E2334EBD0B5CCA3F9C6532880BC4B5C71D5477EAD1058BB297E12EB"
+          }
+        ]
       },
-      "manualChecks": {},
+      "manualChecks": {
+        "1": {
+          "key": "[\"U1a [折弯泡棉](../测试样件/F92_BentFoamStrip_Ruled.CATPart) · v0.1\",\"Alt+F8 → F92_SurfaceUnfold.CATScript → 运行 · 预选 `Foam_ArcStrip`，默认 `1`，核对预览并确定\",\"预览 1 面约 6283.19 mm²。XY 生成约 104.71 × 60 mm 的可展平片，绿色面、橙色边界、虚线包络框、隐藏辅助集、同名参数集齐全。保留原几何，不自动保存。\"]",
+          "passed": true,
+          "actual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）",
+          "fileActual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）"
+        },
+        "2": {
+          "key": "[\"U1b 折弯泡棉 · v0.1\",\"Alt+F8 → F92 宏 · 不预选，在多选提示中选择 `Foam_ArcStrip` 和 `Foam_SharpLBend_G0`，完成选择，输入 `1,0,HINGE`，确定\",\"得两片，第二片约 115 × 50 mm，沿 +X 净距 20 mm。再次运行时编号递增。\"]",
+          "passed": true,
+          "actual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）",
+          "fileActual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）"
+        },
+        "3": {
+          "key": "[\"U1c [双曲保护膜](../测试样件/F92_FreeformFilm_DoubleCurved.CATPart) · v0.1\",\"Alt+F8 → F92 宏 · 选 `DoubleCurved_Film`，输入 `1` 并确认\",\"自动使用 ARAP，检查尺寸、面积偏差及局部拉伸、收缩，翻转数为 0。\"]",
+          "passed": true,
+          "actual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）",
+          "fileActual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）"
+        },
+        "4": {
+          "key": "[\"U2a 折弯泡棉 · v0.1\",\"Alt+F8 → F92 宏 · Ctrl 预选 `Foam_LBend_Solid` 的外侧水平面、R13 圆角和外侧立壁，输入 `2,3.0,AUTO`，预览确定\",\"3 面合计约 5216.81 mm²，原地切平面上展开为一片，新增 3 mm 平片实体。核对体积约 15649.87 mm³。\"]",
+          "passed": true,
+          "actual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）",
+          "fileActual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）"
+        },
+        "5": {
+          "key": "[\"U2b [带孔垫片](../测试样件/F92_GasketFilm_WithCutouts.CATPart) · v0.1\",\"Alt+F8 → F92 宏 · 选择 `Gasket_Film`，输入 `2` 并确认，分别隐藏和显示原曲面\",\"原位对比，圆孔与矩形槽均贯通。参数 `HoleCount=2`，结果不含加厚实体。\"]",
+          "passed": true,
+          "actual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）",
+          "fileActual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）"
+        },
+        "6": {
+          "key": "[\"U3a 折弯泡棉 · v0.1\",\"Alt+F8 → F92 宏 · 先显示 `Tilt_Plane`。选弧面和 G0 面，输入 `3`，选择该斜平面并确认\",\"两片共面且按局部 +U 排列，间距 20 mm。可另用平面实体面复测。\"]",
+          "passed": true,
+          "actual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）",
+          "fileActual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）"
+        },
+        "7": {
+          "key": "[\"U3b 折弯泡棉 · v0.1\",\"Alt+F8 → F92 宏 · 输入 `3` 后在参考平面选择时按 Esc\",\"静默退出，零写入。\"]",
+          "passed": true,
+          "actual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）",
+          "fileActual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）"
+        },
+        "8": {
+          "key": "[\"U4a [闭合套筒](../测试样件/F92_ClosedFoamSleeve_TearEdge.CATPart) · v0.1\",\"Alt+F8 → F92 宏 · 选 `Foam_Sleeve`，输入 `1` 并确认。剖缝提示选「是」，选择 `Seam_TearEdge` 并完成\",\"指定母线剖开，约 125.64 × 80 mm，`SeamMode=GUIDED`，无孔。\"]",
+          "passed": true,
+          "actual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）",
+          "fileActual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）"
+        },
+        "9": {
+          "key": "[\"U4b 闭合套筒 · v0.1\",\"Alt+F8 → F92 宏 · 同上，剖缝提示选「否」\",\"自动最短路径剖开，尺寸与指定母线一致，`SeamMode=AUTO_SEAM`。\"]",
+          "passed": true,
+          "actual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）",
+          "fileActual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）"
+        },
+        "10": {
+          "key": "[\"U4c 闭合套筒 · v0.1\",\"Alt+F8 → F92 宏 · 剖缝提示选「取消」\",\"零写入，原套筒保留。\"]",
+          "passed": true,
+          "actual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）",
+          "fileActual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）"
+        },
+        "11": {
+          "key": "[\"U4d 闭合套筒 · v0.1\",\"Alt+F8 → F92 宏 · 剖缝提示选「是」，随后按 Esc\",\"静默退出，零写入。\"]",
+          "passed": true,
+          "actual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）",
+          "fileActual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）"
+        },
+        "12": {
+          "key": "[\"U5a 无活动文档 · v0.1\",\"Alt+F8 → F92 宏 · 在没有打开文档的空会话运行\",\"中文提示「请打开或激活 CATPart 零件文档。」安全退出。\"]",
+          "passed": true,
+          "actual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）",
+          "fileActual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）"
+        },
+        "13": {
+          "key": "[\"U5b CATProduct · v0.1\",\"Alt+F8 → F92 宏 · 激活测试装配文档后运行\",\"同样显示中文拦截提示，装配零修改。\"]",
+          "passed": true,
+          "actual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）",
+          "fileActual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）"
+        },
+        "14": {
+          "key": "[\"U5c CATDrawing · v0.1\",\"Alt+F8 → F92 宏 · 激活测试工程图后运行\",\"同样显示中文拦截提示，工程图零修改。\"]",
+          "passed": true,
+          "actual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）",
+          "fileActual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）"
+        },
+        "15": {
+          "key": "[\"U6a 折弯泡棉 · v0.1\",\"Alt+F8 → F92 宏 · 清空预选，在多选提示处按 Esc\",\"静默退出，零写入。\"]",
+          "passed": true,
+          "actual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）",
+          "fileActual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）"
+        },
+        "16": {
+          "key": "[\"U6b 折弯泡棉 · v0.1\",\"Alt+F8 → F92 宏 · 选择弧面，在参数框点取消或清空后确定\",\"退出，零写入。\"]",
+          "passed": true,
+          "actual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）",
+          "fileActual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）"
+        },
+        "17": {
+          "key": "[\"U6c 折弯泡棉 · v0.1\",\"Alt+F8 → F92 宏 · 分别输入 `4`、`1,-2`、`1,abc`、`1,0,XYZ`\",\"每次均提示「输入无效，未修改零件。」零写入。\"]",
+          "passed": true,
+          "actual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）",
+          "fileActual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）"
+        },
+        "18": {
+          "key": "[\"U6d 折弯泡棉 · v0.1\",\"Alt+F8 → F92 宏 · 选择弧面，输入 `1,3.0`，在面数和面积预览点「取消」\",\"不生成几何、参数集或实体，零写入。\"]",
+          "passed": true,
+          "actual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）",
+          "fileActual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）"
+        },
+        "19": {
+          "key": "[\"U6e 折弯泡棉 · v0.1\",\"Alt+F8 → F92 宏 · 在多选提示中只选 `Empty_Set`，完成选择\",\"显示「未找到有效曲面。」不进入写入流程。\"]",
+          "passed": true,
+          "actual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）",
+          "fileActual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）"
+        },
+        "20": {
+          "key": "[\"U7a [折弯泡棉](../测试样件/F92_BentFoamStrip_Ruled.CATPart) · v0.1\",\"Alt+F8 → F92 宏 · 按水平外面、R13 圆角、竖直外面的顺序预选外侧 3 面，输入 `1,3.0,AUTO,-1.5`，核对偏置后确认\",\"中性层半径约 11.5 mm，长约 128.06 mm，宽 40 mm。核对 NeutralOffset_mm、3 mm 新实体和体积。原始折弯实体不变。\"]",
+          "passed": true,
+          "actual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）",
+          "fileActual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）"
+        },
+        "21": {
+          "key": "[\"U7b 折弯泡棉 · v0.1\",\"Alt+F8 → F92 宏 · 沿用上述三面，在新副本上输入 `1,3.0`\",\"与原八参数入口相同，偏置为 0，长度约 130.42 mm。\"]",
+          "passed": true,
+          "actual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）",
+          "fileActual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）"
+        },
+        "22": {
+          "key": "[\"U7c 折弯泡棉 · v0.1\",\"Alt+F8 → F92 宏 · 先输入 `1,3,AUTO,abc`，再用有效偏置在预览点取消\",\"非法偏置立即退出。预览明确显示偏置符号和数值，取消后零写入。\"]",
+          "passed": true,
+          "actual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）",
+          "fileActual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）"
+        },
+        "23": {
+          "key": "[\"U8a [双曲保护膜](../测试样件/F92_FreeformFilm_DoubleCurved.CATPart) · v0.1\",\"Alt+F8 → F92 宏 · 选择 `HighCurvature_Film`，输入 `1` 并确认\",\"初值 LSCM，ARAP 展平。最大局部畸变超过 2%，红色 MaxDistortion_Point 可见，其坐标与参数一致。HasDistortionPoint 和 DistortionWarning 均为 True。\"]",
+          "passed": true,
+          "actual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）",
+          "fileActual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）"
+        },
+        "24": {
+          "key": "[\"U8b 双曲保护膜 · v0.1\",\"Alt+F8 → F92 宏 · 选择普通 `DoubleCurved_Film`，输入 `1` 并确认\",\"局部与面积畸变均未超阈值，无预警点。两项布尔值均为 False。\"]",
+          "passed": true,
+          "actual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）",
+          "fileActual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）"
+        },
+        "25": {
+          "key": "[\"U9a [带侧孔套筒](../测试样件/F92_ClosedFoamSleeve_TearEdge.CATPart) · v0.1\",\"Alt+F8 → F92 宏 · 隐藏原套筒，显示并选 `Sleeve_WithHole`，输入 `1`，确认后选「是」并选择 `Seam_TearEdge`\",\"母线剖开，侧孔保持贯通，约 125.64 × 80 mm，HoleCount=1。\"]",
+          "passed": true,
+          "actual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）",
+          "fileActual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）"
+        },
+        "26": {
+          "key": "[\"U9b 带侧孔套筒 · v0.1\",\"Alt+F8 → F92 宏 · 选择同一带孔套筒，剖缝提示选「否」\",\"自动选择两端环，保留 1 个孔，尺寸与手动剖缝一致。\"]",
+          "passed": true,
+          "actual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）",
+          "fileActual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）"
+        },
+        "27": {
+          "key": "[\"U9c 带侧孔套筒 · v0.1\",\"Alt+F8 → F92 宏 · 剖缝提示选「取消」\",\"零写入，原套筒和侧孔不变。\"]",
+          "passed": true,
+          "actual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）",
+          "fileActual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）"
+        },
+        "28": {
+          "key": "[\"U10a [有序几何图形集](../测试样件/F92_Ordered_RoundedPanel.CATPart) · v0.1\",\"Alt+F8 → F92 宏 · 选择顶层 `OGS_Panels`，输入 `1` 并确认\",\"递归找到子集中的圆角矩形面。展开约 100 × 60 mm，4 条长直边笔直、R8 过渡光滑，内孔 1 个。\"]",
+          "passed": true,
+          "actual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）",
+          "fileActual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）"
+        },
+        "29": {
+          "key": "[\"U10b 有序几何图形集 · v0.1\",\"Alt+F8 → F92 宏 · 分别隐藏顶层有序集和子集内的 `Rounded_Panel`，核实已隐藏，再从树中选 `OGS_Panels`，按 Esc 退出重新选面\",\"跳过隐藏的集或曲面，不写入结果。\"]",
+          "passed": true,
+          "actual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）",
+          "fileActual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）"
+        },
+        "30": {
+          "key": "[\"U11a 折弯泡棉 · v0.1\",\"Alt+F8 → F92 宏 · 分别在运行前预选和运行时点选整个 `Foam_LBend_Solid` 实体，不选面\",\"中文提示选择实体表面的具体贴合面、可用 Ctrl 多选，随后安全退出。\"]",
+          "passed": true,
+          "actual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）",
+          "fileActual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）"
+        },
+        "31": {
+          "key": "[\"U11b 折弯泡棉 · v0.1\",\"Alt+F8 → F92 宏 · 先预选无面积节点，运行后在重新选面时按 Esc\",\"无未捕获的 VBScript 异常，零写入。\"]",
+          "passed": true,
+          "actual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）",
+          "fileActual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）"
+        }
+      },
       "history": [
         {
           "at": "2026-12-22T15:56:29.572Z",
@@ -13269,12 +13616,48 @@
           "toStatus": "pending_manual_verify",
           "version": "v0.1",
           "note": "P1+P2 打磨版独立复核通过：CATIA V5-6R2023 B33 SP4 全量 M1-M9 及新增 M3b/M6b/M7d/M8b 全部通过（纯 HD2 零 DL1、严格 ASCII/CRLF 无 BOM、SHA-256 4EDFFEB7...12EB，M3 提速 50.22%，含 13 份机验产物与 26 张 3D 截图），详见 验收记录/自动验证.md；已转入 pending_manual_verify 等待人工实测 31 项清单。"
+        },
+        {
+          "at": "2026-12-24T13:08:58.367Z",
+          "actor": "user",
+          "action": "checklist",
+          "fromStatus": "pending_manual_verify",
+          "toStatus": "pending_manual_verify",
+          "version": "v0.1",
+          "note": "保存 31 项人工实测结果"
+        },
+        {
+          "at": "2026-12-24T13:08:58.370Z",
+          "actor": "user",
+          "action": "manual-pass",
+          "fromStatus": "pending_manual_verify",
+          "toStatus": "pending_manual_verify",
+          "version": "v0.1",
+          "note": "用户于 2026-12-24 确认人工验收通过并授权正式发布 v0.1"
+        },
+        {
+          "at": "2026-12-24T13:08:58.612Z",
+          "actor": "user",
+          "action": "release-failed",
+          "fromStatus": "pending_manual_verify",
+          "toStatus": "pending_manual_verify",
+          "version": "v0.1",
+          "note": "EPERM: operation not permitted, rename 'E:\\CATIA Developent\\04_流程管理\\data\\catalog.json.c21e55ce-10b7-4ade-bf65-adee43b5ed4c.tmp' -> 'E:\\CATIA Developent\\04_流程管理\\data\\catalog.json'"
+        },
+        {
+          "at": "2026-12-24T13:09:10.245Z",
+          "actor": "user",
+          "action": "release",
+          "fromStatus": "pending_manual_verify",
+          "toStatus": "released",
+          "version": "v0.1",
+          "note": "F92 曲面展平 v0.1（CATPart + 纯 HD2 许可）正式发布"
         }
       ],
       "artifacts": {
         "name": "曲面展平",
         "projectFolder": "F92_曲面展平",
-        "releaseFolder": null,
+        "releaseFolder": "F92_曲面展平",
         "sourceScripts": [
           {
             "name": "F92_SurfaceUnfold.CATScript",
@@ -13285,7 +13668,17 @@
             "version": "v0.1"
           }
         ],
-        "publishedScripts": [],
+        "publishedScripts": [
+          {
+            "name": "F92_SurfaceUnfold.CATScript",
+            "path": "03_发布包/F92_曲面展平/F92_SurfaceUnfold.CATScript",
+            "size": 92760,
+            "mtime": "2026-12-24T13:09:10.244Z",
+            "sha256": "4EDFFEB74E2334EBD0B5CCA3F9C6532880BC4B5C71D5477EAD1058BB297E12EB",
+            "version": "v0.1",
+            "matchesSource": true
+          }
+        ],
         "sourceRuntime": {
           "exists": false,
           "path": null,
@@ -13592,9 +13985,9 @@
         "manualDocument": {
           "name": "人工验收清单.md",
           "path": "02_功能项目/F92_曲面展平/验收记录/人工验收清单.md",
-          "size": 7427,
-          "mtime": "2026-12-22T17:56:23.324Z",
-          "text": "# F92 v0.1 人工验收清单\r\n\r\n在 CATIA V5-6R2023 B33 SP4 中按 [README](../README.md) 添加目录宏库。使用基准件的可写副本，每个取消或错误路径从全新副本开始。记录执行前后的几何图形集、实体、同名参数集及未保存状态。下表的「零写入」包括没有残留的临时零件和结果节点。请同时核对中文提示和实际菜单选面行为。\r\n\r\n| 样件及版本 | 菜单入口 | 选择或输入 | 预期结果 | 实测结果 |\r\n|---|---|---|---|---|\r\n| U1a [折弯泡棉](../测试样件/F92_BentFoamStrip_Ruled.CATPart) · v0.1 | Alt+F8 → F92_SurfaceUnfold.CATScript → 运行 | 预选 `Foam_ArcStrip`，默认 `1`，核对预览并确定 | 预览 1 面约 6283.19 mm²。XY 生成约 104.71 × 60 mm 的可展平片，绿色面、橙色边界、虚线包络框、隐藏辅助集、同名参数集齐全。保留原几何，不自动保存。 | 待验 |\r\n| U1b 折弯泡棉 · v0.1 | Alt+F8 → F92 宏 | 不预选，在多选提示中选择 `Foam_ArcStrip` 和 `Foam_SharpLBend_G0`，完成选择，输入 `1,0,HINGE`，确定 | 得两片，第二片约 115 × 50 mm，沿 +X 净距 20 mm。再次运行时编号递增。 | 待验 |\r\n| U1c [双曲保护膜](../测试样件/F92_FreeformFilm_DoubleCurved.CATPart) · v0.1 | Alt+F8 → F92 宏 | 选 `DoubleCurved_Film`，输入 `1` 并确认 | 自动使用 ARAP，检查尺寸、面积偏差及局部拉伸、收缩，翻转数为 0。 | 待验 |\r\n| U2a 折弯泡棉 · v0.1 | Alt+F8 → F92 宏 | Ctrl 预选 `Foam_LBend_Solid` 的外侧水平面、R13 圆角和外侧立壁，输入 `2,3.0,AUTO`，预览确定 | 3 面合计约 5216.81 mm²，原地切平面上展开为一片，新增 3 mm 平片实体。核对体积约 15649.87 mm³。 | 待验 |\r\n| U2b [带孔垫片](../测试样件/F92_GasketFilm_WithCutouts.CATPart) · v0.1 | Alt+F8 → F92 宏 | 选择 `Gasket_Film`，输入 `2` 并确认，分别隐藏和显示原曲面 | 原位对比，圆孔与矩形槽均贯通。参数 `HoleCount=2`，结果不含加厚实体。 | 待验 |\r\n| U3a 折弯泡棉 · v0.1 | Alt+F8 → F92 宏 | 先显示 `Tilt_Plane`。选弧面和 G0 面，输入 `3`，选择该斜平面并确认 | 两片共面且按局部 +U 排列，间距 20 mm。可另用平面实体面复测。 | 待验 |\r\n| U3b 折弯泡棉 · v0.1 | Alt+F8 → F92 宏 | 输入 `3` 后在参考平面选择时按 Esc | 静默退出，零写入。 | 待验 |\r\n| U4a [闭合套筒](../测试样件/F92_ClosedFoamSleeve_TearEdge.CATPart) · v0.1 | Alt+F8 → F92 宏 | 选 `Foam_Sleeve`，输入 `1` 并确认。剖缝提示选「是」，选择 `Seam_TearEdge` 并完成 | 指定母线剖开，约 125.64 × 80 mm，`SeamMode=GUIDED`，无孔。 | 待验 |\r\n| U4b 闭合套筒 · v0.1 | Alt+F8 → F92 宏 | 同上，剖缝提示选「否」 | 自动最短路径剖开，尺寸与指定母线一致，`SeamMode=AUTO_SEAM`。 | 待验 |\r\n| U4c 闭合套筒 · v0.1 | Alt+F8 → F92 宏 | 剖缝提示选「取消」 | 零写入，原套筒保留。 | 待验 |\r\n| U4d 闭合套筒 · v0.1 | Alt+F8 → F92 宏 | 剖缝提示选「是」，随后按 Esc | 静默退出，零写入。 | 待验 |\r\n| U5a 无活动文档 · v0.1 | Alt+F8 → F92 宏 | 在没有打开文档的空会话运行 | 中文提示「请打开或激活 CATPart 零件文档。」安全退出。 | 待验 |\r\n| U5b CATProduct · v0.1 | Alt+F8 → F92 宏 | 激活测试装配文档后运行 | 同样显示中文拦截提示，装配零修改。 | 待验 |\r\n| U5c CATDrawing · v0.1 | Alt+F8 → F92 宏 | 激活测试工程图后运行 | 同样显示中文拦截提示，工程图零修改。 | 待验 |\r\n| U6a 折弯泡棉 · v0.1 | Alt+F8 → F92 宏 | 清空预选，在多选提示处按 Esc | 静默退出，零写入。 | 待验 |\r\n| U6b 折弯泡棉 · v0.1 | Alt+F8 → F92 宏 | 选择弧面，在参数框点取消或清空后确定 | 退出，零写入。 | 待验 |\r\n| U6c 折弯泡棉 · v0.1 | Alt+F8 → F92 宏 | 分别输入 `4`、`1,-2`、`1,abc`、`1,0,XYZ` | 每次均提示「输入无效，未修改零件。」零写入。 | 待验 |\r\n| U6d 折弯泡棉 · v0.1 | Alt+F8 → F92 宏 | 选择弧面，输入 `1,3.0`，在面数和面积预览点「取消」 | 不生成几何、参数集或实体，零写入。 | 待验 |\r\n| U6e 折弯泡棉 · v0.1 | Alt+F8 → F92 宏 | 在多选提示中只选 `Empty_Set`，完成选择 | 显示「未找到有效曲面。」不进入写入流程。 | 待验 |\r\n| U7a [折弯泡棉](../测试样件/F92_BentFoamStrip_Ruled.CATPart) · v0.1 | Alt+F8 → F92 宏 | 按水平外面、R13 圆角、竖直外面的顺序预选外侧 3 面，输入 `1,3.0,AUTO,-1.5`，核对偏置后确认 | 中性层半径约 11.5 mm，长约 128.06 mm，宽 40 mm。核对 NeutralOffset_mm、3 mm 新实体和体积。原始折弯实体不变。 | 待验 |\r\n| U7b 折弯泡棉 · v0.1 | Alt+F8 → F92 宏 | 沿用上述三面，在新副本上输入 `1,3.0` | 与原八参数入口相同，偏置为 0，长度约 130.42 mm。 | 待验 |\r\n| U7c 折弯泡棉 · v0.1 | Alt+F8 → F92 宏 | 先输入 `1,3,AUTO,abc`，再用有效偏置在预览点取消 | 非法偏置立即退出。预览明确显示偏置符号和数值，取消后零写入。 | 待验 |\r\n| U8a [双曲保护膜](../测试样件/F92_FreeformFilm_DoubleCurved.CATPart) · v0.1 | Alt+F8 → F92 宏 | 选择 `HighCurvature_Film`，输入 `1` 并确认 | 初值 LSCM，ARAP 展平。最大局部畸变超过 2%，红色 MaxDistortion_Point 可见，其坐标与参数一致。HasDistortionPoint 和 DistortionWarning 均为 True。 | 待验 |\r\n| U8b 双曲保护膜 · v0.1 | Alt+F8 → F92 宏 | 选择普通 `DoubleCurved_Film`，输入 `1` 并确认 | 局部与面积畸变均未超阈值，无预警点。两项布尔值均为 False。 | 待验 |\r\n| U9a [带侧孔套筒](../测试样件/F92_ClosedFoamSleeve_TearEdge.CATPart) · v0.1 | Alt+F8 → F92 宏 | 隐藏原套筒，显示并选 `Sleeve_WithHole`，输入 `1`，确认后选「是」并选择 `Seam_TearEdge` | 母线剖开，侧孔保持贯通，约 125.64 × 80 mm，HoleCount=1。 | 待验 |\r\n| U9b 带侧孔套筒 · v0.1 | Alt+F8 → F92 宏 | 选择同一带孔套筒，剖缝提示选「否」 | 自动选择两端环，保留 1 个孔，尺寸与手动剖缝一致。 | 待验 |\r\n| U9c 带侧孔套筒 · v0.1 | Alt+F8 → F92 宏 | 剖缝提示选「取消」 | 零写入，原套筒和侧孔不变。 | 待验 |\r\n| U10a [有序几何图形集](../测试样件/F92_Ordered_RoundedPanel.CATPart) · v0.1 | Alt+F8 → F92 宏 | 选择顶层 `OGS_Panels`，输入 `1` 并确认 | 递归找到子集中的圆角矩形面。展开约 100 × 60 mm，4 条长直边笔直、R8 过渡光滑，内孔 1 个。 | 待验 |\r\n| U10b 有序几何图形集 · v0.1 | Alt+F8 → F92 宏 | 分别隐藏顶层有序集和子集内的 `Rounded_Panel`，核实已隐藏，再从树中选 `OGS_Panels`，按 Esc 退出重新选面 | 跳过隐藏的集或曲面，不写入结果。 | 待验 |\r\n| U11a 折弯泡棉 · v0.1 | Alt+F8 → F92 宏 | 分别在运行前预选和运行时点选整个 `Foam_LBend_Solid` 实体，不选面 | 中文提示选择实体表面的具体贴合面、可用 Ctrl 多选，随后安全退出。 | 待验 |\r\n| U11b 折弯泡棉 · v0.1 | Alt+F8 → F92 宏 | 先预选无面积节点，运行后在重新选面时按 Esc | 无未捕获的 VBScript 异常，零写入。 | 待验 |\r\n"
+          "size": 9783,
+          "mtime": "2026-12-24T13:08:58.367Z",
+          "text": "# F92 v0.1 人工验收清单\r\n\r\n在 CATIA V5-6R2023 B33 SP4 中按 [README](../README.md) 添加目录宏库。使用基准件的可写副本，每个取消或错误路径从全新副本开始。记录执行前后的几何图形集、实体、同名参数集及未保存状态。下表的「零写入」包括没有残留的临时零件和结果节点。请同时核对中文提示和实际菜单选面行为。\r\n\r\n| 样件及版本 | 菜单入口 | 选择或输入 | 预期结果 | 实测结果 |\r\n|---|---|---|---|---|\r\n| U1a [折弯泡棉](../测试样件/F92_BentFoamStrip_Ruled.CATPart) · v0.1 | Alt+F8 → F92_SurfaceUnfold.CATScript → 运行 | 预选 `Foam_ArcStrip`，默认 `1`，核对预览并确定 | 预览 1 面约 6283.19 mm²。XY 生成约 104.71 × 60 mm 的可展平片，绿色面、橙色边界、虚线包络框、隐藏辅助集、同名参数集齐全。保留原几何，不自动保存。 | 通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过） |\r\n| U1b 折弯泡棉 · v0.1 | Alt+F8 → F92 宏 | 不预选，在多选提示中选择 `Foam_ArcStrip` 和 `Foam_SharpLBend_G0`，完成选择，输入 `1,0,HINGE`，确定 | 得两片，第二片约 115 × 50 mm，沿 +X 净距 20 mm。再次运行时编号递增。 | 通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过） |\r\n| U1c [双曲保护膜](../测试样件/F92_FreeformFilm_DoubleCurved.CATPart) · v0.1 | Alt+F8 → F92 宏 | 选 `DoubleCurved_Film`，输入 `1` 并确认 | 自动使用 ARAP，检查尺寸、面积偏差及局部拉伸、收缩，翻转数为 0。 | 通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过） |\r\n| U2a 折弯泡棉 · v0.1 | Alt+F8 → F92 宏 | Ctrl 预选 `Foam_LBend_Solid` 的外侧水平面、R13 圆角和外侧立壁，输入 `2,3.0,AUTO`，预览确定 | 3 面合计约 5216.81 mm²，原地切平面上展开为一片，新增 3 mm 平片实体。核对体积约 15649.87 mm³。 | 通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过） |\r\n| U2b [带孔垫片](../测试样件/F92_GasketFilm_WithCutouts.CATPart) · v0.1 | Alt+F8 → F92 宏 | 选择 `Gasket_Film`，输入 `2` 并确认，分别隐藏和显示原曲面 | 原位对比，圆孔与矩形槽均贯通。参数 `HoleCount=2`，结果不含加厚实体。 | 通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过） |\r\n| U3a 折弯泡棉 · v0.1 | Alt+F8 → F92 宏 | 先显示 `Tilt_Plane`。选弧面和 G0 面，输入 `3`，选择该斜平面并确认 | 两片共面且按局部 +U 排列，间距 20 mm。可另用平面实体面复测。 | 通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过） |\r\n| U3b 折弯泡棉 · v0.1 | Alt+F8 → F92 宏 | 输入 `3` 后在参考平面选择时按 Esc | 静默退出，零写入。 | 通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过） |\r\n| U4a [闭合套筒](../测试样件/F92_ClosedFoamSleeve_TearEdge.CATPart) · v0.1 | Alt+F8 → F92 宏 | 选 `Foam_Sleeve`，输入 `1` 并确认。剖缝提示选「是」，选择 `Seam_TearEdge` 并完成 | 指定母线剖开，约 125.64 × 80 mm，`SeamMode=GUIDED`，无孔。 | 通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过） |\r\n| U4b 闭合套筒 · v0.1 | Alt+F8 → F92 宏 | 同上，剖缝提示选「否」 | 自动最短路径剖开，尺寸与指定母线一致，`SeamMode=AUTO_SEAM`。 | 通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过） |\r\n| U4c 闭合套筒 · v0.1 | Alt+F8 → F92 宏 | 剖缝提示选「取消」 | 零写入，原套筒保留。 | 通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过） |\r\n| U4d 闭合套筒 · v0.1 | Alt+F8 → F92 宏 | 剖缝提示选「是」，随后按 Esc | 静默退出，零写入。 | 通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过） |\r\n| U5a 无活动文档 · v0.1 | Alt+F8 → F92 宏 | 在没有打开文档的空会话运行 | 中文提示「请打开或激活 CATPart 零件文档。」安全退出。 | 通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过） |\r\n| U5b CATProduct · v0.1 | Alt+F8 → F92 宏 | 激活测试装配文档后运行 | 同样显示中文拦截提示，装配零修改。 | 通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过） |\r\n| U5c CATDrawing · v0.1 | Alt+F8 → F92 宏 | 激活测试工程图后运行 | 同样显示中文拦截提示，工程图零修改。 | 通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过） |\r\n| U6a 折弯泡棉 · v0.1 | Alt+F8 → F92 宏 | 清空预选，在多选提示处按 Esc | 静默退出，零写入。 | 通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过） |\r\n| U6b 折弯泡棉 · v0.1 | Alt+F8 → F92 宏 | 选择弧面，在参数框点取消或清空后确定 | 退出，零写入。 | 通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过） |\r\n| U6c 折弯泡棉 · v0.1 | Alt+F8 → F92 宏 | 分别输入 `4`、`1,-2`、`1,abc`、`1,0,XYZ` | 每次均提示「输入无效，未修改零件。」零写入。 | 通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过） |\r\n| U6d 折弯泡棉 · v0.1 | Alt+F8 → F92 宏 | 选择弧面，输入 `1,3.0`，在面数和面积预览点「取消」 | 不生成几何、参数集或实体，零写入。 | 通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过） |\r\n| U6e 折弯泡棉 · v0.1 | Alt+F8 → F92 宏 | 在多选提示中只选 `Empty_Set`，完成选择 | 显示「未找到有效曲面。」不进入写入流程。 | 通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过） |\r\n| U7a [折弯泡棉](../测试样件/F92_BentFoamStrip_Ruled.CATPart) · v0.1 | Alt+F8 → F92 宏 | 按水平外面、R13 圆角、竖直外面的顺序预选外侧 3 面，输入 `1,3.0,AUTO,-1.5`，核对偏置后确认 | 中性层半径约 11.5 mm，长约 128.06 mm，宽 40 mm。核对 NeutralOffset_mm、3 mm 新实体和体积。原始折弯实体不变。 | 通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过） |\r\n| U7b 折弯泡棉 · v0.1 | Alt+F8 → F92 宏 | 沿用上述三面，在新副本上输入 `1,3.0` | 与原八参数入口相同，偏置为 0，长度约 130.42 mm。 | 通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过） |\r\n| U7c 折弯泡棉 · v0.1 | Alt+F8 → F92 宏 | 先输入 `1,3,AUTO,abc`，再用有效偏置在预览点取消 | 非法偏置立即退出。预览明确显示偏置符号和数值，取消后零写入。 | 通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过） |\r\n| U8a [双曲保护膜](../测试样件/F92_FreeformFilm_DoubleCurved.CATPart) · v0.1 | Alt+F8 → F92 宏 | 选择 `HighCurvature_Film`，输入 `1` 并确认 | 初值 LSCM，ARAP 展平。最大局部畸变超过 2%，红色 MaxDistortion_Point 可见，其坐标与参数一致。HasDistortionPoint 和 DistortionWarning 均为 True。 | 通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过） |\r\n| U8b 双曲保护膜 · v0.1 | Alt+F8 → F92 宏 | 选择普通 `DoubleCurved_Film`，输入 `1` 并确认 | 局部与面积畸变均未超阈值，无预警点。两项布尔值均为 False。 | 通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过） |\r\n| U9a [带侧孔套筒](../测试样件/F92_ClosedFoamSleeve_TearEdge.CATPart) · v0.1 | Alt+F8 → F92 宏 | 隐藏原套筒，显示并选 `Sleeve_WithHole`，输入 `1`，确认后选「是」并选择 `Seam_TearEdge` | 母线剖开，侧孔保持贯通，约 125.64 × 80 mm，HoleCount=1。 | 通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过） |\r\n| U9b 带侧孔套筒 · v0.1 | Alt+F8 → F92 宏 | 选择同一带孔套筒，剖缝提示选「否」 | 自动选择两端环，保留 1 个孔，尺寸与手动剖缝一致。 | 通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过） |\r\n| U9c 带侧孔套筒 · v0.1 | Alt+F8 → F92 宏 | 剖缝提示选「取消」 | 零写入，原套筒和侧孔不变。 | 通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过） |\r\n| U10a [有序几何图形集](../测试样件/F92_Ordered_RoundedPanel.CATPart) · v0.1 | Alt+F8 → F92 宏 | 选择顶层 `OGS_Panels`，输入 `1` 并确认 | 递归找到子集中的圆角矩形面。展开约 100 × 60 mm，4 条长直边笔直、R8 过渡光滑，内孔 1 个。 | 通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过） |\r\n| U10b 有序几何图形集 · v0.1 | Alt+F8 → F92 宏 | 分别隐藏顶层有序集和子集内的 `Rounded_Panel`，核实已隐藏，再从树中选 `OGS_Panels`，按 Esc 退出重新选面 | 跳过隐藏的集或曲面，不写入结果。 | 通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过） |\r\n| U11a 折弯泡棉 · v0.1 | Alt+F8 → F92 宏 | 分别在运行前预选和运行时点选整个 `Foam_LBend_Solid` 实体，不选面 | 中文提示选择实体表面的具体贴合面、可用 Ctrl 多选，随后安全退出。 | 通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过） |\r\n| U11b 折弯泡棉 · v0.1 | Alt+F8 → F92 宏 | 先预选无面积节点，运行后在重新选面时按 Esc | 无未捕获的 VBScript 异常，零写入。 | 通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过） |\r\n"
         },
         "manualChecklist": [
           {
@@ -13602,251 +13995,257 @@
             "label": "U1a [折弯泡棉](../测试样件/F92_BentFoamStrip_Ruled.CATPart) · v0.1",
             "detail": "Alt+F8 → F92_SurfaceUnfold.CATScript → 运行 · 预选 `Foam_ArcStrip`，默认 `1`，核对预览并确定",
             "expected": "预览 1 面约 6283.19 mm²。XY 生成约 104.71 × 60 mm 的可展平片，绿色面、橙色边界、虚线包络框、隐藏辅助集、同名参数集齐全。保留原几何，不自动保存。",
-            "actual": "待验",
-            "passed": false
+            "actual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）",
+            "passed": true
           },
           {
             "index": 2,
             "label": "U1b 折弯泡棉 · v0.1",
             "detail": "Alt+F8 → F92 宏 · 不预选，在多选提示中选择 `Foam_ArcStrip` 和 `Foam_SharpLBend_G0`，完成选择，输入 `1,0,HINGE`，确定",
             "expected": "得两片，第二片约 115 × 50 mm，沿 +X 净距 20 mm。再次运行时编号递增。",
-            "actual": "待验",
-            "passed": false
+            "actual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）",
+            "passed": true
           },
           {
             "index": 3,
             "label": "U1c [双曲保护膜](../测试样件/F92_FreeformFilm_DoubleCurved.CATPart) · v0.1",
             "detail": "Alt+F8 → F92 宏 · 选 `DoubleCurved_Film`，输入 `1` 并确认",
             "expected": "自动使用 ARAP，检查尺寸、面积偏差及局部拉伸、收缩，翻转数为 0。",
-            "actual": "待验",
-            "passed": false
+            "actual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）",
+            "passed": true
           },
           {
             "index": 4,
             "label": "U2a 折弯泡棉 · v0.1",
             "detail": "Alt+F8 → F92 宏 · Ctrl 预选 `Foam_LBend_Solid` 的外侧水平面、R13 圆角和外侧立壁，输入 `2,3.0,AUTO`，预览确定",
             "expected": "3 面合计约 5216.81 mm²，原地切平面上展开为一片，新增 3 mm 平片实体。核对体积约 15649.87 mm³。",
-            "actual": "待验",
-            "passed": false
+            "actual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）",
+            "passed": true
           },
           {
             "index": 5,
             "label": "U2b [带孔垫片](../测试样件/F92_GasketFilm_WithCutouts.CATPart) · v0.1",
             "detail": "Alt+F8 → F92 宏 · 选择 `Gasket_Film`，输入 `2` 并确认，分别隐藏和显示原曲面",
             "expected": "原位对比，圆孔与矩形槽均贯通。参数 `HoleCount=2`，结果不含加厚实体。",
-            "actual": "待验",
-            "passed": false
+            "actual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）",
+            "passed": true
           },
           {
             "index": 6,
             "label": "U3a 折弯泡棉 · v0.1",
             "detail": "Alt+F8 → F92 宏 · 先显示 `Tilt_Plane`。选弧面和 G0 面，输入 `3`，选择该斜平面并确认",
             "expected": "两片共面且按局部 +U 排列，间距 20 mm。可另用平面实体面复测。",
-            "actual": "待验",
-            "passed": false
+            "actual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）",
+            "passed": true
           },
           {
             "index": 7,
             "label": "U3b 折弯泡棉 · v0.1",
             "detail": "Alt+F8 → F92 宏 · 输入 `3` 后在参考平面选择时按 Esc",
             "expected": "静默退出，零写入。",
-            "actual": "待验",
-            "passed": false
+            "actual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）",
+            "passed": true
           },
           {
             "index": 8,
             "label": "U4a [闭合套筒](../测试样件/F92_ClosedFoamSleeve_TearEdge.CATPart) · v0.1",
             "detail": "Alt+F8 → F92 宏 · 选 `Foam_Sleeve`，输入 `1` 并确认。剖缝提示选「是」，选择 `Seam_TearEdge` 并完成",
             "expected": "指定母线剖开，约 125.64 × 80 mm，`SeamMode=GUIDED`，无孔。",
-            "actual": "待验",
-            "passed": false
+            "actual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）",
+            "passed": true
           },
           {
             "index": 9,
             "label": "U4b 闭合套筒 · v0.1",
             "detail": "Alt+F8 → F92 宏 · 同上，剖缝提示选「否」",
             "expected": "自动最短路径剖开，尺寸与指定母线一致，`SeamMode=AUTO_SEAM`。",
-            "actual": "待验",
-            "passed": false
+            "actual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）",
+            "passed": true
           },
           {
             "index": 10,
             "label": "U4c 闭合套筒 · v0.1",
             "detail": "Alt+F8 → F92 宏 · 剖缝提示选「取消」",
             "expected": "零写入，原套筒保留。",
-            "actual": "待验",
-            "passed": false
+            "actual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）",
+            "passed": true
           },
           {
             "index": 11,
             "label": "U4d 闭合套筒 · v0.1",
             "detail": "Alt+F8 → F92 宏 · 剖缝提示选「是」，随后按 Esc",
             "expected": "静默退出，零写入。",
-            "actual": "待验",
-            "passed": false
+            "actual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）",
+            "passed": true
           },
           {
             "index": 12,
             "label": "U5a 无活动文档 · v0.1",
             "detail": "Alt+F8 → F92 宏 · 在没有打开文档的空会话运行",
             "expected": "中文提示「请打开或激活 CATPart 零件文档。」安全退出。",
-            "actual": "待验",
-            "passed": false
+            "actual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）",
+            "passed": true
           },
           {
             "index": 13,
             "label": "U5b CATProduct · v0.1",
             "detail": "Alt+F8 → F92 宏 · 激活测试装配文档后运行",
             "expected": "同样显示中文拦截提示，装配零修改。",
-            "actual": "待验",
-            "passed": false
+            "actual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）",
+            "passed": true
           },
           {
             "index": 14,
             "label": "U5c CATDrawing · v0.1",
             "detail": "Alt+F8 → F92 宏 · 激活测试工程图后运行",
             "expected": "同样显示中文拦截提示，工程图零修改。",
-            "actual": "待验",
-            "passed": false
+            "actual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）",
+            "passed": true
           },
           {
             "index": 15,
             "label": "U6a 折弯泡棉 · v0.1",
             "detail": "Alt+F8 → F92 宏 · 清空预选，在多选提示处按 Esc",
             "expected": "静默退出，零写入。",
-            "actual": "待验",
-            "passed": false
+            "actual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）",
+            "passed": true
           },
           {
             "index": 16,
             "label": "U6b 折弯泡棉 · v0.1",
             "detail": "Alt+F8 → F92 宏 · 选择弧面，在参数框点取消或清空后确定",
             "expected": "退出，零写入。",
-            "actual": "待验",
-            "passed": false
+            "actual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）",
+            "passed": true
           },
           {
             "index": 17,
             "label": "U6c 折弯泡棉 · v0.1",
             "detail": "Alt+F8 → F92 宏 · 分别输入 `4`、`1,-2`、`1,abc`、`1,0,XYZ`",
             "expected": "每次均提示「输入无效，未修改零件。」零写入。",
-            "actual": "待验",
-            "passed": false
+            "actual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）",
+            "passed": true
           },
           {
             "index": 18,
             "label": "U6d 折弯泡棉 · v0.1",
             "detail": "Alt+F8 → F92 宏 · 选择弧面，输入 `1,3.0`，在面数和面积预览点「取消」",
             "expected": "不生成几何、参数集或实体，零写入。",
-            "actual": "待验",
-            "passed": false
+            "actual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）",
+            "passed": true
           },
           {
             "index": 19,
             "label": "U6e 折弯泡棉 · v0.1",
             "detail": "Alt+F8 → F92 宏 · 在多选提示中只选 `Empty_Set`，完成选择",
             "expected": "显示「未找到有效曲面。」不进入写入流程。",
-            "actual": "待验",
-            "passed": false
+            "actual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）",
+            "passed": true
           },
           {
             "index": 20,
             "label": "U7a [折弯泡棉](../测试样件/F92_BentFoamStrip_Ruled.CATPart) · v0.1",
             "detail": "Alt+F8 → F92 宏 · 按水平外面、R13 圆角、竖直外面的顺序预选外侧 3 面，输入 `1,3.0,AUTO,-1.5`，核对偏置后确认",
             "expected": "中性层半径约 11.5 mm，长约 128.06 mm，宽 40 mm。核对 NeutralOffset_mm、3 mm 新实体和体积。原始折弯实体不变。",
-            "actual": "待验",
-            "passed": false
+            "actual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）",
+            "passed": true
           },
           {
             "index": 21,
             "label": "U7b 折弯泡棉 · v0.1",
             "detail": "Alt+F8 → F92 宏 · 沿用上述三面，在新副本上输入 `1,3.0`",
             "expected": "与原八参数入口相同，偏置为 0，长度约 130.42 mm。",
-            "actual": "待验",
-            "passed": false
+            "actual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）",
+            "passed": true
           },
           {
             "index": 22,
             "label": "U7c 折弯泡棉 · v0.1",
             "detail": "Alt+F8 → F92 宏 · 先输入 `1,3,AUTO,abc`，再用有效偏置在预览点取消",
             "expected": "非法偏置立即退出。预览明确显示偏置符号和数值，取消后零写入。",
-            "actual": "待验",
-            "passed": false
+            "actual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）",
+            "passed": true
           },
           {
             "index": 23,
             "label": "U8a [双曲保护膜](../测试样件/F92_FreeformFilm_DoubleCurved.CATPart) · v0.1",
             "detail": "Alt+F8 → F92 宏 · 选择 `HighCurvature_Film`，输入 `1` 并确认",
             "expected": "初值 LSCM，ARAP 展平。最大局部畸变超过 2%，红色 MaxDistortion_Point 可见，其坐标与参数一致。HasDistortionPoint 和 DistortionWarning 均为 True。",
-            "actual": "待验",
-            "passed": false
+            "actual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）",
+            "passed": true
           },
           {
             "index": 24,
             "label": "U8b 双曲保护膜 · v0.1",
             "detail": "Alt+F8 → F92 宏 · 选择普通 `DoubleCurved_Film`，输入 `1` 并确认",
             "expected": "局部与面积畸变均未超阈值，无预警点。两项布尔值均为 False。",
-            "actual": "待验",
-            "passed": false
+            "actual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）",
+            "passed": true
           },
           {
             "index": 25,
             "label": "U9a [带侧孔套筒](../测试样件/F92_ClosedFoamSleeve_TearEdge.CATPart) · v0.1",
             "detail": "Alt+F8 → F92 宏 · 隐藏原套筒，显示并选 `Sleeve_WithHole`，输入 `1`，确认后选「是」并选择 `Seam_TearEdge`",
             "expected": "母线剖开，侧孔保持贯通，约 125.64 × 80 mm，HoleCount=1。",
-            "actual": "待验",
-            "passed": false
+            "actual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）",
+            "passed": true
           },
           {
             "index": 26,
             "label": "U9b 带侧孔套筒 · v0.1",
             "detail": "Alt+F8 → F92 宏 · 选择同一带孔套筒，剖缝提示选「否」",
             "expected": "自动选择两端环，保留 1 个孔，尺寸与手动剖缝一致。",
-            "actual": "待验",
-            "passed": false
+            "actual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）",
+            "passed": true
           },
           {
             "index": 27,
             "label": "U9c 带侧孔套筒 · v0.1",
             "detail": "Alt+F8 → F92 宏 · 剖缝提示选「取消」",
             "expected": "零写入，原套筒和侧孔不变。",
-            "actual": "待验",
-            "passed": false
+            "actual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）",
+            "passed": true
           },
           {
             "index": 28,
             "label": "U10a [有序几何图形集](../测试样件/F92_Ordered_RoundedPanel.CATPart) · v0.1",
             "detail": "Alt+F8 → F92 宏 · 选择顶层 `OGS_Panels`，输入 `1` 并确认",
             "expected": "递归找到子集中的圆角矩形面。展开约 100 × 60 mm，4 条长直边笔直、R8 过渡光滑，内孔 1 个。",
-            "actual": "待验",
-            "passed": false
+            "actual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）",
+            "passed": true
           },
           {
             "index": 29,
             "label": "U10b 有序几何图形集 · v0.1",
             "detail": "Alt+F8 → F92 宏 · 分别隐藏顶层有序集和子集内的 `Rounded_Panel`，核实已隐藏，再从树中选 `OGS_Panels`，按 Esc 退出重新选面",
             "expected": "跳过隐藏的集或曲面，不写入结果。",
-            "actual": "待验",
-            "passed": false
+            "actual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）",
+            "passed": true
           },
           {
             "index": 30,
             "label": "U11a 折弯泡棉 · v0.1",
             "detail": "Alt+F8 → F92 宏 · 分别在运行前预选和运行时点选整个 `Foam_LBend_Solid` 实体，不选面",
             "expected": "中文提示选择实体表面的具体贴合面、可用 Ctrl 多选，随后安全退出。",
-            "actual": "待验",
-            "passed": false
+            "actual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）",
+            "passed": true
           },
           {
             "index": 31,
             "label": "U11b 折弯泡棉 · v0.1",
             "detail": "Alt+F8 → F92 宏 · 先预选无面积节点，运行后在重新选面时按 Esc",
             "expected": "无未捕获的 VBScript 异常，零写入。",
-            "actual": "待验",
-            "passed": false
+            "actual": "通过（用户于 2026-12-24 确认 CATIA V5-6R2023 B33 SP4 人工验收通过）",
+            "passed": true
           }
         ],
         "acceptanceFiles": [
+          {
+            "name": "发布记录.md",
+            "path": "02_功能项目/F92_曲面展平/验收记录/发布记录.md",
+            "size": 256,
+            "mtime": "2026-12-24T13:09:10.245Z"
+          },
           {
             "name": "机验回读.json",
             "path": "02_功能项目/F92_曲面展平/验收记录/机验回读.json",
@@ -13856,8 +14255,8 @@
           {
             "name": "人工验收清单.md",
             "path": "02_功能项目/F92_曲面展平/验收记录/人工验收清单.md",
-            "size": 7427,
-            "mtime": "2026-12-22T17:56:23.324Z"
+            "size": 9783,
+            "mtime": "2026-12-24T13:08:58.367Z"
           },
           {
             "name": "自动验证.md",
@@ -13866,10 +14265,17 @@
             "mtime": "2026-12-22T17:57:48.904Z"
           }
         ],
-        "releaseReadme": null
+        "releaseReadme": {
+          "name": "README.md",
+          "path": "03_发布包/F92_曲面展平/README.md",
+          "size": 11956,
+          "mtime": "2026-12-24T13:09:10.243Z",
+          "text": "# F92 曲面展平\r\n\r\n## F92_SurfaceUnfold.CATScript · v0.1\r\n\r\n将装配状态的泡棉贴合面、垫片和保护膜展成可编辑的平面曲面、模切轮廓和矩形毛坯。可按指定厚度另建平片实体。宏只处理活动 **CATPart**，保留原几何，不自动保存。基准环境为 Windows 上的 CATIA V5-6R2023 B33 SP4。\r\n\r\n### 首次加载与运行\r\n\r\n1. 先将下方只读样件复制到工作目录，去掉副本的只读属性，在 CATIA 中打开副本。\r\n2. 按 `Alt+F8`，点「宏库」，库类型选「目录」，添加本项目的 [源码目录](源码/)。在宏列表选择 [F92_SurfaceUnfold.CATScript](源码/F92_SurfaceUnfold.CATScript)，运行入口为 `CATMain`。\r\n3. 可以先按住 Ctrl 预选。也可按「请选择曲面、实体面、几何图形集或有序几何图形集，完成后确认。」多选。逐级收集集合中可见、有面积的曲面，跳过隐藏构造集、点、线和草图。实体只选同一贴合侧的具体面，避免同时选内壁、端面和外壁。只选整个 Body 会收到中文选面提示。\r\n4. 在同一个输入框填 `编号[,厚度mm[,求解模式[,中性层偏置mm]]]`，使用半角逗号和小数点。默认 `1`，厚度和偏置均默认 0，求解模式默认 `AUTO`。输入 `3` 时再选参考平面或平面面片。输入无效、取消输入或选面时按 Esc 均退出。\r\n5. 核对「输入面数」、偏置前的「总面积」、目标模式、厚度和带符号的偏置。选择「确定」后才展平。若提示「检测到闭合套筒」，选「是」并点选连接两端的撕裂边线，或选「否」自动找最短网格路径。预览取消、剖缝取消或手选撕裂边时按 Esc 均不生成结果。\r\n6. 核对弹窗和下表中的几何、参数。按需保存或另存为。放弃修改关闭会同时丢失该文档中的其他未保存编辑。\r\n\r\n| 输入示例 | 适用场景 | 输出位置 |\r\n|---|---|---|\r\n| `1` | 默认下料，单曲、尖角或圆角折弯 | XY 平面、长边沿 +X，矩形左下角从原点起排 |\r\n| `1,3.0` | 厚 3 mm 的泡棉，选择贴合侧的连续面 | 同上，并生成 3 mm 平片实体 |\r\n| `1,3.0,AUTO,-1.5` | R13 外侧三面向内取 1.5 mm 中性层，详见下节 | XY 下料，另建 3 mm 平片实体 |\r\n| `2,3.0,AUTO` | 原地对比曲面与平片 | 过三角网格面积重心，使用面积加权法向和种子三角形方位，不做外接框摆正 |\r\n| `3,0,HINGE` | 在指定平面上展平可展面 | 参考平面局部 U、V 基，长边沿 +U |\r\n| `1,0,ARAP` | 强制使用自由面迭代求解 | XY 平面摆正，记录拉伸和收缩 |\r\n\r\n`AUTO` 先检查内点角亏、对偶树闭合偏差和翻转。可展面用刚性铰链展开及少量微调，双曲自由面自动切换 ARAP。`HINGE` 在不满足可展条件时返回 `NOT_DEVELOPABLE`。不相连的片在 XY 或自定义平面依次沿 +X 或 +U 排布，矩形净距 20 mm。原地切平面模式保留各自位置。\r\n\r\n### 中性层偏置怎样选\r\n\r\n厚度决定是否新建平片实体。偏置决定测量和展开哪一层，两项相互独立。偏置为 0 时直接使用所选面。正值沿 CATIA 曲面默认法向，负值沿反法向。多面偏置先在临时零件中以 0.01 mm 容差连接，再整体偏置。请选连续的一组面。分离片需分别偏置，过小圆角、尖角或自交可能使连接或偏置失败。\r\n\r\n以折弯样件为例，按水平外面、R13 圆角、竖直外面的顺序选面。B33 实测传入 -1.5 mm 向内到 R11.5，展开长由 130.416 mm 降至 128.059 mm。两翼直段分别长 65 mm、45 mm，理论中性层长为 65 + 45 + 11.5π/2 ≈ 128.064 mm。传入 +1.5 mm 则向外到 R14.5。其他模型的面方向或连接方向可能不同，请按已知半径、面积或长度核实符号。宏不会按厚度自动推定中性层。\r\n\r\n### 核对结果\r\n\r\n| 结构树或参数 | 工程含义 |\r\n|---|---|\r\n| `F92_Unfold_<目标>_01` | 每个连通片一个几何图形集，同名参数集保存本次指标。重复执行递增编号，隐藏的 `Aux_Construction` 存放依赖几何。 |\r\n| `Unfolded_Surface` | 青绿色平面曲面。沿外圈填充后逐孔分割，以保留面积校核方向。失败时撤掉该孔的分割与构造线，用闭合折线重试。 |\r\n| `Unfolded_Boundary` | 橙色、线宽 3，包含外圈和最终用于分割的内孔。直边用直线，圆角和曲段优先用样条。与矩形重合时会看到叠加的虚线。 |\r\n| `FlatBlank_Rect` | 青灰虚线最小外接矩形。`FlatLength_mm`、`FlatWidth_mm` 为网格外圈包络长、宽。 |\r\n| `F92_FlatSolid_<目标>_01` | 厚度大于 0 时创建的独立实体。厚度为用户指定值，沿重建平面一侧加厚。 |\r\n| `Area3D_CAD_mm2`、`Area3D_Mesh_mm2`、`MeshArea2D_mm2`、`Area2D_mm2` | 依次为 CAD 实测面积（非零偏置时取中性层）、离散 3D 面积、展平三角形面积和 CATIA 实测重建面积。 |\r\n| `AreaDistortion_Pct`、`MeshAreaDistortion_Pct` | 分别为重建面积相对本次 CAD 面积、2D 网格相对 3D 网格的有符号百分比。偏差为正表示面积增大。 |\r\n| `MaxEdgeStretch_Pct`、`MaxEdgeShrink_Pct` | 网格边最大伸长和缩短幅度，均用正值表示。面积误差小也可能有局部拉伸。 |\r\n| `NeutralOffset_mm`、`ThicknessRestored_mm` | 带符号的测量层偏置和实际要求恢复的厚度，单位 mm。 |\r\n| `MaxDistortion_Point` | 当 `MaxLocalDistortion_Pct`（最大伸长或缩短幅度）或面积偏差绝对值超过 2% 时，`DistortionWarning` 和 `HasDistortionPoint` 均为 True。红点位于最差边所属三角形的重心，`MaxDistortionCoord_mm` 为展平后世界坐标。请优先复核附近的起皱、拉裂风险和是否要加切口。 |\r\n| `Initialization`、`SolverIterations` | 初值和实际迭代次数。铰链初值翻转或闭合差过大时先试自由边界 LSCM，仍有翻转时回退 Tutte。自由面 ARAP 上限为 50 轮，达到上限时应结合局部畸变复核。 |\r\n| `HoleCount`、`Perimeter2D_mm`、`FlatnessMaxZDev_mm` | 孔数、外圈与内孔实测总周长、原生结果平面相对目标矩形四角的最大法向距离。 |\r\n| `Summary`、`UnfoldModeUsed`、`SeamMode` | 中文摘要、实际求解模式、无剖缝或指定／自动剖缝。 |\r\n\r\n### 许可、精度与适用范围\r\n\r\n- 以 HD2 为默认许可，使用 GSD、PDG、COM 和知识工程参数接口。脚本自带网格与数值计算，不调用 DL1 展开或钣金接口。仅依赖 CATIA 和 Windows 内置脚本组件，无需另装 Python、插件或求解器。\r\n- 曲面在临时 CATPart 内隔离。多张实体面按所属载体复用一次复制和一次面表测量。以面积和重心匹配并做无传播提取，重心距离小于 0.01 mm 的候选若不唯一，再按 0.001 mm 筛选。仍不唯一时返回 `AMBIGUOUS_BREP`。复制会占用系统剪贴板。\r\n- VRML97 目标弦高取输入总面积平方根的 0.0005 倍，限制在 0.01～0.25 mm。已有精度更细时保留原值。隔离完成后清理临时文档和文件，恢复文件警告及三维精度。面积用于校验尺度。\r\n- 0.01 mm 网格焊接要求两侧共边顶点相符。极窄间隙、不同采样的接缝、重合面、非流形或自交输入可能分片或报错。单个源特征含多个分离片时，按各片网格面积比例分摊该特征的 CAD 总面积。为逐片取得精确 CAD 面积，请分别选择独立曲面。\r\n- 闭合套筒可带侧孔。指定母线须连接两个开口，按长度自适应采样 16～64 段。自动模式先试周长最大的两环，剖缝未消除绕行误差时再试其他环对。剖缝沿网格边通过，须复核其与侧孔的距离。完全封闭的壳体需要先在 CATIA 中开口。平均法向近零时，原地切平面采用种子面法向。\r\n- 单圈的橙色轮廓是从合并曲线创建的显式曲线，多圈为 Join。结果与装配态源面无关联，修改源面后应重新运行。手工调整辅助几何后也应复核显式轮廓、包络框与参数。\r\n- 双曲面通常需要材料拉伸或压缩。宏给出几何展平估计，不含材料本构、预压、胶层和回弹补偿。投产前应核对孔位、局部畸变、轮廓自交和材料试样。\r\n\r\n### 无弹窗入口\r\n\r\n`ProbeVersion()` 返回 `v0.1`。用 `SystemService.ExecuteScript` 调用以下函数，文档须为当前活动零件。此入口直接写入，自动化时请传入可写副本。\r\n\r\n```vb\r\nUnfoldSurfaceNoUI(doc, targetSpec, targetPlaneMode, customPlaneRef, solverMode, thicknessMm, tearEdgeSpecs, alignOBB)\r\nUnfoldSurfaceExNoUI(doc, targetSpec, targetPlaneMode, customPlaneRef, solverMode, thicknessMm, tearEdgeSpecs, alignOBB, offsetMm)\r\n```\r\n\r\n- 原八参数入口等同于九参数入口的 `offsetMm=0`。有符号偏置只在末尾追加。例如 `UnfoldSurfaceExNoUI(doc, Array(face1, face2, face3), \"XY\", \"\", \"AUTO\", 3, \"\", True, -1.5)`。\r\n- `targetSpec` 可为单个曲面、Face、HybridBody、OrderedGeometricalSet、对象数组或以 `|` 分隔的树节点名。名称应唯一。多张实体面传 `Array(face1, face2, face3)`，元素来自 `Selection.Item2(i).Value`，不要传整个实体。几何图形集按可见性收集，单独点名可用隐藏构造面。B33 对部分嵌套有序集不提供确定的显示状态，此时检查各子项。要排除某一面，可直接隐藏该面，或隐藏其可控的父集。\r\n- `targetPlaneMode` 取 `XY`、`TANGENT` 或 `CUSTOM`。自定义模式传平面对象、引用或名称，其他模式传 `\"\"`。`solverMode` 取 `AUTO`、`HINGE` 或 `ARAP`。厚度为非负毫米数。`alignOBB` 为布尔值，取 False 时保持求解坐标系方向，原地模式忽略该项。\r\n- `tearEdgeSpecs` 可为空串、曲线或边对象、对象数组、曲线名称或 `AUTO_SEAM`。闭合套筒空串返回含 `SEAM_REQUIRED` 的 `ERROR|`。例如用 `\"Foam_Sleeve\", \"XY\", \"\", \"AUTO\", 0, \"Seam_TearEdge\", True` 作为文档后的 7 个参数。\r\n- 返回 `OK|license=HD2|patches=...` 或 `ERROR|原因`。第一片的 `area3dCad`、`area3dMesh`、`area2d`、`areaErrPct`、`flatL`、`flatW`、`holes`、`flipped`、`resultSet` 等字段无前缀，后续各片带 `p2.`、`p3.` 等前缀。可通过 `neutralOffsetMm`、`localPct`、`worstCoord`、`warning`、`init`、`passes`、`holeFallbacks`、`guideSegments` 和 `sagTargetMm` 核查偏置、局部畸变、求解及重试。自由面还可核查 `startEnergy`、`lastEnergy`、`energyRelChange`、`converged`。最后一项表示是否触发能量相对变化小于 10⁻⁶ 的早停条件。达到迭代上限也可返回几何，需复核畸变。批量计算全部成功后才进入写入。若写入失败，停止后续写入并逆序清理本次新建对象，看到 `rollback=CHECK` 时请核查结果树后再决定是否保存。\r\n\r\n### 样件与验收\r\n\r\n- [圆弧、R10 折弯实体、G0 尖角和自定义平面](测试样件/F92_BentFoamStrip_Ruled.CATPart) · 选 `Foam_ArcStrip` 可得约 104.71 × 60 mm。实体的 R10 贴合侧外加厚 3 mm，机验选择 R13 外侧三个面。\r\n- [带圆孔和矩形槽的垫片](测试样件/F92_GasketFilm_WithCutouts.CATPart) · 选 `Gasket_Film`，预期两孔。\r\n- [斜置双曲保护膜](测试样件/F92_FreeformFilm_DoubleCurved.CATPart) · 选 `DoubleCurved_Film`，预期 ARAP。改选 `HighCurvature_Film` 可核对 LSCM 和红色预警点。\r\n- [闭合套筒和母线](测试样件/F92_ClosedFoamSleeve_TearEdge.CATPart) · 选 `Foam_Sleeve`，撕裂边为 `Seam_TearEdge`。隐藏原筒，显示并选 `Sleeve_WithHole` 测试侧孔保留。\r\n- [有序集圆角板](测试样件/F92_Ordered_RoundedPanel.CATPart) · 选 `OGS_Panels`，预期找到子集内的圆角板，100 × 60 mm，保留一个 Ø24 mm 孔。\r\n- [自动验证、产物和截图](验收记录/自动验证.md) · [人工验收清单](验收记录/人工验收清单.md)\r\n"
+        }
       },
       "pendingManualSupplement": false,
-      "initialized": true
+      "initialized": true,
+      "releaseError": ""
     }
   ],
   "repos": [
@@ -14452,5 +14858,5 @@
     }
   ],
   "createdAt": "2026-12-06T05:22:55.505Z",
-  "updatedAt": "2026-12-24T13:00:36.288Z"
+  "updatedAt": "2026-12-24T13:09:10.303Z"
 }

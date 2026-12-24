@@ -1,0 +1,3009 @@
+Language="VBSCRIPT"
+Const SCRIPT_VERSION = "v0.1"
+Const PI = 3.141592653589793
+Const EXACT_MODE = "Developable (Exact Hinge)"
+Const FREE_MODE = "ARAP (Isometric Freeform)"
+' Mesh arrays use zero-based indices. A corner is also its outgoing half-edge.
+Dim xyz(), tri(), nv, nf, twin(), front(), loops, seed, cog, normal, area3, kAbs
+Dim ux(), uy(), side(), lx(), ly(), wt(), quality(), row(), col(), coeff(), diag()
+Dim stepName, cornerParent(), priority(), heapKey(), heapN, heapVal(), basisO, basisU, basisV
+Dim ptsRaw(), rawFace(), nr, nt, defs, tag(), blockNo, patchId()
+Dim writerDoc, model, fac, aux, resultBody, journal, resultLog
+Dim neutralOffset, sagTarget, carrierCopies, tableScans, sampleCount, fallbackCount
+
+Function Clamp(x,lo,hi)
+    Clamp=x
+    If x<lo Then Clamp=lo
+    If x>hi Then Clamp=hi
+End Function
+
+Function ProbeVersion()
+    ProbeVersion = SCRIPT_VERSION
+End Function
+
+Function Map()
+    Set Map = CreateObject("Scripting.Dictionary")
+End Function
+
+Sub Fail(msg)
+    Err.Raise 1892, "F92", msg
+End Sub
+
+Function RX(expr)
+    Dim r
+    Set r = CreateObject("VBScript.RegExp")
+    r.Global = True
+    r.Pattern = expr
+    Set RX = r
+End Function
+
+Function Num(s)
+    Num = CDbl(Replace(s,".",Mid(CStr(1.5),2,1)))
+End Function
+
+Function Wire(n)
+    Wire = Replace(CStr(n),Mid(CStr(1.5),2,1),".")
+End Function
+
+Function ShortText(s)
+    ShortText = Replace(Replace(Replace(s,"|","/"),vbCr," "),vbLf," ")
+End Function
+
+Function Larger(a,b)
+    Larger = a
+    If b > a Then Larger = b
+End Function
+
+Function Dot(a,b)
+    Dot = a(0)*b(0)+a(1)*b(1)+a(2)*b(2)
+End Function
+
+Function Plus(a,b)
+    Plus = Array(a(0)+b(0),a(1)+b(1),a(2)+b(2))
+End Function
+
+Function SubV(a,b)
+    SubV = Array(a(0)-b(0),a(1)-b(1),a(2)-b(2))
+End Function
+
+Function Times(a,t)
+    Times = Array(a(0)*t,a(1)*t,a(2)*t)
+End Function
+
+Function Cross(a,b)
+    Cross = Array(a(1)*b(2)-a(2)*b(1),a(2)*b(0)-a(0)*b(2),a(0)*b(1)-a(1)*b(0))
+End Function
+
+Function Norm(a)
+    Norm = Sqr(Dot(a,a))
+End Function
+
+Function Unit(a)
+    Dim d
+    d = Norm(a)
+    If d < 1E-12 Then Fail "ZERO_DIRECTION"
+    Unit = Times(a,1/d)
+End Function
+
+Function DLen(a,b)
+    DLen = Norm(SubV(a,b))
+End Function
+
+Function Ang(x,y)
+    If x = 0 Then
+        Ang = PI/2
+    Else
+        Ang = Atn(y/x)
+        If x < 0 Then Ang = Ang+PI
+    End If
+End Function
+
+' Affine transform = origin and the images of the three unit vectors.
+Function Rot(p,r,sg)
+    Dim z,c,s
+    If r(3) = 0 Then
+        Rot = p
+        Exit Function
+    End If
+    z = Unit(r)
+    c = Cos(r(3))
+    s = sg*Sin(r(3))
+    Rot = Plus(Plus(Times(p,c),Times(Cross(z,p),s)),Times(z,Dot(z,p)*(1-c)))
+End Function
+
+Function Linear(m,p)
+    Linear = Plus(Plus(Times(m(1),p(0)),Times(m(2),p(1))),Times(m(3),p(2)))
+End Function
+
+Function Apply(m,p)
+    Apply = Plus(m(0),Linear(m,p))
+End Function
+
+Function Numbers(s)
+    Dim a,i
+    a = Split(Trim(RX("[,\s]+").Replace(s," ")), " ")
+    For i = 0 To UBound(a)
+        a(i) = Num(a(i))
+    Next
+    Numbers = a
+End Function
+
+Function VRField(s,key,fallback)
+    Dim hit
+    Set hit = RX("\b" & key & "\s+([-+.0-9eE,\s]+)").Execute(s)
+    VRField = fallback
+    If hit.Count > 0 Then VRField = Numbers(hit(0).SubMatches(0))
+End Function
+
+Function TransformOf(s,m)
+    Dim t,c,r,so,sc,k,v,q,id
+    id = Array(Array(0,0,0),Array(1,0,0),Array(0,1,0),Array(0,0,1))
+    t = VRField(s,"translation",id(0))
+    c = VRField(s,"center",id(0))
+    sc = VRField(s,"scale",Array(1,1,1))
+    r = VRField(s,"rotation",Array(0,0,1,0))
+    so = VRField(s,"scaleOrientation",Array(0,0,1,0))
+    q = id
+    For k = 1 To 3
+        v = Rot(id(k),so,-1)
+        v(0)=v(0)*sc(0)
+        v(1)=v(1)*sc(1)
+        v(2)=v(2)*sc(2)
+        q(k) = Linear(m,Rot(Rot(v,so,1),r,1))
+    Next
+    q(0) = SubV(Apply(m,Plus(t,c)),Linear(q,c))
+    TransformOf = q
+End Function
+
+Sub ReadFaces(s,m)
+    Dim hits,idx,v,k,i,j,a,b,n,first,ccw,base,id,q
+    Set hits = RX("\bcoord\s+(?:DEF\s+([^\s]+)\s+)?Coordinate\s*\{[^{}]*?\bpoint\s*\[([^\]]+)\]").Execute(s)
+    If hits.Count = 1 Then
+        v = Numbers(hits(0).SubMatches(1))
+        id = hits(0).SubMatches(0)
+        If Len(id)>0 Then defs(id) = v
+    Else
+        Set hits = RX("\bcoord\s+USE\s+([^\s]+)").Execute(s)
+        If hits.Count <> 1 Then Fail "MISSING_COORD"
+        v = defs(hits(0).SubMatches(0))
+    End If
+    n = (UBound(v)+1)\3
+    If n < 3 Or n*3 <> UBound(v)+1 Then Fail "INVALID_COORD"
+    base = nr
+    ReDim Preserve ptsRaw(nr+n)
+    For i = 0 To n-1
+        ptsRaw(nr) = Apply(m,Array(v(3*i),v(3*i+1),v(3*i+2)))
+        nr = nr+1
+    Next
+    Set hits = RX("\bcoordIndex\s*\[([^\]]+)\]").Execute(s)
+    If hits.Count <> 1 Then Fail "MISSING_INDICES"
+    idx = Numbers(hits(0).SubMatches(0))
+    ccw = Not RX("\bccw\s+FALSE").Test(s)
+    k = 0
+    For Each j In idx
+        If j = -1 Then
+            If k=1 Or k=2 Then Fail "SHORT_FACE"
+            k = 0
+        Else
+            If j<0 Or j>=n Or j<>Fix(j) Then Fail "INVALID_INDEX"
+            i = CLng(j)+base
+            If k=0 Then a=i
+            If k>=2 Then
+                If nt>UBound(rawFace) Then ReDim Preserve rawFace(nt*2)
+                If ccw Then
+                    rawFace(nt) = Array(a,b,i,blockNo)
+                Else
+                    rawFace(nt) = Array(a,i,b,blockNo)
+                End If
+                nt=nt+1
+            End If
+            b=i
+            k=k+1
+        End If
+    Next
+    If k=1 Or k=2 Then Fail "SHORT_FACE"
+    ' Keep the source index across multiple face sets.
+End Sub
+
+' Pair braces first. Read transform fields at their own depth even after children.
+Sub ParseVR(s)
+    Dim marks,stack(),last(),dep,i,j,k,st,en,m(),fields,atPos,kind,hit,skipTo
+    If Left(s,15)<>"#VRML V2.0 utf8" Then Fail "VRML_HEADER"
+    s = RX("""([^""\\]|\\.)*""|#[^\r\n]*").Replace(s," ")
+    Set marks = RX("\b(?:Transform|IndexedFaceSet)\s*\{|[{}]").Execute(s)
+    ReDim stack(marks.Count)
+    ReDim last(marks.Count)
+    ReDim m(marks.Count+1)
+    dep=0
+    For i=0 To marks.Count-1
+        If marks(i).Value="}" Then
+            dep=dep-1
+            If dep<0 Then Fail "VRML_BRACES"
+            last(stack(dep))=i
+        Else
+            stack(dep)=i
+            dep=dep+1
+        End If
+    Next
+    If dep<>0 Then Fail "VRML_BRACES"
+    m(0)=Array(Array(0,0,0),Array(1,0,0),Array(0,1,0),Array(0,0,1))
+    Set defs=Map()
+    i=0
+    Do While i<marks.Count
+        Set hit=marks(i)
+        kind=hit.Value
+        st=hit.FirstIndex+hit.Length+1
+        If kind="}" Then
+            dep=dep-1
+        ElseIf Left(kind,14)="IndexedFaceSet" Then
+            ReadFaces Mid(s,st,marks(last(i)).FirstIndex+1-st),m(dep)
+            i=last(i)
+        Else
+            If Left(kind,9)="Transform" Then
+                fields=""
+                j=i+1
+                Do While j<last(i)
+                    fields=fields & Mid(s,st,marks(j).FirstIndex+1-st) & " "
+                    j=last(j)
+                    st=marks(j).FirstIndex+2
+                    j=j+1
+                Loop
+                fields=fields & Mid(s,st,marks(last(i)).FirstIndex+1-st)
+                m(dep+1)=TransformOf(fields,m(dep))
+            Else
+                m(dep+1)=m(dep)
+            End If
+            dep=dep+1
+        End If
+        i=i+1
+    Loop
+    If nt=0 Then Fail "EMPTY_MESH"
+End Sub
+
+Function EdgeKey(i,j)
+    If i<j Then
+        EdgeKey=CStr(i) & ":" & j
+    Else
+        EdgeKey=CStr(j) & ":" & i
+    End If
+End Function
+
+Function WeldPoint(grid,link,p)
+    Dim a,b,c,i,j,k,key,h,d
+    a=Int(100*p(0))
+    b=Int(100*p(1))
+    c=Int(100*p(2))
+    For i=a-1 To a+1
+        For j=b-1 To b+1
+            For k=c-1 To c+1
+                key=i & ":" & j & ":" & k
+                If grid.Exists(key) Then
+                    h=grid(key)
+                    Do While h>=0
+                        d=SubV(p,xyz(h))
+                        If Dot(d,d)<=0.0001 Then
+                            WeldPoint=h
+                            Exit Function
+                        End If
+                        h=link(h)
+                    Loop
+                End If
+            Next
+        Next
+    Next
+    key=a & ":" & b & ":" & c
+    link(nv)=-1
+    If grid.Exists(key) Then link(nv)=grid(key)
+    grid(key)=nv
+    xyz(nv)=p
+    WeldPoint=nv
+    nv=nv+1
+End Function
+
+Function NextH(h)
+    NextH=h+1
+    If h Mod 3=2 Then NextH=h-2
+End Function
+
+Function PrevH(h)
+    PrevH=h-1
+    If h Mod 3=0 Then PrevH=h+2
+End Function
+
+Sub MeshFromVR(s,cad)
+    Dim i,j,a,b,c,t,sum,scale,ratio,grid,link(),ix(),net
+    Dim oldN,oldT
+    oldN=nr
+    oldT=nt
+    ParseVR s
+    If nt=oldT Then Fail "NO_SOURCE_MESH"
+    sum=0
+    For i=oldT To nt-1
+        t=rawFace(i)
+        a=ptsRaw(t(0))
+        b=ptsRaw(t(1))
+        c=ptsRaw(t(2))
+        sum=sum+Norm(Cross(SubV(b,a),SubV(c,a)))/2
+    Next
+    If sum<=0 Then Fail "ZERO_MESH_AREA"
+    ratio=Sqr(cad/sum)
+    ' Snap to units, never stretch a discretized patch to hide chord error.
+    scale=10^Round(Log(ratio)/Log(10),0)
+    If Abs(sum*scale*scale/cad-1)>0.03 Then Fail "CHECK_EXPORT_AREA_" & Wire(sum*scale*scale)
+    For i=oldN To nr-1
+        ptsRaw(i)=Times(ptsRaw(i),scale)
+    Next
+    blockNo=blockNo+1
+End Sub
+
+Sub WeldAll()
+    Dim grid,link(),ix(),i,t,a,b,c
+    Set grid=Map()
+    ReDim link(nr)
+    ReDim ix(nr)
+    ReDim xyz(nr)
+    nv=0
+    For i=0 To nr-1
+        ix(i)=WeldPoint(grid,link,ptsRaw(i))
+    Next
+    ReDim tri(3*nt)
+    ReDim tag(nt)
+    nf=0
+    For i=0 To nt-1
+        t=rawFace(i)
+        a=ix(t(0))
+        b=ix(t(1))
+        c=ix(t(2))
+        If Norm(Cross(SubV(xyz(b),xyz(a)),SubV(xyz(c),xyz(a))))>1E-9 Then
+            tri(3*nf)=a
+            tri(3*nf+1)=b
+            tri(3*nf+2)=c
+            tag(nf)=t(3)
+            nf=nf+1
+        End If
+    Next
+    Erase ptsRaw
+    Erase rawFace
+    If nf=0 Then Fail "NO_TRIANGLES"
+End Sub
+
+Sub PairEdges()
+    Dim seen,h,r,key
+    Set seen=Map()
+    ReDim twin(3*nf)
+    For h=0 To 3*nf-1
+        key=EdgeKey(tri(h),tri(NextH(h)))
+        twin(h)=-1
+        If seen.Exists(key) Then
+            r=seen(key)
+            If twin(r)<>-1 Then Fail "NON_MANIFOLD_EDGE"
+            twin(h)=r
+            twin(r)=h
+        Else
+            seen.Add key,h
+        End If
+    Next
+End Sub
+
+Function OrientComponents()
+    Dim f,i,j,h,r,flip(),queue(),head,tail,g,swap,expected,n
+    PairEdges
+    ReDim patchId(nf)
+    ReDim flip(nf)
+    ReDim queue(nf)
+    n=0
+    For f=0 To nf-1
+        If patchId(f)=0 Then
+            n=n+1
+            patchId(f)=n
+            flip(f)=False
+            queue(0)=f
+            head=0
+            tail=1
+            Do While head<tail
+                i=queue(head)
+                head=head+1
+                For h=3*i To 3*i+2
+                    r=twin(h)
+                    If r>=0 Then
+                        g=r\3
+                        expected=flip(i) Xor (tri(h)=tri(r))
+                        If patchId(g)=0 Then
+                            flip(g)=expected
+                            patchId(g)=n
+                            queue(tail)=g
+                            tail=tail+1
+                        ElseIf flip(g)<>expected Then
+                            Fail "NON_ORIENTABLE"
+                        End If
+                    End If
+                Next
+            Loop
+        End If
+    Next
+    For f=0 To nf-1
+        If flip(f) Then
+            swap=tri(3*f)
+            tri(3*f)=tri(3*f+1)
+            tri(3*f+1)=swap
+        End If
+    Next
+    OrientComponents=n
+End Function
+
+Sub Boundaries()
+    Dim h,i,j,a,b,e,chain(),k,first
+    PairEdges
+    Set e=Map()
+    Set loops=Map()
+    ReDim front(nv)
+    For h=0 To 3*nf-1
+        If twin(h)<0 Then
+            a=tri(h)
+            b=tri(NextH(h))
+            If e.Exists(a) Then Fail "PINCHED_BOUNDARY"
+            e.Add a,b
+            front(a)=True
+        ElseIf tri(h)<>tri(NextH(twin(h))) Then
+            Fail "INCONSISTENT_WINDING"
+        End If
+    Next
+    If e.Count=0 Then Fail "CLOSED_SHELL_NEEDS_OPEN_BOUNDARY"
+    For Each first In e.Keys
+        If e.Exists(first) Then
+            a=first
+            k=0
+            ReDim chain(e.Count)
+            Do
+                If Not e.Exists(a) Then Fail "OPEN_CHAIN"
+                chain(k)=a
+                k=k+1
+                b=e(a)
+                e.Remove a
+                a=b
+            Loop Until a=first
+            If k<3 Then Fail "SHORT_LOOP"
+            ReDim Preserve chain(k-1)
+            loops.Add loops.Count,chain
+        End If
+    Next
+End Sub
+
+Function Root(i)
+    Dim k
+    k=i
+    Do While cornerParent(k)<>k
+        cornerParent(k)=cornerParent(cornerParent(k))
+        k=cornerParent(k)
+    Loop
+    Root=k
+End Function
+
+Sub UnionRoots(i,j)
+    Dim a,b
+    a=Root(i)
+    b=Root(j)
+    If a=b Then Exit Sub
+    If priority(a)<priority(b) Then
+        cornerParent(a)=b
+    Else
+        cornerParent(b)=a
+        If priority(a)=priority(b) Then priority(a)=priority(a)+1
+    End If
+End Sub
+
+Sub InitRoots(n)
+    Dim i
+    ReDim cornerParent(n)
+    ReDim priority(n)
+    For i=0 To n-1
+        cornerParent(i)=i
+    Next
+End Sub
+
+Sub PrepareMetric()
+    Dim f,h,i,j,k,a,b,c,d,e,v,w,z,ar,t,angleSum(),best,cost,cen,den
+    Boundaries
+    area3=0
+    normal=Array(0,0,0)
+    cog=normal
+    ReDim side(3*nf)
+    ReDim lx(3*nf)
+    ReDim ly(3*nf)
+    ReDim wt(3*nf)
+    ReDim angleSum(nv)
+    ReDim quality(nf)
+    For f=0 To nf-1
+        h=3*f
+        a=xyz(tri(h))
+        b=xyz(tri(h+1))
+        c=xyz(tri(h+2))
+        v=SubV(b,a)
+        w=SubV(c,a)
+        z=Cross(v,w)
+        ar=Norm(z)
+        area3=area3+ar/2
+        normal=Plus(normal,z)
+        cog=Plus(cog,Times(Plus(a,Plus(b,c)),ar/6))
+        lx(h)=0
+        ly(h)=0
+        lx(h+1)=Norm(v)
+        ly(h+1)=0
+        lx(h+2)=Dot(v,w)/lx(h+1)
+        ly(h+2)=ar/lx(h+1)
+        den=0
+        For i=h To h+2
+            j=NextH(i)
+            k=PrevH(i)
+            side(i)=DLen(xyz(tri(i)),xyz(tri(j)))
+            den=den+side(i)*side(i)
+            t=Dot(SubV(xyz(tri(i)),xyz(tri(k))),SubV(xyz(tri(j)),xyz(tri(k))))
+            wt(i)=Larger(0.000001,0.5*t/ar)
+            angleSum(tri(k))=angleSum(tri(k))+Ang(t,ar)
+        Next
+        quality(f)=ar/den
+    Next
+    cog=Times(cog,1/area3)
+    kAbs=0
+    For i=0 To nv-1
+        If Not front(i) Then kAbs=kAbs+Abs(2*PI-angleSum(i))
+    Next
+    best=1E+90
+    For f=0 To nf-1
+        h=3*f
+        cen=Times(Plus(xyz(tri(h)),Plus(xyz(tri(h+1)),xyz(tri(h+2)))),1/3)
+        cost=(DLen(cen,cog)/Sqr(area3)+0.1)/(quality(f)+0.001)
+        If cost<best Then
+            best=cost
+            seed=f
+        End If
+    Next
+End Sub
+
+' Bucketed maximum spanning tree on the dual graph. Keep separate corner
+' positions until after checking all non-tree edges for holonomy.
+Function Hinge()
+    Dim bucket(4095),chain(),rank(),keep(),vis(),q(),x(),y(),used()
+    Dim h,r,k,i,j,f,g,t,best,a,b,c,dx,dy,v,w,d,gap,head,tail,sc,bs
+    ReDim chain(3*nf)
+    ReDim rank(3*nf)
+    ReDim keep(3*nf)
+    ReDim vis(nf)
+    ReDim q(nf)
+    ReDim x(3*nf)
+    ReDim y(3*nf)
+    InitRoots nf
+    best=1E-15
+    For h=0 To 3*nf-1
+        r=twin(h)
+        If r>h Then
+            rank(h)=side(h)*(0.05+Sqr(quality(h\3)*quality(r\3)))
+            If rank(h)>best Then best=rank(h)
+        End If
+    Next
+    For h=0 To 3*nf-1
+        If twin(h)>h Then
+            k=CLng(4095*rank(h)/best)
+            chain(h)=bucket(k)
+            bucket(k)=h+1
+        End If
+    Next
+    For k=4095 To 0 Step -1
+        h=bucket(k)-1
+        Do While h>=0
+            r=twin(h)
+            f=h\3
+            g=r\3
+            If Root(f)<>Root(g) Then
+                UnionRoots f,g
+                keep(h)=True
+                keep(r)=True
+            End If
+            h=chain(h)-1
+        Loop
+    Next
+    For h=3*seed To 3*seed+2
+        x(h)=lx(h)
+        y(h)=ly(h)
+    Next
+    q(0)=seed
+    vis(seed)=True
+    head=0
+    tail=1
+    Do While head<tail
+        f=q(head)
+        head=head+1
+        For h=3*f To 3*f+2
+            If keep(h) Then
+                r=twin(h)
+                g=r\3
+                If Not vis(g) Then
+                    vis(g)=True
+                    q(tail)=g
+                    tail=tail+1
+                    i=NextH(h)
+                    j=NextH(r)
+                    k=PrevH(r)
+                    x(r)=x(i)
+                    y(r)=y(i)
+                    x(j)=x(h)
+                    y(j)=y(h)
+                    dx=(x(j)-x(r))/side(r)
+                    dy=(y(j)-y(r))/side(r)
+                    v=(side(r)^2+side(k)^2-side(j)^2)/(2*side(r))
+                    w=ly(3*g+2)*lx(3*g+1)/side(r)
+                    x(k)=x(r)+v*dx-w*dy
+                    y(k)=y(r)+v*dy+w*dx
+                End If
+            End If
+        Next
+    Loop
+    If tail<>nf Then Fail "DISCONNECTED_DUAL"
+    ReDim ux(nv)
+    ReDim uy(nv)
+    ReDim used(nv)
+    gap=0
+    For h=0 To 3*nf-1
+        r=twin(h)
+        If r>=0 Then
+            i=NextH(r)
+            d=(x(h)-x(i))^2+(y(h)-y(i))^2
+            If d>gap Then gap=d
+        End If
+        i=tri(h)
+        ux(i)=ux(i)+x(h)
+        uy(i)=uy(i)+y(h)
+        used(i)=used(i)+1
+    Next
+    For i=0 To nv-1
+        ux(i)=ux(i)/used(i)
+        uy(i)=uy(i)/used(i)
+    Next
+    Hinge=Sqr(gap)
+End Function
+
+Sub PushHeap(id,cost)
+    Dim i,j
+    heapN=heapN+1
+    i=heapN
+    Do While i>1
+        j=i\2
+        If heapKey(j)<=cost Then Exit Do
+        heapKey(i)=heapKey(j)
+        heapVal(i)=heapVal(j)
+        i=j
+    Loop
+    heapKey(i)=cost
+    heapVal(i)=id
+End Sub
+
+Function PopHeap()
+    Dim i,j,d,v
+    PopHeap=heapVal(1)
+    d=heapKey(heapN)
+    v=heapVal(heapN)
+    heapN=heapN-1
+    i=1
+    Do While 2*i<=heapN
+        j=2*i
+        If j<heapN Then
+            If heapKey(j+1)<heapKey(j) Then j=j+1
+        End If
+        If heapKey(j)>=d Then Exit Do
+        heapKey(i)=heapKey(j)
+        heapVal(i)=heapVal(j)
+        i=j
+    Loop
+    heapKey(i)=d
+    heapVal(i)=v
+End Function
+
+Function DistGuide(p,guide)
+    Dim t,d,a,b,s,v,best
+    best=1E+90
+    For Each s In guide.Items
+        a=s(0)
+        b=s(1)
+        v=SubV(b,a)
+        t=Dot(SubV(p,a),v)/Larger(1E-20,Dot(v,v))
+        If t<0 Then t=0
+        If t>1 Then t=1
+        d=DLen(p,Plus(a,Times(v,t)))
+        If d<best Then best=d
+    Next
+    DistGuide=best
+End Function
+
+Function EulerChi()
+    Dim h,nEdges
+    nEdges=0
+    For h=0 To 3*nf-1
+        If twin(h)<h Then nEdges=nEdges+1
+    Next
+    EulerChi=nv-nEdges+nf
+End Function
+
+Function RingOrder()
+    Dim ids(),lengths(),i,j,k,s,ring
+    ReDim ids(loops.Count-1)
+    ReDim lengths(loops.Count-1)
+    For i=0 To loops.Count-1
+        ring=loops(i)
+        s=0
+        For j=0 To UBound(ring)
+            k=(j+1) Mod (UBound(ring)+1)
+            s=s+DLen(xyz(ring(j)),xyz(ring(k)))
+        Next
+        lengths(i)=s
+        j=i
+        Do While j>0
+            If lengths(ids(j-1))>=s Then Exit Do
+            ids(j)=ids(j-1)
+            j=j-1
+        Loop
+        ids(j)=i
+    Next
+    RingOrder=ids
+End Function
+
+Sub GuidedEnds(guide,ByRef starts,ByRef ends)
+    Dim seg,p,q,a,b,i,j,k,ring,d,da(),db(),va(),vb(),best,limit,ia,ib,freeEnds
+    ' Cancel shared ends of consecutive samples, independent of curve order.
+    Set freeEnds=Map()
+    i=0
+    For Each seg In guide.Items
+        For Each p In seg
+            k=-1
+            For Each j In freeEnds.Keys
+                If DLen(freeEnds(j),p)<0.01 Then
+                    k=j
+                    Exit For
+                End If
+            Next
+            If k>=0 Then
+                freeEnds.Remove k
+            Else
+                freeEnds.Add i,p
+            End If
+            i=i+1
+        Next
+    Next
+    If freeEnds.Count<>2 Then Fail "TEAR_CHAIN_NEEDS_TWO_ENDS"
+    a=freeEnds.Items()(0)
+    b=freeEnds.Items()(1)
+    ReDim da(loops.Count)
+    ReDim db(loops.Count)
+    ReDim va(loops.Count)
+    ReDim vb(loops.Count)
+    For j=0 To loops.Count-1
+        da(j)=1E+99
+        db(j)=1E+99
+        For Each i In loops(j)
+            d=DLen(xyz(i),a)
+            If d<da(j) Then
+                va(j)=i
+                da(j)=d
+            End If
+            d=DLen(xyz(i),b)
+            If d<db(j) Then
+                vb(j)=i
+                db(j)=d
+            End If
+        Next
+    Next
+    best=1E+99
+    For i=0 To loops.Count-1
+        For j=0 To loops.Count-1
+            If i<>j And da(i)+db(j)<best Then
+                best=da(i)+db(j)
+                ia=i
+                ib=j
+            End If
+        Next
+    Next
+    limit=Larger(0.1,2*Sqr(area3/nf))
+    If da(ia)>limit Or db(ib)>limit Then Fail "TEAR_EDGE_MISSES_RIM"
+    starts=Array(va(ia))
+    ends=Array(vb(ib))
+End Sub
+
+Sub CutPath(guide,starts,ends)
+    Dim goal(),dist(),prev(),seen(),weight(),index(),link(),dest(),h,i,j,k,cost
+    Dim seam,n,coord(),ids(),r,target,manual
+    manual=(guide.Count>0)
+    ReDim goal(nv)
+    ReDim dist(nv)
+    ReDim prev(nv)
+    ReDim seen(nv)
+    ReDim weight(nv)
+    ReDim index(nv)
+    ReDim link(6*nf+1)
+    ReDim dest(6*nf+1)
+    ReDim heapVal(6*nf+nv+2)
+    ReDim heapKey(6*nf+nv+2)
+    heapN=0
+    For i=0 To nv-1
+        dist(i)=1E+90
+        prev(i)=-1
+        weight(i)=1
+        If manual Then weight(i)=1+10*DistGuide(xyz(i),guide)
+    Next
+    For Each i In ends
+        goal(i)=True
+    Next
+    For Each i In starts
+        dist(i)=0
+        PushHeap i,0
+    Next
+    n=0
+    For h=0 To 3*nf-1
+        If twin(h)>h Then
+            i=tri(h)
+            j=tri(NextH(h))
+            n=n+1
+            link(n)=index(i)
+            index(i)=n
+            dest(n)=j
+            n=n+1
+            link(n)=index(j)
+            index(j)=n
+            dest(n)=i
+        End If
+    Next
+    target=-1
+    Do While heapN>0
+        i=PopHeap()
+        If Not seen(i) Then
+            seen(i)=True
+            If goal(i) Then
+                target=i
+                Exit Do
+            End If
+            k=index(i)
+            Do While k>0
+                j=dest(k)
+                If Not front(j) Or goal(j) Then
+                    cost=dist(i)+DLen(xyz(i),xyz(j))*(weight(i)+weight(j))/2
+                    If cost<dist(j) Then
+                        dist(j)=cost
+                        prev(j)=i
+                        PushHeap j,cost
+                    End If
+                End If
+                k=link(k)
+            Loop
+        End If
+    Loop
+    If target<0 Then Fail "NO_INTERIOR_SEAM_PATH"
+    Set seam=Map()
+    i=target
+    Do While prev(i)>=0
+        seam(EdgeKey(i,prev(i)))=True
+        i=prev(i)
+    Loop
+    ' Join the corners of a vertex fan only across edges that were not cut.
+    InitRoots 3*nf
+    For h=0 To 3*nf-1
+        r=twin(h)
+        If r>h Then
+            If Not seam.Exists(EdgeKey(tri(h),tri(NextH(h)))) Then
+                UnionRoots h,NextH(r)
+                UnionRoots NextH(h),r
+            End If
+        End If
+    Next
+    ReDim ids(3*nf)
+    ReDim coord(3*nf)
+    n=0
+    For h=0 To 3*nf-1
+        r=Root(h)
+        If ids(r)=0 Then
+            coord(n)=xyz(tri(h))
+            n=n+1
+            ids(r)=n
+        End If
+        tri(h)=ids(r)-1
+    Next
+    nv=n
+    ReDim xyz(nv)
+    For i=0 To nv-1
+        xyz(i)=coord(i)
+    Next
+    PrepareMetric
+End Sub
+
+Function ValidCut(guide,starts,ends,oldLoops,oldChi,limit,ByRef gap,ByRef problem)
+    ValidCut=False
+    On Error Resume Next
+    CutPath guide,starts,ends
+    If Err.Number<>0 Then
+        problem=Err.Description
+        Err.Clear
+        Exit Function
+    End If
+    If loops.Count<>oldLoops-1 Or EulerChi()<>oldChi+1 Then
+        problem="SEAM_TOPOLOGY"
+        Exit Function
+    End If
+    gap=Hinge()
+    If Err.Number<>0 Then
+        problem=Err.Description
+        Err.Clear
+        Exit Function
+    End If
+    problem="SEAM_DID_NOT_CLOSE"
+    ValidCut=(gap<=limit)
+End Function
+
+Function OpenSeam(guide,oldGap)
+    Dim oldLoops,oldChi,oldNV,oldTri,oldXYZ,ids,i,j,k,starts,ends,gap,limit,problem
+    oldLoops=loops.Count
+    oldChi=EulerChi()
+    limit=0.1*Sqr(area3)
+    If limit>0.5*oldGap Then limit=oldGap*0.5
+    If guide.Count>0 Then
+        GuidedEnds guide,starts,ends
+        If Not ValidCut(guide,starts,ends,oldLoops,oldChi,limit,gap,problem) Then Fail problem
+        OpenSeam=gap
+        Exit Function
+    End If
+    ids=RingOrder()
+    oldNV=nv
+    oldTri=tri
+    oldXYZ=xyz
+    For i=0 To oldLoops-2
+        For j=i+1 To oldLoops-1
+            starts=loops(ids(i))
+            ends=loops(ids(j))
+            If ValidCut(guide,starts,ends,oldLoops,oldChi,limit,gap,problem) Then
+                OpenSeam=gap
+                Exit Function
+            End If
+            ' Restore the uncut mesh, including half-edges and loop numbering.
+            nv=oldNV
+            ReDim xyz(nv)
+            ReDim tri(3*nf)
+            For k=0 To nv-1
+                xyz(k)=oldXYZ(k)
+            Next
+            For k=0 To 3*nf-1
+                tri(k)=oldTri(k)
+            Next
+            PrepareMetric
+        Next
+    Next
+    Fail problem
+End Function
+
+' Compress the symmetric stencil once. Each undirected edge contributes
+' the sum of the incident half cotangents. Fixed rows are eliminated in PCG.
+Sub Stencil(uniform)
+    Dim pos(),i,j,h,r,t,w
+    ReDim row(nv)
+    ReDim diag(nv)
+    ReDim pos(nv)
+    For h=0 To 3*nf-1
+        If twin(h)<h Then
+            i=tri(h)
+            j=tri(NextH(h))
+            row(i+1)=row(i+1)+1
+            row(j+1)=row(j+1)+1
+        End If
+    Next
+    For i=0 To nv-1
+        row(i+1)=row(i+1)+row(i)
+        pos(i)=row(i)
+    Next
+    ReDim col(row(nv))
+    ReDim coeff(row(nv))
+    For h=0 To 3*nf-1
+        r=twin(h)
+        If r<h Then
+            i=tri(h)
+            j=tri(NextH(h))
+            w=wt(h)
+            If r>=0 Then w=w+wt(r)
+            If uniform Then w=1
+            col(pos(i))=j
+            col(pos(j))=i
+            coeff(pos(i))=w
+            coeff(pos(j))=w
+            pos(i)=pos(i)+1
+            pos(j)=pos(j)+1
+            diag(i)=diag(i)+w
+            diag(j)=diag(j)+w
+        End If
+    Next
+End Sub
+
+Sub PCG(x,b,locked,tol,cap)
+    Dim p(),r(),ap(),i,k,s,rho,old,den,alpha,beta,it,stopAt,t
+    Dim ndof
+    ndof=UBound(diag)
+    ReDim p(ndof)
+    ReDim r(ndof)
+    ReDim ap(ndof)
+    rho=0
+    For i=0 To ndof-1
+        p(i)=0
+        If Not locked(i) Then
+            s=b(i)-diag(i)*x(i)
+            For k=row(i) To row(i+1)-1
+                s=s+coeff(k)*x(col(k))
+            Next
+            r(i)=s
+            p(i)=s/diag(i)
+            rho=rho+s*p(i)
+        End If
+    Next
+    stopAt=Larger(1E-20*area3,rho*tol*tol)
+    For it=1 To cap
+        If rho<=stopAt Then Exit For
+        den=0
+        For i=0 To ndof-1
+            If Not locked(i) Then
+                s=diag(i)*p(i)
+                For k=row(i) To row(i+1)-1
+                    s=s-coeff(k)*p(col(k))
+                Next
+                ap(i)=s
+                den=den+s*p(i)
+            End If
+        Next
+        If den<=1E-30 Then Exit For
+        alpha=rho/den
+        old=rho
+        rho=0
+        For i=0 To ndof-1
+            If Not locked(i) Then
+                x(i)=x(i)+alpha*p(i)
+                s=r(i)-alpha*ap(i)
+                r(i)=s
+                rho=rho+s*s/diag(i)
+            End If
+        Next
+        beta=rho/old
+        For i=0 To ndof-1
+            If Not locked(i) Then p(i)=r(i)/diag(i)+beta*p(i)
+        Next
+    Next
+End Sub
+
+Function Flips(x,y)
+    Dim i,j,k,h,n
+    n=0
+    For h=0 To 3*nf-1 Step 3
+        i=tri(h)
+        j=tri(h+1)
+        k=tri(h+2)
+        If (x(j)-x(i))*(y(k)-y(i))<=(x(k)-x(i))*(y(j)-y(i)) Then n=n+1
+    Next
+    Flips=n
+End Function
+
+Sub AddPair(pos,i,j,w)
+    col(pos(i))=j
+    col(pos(j))=i
+    coeff(pos(i))=w
+    coeff(pos(j))=w
+    pos(i)=pos(i)+1
+    pos(j)=pos(j)+1
+End Sub
+
+' LSCM normal equations: two exact Dirichlet blocks minus twice signed
+' area. Interior area terms cancel. Each oriented boundary edge links
+' u_i to v_j and v_i to u_j with opposite signs. PCG eliminates four pins.
+Sub ConformalMatrix()
+    Dim i,j,k,h,w,ar,pos(),u,v,a,b
+    ReDim row(2*nv)
+    ReDim diag(2*nv)
+    ReDim pos(2*nv)
+    For h=0 To 3*nf-1
+        i=tri(h)
+        j=tri(NextH(h))
+        k=1
+        If twin(h)<0 Then k=2
+        row(i+1)=row(i+1)+k
+        row(j+1)=row(j+1)+k
+        row(i+1+nv)=row(i+1+nv)+k
+        row(j+1+nv)=row(j+1+nv)+k
+    Next
+    For i=0 To 2*nv-1
+        row(i+1)=row(i+1)+row(i)
+        pos(i)=row(i)
+    Next
+    ReDim col(row(2*nv))
+    ReDim coeff(row(2*nv))
+    For h=0 To 3*nf-1
+        i=tri(h)
+        j=tri(NextH(h))
+        k=tri(PrevH(h))
+        a=SubV(xyz(i),xyz(k))
+        b=SubV(xyz(j),xyz(k))
+        ar=Norm(Cross(a,b))
+        w=0.5*Dot(a,b)/ar
+        AddPair pos,i,j,w
+        AddPair pos,i+nv,j+nv,w
+        diag(i)=diag(i)+w
+        diag(j)=diag(j)+w
+        If twin(h)<0 Then
+            AddPair pos,i,j+nv,0.5
+            AddPair pos,i+nv,j,-0.5
+        End If
+    Next
+    For i=0 To nv-1
+        If diag(i)<=0 Then Fail "INVALID_CONFORMAL_STENCIL"
+        diag(i+nv)=diag(i)
+    Next
+End Sub
+
+Function LSCM()
+    Dim order,ring,i,j,d,longest,va,vb,x(),b(),fixed(),dirU,dirV,tmp,delta,other
+    LSCM=False
+    order=RingOrder()
+    ring=loops(order(0))
+    longest=0
+    For i=0 To UBound(ring)-1
+        For j=i+1 To UBound(ring)
+            delta=SubV(xyz(ring(j)),xyz(ring(i)))
+            d=Dot(delta,delta)
+            If d>longest Then
+                longest=d
+                va=ring(i)
+                vb=ring(j)
+            End If
+        Next
+    Next
+    If longest<=1E-12 Then Exit Function
+    dirU=Unit(SubV(xyz(vb),xyz(va)))
+    tmp=Cross(normal,dirU)
+    If Norm(tmp)<1E-10 Then
+        tmp=Cross(Array(0,0,1),dirU)
+        If Norm(tmp)<1E-10 Then tmp=Cross(Array(0,1,0),dirU)
+    End If
+    dirV=Unit(tmp)
+    ReDim x(2*nv)
+    ReDim b(2*nv)
+    ReDim fixed(2*nv)
+    For i=0 To nv-1
+        delta=SubV(xyz(i),xyz(va))
+        x(i)=Dot(dirU,delta)
+        x(nv+i)=Dot(dirV,delta)
+    Next
+    x(va)=0
+    x(vb)=Sqr(longest)
+    x(nv+va)=0
+    x(nv+vb)=0
+    fixed(va)=True
+    fixed(vb)=True
+    fixed(nv+va)=True
+    fixed(nv+vb)=True
+    ConformalMatrix
+    ReDim ux(nv)
+    ReDim uy(nv)
+    PCG x,b,fixed,1E-8,Clamp(12*Sqr(nv),120,800)
+    For i=0 To nv-1
+        ux(i)=x(i)
+        uy(i)=x(nv+i)
+    Next
+    LSCM=(Flips(ux,uy)=0)
+End Function
+
+Sub Tutte()
+    Dim ring,best,per,i,j,dist,outer,locked(),b(),theta,r,h
+    best=0
+    For Each ring In loops.Items
+        per=0
+        For i=0 To UBound(ring)
+            j=(i+1) Mod (UBound(ring)+1)
+            per=per+DLen(xyz(ring(i)),xyz(ring(j)))
+        Next
+        If per>best Then
+            best=per
+            outer=ring
+        End If
+    Next
+    ReDim locked(nv)
+    ReDim b(nv)
+    ReDim ux(nv)
+    ReDim uy(nv)
+    dist=0
+    r=Sqr(area3/PI)
+    For h=0 To UBound(outer)
+        i=outer(h)
+        j=outer((h+1) Mod (UBound(outer)+1))
+        theta=2*PI*dist/best
+        ux(i)=r*Cos(theta)
+        uy(i)=r*Sin(theta)
+        locked(i)=True
+        dist=dist+DLen(xyz(i),xyz(j))
+    Next
+    Stencil True
+    PCG ux,b,locked,1E-10,500
+    PCG uy,b,locked,1E-10,500
+    If Flips(ux,uy)>0 Then Fail "HARMONIC_INITIALIZATION_FOLDS"
+End Sub
+
+Sub SolveARAP(exact,ByRef passes,patch)
+    Dim damped,rel
+    damped=False
+    patch("converged")=False
+    Dim h,i,j,k,a,b,c,d,r,co,si,e,t,dx,dy,v,w,xx,yy,tx,ty
+    Dim bx(),by(),locked(),oldX(),oldY(),anchor,it,cap,prev,energy,ls,lim,tol
+    Stencil False
+    anchor=tri(3*seed)
+    ReDim locked(nv)
+    locked(anchor)=True
+    ReDim oldX(nv)
+    ReDim oldY(nv)
+    cap=50
+    If exact Then cap=3
+    prev=1E+90
+    For it=1 To cap
+        ReDim bx(nv)
+        ReDim by(nv)
+        energy=0
+        For h=0 To 3*nf-1 Step 3
+            i=tri(h)
+            j=tri(h+1)
+            k=tri(h+2)
+            a=(ux(j)-ux(i))/lx(h+1)
+            c=(uy(j)-uy(i))/lx(h+1)
+            b=(ux(k)-ux(i)-a*lx(h+2))/ly(h+2)
+            d=(uy(k)-uy(i)-c*lx(h+2))/ly(h+2)
+            r=Sqr((a+d)^2+(c-b)^2)
+            co=1
+            si=0
+            If r>=1E-12 Then
+                co=(a+d)/r
+                si=(c-b)/r
+            End If
+            For e=h To h+2
+                t=e+1
+                If e=h+2 Then t=h
+                i=tri(e)
+                j=tri(t)
+                dx=lx(e)-lx(t)
+                dy=ly(e)-ly(t)
+                v=co*dx-si*dy
+                w=si*dx+co*dy
+                tx=wt(e)*v
+                ty=wt(e)*w
+                bx(i)=bx(i)+tx
+                bx(j)=bx(j)-tx
+                by(i)=by(i)+ty
+                by(j)=by(j)-ty
+                energy=energy+wt(e)*((ux(i)-ux(j)-v)^2+(uy(i)-uy(j)-w)^2)
+            Next
+        Next
+        If it=1 Then patch("startEnergy")=energy
+        rel=Abs(prev-energy)/Larger(prev,1E-17)
+        patch("lastEnergy")=energy
+        patch("energyRelChange")=rel
+        If it>2 And Abs(prev-energy)<1E-6*Larger(prev,1E-17) Then
+            patch("converged")=True
+            Exit For
+        End If
+        ' Dampen a two-cycle from truncated global solves after an energy rise.
+        If Not exact And it>2 And energy>prev Then damped=True
+        prev=energy
+        For i=0 To nv-1
+            oldX(i)=ux(i)
+            oldY(i)=uy(i)
+        Next
+        lim=80
+        tol=0.0002
+        If nv>800 And Not exact Then
+            lim=40
+            tol=0.0005
+        End If
+        PCG ux,bx,locked,tol,lim
+        PCG uy,by,locked,tol,lim
+        If damped Then
+            For i=0 To nv-1
+                ux(i)=(ux(i)+oldX(i))/2
+                uy(i)=(uy(i)+oldY(i))/2
+            Next
+        End If
+        For ls=0 To 20
+            If Flips(ux,uy)=0 Then Exit For
+            For i=0 To nv-1
+                ux(i)=(ux(i)+oldX(i))/2
+                uy(i)=(uy(i)+oldY(i))/2
+            Next
+        Next
+        If ls>20 Then Fail "ARAP_FLIPS"
+        passes=it
+    Next
+End Sub
+
+Function SignedArea(ring)
+    Dim i,j,k,total
+    total=0
+    For k=0 To UBound(ring)
+        i=ring(k)
+        j=ring((k+1) Mod (UBound(ring)+1))
+        total=total+ux(i)*uy(j)-ux(j)*uy(i)
+    Next
+    SignedArea=total/2
+End Function
+
+Function LowerPoint(i,j)
+    LowerPoint=(ux(i)<ux(j) Or (ux(i)=ux(j) And uy(i)<uy(j)))
+End Function
+
+Sub SortXY(ids,lo,hi)
+    Dim i,j,p,t
+    i=lo
+    j=hi
+    p=ids((lo+hi)\2)
+    Do While i<=j
+        Do While LowerPoint(ids(i),p)
+            i=i+1
+        Loop
+        Do While LowerPoint(p,ids(j))
+            j=j-1
+        Loop
+        If i<=j Then
+            t=ids(i)
+            ids(i)=ids(j)
+            ids(j)=t
+            i=i+1
+            j=j-1
+        End If
+    Loop
+    If lo<j Then SortXY ids,lo,j
+    If i<hi Then SortXY ids,i,hi
+End Sub
+
+Function ConvexHull(ring)
+    Dim ids,hull(),i,j,k,n,base,t,a,b,c
+    ids=ring
+    n=UBound(ids)+1
+    SortXY ids,0,n-1
+    ReDim hull(n*2)
+    k=0
+    For t=0 To 1
+        base=k
+        For j=0 To n-1
+            i=j
+            If t=1 Then i=n-1-j
+            c=ids(i)
+            Do While k>=base+2
+                a=hull(k-2)
+                b=hull(k-1)
+                If (ux(b)-ux(a))*(uy(c)-uy(a))-(uy(b)-uy(a))*(ux(c)-ux(a))>1E-10 Then Exit Do
+                k=k-1
+            Loop
+            hull(k)=c
+            k=k+1
+        Next
+        k=k-1
+    Next
+    If k<3 Then Fail "FLAT_HULL"
+    ReDim Preserve hull(k-1)
+    ConvexHull=hull
+End Function
+
+Function Support(hull,ByRef pos,x,y)
+    Dim i,j,k,z,d,n
+    n=UBound(hull)+1
+    If IsEmpty(pos) Then
+        z=-1E+99
+        For k=0 To n-1
+            i=hull(k)
+            d=x*ux(i)+y*uy(i)
+            If d>z Then
+                z=d
+                pos=k
+            End If
+        Next
+    End If
+    i=hull(pos)
+    z=x*ux(i)+y*uy(i)
+    For k=1 To n
+        j=(pos+1) Mod n
+        i=hull(j)
+        d=x*ux(i)+y*uy(i)
+        If d<z Then Exit For
+        z=d
+        pos=j
+    Next
+    Support=z
+End Function
+
+Function BoxFor(ring)
+    Dim hull,p0,p1,p2,p3,i,j,k,n,c,s,d,x0,x1,y0,y1,best,l,w,tmp
+    hull=ConvexHull(ring)
+    n=UBound(hull)+1
+    best=1E+99
+    For k=0 To n-1
+        i=hull(k)
+        j=hull((k+1) Mod n)
+        c=ux(j)-ux(i)
+        s=uy(j)-uy(i)
+        d=Sqr(c*c+s*s)
+        c=c/d
+        s=s/d
+        x0=-Support(hull,p0,-c,-s)
+        x1=Support(hull,p1,c,s)
+        y0=-Support(hull,p2,s,-c)
+        y1=Support(hull,p3,-s,c)
+        l=x1-x0
+        w=y1-y0
+        If l*w<best Then
+            best=l*w
+            If l>=w Then
+                BoxFor=Array(l,w,c,s,x0,y0)
+            Else
+                BoxFor=Array(w,l,-s,c,y0,-x1)
+            End If
+        End If
+    Next
+End Function
+
+Function ToWorld(x,y)
+    ToWorld=Plus(basisO,Plus(Times(basisU,x),Times(basisV,y)))
+End Function
+
+Function RectVertex(box,x,y)
+    Dim a,b
+    a=box(4)+x
+    b=box(5)+y
+    RectVertex=ToWorld(a*box(2)-b*box(3),a*box(3)+b*box(2))
+End Function
+
+Sub Place(patch,how,align,frame,ByRef offsetX)
+    Dim ring,outer,big,ar,box,q,i,j,k,h,a,b,c,s,x,y,x0,x1,y0,y1,z,du,dv,midX,midY,w
+    Dim rawBox,rect,ordered,points(),polyset,areas,t,per,err,stretch,shrink,flatArea,planeN
+    Dim worst,peak,worstPoint
+    big=0
+    For Each ring In loops.Items
+        ar=Abs(SignedArea(ring))
+        If ar>big Then
+            big=ar
+            outer=ring
+        End If
+    Next
+    box=BoxFor(outer)
+    patch("flatL")=box(0)
+    patch("flatW")=box(1)
+    x0=1E+99
+    x1=-1E+99
+    y0=1E+99
+    y1=-1E+99
+    For Each i In outer
+        If ux(i)<x0 Then x0=ux(i)
+        If uy(i)<y0 Then y0=uy(i)
+        If ux(i)>x1 Then x1=ux(i)
+        If uy(i)>y1 Then y1=uy(i)
+    Next
+    patch("rawBox")=(x1-x0)*(y1-y0)
+    midX=0
+    midY=0
+    flatArea=0
+    worst=0
+    peak=0
+    stretch=0
+    shrink=0
+    per=0
+    For h=0 To 3*nf-1
+        i=tri(h)
+        j=tri(NextH(h))
+        w=Sqr((ux(i)-ux(j))^2+(uy(i)-uy(j))^2)
+        If twin(h)<0 Then per=per+w
+        err=100*(w/side(h)-1)
+        If Abs(err)>peak Then
+            peak=Abs(err)
+            worst=3*(h\3)
+        End If
+        If err>stretch Then stretch=err
+        If -err>shrink Then shrink=-err
+        If h Mod 3=0 Then
+            k=tri(h+2)
+            ar=((ux(j)-ux(i))*(uy(k)-uy(i))-(ux(k)-ux(i))*(uy(j)-uy(i)))/2
+            midX=midX+ar*(ux(i)+ux(j)+ux(k))/3
+            midY=midY+ar*(uy(i)+uy(j)+uy(k))/3
+            flatArea=flatArea+ar
+        End If
+    Next
+    patch("mesh2d")=flatArea
+    patch("perim2d")=per
+    patch("maxStretchPct")=stretch
+    patch("maxShrinkPct")=shrink
+    patch("flipped")=Flips(ux,uy)
+    If patch("flipped")<>0 Then Fail "FLIPPED_TRIANGLES"
+    If how="TANGENT" Then
+        h=3*seed
+        a=SubV(xyz(tri(h+1)),xyz(tri(h)))
+        b=SubV(xyz(tri(h+2)),xyz(tri(h)))
+        If Norm(normal)<0.000001*area3 Then normal=Cross(a,b)
+        z=Unit(normal)
+        du=SubV(a,Times(z,Dot(a,z)))
+        If Norm(du)<1E-8 Then du=Cross(b,z)
+        du=Unit(du)
+        dv=Cross(z,du)
+        x=ux(tri(h+1))-ux(tri(h))
+        y=uy(tri(h+1))-uy(tri(h))
+        basisU=Unit(SubV(Times(du,x),Times(dv,y)))
+        basisV=Cross(z,basisU)
+        basisO=SubV(cog,Plus(Times(basisU,midX/flatArea),Times(basisV,midY/flatArea)))
+    Else
+        basisO=frame(0)
+        basisU=frame(1)
+        basisV=frame(2)
+        If align Then
+            c=box(2)
+            s=box(3)
+            basisO=ToWorld(offsetX-box(4),-box(5))
+            basisU=SubV(Times(frame(1),c),Times(frame(2),s))
+            basisV=Plus(Times(frame(1),s),Times(frame(2),c))
+            offsetX=offsetX+box(0)+20
+        Else
+            basisO=ToWorld(offsetX-x0,-y0)
+            offsetX=offsetX+x1-x0+20
+        End If
+    End If
+    i=tri(worst)
+    j=tri(worst+1)
+    k=tri(worst+2)
+    worstPoint=ToWorld((ux(i)+ux(j)+ux(k))/3,(uy(i)+uy(j)+uy(k))/3)
+    patch("worst")=worstPoint
+    patch("localPct")=peak
+    patch("worstCoord")=Wire(worstPoint(0)) & ", " & Wire(worstPoint(1)) & ", " & Wire(worstPoint(2))
+    patch("origin")=basisO
+    patch("normal")=Unit(Cross(basisU,basisV))
+    patch("rect")=Array(RectVertex(box,0,0),RectVertex(box,box(0),0),RectVertex(box,box(0),box(1)),RectVertex(box,0,box(1)))
+    Set polyset=Map()
+    Set areas=Map()
+    For Each ring In loops.Items
+        ar=SignedArea(ring)
+        k=areas.Count+1
+        If ar>0 Then k=0
+        If areas.Exists(k) Then Fail "MULTIPLE_OUTER_LOOPS"
+        areas.Add k,Abs(ar)
+        ReDim points(UBound(ring))
+        For j=0 To UBound(ring)
+            i=ring(j)
+            points(j)=ToWorld(ux(i),uy(i))
+        Next
+        polyset.Add k,points
+    Next
+    If Not areas.Exists(0) Then Fail "NO_OUTER_LOOP"
+    If Abs(areas(0)-big)>0.00001 Then Fail "INVALID_OUTER_LOOP"
+    Set patch("rings")=polyset
+    Set patch("areas")=areas
+    patch("holes")=loops.Count-1
+End Sub
+
+Function AsRef(doc,obj)
+    If TypeName(obj)="Reference" Or Right(TypeName(obj),4)="Face" Or Right(TypeName(obj),4)="Edge" Then
+        Set AsRef=obj
+    Else
+        Set AsRef=doc.Part.CreateReferenceFromObject(obj)
+    End If
+End Function
+
+Function Measure(doc,obj)
+    Set Measure=doc.GetWorkbench("SPAWorkbench").GetMeasurable(AsRef(doc,obj))
+End Function
+
+Function GetObjectSpec(doc,spec)
+    Dim obj
+    If IsObject(spec) Then
+        Set obj=spec
+    Else
+        If Len(Trim(CStr(spec)))=0 Then Fail "EMPTY_TARGET"
+        Set obj=doc.Part.FindObjectByName(Trim(CStr(spec)))
+    End If
+    If obj Is Nothing Then Fail "TARGET_NOT_FOUND"
+    Set GetObjectSpec=obj
+End Function
+
+Function FaceArea(doc,obj)
+    Dim m,t,a
+    On Error Resume Next
+    FaceArea=0
+    t=TypeName(obj)
+    If Left(t,11)<>"HybridShape" And Right(t,4)<>"Face" And t<>"BiDim" And t<>"Reference" And t<>"Surface" Then Exit Function
+    Set m=Measure(doc,obj)
+    a=m.Area
+    If Err.Number=0 And a>1E-12 Then FaceArea=a*1000000
+    Err.Clear
+End Function
+
+Function OwnsTarget(doc,obj)
+    Dim x,i,n
+    On Error Resume Next
+    Set x=obj
+    For i=1 To 60
+        If x Is doc Then
+            OwnsTarget=True
+            Exit Function
+        End If
+        If x Is doc.Part Then
+            OwnsTarget=True
+            Exit Function
+        End If
+        If TypeName(x)="Application" Then Exit Function
+        Set n=x.Parent
+        If Err.Number<>0 Then Exit Function
+        If n Is x Then Exit Function
+        Set x=n
+    Next
+End Function
+
+Function VisibleMember(doc,obj)
+    Dim sel,vis,rc
+    VisibleMember=False
+    On Error Resume Next
+    Set sel=doc.Selection
+    sel.Clear
+    sel.Add obj
+    rc=sel.VisProperties.GetShow(vis)
+    If Err.Number=0 Then
+        VisibleMember=(rc=0 And vis=0)
+        ' Some nested sets return catVisPropertyUnDefined even for a single leaf.
+        ' Descend into that container and check each leaf separately.
+        If rc=1 And (TypeName(obj)="OrderedGeometricalSet" Or TypeName(obj)="HybridBody") Then VisibleMember=True
+    End If
+    Err.Clear
+    sel.Clear
+End Function
+
+Function ChildList(obj,kind)
+    ' Older automation objects do not expose every child collection.
+    On Error Resume Next
+    Set ChildList=Nothing
+    Select Case kind
+        Case 0
+            Set ChildList=obj.HybridShapes
+        Case 1
+            Set ChildList=obj.HybridBodies
+        Case 2
+            Set ChildList=obj.OrderedGeometricalSets
+    End Select
+    Err.Clear
+End Function
+
+Sub Collect(doc,obj,sources,areas,ByRef total,fromSet)
+    Dim ch,other,a,kind,i,children,j
+    kind=TypeName(obj)
+    If fromSet Or kind="OrderedGeometricalSet" Or kind="HybridBody" Then
+        If Not VisibleMember(doc,obj) Then Exit Sub
+    End If
+    If kind="HybridBody" Or kind="OrderedGeometricalSet" Then
+        For i=0 To 2
+            Set children=ChildList(obj,i)
+            If Not children Is Nothing Then
+                For j=1 To children.Count
+                    Set ch=children.Item(j)
+                    Collect doc,ch,sources,areas,total,True
+                Next
+            End If
+        Next
+        Exit Sub
+    End If
+    a=FaceArea(doc,obj)
+    If a<=0 Then Exit Sub
+    For Each other In sources.Items
+        If other Is obj Then Exit Sub
+    Next
+    areas.Add sources.Count,a
+    sources.Add sources.Count,obj
+    total=total+a
+End Sub
+
+Sub ReadSources(doc,spec,ByRef sources,ByRef areas,ByRef total)
+    Dim items,item,obj
+    Set sources=Map()
+    Set areas=Map()
+    total=0
+    If IsArray(spec) Then
+        items=spec
+    ElseIf IsObject(spec) Then
+        items=Array(spec)
+    Else
+        items=Split(CStr(spec),"|")
+    End If
+    For Each item In items
+        Set obj=GetObjectSpec(doc,item)
+        If Not OwnsTarget(doc,obj) Then Fail "FOREIGN_TARGET"
+        Collect doc,obj,sources,areas,total,False
+    Next
+End Sub
+
+Function PlaneFrame(doc,mode,spec)
+    Dim vals(8),m,o,x,y,z
+    PlaneFrame=Array(Array(0,0,0),Array(1,0,0),Array(0,1,0))
+    If mode="CUSTOM" Then
+        Set m=Measure(doc,GetObjectSpec(doc,spec))
+        m.GetPlane vals
+        o=Array(vals(0),vals(1),vals(2))
+        x=Unit(Array(vals(3),vals(4),vals(5)))
+        y=Array(vals(6),vals(7),vals(8))
+        z=Unit(Cross(x,y))
+        PlaneFrame=Array(o,x,Cross(z,x))
+    End If
+End Function
+
+Sub Visibility(doc,obj,hide)
+    Dim sel
+    Set sel=doc.Selection
+    sel.Clear
+    sel.Add obj
+    sel.VisProperties.SetShow hide
+    sel.Clear
+End Sub
+
+Sub CopyOne(doc,obj,tmp,dest)
+    Dim sel
+    doc.Activate
+    Set sel=doc.Selection
+    sel.Clear
+    sel.Add obj
+    sel.Copy
+    tmp.Activate
+    Set sel=tmp.Selection
+    sel.Clear
+    sel.Add dest
+    sel.PasteSpecial "CATPrtResultWithOutLink"
+    sel.Clear
+    tmp.Part.Update
+    If TypeName(dest)="HybridBody" Then Visibility tmp,dest,0
+End Sub
+
+Function SupportFeature(obj)
+    Dim parent,i,o
+    Set o=obj.Parent
+    For i=1 To 20
+        If TypeName(o)="Body" Or Left(TypeName(o),11)="HybridShape" Then
+            Set SupportFeature=o
+            Exit Function
+        End If
+        Set parent=o.Parent
+        If parent Is o Then Exit For
+        Set o=parent
+    Next
+    Fail "NO_BREP_SUPPORT"
+End Function
+
+Function Fingerprint(m,isFace)
+    Dim v(2),amount
+    If isFace Then
+        amount=m.Area*1000000
+    Else
+        amount=m.Length
+    End If
+    m.GetCOG v
+    Fingerprint=Array(amount,Array(v(0),v(1),v(2)))
+End Function
+
+Function CarrierFor(doc,tmp,support,cache)
+    Dim entry,owner,body,before,carrier
+    For Each entry In cache.Items
+        Set owner=entry("owner")
+        If owner Is support Then
+            Set CarrierFor=entry
+            Exit Function
+        End If
+    Next
+    stepName="BREP_BODY_COPY"
+    If TypeName(support)="Body" Then
+        before=tmp.Part.Bodies.Count
+        CopyOne doc,support,tmp,tmp.Part
+        If tmp.Part.Bodies.Count<=before Then Fail "NO_BODY_COPY"
+        Set body=tmp.Part.Bodies.Item(tmp.Part.Bodies.Count)
+    Else
+        Set carrier=tmp.Part.HybridBodies.Add
+        CopyOne doc,support,tmp,carrier
+        Set body=carrier.HybridShapes.Item(1)
+    End If
+    Set entry=Map()
+    entry.Add "owner",support
+    entry.Add "body",body
+    cache.Add cache.Count,entry
+    carrierCopies=carrierCopies+1
+    Set CarrierFor=entry
+End Function
+
+Function TopologyTable(tmp,entry,isFace)
+    Dim query,sel,i,ref,table,spa,fp,body
+    query="Topology.CGMFace,sel"
+    If Not isFace Then query="Topology.CGMEdge,sel"
+    If entry.Exists(query) Then
+        Set TopologyTable=entry(query)
+        Exit Function
+    End If
+    stepName="BREP_INDEX"
+    Set body=entry("body")
+    Set sel=tmp.Selection
+    Set spa=tmp.GetWorkbench("SPAWorkbench")
+    Set table=Map()
+    sel.Clear
+    sel.Add body
+    sel.Search query
+    For i=1 To sel.Count2
+        Set ref=sel.Item2(i).Reference
+        fp=Fingerprint(spa.GetMeasurable(ref),isFace)
+        table.Add i,Array(ref,fp(0),fp(1))
+    Next
+    sel.Clear
+    Visibility tmp,body,1
+    entry.Add query,table
+    tableScans=tableScans+1
+    Set TopologyTable=table
+End Function
+
+Function MatchGeometry(table,amount,center)
+    Dim item,d,wide,narrow,chosen,fine,tol
+    tol=Larger(1E-5,amount*1E-5)
+    wide=0
+    narrow=0
+    For Each item In table.Items
+        If Abs(item(1)-amount)<=tol Then
+            d=DLen(center,item(2))
+            If d<0.01 Then
+                wide=wide+1
+                Set chosen=item(0)
+                If d<0.001 Then
+                    narrow=narrow+1
+                    Set fine=item(0)
+                End If
+            End If
+        End If
+    Next
+    If wide=1 Then
+        Set MatchGeometry=chosen
+    ElseIf narrow=1 Then
+        Set MatchGeometry=fine
+    Else
+        Fail "AMBIGUOUS_BREP_" & wide & "_FINE_" & narrow
+    End If
+End Function
+
+Sub IsolatedExtract(doc,obj,tmp,dest,cache)
+    Dim support,entry,table,fp,isFace,chosen,ext
+    stepName="BREP_MEASURE"
+    isFace=(Right(TypeName(obj),4)="Face")
+    fp=Fingerprint(Measure(doc,obj),isFace)
+    Set support=SupportFeature(obj)
+    Set entry=CarrierFor(doc,tmp,support,cache)
+    Set table=TopologyTable(tmp,entry,isFace)
+    Set chosen=MatchGeometry(table,fp(0),fp(1))
+    stepName="BREP_EXTRACT"
+    tmp.Part.InWorkObject=dest
+    Set ext=tmp.Part.HybridShapeFactory.AddNewExtract(chosen)
+    ext.PropagationType=3
+    ext.ComplementaryExtract=False
+    ext.IsFederated=False
+    dest.AppendHybridShape ext
+    tmp.Part.UpdateObject ext
+    Visibility tmp,ext,0
+End Sub
+
+Sub Transfer(doc,obj,tmp,dest,cache)
+    If Right(TypeName(obj),4)="Face" Or Right(TypeName(obj),4)="Edge" Then
+        IsolatedExtract doc,obj,tmp,dest,cache
+    Else
+        CopyOne doc,obj,tmp,dest
+    End If
+End Sub
+
+Sub SampleGuide(doc,tmp,spec,guide,cache)
+    Dim curveLen,steps
+    Dim items,item,obj,g,o,i,p,prev,cur,vals(2),m,f,ref
+    If IsArray(spec) Then
+        items=spec
+    ElseIf IsObject(spec) Then
+        items=Array(spec)
+    Else
+        If Trim(CStr(spec))="" Or UCase(Trim(CStr(spec)))="AUTO_SEAM" Then Exit Sub
+        items=Split(spec,"|")
+    End If
+    Set f=tmp.Part.HybridShapeFactory
+    For Each item In items
+        Set obj=GetObjectSpec(doc,item)
+        Set g=tmp.Part.HybridBodies.Add
+        Transfer doc,obj,tmp,g,cache
+        Set o=g.HybridShapes.Item(1)
+        Set ref=AsRef(tmp,o)
+        curveLen=Measure(tmp,o).Length
+        steps=Clamp(Int(curveLen/5)+1,16,64)
+        sampleCount=sampleCount+steps
+        For i=0 To steps
+            Set p=f.AddNewPointOnCurveFromPercent(ref,i/steps,False)
+            g.AppendHybridShape p
+            tmp.Part.UpdateObject p
+            Set m=Measure(tmp,p)
+            m.GetPoint vals
+            cur=Array(vals(0),vals(1),vals(2))
+            If i>0 Then guide.Add guide.Count,Array(prev,cur)
+            prev=cur
+        Next
+    Next
+End Sub
+
+Sub ExportNeutral(tmp,faces,folder,areas)
+    Dim p,f,g,source,i,join,offset,area
+    Set p=tmp.Part
+    Set f=p.HybridShapeFactory
+    Set g=p.HybridBodies.Add
+    p.InWorkObject=g
+    Set source=faces(0)
+    If faces.Count>1 Then
+        stepName="NEUTRAL_JOIN"
+        Set join=f.AddNewJoin(AsRef(tmp,faces(0)),AsRef(tmp,faces(1)))
+        For i=2 To faces.Count-1
+            join.AddElement AsRef(tmp,faces(i))
+        Next
+        join.SetConnex True
+        join.SetDeviation 0.01
+        g.AppendHybridShape join
+        p.UpdateObject join
+        Visibility tmp,join,1
+        Set source=join
+    End If
+    stepName="NEUTRAL_OFFSET"
+    Set offset=f.AddNewOffset(AsRef(tmp,source),Abs(neutralOffset),(neutralOffset<0),0.01)
+    g.AppendHybridShape offset
+    p.UpdateObject offset
+    Visibility tmp,offset,0
+    area=Measure(tmp,offset).Area*1000000
+    If area<=0.000001 Then Fail "INVALID_NEUTRAL_SURFACE"
+    areas.RemoveAll
+    areas.Add 0,area
+    tmp.ExportData folder & "\mesh0","wrl"
+End Sub
+
+Sub ExportEach(doc,sources,tmp,folder,spec,guide,areas)
+    Dim i,g,obj,item,n,cache,faces
+    Set cache=Map()
+    Set faces=Map()
+    For i=0 To sources.Count-1
+        Set obj=sources(i)
+        Set g=tmp.Part.HybridBodies.Add
+        tmp.Part.InWorkObject=g
+        stepName="COPY_" & (i+1)
+        Transfer doc,obj,tmp,g,cache
+        If g.HybridShapes.Count<1 Then Fail "PASTE_EMPTY"
+        For Each item In g.HybridShapes
+            Visibility tmp,item,0
+            faces.Add faces.Count,item
+        Next
+        stepName="EXPORT_" & (i+1)
+        If neutralOffset=0 Then tmp.ExportData folder & "\mesh" & i,"wrl"
+        Visibility tmp,g,1
+    Next
+    If neutralOffset<>0 Then ExportNeutral tmp,faces,folder,areas
+    stepName="TEAR_SAMPLING"
+    SampleGuide doc,tmp,spec,guide,cache
+    cache.RemoveAll
+End Sub
+
+Sub Isolate(doc,sources,spec,guide,files,areas)
+    Dim tmp,fs,folder,old,errMsg,cleanup,i,reader,viz,wasFixed,sag,modified,total,a
+    total=0
+    For Each a In areas.Items
+        total=total+a
+    Next
+    sagTarget=Clamp(Sqr(total)*0.0005,0.01,0.25)
+    Set tmp=Nothing
+    Set fs=CreateObject("Scripting.FileSystemObject")
+    folder=fs.BuildPath(fs.GetSpecialFolder(2).Path,"F92_mesh_" & fs.GetTempName())
+    old=CATIA.DisplayFileAlerts
+    fs.CreateFolder folder
+    On Error Resume Next
+    Set viz=CATIA.SettingControllers.Item("CATVizVisualizationSettingCtrl")
+    wasFixed=viz.Viz3DAccuracyMode
+    sag=viz.Viz3DFixedAccuracy
+    If Err.Number=0 Then
+        If Not wasFixed Or sag>sagTarget*1.01 Then
+            modified=True
+            viz.Viz3DAccuracyMode=True
+            viz.Viz3DFixedAccuracy=sagTarget
+        End If
+    End If
+    Err.Clear
+    CATIA.DisplayFileAlerts=False
+    If Err.Number=0 Then Set tmp=CATIA.Documents.Add("Part")
+    If Err.Number=0 Then ExportEach doc,sources,tmp,folder,spec,guide,areas
+    If Err.Number<>0 Then errMsg=Err.Description
+    Err.Clear
+    If Not tmp Is Nothing Then tmp.Close
+    If Err.Number<>0 Then cleanup=" TEMP_DOCUMENT"
+    Err.Clear
+    doc.Activate
+    If Err.Number<>0 Then cleanup=cleanup & " DOCUMENT"
+    Err.Clear
+    If modified Then
+        viz.Viz3DFixedAccuracy=sag
+        viz.Viz3DAccuracyMode=wasFixed
+        If Err.Number<>0 Then cleanup=cleanup & " ACCURACY"
+    End If
+    Err.Clear
+    CATIA.DisplayFileAlerts=old
+    If Err.Number<>0 Then cleanup=cleanup & " ALERTS"
+    Err.Clear
+    If errMsg="" Then
+        For i=0 To areas.Count-1
+            Set reader=fs.OpenTextFile(folder & "\mesh" & i & ".wrl",1)
+            If Err.Number=0 Then files.Add i,reader.ReadAll()
+            If Err.Number=0 Then reader.Close
+            If Err.Number<>0 Then
+                errMsg="READ_VRML " & Err.Description
+                Exit For
+            End If
+        Next
+    End If
+    Err.Clear
+    fs.DeleteFolder folder,True
+    If Err.Number<>0 Then cleanup=cleanup & " TEMP_FILES"
+    On Error GoTo 0
+    If cleanup<>"" Then Fail "CLEANUP_FAILED" & cleanup & " " & errMsg
+    If errMsg<>"" Then Fail errMsg
+End Sub
+
+Function ObjLabel(obj)
+    Dim s
+    On Error Resume Next
+    s=obj.Name
+    If Len(s)=0 Or Len(s)>80 Then s=TypeName(obj)
+    ObjLabel=ShortText(s)
+End Function
+
+Sub LoadPatch(id,points,faces,ids,srcAreas,labels,meshTotals,ByRef patch)
+    Dim ix(),i,j,k,h,src,n,f,weight(),ar,cad,label,obj
+    ReDim ix(UBound(points))
+    ReDim xyz(UBound(points))
+    ReDim tri(UBound(faces))
+    ReDim weight(srcAreas.Count)
+    nv=0
+    nf=0
+    For f=0 To UBound(ids)-1
+        If ids(f)=id Then
+            For h=3*f To 3*f+2
+                i=faces(h)
+                If ix(i)=0 Then
+                    xyz(nv)=points(i)
+                    nv=nv+1
+                    ix(i)=nv
+                End If
+                tri(3*nf+h Mod 3)=ix(i)-1
+            Next
+            i=3*nf
+            ar=Norm(Cross(SubV(xyz(tri(i+1)),xyz(tri(i))),SubV(xyz(tri(i+2)),xyz(tri(i)))))/2
+            weight(tag(f))=weight(tag(f))+ar
+            nf=nf+1
+        End If
+    Next
+    cad=0
+    n=0
+    For i=0 To srcAreas.Count-1
+        If weight(i)>0 Then
+            cad=cad+srcAreas(i)*weight(i)/meshTotals(i)
+            If n=0 Then label=labels(i)
+            n=n+1
+        End If
+    Next
+    If n>1 Then label=label & "_Multi" & n
+    Set patch=Map()
+    patch("label")=label
+    patch("area3dCad")=cad
+End Sub
+
+Sub SolvePatch(patch,mode,solver,align,frame,guide,autoSeam,ByRef offsetX)
+    Dim gap,exact,passes,initial,scale
+    stepName="TOPOLOGY"
+    PrepareMetric
+    stepName="HINGE"
+    gap=Hinge()
+    scale=Sqr(area3)
+    patch("seam")="None"
+    patch("initialGap")=gap
+    If loops.Count>=2 And gap>0.1*scale Then
+        If Not autoSeam And guide.Count=0 Then Fail "SEAM_REQUIRED: provide tear edge or AUTO_SEAM"
+        stepName="OPEN_SEAM"
+        gap=OpenSeam(guide,gap)
+        patch("seam")="AUTO_SEAM"
+        If guide.Count>0 Then patch("seam")="GUIDED"
+    End If
+    stepName="SOLVER"
+    initial=Flips(ux,uy)
+    exact=(kAbs<0.05 And gap<Larger(0.01,0.0002*scale) And initial=0)
+    If solver="HINGE" And Not exact Then Fail "NOT_DEVELOPABLE"
+    If solver="ARAP" Then exact=False
+    patch("unfoldMode")=EXACT_MODE
+    patch("init")="Hinge"
+    If Not exact Then
+        patch("unfoldMode")=FREE_MODE
+        If initial>0 Or gap>0.08*scale Then
+            stepName="LSCM"
+            If LSCM() Then
+                patch("init")="LSCM"
+            Else
+                stepName="TUTTE"
+                Tutte
+                patch("init")="Tutte"
+            End If
+        End If
+    End If
+    stepName="ARAP"
+    SolveARAP exact,passes,patch
+    patch("passes")=passes
+    patch("area3dMesh")=area3
+    patch("curvature")=kAbs
+    patch("closure")=gap
+    patch("vertices")=nv
+    patch("triangles")=nf
+    stepName="PLACEMENT"
+    Place patch,mode,align,frame,offsetX
+End Sub
+
+Sub PlanAll(doc,sources,areas,mode,custom,solver,tear,align,patches)
+    Dim guide,files,frame,labels,i,j,s,allPoints,allFaces,ids,meshTotals(),a,b,c,h,n,patch,offsetX,autoSeam
+    Set guide=Map()
+    Set files=Map()
+    Set labels=Map()
+    For i=0 To sources.Count-1
+        labels.Add i,ObjLabel(sources(i))
+    Next
+    stepName="PLANE"
+    frame=PlaneFrame(doc,mode,custom)
+    stepName="ISOLATION"
+    Isolate doc,sources,tear,guide,files,areas
+    If neutralOffset<>0 And sources.Count>1 Then labels(0)=labels(0) & "_Multi" & sources.Count
+    stepName="PARSE"
+    nr=0
+    nt=0
+    blockNo=0
+    ReDim rawFace(1023)
+    For i=0 To files.Count-1
+        s=files(i)
+        MeshFromVR s,areas(i)
+    Next
+    stepName="WELD"
+    WeldAll
+    If nf=0 Then Fail "NO_MESH"
+    stepName="ORIENT"
+    n=OrientComponents()
+    allPoints=xyz
+    allFaces=tri
+    ids=patchId
+    ReDim meshTotals(areas.Count)
+    For i=0 To nf-1
+        h=3*i
+        a=xyz(tri(h))
+        b=xyz(tri(h+1))
+        c=xyz(tri(h+2))
+        meshTotals(tag(i))=meshTotals(tag(i))+Norm(Cross(SubV(b,a),SubV(c,a)))/2
+    Next
+    For i=0 To areas.Count-1
+        If Abs(meshTotals(i)/areas(i)-1)>0.03 Then Fail "WELD_AREA_MISMATCH"
+    Next
+    autoSeam=False
+    If VarType(tear)=vbString Then autoSeam=(UCase(Trim(tear))="AUTO_SEAM")
+    offsetX=0
+    For i=1 To n
+        stepName="COMPONENT_" & i
+        LoadPatch i,allPoints,allFaces,ids,areas,labels,meshTotals,patch
+        SolvePatch patch,mode,solver,align,frame,guide,autoSeam,offsetX
+        patches.Add patches.Count,patch
+    Next
+End Sub
+
+' Native construction. Keep dependencies in a hidden child set. Journal only
+' roots created by this invocation, in dependency order, for reverse deletion.
+Function Rf(o)
+    Set Rf=model.CreateReferenceFromObject(o)
+End Function
+
+Sub PutFeature(g,o,label)
+    g.AppendHybridShape o
+    If label<>"" Then o.Name=label
+    model.UpdateObject o
+End Sub
+
+Sub Paint(o,r,g,b,width,lineType)
+    Dim sel
+    Set sel=writerDoc.Selection
+    sel.Clear
+    sel.Add o
+    sel.VisProperties.SetRealColor r,g,b,0
+    If width>0 Then sel.VisProperties.SetRealWidth width,0
+    If lineType>0 Then sel.VisProperties.SetRealLineType lineType,0
+    sel.VisProperties.SetShow 0
+    sel.Clear
+End Sub
+
+Sub DeleteOne(doc,obj)
+    Dim sel
+    Set sel=doc.Selection
+    sel.Clear
+    sel.Add obj
+    If sel.Count2<>1 Then Fail "DELETE_SELECTION"
+    sel.Delete
+    sel.Clear
+End Sub
+
+Function MakePoint(p)
+    Dim o
+    stepName="POINT " & TypeName(p)
+    Set o=fac.AddNewPointCoord(p(0),p(1),p(2))
+    PutFeature aux,o,""
+    Set MakePoint=Rf(o)
+End Function
+
+Function Polyline(refs,closed,dest,label)
+    Dim o,i
+    Set o=fac.AddNewPolyline()
+    For i=0 To UBound(refs)
+        o.InsertElement refs(i),0
+    Next
+    o.Closure=closed
+    PutFeature dest,o,label
+    Set Polyline=o
+End Function
+
+Function TrySpline(refs,closed)
+    Dim o,i,bad
+    Set TrySpline=Nothing
+    Set o=fac.AddNewSpline()
+    For i=0 To UBound(refs)
+        o.AddPoint refs(i)
+    Next
+    If closed Then o.SetClosing 1
+    aux.AppendHybridShape o
+    On Error Resume Next
+    model.UpdateObject o
+    bad=(Err.Number<>0)
+    Err.Clear
+    On Error GoTo 0
+    If bad Then
+        DeleteOne writerDoc,o
+    Else
+        Set TrySpline=o
+    End If
+End Function
+
+Function Segment(refs,closed)
+    Dim o
+    If UBound(refs)=1 Then
+        Set o=fac.AddNewLinePtPt(refs(0),refs(1))
+        PutFeature aux,o,""
+    Else
+        Set o=TrySpline(refs,closed)
+        If o Is Nothing Then Set o=Polyline(refs,closed,aux,"")
+    End If
+    Set Segment=o
+End Function
+
+Function JoinCurves(items,dest,label,connected)
+    Dim o,i
+    stepName="JOIN " & items.Count
+    Set o=fac.AddNewJoin(Rf(items(0)),Rf(items(1)))
+    For i=2 To items.Count-1
+        o.AddElement Rf(items(i))
+    Next
+    stepName="CONNEX"
+    o.SetConnex connected
+    stepName="JOIN_UPDATE"
+    PutFeature dest,o,label
+    Set JoinCurves=o
+End Function
+
+Function Simplify(points)
+    Dim keep(),n,i,j,k,a,b,c,d,e,z,r,h,turn,anchor,chord,span
+    n=UBound(points)+1
+    ReDim keep(n-1)
+    anchor=0
+    k=0
+    For i=0 To n-1
+        a=points((i+n-1) Mod n)
+        If k>0 Then a=keep(k-1)
+        b=points(i)
+        c=points((i+1) Mod n)
+        d=SubV(b,a)
+        e=SubV(c,b)
+        z=Norm(Cross(d,e))
+        h=z/Larger(1E-15,DLen(a,c))
+        turn=Ang(Dot(d,e),z)
+        If k>0 And h<0.02 And turn<0.8*PI/180 Then
+            chord=SubV(c,a)
+            span=Larger(1E-15,Norm(chord))
+            For j=anchor+1 To i-1
+                h=Larger(h,Norm(Cross(SubV(points(j),a),chord))/span)
+                If h>=0.02 Then Exit For
+            Next
+        End If
+        If i=0 Or turn>=0.8*PI/180 Or h>=0.02 Then
+            anchor=i
+            keep(k)=b
+            k=k+1
+        End If
+    Next
+    If k>=4 Then
+        d=SubV(keep(0),keep(k-1))
+        e=SubV(keep(1),keep(0))
+        z=Norm(Cross(d,e))
+        If Ang(Dot(d,e),z)<0.8*PI/180 And z/Larger(1E-15,DLen(keep(k-1),keep(1)))<0.02 Then
+            For i=1 To k-1
+                keep(i-1)=keep(i)
+            Next
+            k=k-1
+        End If
+    End If
+    If k<3 Then
+        Simplify=points
+    Else
+        ReDim Preserve keep(k-1)
+        Simplify=keep
+    End If
+End Function
+
+Function RingBreaks(pts)
+    Dim n,lens(),turn(),straight(),cuts(),i,j,k,d,e,prev,succ
+    n=UBound(pts)+1
+    ReDim lens(n-1)
+    ReDim turn(n-1)
+    ReDim straight(n-1)
+    ReDim cuts(n-1)
+    For i=0 To n-1
+        d=SubV(pts(i),pts((i+n-1) Mod n))
+        e=SubV(pts((i+1) Mod n),pts(i))
+        lens(i)=Norm(e)
+        turn(i)=Ang(Dot(d,e),Norm(Cross(d,e)))*180/PI
+    Next
+    ' A tangent line survives simplification as a long chord flanked by
+    ' short arc samples. A smooth run of comparable chords stays a spline.
+    For i=0 To n-1
+        prev=(i+n-1) Mod n
+        succ=(i+1) Mod n
+        straight(i)=False
+        If lens(i)>=2 Then
+            If turn(i)<0.5 Or turn(succ)<0.5 Then straight(i)=True
+            If turn(i)>=20 And turn(succ)>=20 Then straight(i)=True
+            If (turn(i)>=20 Or lens(i)>2.5*lens(prev)) And _
+                (turn(succ)>=20 Or lens(i)>2.5*lens(succ)) Then straight(i)=True
+        End If
+    Next
+    For i=0 To n-1
+        prev=(i+n-1) Mod n
+        cuts(i)=(turn(i)>=20 Or straight(i) Or straight(prev))
+    Next
+    RingBreaks=cuts
+End Function
+
+Function BuildRing(points,forcePoly)
+    Dim cuts
+    Dim pts,refs(),n,a,b,c,k,idx(),j,i,start,last,seg(),pieces,curve,d,e
+    stepName="SIMPLIFY " & TypeName(points)
+    pts=Simplify(points)
+    n=UBound(pts)+1
+    ReDim refs(n-1)
+    ReDim idx(n)
+    cuts=RingBreaks(pts)
+    k=0
+    For i=0 To n-1
+        Set refs(i)=MakePoint(pts(i))
+        If cuts(i) Then
+            idx(k)=i
+            k=k+1
+        End If
+    Next
+    stepName="RING " & n & " " & k
+    If forcePoly Then
+        Set BuildRing=Polyline(refs,True,aux,"")
+    ElseIf k=0 Then
+        Set BuildRing=Segment(refs,True)
+    Else
+        Set pieces=Map()
+        idx(k)=idx(0)+n
+        For i=0 To k-1
+            start=idx(i)
+            last=idx(i+1)
+            ReDim seg(last-start)
+            For j=start To last
+                Set seg(j-start)=refs(j Mod n)
+            Next
+            stepName="SEGMENT " & i & " " & UBound(seg)
+            Set curve=Segment(seg,False)
+            pieces.Add pieces.Count,curve
+        Next
+        If pieces.Count=1 Then
+            Set BuildRing=pieces(0)
+        Else
+            Set BuildRing=JoinCurves(pieces,aux,"",True)
+        End If
+    End If
+End Function
+
+Function TryFill(crv,dest)
+    Dim o,bad
+    Set TryFill=Nothing
+    Set o=fac.AddNewFill()
+    o.Continuity=0
+    o.AddBound Rf(crv)
+    dest.AppendHybridShape o
+    On Error Resume Next
+    model.UpdateObject o
+    bad=(Err.Number<>0)
+    Err.Clear
+    On Error GoTo 0
+    If bad Then
+        DeleteOne writerDoc,o
+    Else
+        Set TryFill=o
+    End If
+End Function
+
+Function NativeArea(o)
+    NativeArea=Measure(writerDoc,o).Area*1000000
+End Function
+
+Function RemoveHole(surf,curve,expected,dest)
+    Dim o,total,a,target
+    total=NativeArea(surf)
+    target=total-expected
+    Set o=fac.AddNewHybridSplit(Rf(surf),Rf(curve),1)
+    PutFeature dest,o,""
+    a=NativeArea(o)
+    If Abs(a-target)>Abs(a-expected) Then
+        o.Orientation=-1
+        model.UpdateObject o
+        a=NativeArea(o)
+    End If
+    If a<=0 Or a>=total Or Abs(a-target)>Larger(0.1,expected*0.05) Then Fail "HOLE_AREA_CHECK"
+    Set RemoveHole=o
+End Function
+
+Sub TrimNewFeatures(group,baseline)
+    Dim features,before,obj
+    Set features=group.HybridShapes
+    Do While features.Count>baseline
+        before=features.Count
+        Set obj=features.Item(before)
+        DeleteOne writerDoc,obj
+        If features.Count>=before Then Fail "HOLE_CLEANUP_FAILED"
+    Loop
+    If features.Count<>baseline Then Fail "HOLE_BASELINE_CHANGED"
+End Sub
+
+Function CutWithRetry(surf,points,expected,dest,ByRef curve)
+    Dim attempt,beforeAux,beforeDest,nextSurf,reason
+    beforeAux=aux.HybridShapes.Count
+    beforeDest=dest.HybridShapes.Count
+    For attempt=0 To 1
+        Set curve=Nothing
+        Set nextSurf=Nothing
+        On Error Resume Next
+        Set curve=BuildRing(points,attempt=1)
+        If Err.Number=0 Then Set nextSurf=RemoveHole(surf,curve,expected,dest)
+        reason=Err.Description
+        If Err.Number<>0 And reason="" Then reason=CStr(Err.Number)
+        Err.Clear
+        On Error GoTo 0
+        If reason="" And Not nextSurf Is Nothing Then
+            Set CutWithRetry=nextSurf
+            Exit Function
+        End If
+        ' Undo only this hole, including partial construction on COM errors.
+        model.InWorkObject=aux
+        If Not (dest Is aux) Then TrimNewFeatures dest,beforeDest
+        TrimNewFeatures aux,beforeAux
+        If attempt=1 Then Fail "HOLE_POLYLINE_FAILED " & reason
+        fallbackCount=fallbackCount+1
+    Next
+End Function
+
+Function SurfaceDeviation(o,patch)
+    Dim m,v(8),a,b,n,p,d,q,dev,actual
+    Set m=Measure(writerDoc,o)
+    m.GetPlane v
+    p=Array(v(0),v(1),v(2))
+    a=Array(v(3),v(4),v(5))
+    b=Array(v(6),v(7),v(8))
+    n=Unit(Cross(a,b))
+    ' The maximum distance over the enclosing rectangle bounds the whole
+    ' planar patch. Both the plane origin and axes come from the CAD result.
+    dev=0
+    For Each q In patch("rect")
+        d=Abs(Dot(n,SubV(q,p)))
+        If d>dev Then dev=d
+    Next
+    SurfaceDeviation=dev
+End Function
+
+Function NameUsed(items,label)
+    Dim o
+    NameUsed=False
+    For Each o In items
+        If StrComp(o.Name,label,vbTextCompare)=0 Then
+            NameUsed=True
+            Exit Function
+        End If
+    Next
+End Function
+
+Function ReportLine(r)
+    Dim msg
+    msg=r("resultSet") & vbCrLf & r("unfoldMode") & "   " & Round(r("flatL"),3) & " x " & Round(r("flatW"),3) & " mm" & vbCrLf & _
+        ChrW(38754) & ChrW(31215) & ChrW(20559) & ChrW(24046) & ChrW(32) & Round(r("areaErrPct"),4) & "%   " & ChrW(26368) & ChrW(22823) & ChrW(25289) & ChrW(20280) & ChrW(32) & ChrW(47) & ChrW(32) & ChrW(25910) & _
+            ChrW(32553) & ChrW(32) & Round(r("maxStretchPct"),3) & "% / " & Round(r("maxShrinkPct"),3) & "%"
+    If r("warning") Then msg=msg & vbCrLf & ChrW(35686) & ChrW(21578) & ChrW(65306) & ChrW(38754) & ChrW(31215) & ChrW(25110) & ChrW(23616) & ChrW(37096) & _
+            ChrW(36793) & ChrW(38271) & ChrW(30072) & ChrW(21464) & ChrW(36229) & ChrW(36807) & ChrW(32) & ChrW(50) & _
+            ChrW(37) & ChrW(65292) & ChrW(35831) & ChrW(22797) & ChrW(26680) & ChrW(32418) & ChrW(28857) & ChrW(38468) & _
+            ChrW(36817) & ChrW(30340) & ChrW(26448) & ChrW(26009) & ChrW(21464) & ChrW(24418) & ChrW(12290)
+    ReportLine=msg
+End Function
+
+Sub ParametersFor(ps,r,n,mode,thick)
+    Dim p,o,k,kv
+    Set p=ps.DirectParameters
+    Set o=p.CreateString("ScriptVersion",SCRIPT_VERSION)
+    Set o=p.CreateString("LicenseProfile","HD2 (No " & ChrW(68) & ChrW(76) & ChrW(49) & ")")
+    Set o=p.CreateString("SourceName",r("label"))
+    Set o=p.CreateInteger("PatchCount",n)
+    Set o=p.CreateString("UnfoldModeUsed",r("unfoldMode"))
+    Set o=p.CreateString("TargetPlaneMode",mode)
+    Set o=p.CreateString("SeamMode",r("seam"))
+    Set o=p.CreateString("Initialization",r("init"))
+    Set o=p.CreateInteger("SolverIterations",r("passes"))
+    Set o=p.CreateInteger("TriangleCount",r("triangles"))
+    Set o=p.CreateInteger("VertexCount",r("vertices"))
+    Set o=p.CreateInteger("FlippedTriangleCount",r("flipped"))
+    Set o=p.CreateInteger("HoleCount",r("holes"))
+    Set o=p.CreateReal("ThicknessRestored_mm",thick)
+    For Each k In Array("Area3D_CAD_mm2:area3dCad","Area3D_Mesh_mm2:area3dMesh","Area2D_mm2:area2d","AreaDistortion_Pct:areaErrPct", _
+        "MaxEdgeStretch_Pct:maxStretchPct","MaxEdgeShrink_Pct:maxShrinkPct","Perimeter2D_mm:perim2d","FlatLength_mm:flatL", _
+        "FlatWidth_mm:flatW","FlatnessMaxZDev_mm:flatDevMm","MeshArea2D_mm2:mesh2d","MeshAreaDistortion_Pct:meshErrPct", _
+        "InitialBoxArea_mm2:rawBox","AbsoluteCurvature_rad:curvature","ClosureError_mm:closure","InitialClosure_mm:initialGap","SolidVolume_mm3:solidVolMm3")
+        kv=Split(k,":")
+        Set o=p.CreateReal(kv(0),r(kv(1)))
+    Next
+    Set o=p.CreateReal("NeutralOffset_mm",neutralOffset)
+    Set o=p.CreateReal("MaxLocalDistortion_Pct",r("localPct"))
+    Set o=p.CreateBoolean("HasDistortionPoint",r("warning"))
+    Set o=p.CreateString("MaxDistortionCoord_mm",r("worstCoord"))
+    Set o=p.CreateBoolean("DistortionWarning",r("warning"))
+    Set o=p.CreateString("Summary",Replace(ReportLine(r),vbCrLf,"  "))
+End Sub
+
+Sub WarnAt(q)
+    Dim o,sel
+    model.InWorkObject=resultBody
+    Set o=fac.AddNewPointCoord(q(0),q(1),q(2))
+    PutFeature resultBody,o,"MaxDistortion_Point"
+    Paint o,220,30,30,0,0
+    Set sel=writerDoc.Selection
+    sel.Clear
+    sel.Add o
+    sel.VisProperties.SetSymbolType 4
+    sel.Clear
+End Sub
+
+Sub WritePatch(patch,n,mode,thick)
+    Dim sets,token,seq,suffix,label,solidName,ps,rings,areas,curves,curve,outer,surf,edge,box,refs(3),rect
+    Dim i,k,dest,b,th,poly,line,vol,ref,cutCount,holeCurve,realPer
+    stepName="RESULT_GROUP"
+    Set sets=model.Parameters.RootParameterSet.ParameterSets
+    token=Left(RX("[^A-Za-z0-9_\u4e00-\u9fff]+").Replace(patch("label"),"_"),60)
+    If Replace(token,"_","")="" Then token="Surface"
+    seq=0
+    Do
+        seq=seq+1
+        suffix="_" & seq
+        If seq<10 Then suffix="_0" & seq
+        label="F92_Unfold_" & token & suffix
+        solidName="F92_FlatSolid_" & token & suffix
+    Loop While NameUsed(model.HybridBodies,label) Or NameUsed(sets,label) Or NameUsed(model.Bodies,solidName)
+    Set resultBody=model.HybridBodies.Add
+    journal.Add journal.Count,resultBody
+    resultBody.Name=label
+    patch("resultSet")=label
+    Set aux=resultBody.HybridBodies.Add
+    aux.Name="Aux_Construction"
+    model.InWorkObject=aux
+    Set rings=patch("rings")
+    Set areas=patch("areas")
+    Set curves=Map()
+    stepName="OUTER_CURVE"
+    Set outer=BuildRing(rings(0),False)
+    Set dest=aux
+    If rings.Count=1 Then Set dest=resultBody
+    stepName="FILL"
+    Set surf=TryFill(outer,dest)
+    If surf Is Nothing Then
+        Set outer=BuildRing(rings(0),True)
+        Set surf=TryFill(outer,dest)
+        If surf Is Nothing Then Fail "POLYLINE_FILL_FAILED"
+    End If
+    curves.Add 0,outer
+    fallbackCount=0
+    cutCount=0
+    For Each k In rings.Keys
+        If k<>0 Then
+            cutCount=cutCount+1
+            stepName="INNER_CURVE_" & cutCount
+            If cutCount=rings.Count-1 Then Set dest=resultBody
+            stepName="SPLIT_" & cutCount
+            Set surf=CutWithRetry(surf,rings(k),areas(k),dest,curve)
+            curves.Add curves.Count,curve
+        End If
+    Next
+    surf.Name="Unfolded_Surface"
+    Paint surf,0,176,120,0,0
+    stepName="NATIVE_PLANE"
+    patch("area2d")=NativeArea(surf)
+    patch("areaErrPct")=100*(patch("area2d")/patch("area3dCad")-1)
+    patch("meshErrPct")=100*(patch("mesh2d")/patch("area3dMesh")-1)
+    patch("flatDevMm")=SurfaceDeviation(surf,patch)
+    If patch("flatDevMm")>=0.01 Then Fail "PLANE_DEVIATION"
+    stepName="BOUNDARY"
+    If curves.Count>1 Then
+        Set edge=JoinCurves(curves,resultBody,"Unfolded_Boundary",False)
+    Else
+        Set edge=fac.AddNewCurveDatum(Rf(outer))
+        PutFeature resultBody,edge,"Unfolded_Boundary"
+    End If
+    Paint edge,255,102,0,3,1
+    realPer=0
+    For Each curve In curves.Items
+        realPer=realPer+Measure(writerDoc,curve).Length
+    Next
+    patch("perim2d")=realPer
+    stepName="BLANK_RECT"
+    box=patch("rect")
+    For i=0 To 3
+        Set refs(i)=MakePoint(box(i))
+    Next
+    Set rect=Polyline(refs,True,resultBody,"FlatBlank_Rect")
+    Paint rect,64,142,152,1,2
+    Visibility writerDoc,aux,1
+    vol=0
+    If thick>0 Then
+        stepName="THICK_SURFACE"
+        Set b=model.Bodies.Add
+        journal.Add journal.Count,b
+        b.Name=solidName
+        model.InWorkObject=b
+        Set th=model.ShapeFactory.AddNewThickSurface(Rf(surf),0,thick,0.0)
+        model.UpdateObject th
+        vol=Measure(writerDoc,b).Volume*1000000000
+        If Abs(vol/(patch("area2d")*thick)-1)>0.005 Then Fail "THICK_VOLUME"
+        Paint b,0,176,120,0,0
+        Visibility writerDoc,surf,0
+    End If
+    patch("solidVolMm3")=vol
+    patch("thickMm")=thick
+    patch("neutralOffsetMm")=neutralOffset
+    patch("sagTargetMm")=sagTarget
+    patch("carrierCopies")=carrierCopies
+    patch("tableScans")=tableScans
+    patch("guideSegments")=sampleCount
+    patch("holeFallbacks")=fallbackCount
+    patch("warning")=(Abs(patch("areaErrPct"))>2 Or patch("localPct")>2)
+    If patch("warning") Then
+        stepName="DISTORTION_POINT"
+        WarnAt patch("worst")
+    End If
+    stepName="PARAMETERS"
+    Set ps=sets.CreateSet(label)
+    journal.Add journal.Count,ps
+    ParametersFor ps,patch,n,mode,thick
+    resultLog=resultLog & ReportLine(patch) & vbCrLf
+End Sub
+
+Function Serialize(patches)
+    Dim r,key,buf,i,prefix
+    buf="OK|license=HD2|patches=" & patches.Count
+    For i=0 To patches.Count-1
+        Set r=patches(i)
+        prefix=""
+        If i>0 Then prefix="p" & (i+1) & "."
+        For Each key In Array("unfoldMode","area3dCad","area3dMesh","area2d","areaErrPct","maxStretchPct","maxShrinkPct","perim2d","holes", _
+            "flatL","flatW","flatDevMm","thickMm","solidVolMm3","flipped","resultSet","mesh2d","meshErrPct","rawBox","curvature", _
+            "closure","initialGap","vertices","triangles","init","passes","seam","neutralOffsetMm","localPct","warning", _
+            "worstCoord","carrierCopies","tableScans","guideSegments","holeFallbacks","sagTargetMm", _
+            "startEnergy","lastEnergy","energyRelChange","converged")
+            buf=buf & "|" & prefix & key & "=" & Wire(r(key))
+        Next
+    Next
+    Serialize=buf
+End Function
+
+Function CommitOutput(doc,patches,mode,thick)
+    Dim old,oldWork,msg,cleanup,i,r,done,ans,failedAt,partList
+    Set writerDoc=doc
+    Set model=doc.Part
+    Set fac=model.HybridShapeFactory
+    Set journal=Map()
+    Set oldWork=model.InWorkObject
+    old=CATIA.DisplayFileAlerts
+    resultLog=""
+    done=0
+    On Error Resume Next
+    CATIA.DisplayFileAlerts=False
+    For Each r In patches.Items
+        If Err.Number=0 Then WritePatch r,patches.Count,mode,thick
+        If Err.Number<>0 Then Exit For
+        done=done+1
+    Next
+    If Err.Number=0 Then model.InWorkObject=oldWork
+    If Err.Number=0 Then model.Update
+    If Err.Number=0 Then ans=Serialize(patches)
+    If Err.Number<>0 Then
+        msg=stepName & " " & ShortText(Err.Description)
+        Err.Clear
+        model.InWorkObject=oldWork
+        For i=journal.Count-1 To 0 Step -1
+            Err.Clear
+            DeleteOne doc,journal(i)
+            If Err.Number<>0 Then cleanup=cleanup & " " & i & "-" & ShortText(Err.Description)
+        Next
+        Err.Clear
+        model.InWorkObject=oldWork
+        model.Update
+        If Err.Number<>0 Then cleanup=cleanup & " UPDATE"
+        ans="ERROR|WRITE_FAILED " & msg & "|completed=" & done & "|total=" & patches.Count
+        For i=0 To patches.Count-1
+            Set r=patches(i)
+            partList="pending"
+            If i<done Then partList="written"
+            If i=done Then partList="failed"
+            ans=ans & "|" & partList & "=" & (i+1) & "-" & r("label")
+        Next
+        If cleanup="" Then
+            ans=ans & "|rollback=OK"
+        Else
+            ans=ans & "|rollback=CHECK " & cleanup
+        End If
+    End If
+    Err.Clear
+    CATIA.DisplayFileAlerts=old
+    If Err.Number<>0 Then ans=ans & "|CHECK_ALERTS"
+    CommitOutput=ans
+End Function
+
+Function ValidThickness(value,ByRef thick)
+    Dim s
+    On Error Resume Next
+    ValidThickness=False
+    If IsNull(value) Or IsObject(value) Or IsArray(value) Or VarType(value)=vbBoolean Then Exit Function
+    s=Trim(CStr(value))
+    If VarType(value)<>vbString Then s=Wire(value)
+    If Not RX("^([0-9]+(\.[0-9]*)?|\.[0-9]+)$").Test(s) Then Exit Function
+    thick=Num(s)
+    If Err.Number=0 Then ValidThickness=(thick>=0)
+End Function
+
+Function ReadOffset(value,ByRef amount)
+    Dim s,sign
+    On Error Resume Next
+    ReadOffset=False
+    If IsNull(value) Or IsObject(value) Or IsArray(value) Or VarType(value)=vbBoolean Then Exit Function
+    s=Trim(CStr(value))
+    If VarType(value)<>vbString Then s=Wire(value)
+    sign=1
+    If Left(s,1)="-" Then sign=-1
+    If Left(s,1)="-" Or Left(s,1)="+" Then s=Mid(s,2)
+    If Not ValidThickness(s,amount) Then Exit Function
+    amount=sign*amount
+    ReadOffset=(Err.Number=0)
+End Function
+
+Function UnfoldSurfaceNoUI(doc,targetSpec,targetPlaneMode,customPlaneRef,solverMode,thicknessMm,tearEdgeSpecs,alignOBB)
+    UnfoldSurfaceNoUI=UnfoldSurfaceExNoUI(doc,targetSpec,targetPlaneMode,customPlaneRef,solverMode,thicknessMm,tearEdgeSpecs,alignOBB,0)
+End Function
+
+Function UnfoldSurfaceExNoUI(doc,targetSpec,targetPlaneMode,customPlaneRef,solverMode,thicknessMm,tearEdgeSpecs,alignOBB,offsetMm)
+    Dim sources,areas,total,patches,mode,solver,thick,res
+    On Error Resume Next
+    UnfoldSurfaceExNoUI="ERROR|CATPart_REQUIRED"
+    If TypeName(doc)<>"PartDocument" Then Exit Function
+    If Not (doc Is CATIA.ActiveDocument) Then Exit Function
+    UnfoldSurfaceExNoUI="ERROR|INVALID_THICKNESS"
+    If Not ValidThickness(thicknessMm,thick) Then Exit Function
+    UnfoldSurfaceExNoUI="ERROR|INVALID_OFFSET"
+    If Not ReadOffset(offsetMm,neutralOffset) Then Exit Function
+    carrierCopies=0
+    tableScans=0
+    sampleCount=0
+    UnfoldSurfaceExNoUI="ERROR|INVALID_OPTIONS"
+    mode=UCase(Trim(CStr(targetPlaneMode)))
+    solver=UCase(Trim(CStr(solverMode)))
+    If mode<>"XY" And mode<>"TANGENT" And mode<>"CUSTOM" Then Exit Function
+    If solver<>"AUTO" And solver<>"HINGE" And solver<>"ARAP" Then Exit Function
+    If VarType(alignOBB)<>vbBoolean Then Exit Function
+    If Err.Number<>0 Then Exit Function
+    stepName="INPUT"
+    ReadSources doc,targetSpec,sources,areas,total
+    If Err.Number<>0 Then
+        UnfoldSurfaceExNoUI="ERROR|INVALID_TARGET " & ShortText(Err.Description)
+        Exit Function
+    End If
+    UnfoldSurfaceExNoUI="ERROR|NO_SURFACE"
+    If sources.Count=0 Then Exit Function
+    Set patches=Map()
+    PlanAll doc,sources,areas,mode,customPlaneRef,solver,tearEdgeSpecs,alignOBB,patches
+    If Err.Number<>0 Then
+        UnfoldSurfaceExNoUI="ERROR|" & stepName & " " & ShortText(Err.Description)
+        Exit Function
+    End If
+    If patches.Count=0 Then
+        UnfoldSurfaceExNoUI="ERROR|NO_PATCH " & stepName
+        Exit Function
+    End If
+    res=CommitOutput(doc,patches,mode,thick)
+    If Err.Number<>0 Then
+        UnfoldSurfaceExNoUI="ERROR|" & stepName & " " & ShortText(Err.Description)
+    Else
+        UnfoldSurfaceExNoUI=res
+    End If
+End Function
+
+Function ReadUI(text,ByRef mode,ByRef thick,ByRef solver,ByRef offsetMm)
+    Dim v
+    ReadUI=False
+    v=Split(text,",")
+    If UBound(v)<0 Or UBound(v)>3 Then Exit Function
+    Select Case Trim(v(0))
+        Case "1"
+            mode="XY"
+        Case "2"
+            mode="TANGENT"
+        Case "3"
+            mode="CUSTOM"
+        Case Else
+            Exit Function
+    End Select
+    thick=0
+    solver="AUTO"
+    If UBound(v)>=1 Then
+        If Not ValidThickness(v(1),thick) Then Exit Function
+    End If
+    If UBound(v)>=2 Then solver=UCase(Trim(v(2)))
+    offsetMm=0
+    If UBound(v)=3 Then
+        If Not ReadOffset(v(3),offsetMm) Then Exit Function
+    End If
+    ReadUI=(solver="AUTO" Or solver="HINGE" Or solver="ARAP")
+End Function
+
+Function Picked(sel)
+    Dim items(),i
+    ReDim items(sel.Count2-1)
+    For i=1 To sel.Count2
+        Set items(i-1)=sel.Item2(i).Value
+    Next
+    sel.Clear
+    Picked=items
+End Function
+
+Function ReadPicked(doc,sel,ByRef items,ByRef sources,ByRef areas,ByRef total)
+    Dim obj,hasBody,i,kind
+    On Error Resume Next
+    ReadPicked=False
+    hasBody=False
+    total=0
+    For i=1 To sel.Count2
+        kind=TypeName(sel.Item2(i).Value)
+        If kind="Body" Then hasBody=True
+    Next
+    Err.Clear
+    items=Picked(sel)
+    If Err.Number=0 Then ReadSources doc,items,sources,areas,total
+    If Err.Number<>0 Then
+        total=0
+        Err.Clear
+        sel.Clear
+    End If
+    On Error GoTo 0
+    If hasBody And total<=0 Then
+        MsgBox ChrW(26816) & ChrW(27979) & ChrW(21040) & ChrW(25152) & ChrW(36873) & ChrW(23545) & ChrW(35937) & ChrW(20026) & _
+            ChrW(23454) & ChrW(20307) & ChrW(65288) & ChrW(66) & ChrW(111) & ChrW(100) & ChrW(121) & ChrW(65289) & _
+            ChrW(65292) & ChrW(35831) & ChrW(28857) & ChrW(36873) & ChrW(23454) & ChrW(20307) & ChrW(34920) & ChrW(38754) & _
+            ChrW(30340) & ChrW(20855) & ChrW(20307) & ChrW(36148) & ChrW(21512) & ChrW(38754) & ChrW(65288) & ChrW(25903) & _
+            ChrW(25345) & ChrW(32) & ChrW(67) & ChrW(116) & ChrW(114) & ChrW(108) & ChrW(32) & ChrW(22810) & _
+            ChrW(36873) & ChrW(65289) & ChrW(65292) & ChrW(21247) & ChrW(30452) & ChrW(25509) & ChrW(36873) & ChrW(25321) & _
+            ChrW(25972) & ChrW(20010) & ChrW(23454) & ChrW(20307) & ChrW(12290),vbExclamation,"F92"
+        Exit Function
+    End If
+    ReadPicked=True
+End Function
+
+Sub CATMain()
+    Dim offsetMm
+    Dim doc,sel,state,filters,items,sources,areas,total,title,s,mode,thick,solver,custom,tear,answer,res,prompt
+    title="F92 " & SCRIPT_VERSION
+    prompt=ChrW(35831) & ChrW(25171) & ChrW(24320) & ChrW(25110) & ChrW(28608) & ChrW(27963) & ChrW(32) & ChrW(67) & _
+            ChrW(65) & ChrW(84) & ChrW(80) & ChrW(97) & ChrW(114) & ChrW(116) & ChrW(32) & ChrW(38646) & _
+            ChrW(20214) & ChrW(25991) & ChrW(26723) & ChrW(12290)
+    If CATIA.Documents.Count=0 Then
+        MsgBox prompt,vbExclamation,title
+        Exit Sub
+    End If
+    Set doc=CATIA.ActiveDocument
+    If TypeName(doc)<>"PartDocument" Then
+        MsgBox prompt,vbExclamation,title
+        Exit Sub
+    End If
+    Set sel=doc.Selection
+    total=0
+    If sel.Count2>0 Then
+        If Not ReadPicked(doc,sel,items,sources,areas,total) Then Exit Sub
+    End If
+    If total<=0 Then
+        filters=Array("BiDim","Face","HybridBody","OrderedGeometricalSet","Body")
+        state=sel.SelectElement3(filters,ChrW(35831) & ChrW(36873) & ChrW(25321) & ChrW(26354) & ChrW(38754) & ChrW(12289) & ChrW(23454) & ChrW(20307) & _
+            ChrW(38754) & ChrW(12289) & ChrW(20960) & ChrW(20309) & ChrW(22270) & ChrW(24418) & ChrW(38598) & ChrW(25110) & _
+            ChrW(26377) & ChrW(24207) & ChrW(20960) & ChrW(20309) & ChrW(22270) & ChrW(24418) & ChrW(38598) & ChrW(65292) & _
+            ChrW(23436) & ChrW(25104) & ChrW(21518) & ChrW(30830) & ChrW(35748) & ChrW(12290),False,2,False)
+        If state<>"Normal" Then Exit Sub
+        If sel.Count2=0 Then Exit Sub
+        If Not ReadPicked(doc,sel,items,sources,areas,total) Then Exit Sub
+    End If
+    If total<=0 Then
+        MsgBox ChrW(26410) & ChrW(25214) & ChrW(21040) & ChrW(26377) & ChrW(25928) & ChrW(26354) & ChrW(38754) & ChrW(12290),vbExclamation,title
+        Exit Sub
+    End If
+    prompt=ChrW(49) & ChrW(32) & ChrW(32) & ChrW(88) & ChrW(89) & ChrW(32) & ChrW(24179) & ChrW(38754) & _
+            ChrW(25670) & ChrW(27491) & ChrW(12288) & ChrW(50) & ChrW(32) & ChrW(32) & ChrW(21407) & ChrW(22320) & _
+            ChrW(20999) & ChrW(24179) & ChrW(38754) & ChrW(12288) & ChrW(51) & ChrW(32) & ChrW(32) & ChrW(33258) & _
+            ChrW(23450) & ChrW(20041) & ChrW(24179) & ChrW(38754) & vbCrLf & _
+        ChrW(36755) & ChrW(20837) & ChrW(32534) & ChrW(21495) & ChrW(65292) & ChrW(21487) & ChrW(29992) & ChrW(33521) & _
+            ChrW(25991) & ChrW(36887) & ChrW(21495) & ChrW(20381) & ChrW(27425) & ChrW(36861) & ChrW(21152) & ChrW(21402) & _
+            ChrW(24230) & ChrW(12289) & ChrW(27714) & ChrW(35299) & ChrW(27169) & ChrW(24335) & ChrW(12289) & ChrW(20013) & _
+            ChrW(24615) & ChrW(23618) & ChrW(20559) & ChrW(32622) & ChrW(65288) & ChrW(109) & ChrW(109) & ChrW(65289) & _
+            ChrW(12290) & vbCrLf & "1,3.0,AUTO,0    AUTO / HINGE / ARAP"
+    s=InputBox(prompt,title,"1")
+    If s="" Then Exit Sub
+    If Not ReadUI(s,mode,thick,solver,offsetMm) Then
+        MsgBox ChrW(36755) & ChrW(20837) & ChrW(26080) & ChrW(25928) & ChrW(65292) & ChrW(26410) & ChrW(20462) & ChrW(25913) & _
+            ChrW(38646) & ChrW(20214) & ChrW(12290),vbExclamation,title
+        Exit Sub
+    End If
+    custom=""
+    If mode="CUSTOM" Then
+        filters=Array("Plane","PlanarFace")
+        state=sel.SelectElement2(filters,ChrW(35831) & ChrW(36873) & ChrW(25321) & ChrW(21442) & ChrW(32771) & ChrW(24179) & ChrW(38754) & ChrW(25110) & _
+            ChrW(24179) & ChrW(38754) & ChrW(38754) & ChrW(29255) & ChrW(12290),False)
+        If state<>"Normal" Then Exit Sub
+        Set custom=sel.Item2(1).Value
+        sel.Clear
+    End If
+    prompt=ChrW(36755) & ChrW(20837) & ChrW(38754) & ChrW(25968) & ChrW(32) & sources.Count & ChrW(12288) & ChrW(24635) & ChrW(38754) & ChrW(31215) & ChrW(32) & Round(total,3) & " mm^2" & vbCrLf & _
+        mode & " / " & solver & " / " & thick & " mm" & vbCrLf & ChrW(20013) & ChrW(24615) & ChrW(23618) & ChrW(20559) & ChrW(32622) & ChrW(32) & offsetMm & " mm" & vbCrLf & ChrW(30830) & ChrW(35748) & ChrW(22312) & ChrW(24403) & ChrW(21069) & ChrW(38646) & ChrW(20214) & ChrW(20013) & _
+            ChrW(29983) & ChrW(25104) & ChrW(23637) & ChrW(24179) & ChrW(32467) & ChrW(26524) & ChrW(65311)
+    If MsgBox(prompt,vbOKCancel+vbInformation,title)<>vbOK Then Exit Sub
+    tear=""
+    res=UnfoldSurfaceExNoUI(doc,items,mode,custom,solver,thick,tear,True,offsetMm)
+    If InStr(res,"SEAM_REQUIRED")>0 Then
+        prompt=ChrW(26816) & ChrW(27979) & ChrW(21040) & ChrW(38381) & ChrW(21512) & ChrW(22871) & ChrW(31570) & ChrW(12290) & _
+            ChrW(26159) & ChrW(65309) & ChrW(25163) & ChrW(36873) & ChrW(25749) & ChrW(35010) & ChrW(36793) & ChrW(65292) & _
+            ChrW(21542) & ChrW(65309) & ChrW(33258) & ChrW(21160) & ChrW(27839) & ChrW(26368) & ChrW(30701) & ChrW(27597) & _
+            ChrW(32447) & ChrW(21078) & ChrW(24320) & ChrW(65292) & ChrW(21462) & ChrW(28040) & ChrW(65309) & ChrW(36864) & _
+            ChrW(20986) & ChrW(12290)
+        answer=MsgBox(prompt,vbYesNoCancel+vbQuestion,title)
+        If answer=vbCancel Then Exit Sub
+        tear="AUTO_SEAM"
+        If answer=vbYes Then
+            filters=Array("MonoDim","Edge")
+            state=sel.SelectElement3(filters,ChrW(35831) & ChrW(36873) & ChrW(25321) & ChrW(36830) & ChrW(25509) & ChrW(22871) & ChrW(31570) & ChrW(20004) & _
+            ChrW(31471) & ChrW(30340) & ChrW(25749) & ChrW(35010) & ChrW(36793) & ChrW(32447) & ChrW(12290),False,2,False)
+            If state<>"Normal" Then Exit Sub
+            If sel.Count2=0 Then Exit Sub
+            tear=Picked(sel)
+        End If
+        res=UnfoldSurfaceExNoUI(doc,items,mode,custom,solver,thick,tear,True,offsetMm)
+    End If
+    If Left(res,3)="OK|" Then
+        MsgBox resultLog & vbCrLf & ChrW(35831) & ChrW(26680) & ChrW(26597) & ChrW(21518) & ChrW(33258) & ChrW(34892) & ChrW(20445) & ChrW(23384) & _
+            ChrW(12290) & ChrW(25918) & ChrW(24323) & ChrW(20462) & ChrW(25913) & ChrW(20851) & ChrW(38381) & ChrW(26102) & _
+            ChrW(65292) & ChrW(20854) & ChrW(20182) & ChrW(26410) & ChrW(20445) & ChrW(23384) & ChrW(30340) & ChrW(32534) & _
+            ChrW(36753) & ChrW(20063) & ChrW(20250) & ChrW(20002) & ChrW(22833) & ChrW(12290),vbInformation,title
+    Else
+        MsgBox ChrW(23637) & ChrW(24179) & ChrW(22833) & ChrW(36133) & ChrW(65292) & ChrW(35831) & ChrW(26816) & ChrW(26597) & _
+            ChrW(36873) & ChrW(25321) & ChrW(21644) & ChrW(32467) & ChrW(26524) & ChrW(26641) & ChrW(12290) & vbCrLf & res,vbExclamation,title
+    End If
+End Sub

@@ -1,0 +1,4306 @@
+{
+  "date": "2026-12-23",
+  "CATIA": "V5-6R2023 B33 SP4",
+  "file": "F92_SurfaceUnfold.CATScript",
+  "version": "v0.1",
+  "sha256": "4EDFFEB74E2334EBD0B5CCA3F9C6532880BC4B5C71D5477EAD1058BB297E12EB",
+  "fileBytes": 92760,
+  "crlf": 3009,
+  "ProbeVersion": "v0.1",
+  "negativeSnapshotKeys": [
+    "Saved",
+    "HybridBodies",
+    "Bodies",
+    "Parameters",
+    "Relations"
+  ],
+  "runs": {
+    "M2 弧面": {
+      "case": "2",
+      "sha": "4EDFFEB74E2334EBD0B5CCA3F9C6532880BC4B5C71D5477EAD1058BB297E12EB",
+      "baseline": "5AD4A6176D635CB7875D65F1D108CB592A20ED4E8922251E1311564F9EC484EF",
+      "start": {
+        "alerts": false,
+        "fixed": true,
+        "accuracy": 0.009999999776482582,
+        "refresh": false,
+        "documents": 1,
+        "existingSaved": [
+          true
+        ]
+      },
+      "shots": [
+        {
+          "name": "M2_ArcStrip_before.jpg",
+          "size": [
+            1858,
+            968
+          ],
+          "sha": "E650488A52C60FBF773DDBC29A699C9D6B970C60937996D12ADDAB1E6F8ADC7D"
+        },
+        {
+          "name": "M2_ArcStrip_after.jpg",
+          "size": [
+            1858,
+            968
+          ],
+          "sha": "E5BC9B5CA30CE96D22A942400EE485E0C96EAFFDDEFD037954804F7C0D0C884A"
+        }
+      ],
+      "before": [
+        false,
+        2,
+        1,
+        140,
+        0
+      ],
+      "seconds": 5.049,
+      "raw": "OK|license=HD2|patches=1|unfoldMode=Developable (Exact Hinge)|area3dCad=6283.18530717959|area3dMesh=6282.77721533452|area2d=6282.77721533453|areaErrPct=-6.49498343765487E-03|maxStretchPct=4.88498130835069E-13|maxShrinkPct=5.32907051820075E-13|perim2d=329.425907177818|holes=0|flatL=104.712953588909|flatW=60|flatDevMm=0|thickMm=0|solidVolMm3=0|flipped=0|resultSet=F92_Unfold_Foam_ArcStrip_01|mesh2d=6282.77721533453|meshErrPct=4.44089209850063E-14|rawBox=6761.87663839643|curvature=0|closure=0|initialGap=0|vertices=108|triangles=106|init=Hinge|passes=2|seam=None|neutralOffsetMm=0|localPct=5.32907051820075E-13|warning=False|worstCoord=104.054424651723, 40, 0|carrierCopies=0|tableScans=0|guideSegments=0|holeFallbacks=0|sagTargetMm=3.96332729760601E-02|startEnergy=4.4536657239686E-26|lastEnergy=4.4536657239686E-26|energyRelChange=0|converged=True",
+      "after": [
+        false,
+        3,
+        1,
+        227,
+        0
+      ],
+      "readback": [
+        {
+          "extra": {},
+          "label": "F92_Unfold_Foam_ArcStrip_01",
+          "styles": {
+            "Unfolded_Surface": "0,176,120,2,1,0",
+            "Unfolded_Boundary": "255,102,0,3,1,0",
+            "FlatBlank_Rect": "64,142,152,1,2,0",
+            "Aux_Construction": "243,254,177,1,1,1"
+          },
+          "params": {
+            "ScriptVersion": "v0.1",
+            "LicenseProfile": "HD2 (No DL1)",
+            "SourceName": "Foam_ArcStrip",
+            "PatchCount": 1,
+            "UnfoldModeUsed": "Developable (Exact Hinge)",
+            "TargetPlaneMode": "XY",
+            "SeamMode": "None",
+            "Initialization": "Hinge",
+            "SolverIterations": 2,
+            "TriangleCount": 106,
+            "VertexCount": 108,
+            "FlippedTriangleCount": 0,
+            "HoleCount": 0,
+            "ThicknessRestored_mm": 0.0,
+            "Area3D_CAD_mm2": 6283.185307179589,
+            "Area3D_Mesh_mm2": 6282.777215334525,
+            "Area2D_mm2": 6282.77721533453,
+            "AreaDistortion_Pct": -0.0064949834376548665,
+            "MaxEdgeStretch_Pct": 4.884981308350689e-13,
+            "MaxEdgeShrink_Pct": 5.329070518200751e-13,
+            "Perimeter2D_mm": 329.4259071778176,
+            "FlatLength_mm": 104.71295358890876,
+            "FlatWidth_mm": 60.00000000000004,
+            "FlatnessMaxZDev_mm": 0.0,
+            "MeshArea2D_mm2": 6282.777215334528,
+            "MeshAreaDistortion_Pct": 4.440892098500626e-14,
+            "InitialBoxArea_mm2": 6761.876638396435,
+            "AbsoluteCurvature_rad": 0.0,
+            "ClosureError_mm": 0.0,
+            "InitialClosure_mm": 0.0,
+            "SolidVolume_mm3": 0.0,
+            "NeutralOffset_mm": 0.0,
+            "MaxLocalDistortion_Pct": 5.329070518200751e-13,
+            "HasDistortionPoint": false,
+            "MaxDistortionCoord_mm": "104.054424651723, 40, 0",
+            "DistortionWarning": false,
+            "Summary": "F92_Unfold_Foam_ArcStrip_01  Developable (Exact Hinge)   104.713 x 60 mm  面积偏差 -0.0065%   最大拉伸 / 收缩 0% / 0%"
+          },
+          "nativeArea": 6282.77721533453,
+          "vol": 0.0,
+          "flatness": 0.0,
+          "target": [
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          "plane": [
+            52.3564767944544,
+            30.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          "cog": [
+            52.3564767944544,
+            30.0,
+            0.0
+          ],
+          "corners": [
+            [
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              104.712953588909,
+              0.0,
+              0.0
+            ],
+            [
+              104.712953588909,
+              60.0,
+              0.0
+            ],
+            [
+              0.0,
+              60.0,
+              0.0
+            ]
+          ],
+          "u": [
+            0.0,
+            104.712953588909
+          ],
+          "dims": [
+            104.712953588909,
+            60.0
+          ],
+          "types": [
+            "HybridShapeFill",
+            "HybridShapeCurveExplicit",
+            "HybridShapePolyline"
+          ]
+        }
+      ],
+      "file": "F92_M2_ArcStrip.CATPart",
+      "filehash": "B4FBCC7D14B68C71F120FA982562DFB639C051C4C9C6C404A111C1BDCE0ADCA9",
+      "reopen": true,
+      "end": {
+        "alerts": false,
+        "fixed": true,
+        "accuracy": 0.009999999776482582,
+        "refresh": false,
+        "documents": 1,
+        "existingSaved": [
+          true
+        ]
+      },
+      "sample": "F92_BentFoamStrip_Ruled.CATPart",
+      "temporaryCopy": "f92test_ho7ymkm1",
+      "scriptUnderTest": "4EDFFEB74E2334EBD0B5CCA3F9C6532880BC4B5C71D5477EAD1058BB297E12EB",
+      "entry": "UnfoldSurfaceNoUI",
+      "status": "PASS"
+    },
+    "M3 实体三面": {
+      "case": "3",
+      "sha": "4EDFFEB74E2334EBD0B5CCA3F9C6532880BC4B5C71D5477EAD1058BB297E12EB",
+      "baseline": "5AD4A6176D635CB7875D65F1D108CB592A20ED4E8922251E1311564F9EC484EF",
+      "start": {
+        "alerts": false,
+        "fixed": true,
+        "accuracy": 0.009999999776482582,
+        "refresh": false,
+        "documents": 1,
+        "existingSaved": [
+          true
+        ]
+      },
+      "shots": [
+        {
+          "name": "M3_LBend_3mm_before.jpg",
+          "size": [
+            1858,
+            968
+          ],
+          "sha": "7DC2CF2DA29D3E574570658309638561B97DB5CCE77886B7B1A31AD3B6EFB3A4"
+        },
+        {
+          "name": "M3_LBend_3mm_after.jpg",
+          "size": [
+            1858,
+            968
+          ],
+          "sha": "988665A1D46EC0250ACC04692DE65942884279624B8D5BF191F6E9A1F410D50A"
+        }
+      ],
+      "before": [
+        false,
+        2,
+        1,
+        140,
+        0
+      ],
+      "seconds": 6.011,
+      "raw": "OK|license=HD2|patches=1|unfoldMode=Developable (Exact Hinge)|area3dCad=5216.81408993335|area3dMesh=5216.62347518752|area2d=5216.62347518752|areaErrPct=-3.65385353096048E-03|maxStretchPct=1.35447209004269E-12|maxShrinkPct=7.21644966006352E-13|perim2d=340.831173759376|holes=0|flatL=130.415586879688|flatW=40|flatDevMm=0|thickMm=3|solidVolMm3=15649.8704255625|flipped=0|resultSet=F92_Unfold_PlanarFace_Multi3_01|mesh2d=5216.62347518751|meshErrPct=-6.66133814775094E-14|rawBox=5216.62347518752|curvature=0|closure=0|initialGap=0|vertices=48|triangles=46|init=Hinge|passes=2|seam=None|neutralOffsetMm=0|localPct=1.35447209004269E-12|warning=False|worstCoord=85.0915263212185, 13.3333333333333, 0|carrierCopies=1|tableScans=1|guideSegments=0|holeFallbacks=0|sagTargetMm=3.61137580775435E-02|startEnergy=2.52189025803469E-26|lastEnergy=2.52189025803469E-26|energyRelChange=0|converged=True",
+      "after": [
+        false,
+        3,
+        2,
+        230,
+        0
+      ],
+      "readback": [
+        {
+          "extra": {},
+          "label": "F92_Unfold_PlanarFace_Multi3_01",
+          "styles": {
+            "Unfolded_Surface": "0,176,120,2,1,0",
+            "Unfolded_Boundary": "255,102,0,3,1,0",
+            "FlatBlank_Rect": "64,142,152,1,2,0",
+            "Aux_Construction": "243,254,177,1,1,1"
+          },
+          "params": {
+            "ScriptVersion": "v0.1",
+            "LicenseProfile": "HD2 (No DL1)",
+            "SourceName": "PlanarFace_Multi3",
+            "PatchCount": 1,
+            "UnfoldModeUsed": "Developable (Exact Hinge)",
+            "TargetPlaneMode": "XY",
+            "SeamMode": "None",
+            "Initialization": "Hinge",
+            "SolverIterations": 2,
+            "TriangleCount": 46,
+            "VertexCount": 48,
+            "FlippedTriangleCount": 0,
+            "HoleCount": 0,
+            "ThicknessRestored_mm": 3.0,
+            "Area3D_CAD_mm2": 5216.814089933346,
+            "Area3D_Mesh_mm2": 5216.623475187515,
+            "Area2D_mm2": 5216.623475187517,
+            "AreaDistortion_Pct": -0.0036538535309604825,
+            "MaxEdgeStretch_Pct": 1.354472090042691e-12,
+            "MaxEdgeShrink_Pct": 7.216449660063518e-13,
+            "Perimeter2D_mm": 340.8311737593758,
+            "FlatLength_mm": 130.4155868796879,
+            "FlatWidth_mm": 40.0,
+            "FlatnessMaxZDev_mm": 0.0,
+            "MeshArea2D_mm2": 5216.623475187512,
+            "MeshAreaDistortion_Pct": -6.661338147750939e-14,
+            "InitialBoxArea_mm2": 5216.623475187519,
+            "AbsoluteCurvature_rad": 0.0,
+            "ClosureError_mm": 0.0,
+            "InitialClosure_mm": 0.0,
+            "SolidVolume_mm3": 15649.870425562545,
+            "NeutralOffset_mm": 0.0,
+            "MaxLocalDistortion_Pct": 1.354472090042691e-12,
+            "HasDistortionPoint": false,
+            "MaxDistortionCoord_mm": "85.0915263212185, 13.3333333333333, 0",
+            "DistortionWarning": false,
+            "Summary": "F92_Unfold_PlanarFace_Multi3_01  Developable (Exact Hinge)   130.416 x 40 mm  面积偏差 -0.0037%   最大拉伸 / 收缩 0% / 0%"
+          },
+          "nativeArea": 5216.623475187517,
+          "vol": 15649.870425562545,
+          "flatness": 0.0,
+          "target": [
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          "plane": [
+            65.207793439844,
+            20.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          "cog": [
+            65.207793439844,
+            20.0,
+            0.0
+          ],
+          "corners": [
+            [
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              130.415586879688,
+              0.0,
+              0.0
+            ],
+            [
+              130.415586879688,
+              40.0,
+              0.0
+            ],
+            [
+              0.0,
+              40.0,
+              0.0
+            ]
+          ],
+          "u": [
+            0.0,
+            130.415586879688
+          ],
+          "dims": [
+            130.415586879688,
+            40.0
+          ],
+          "types": [
+            "HybridShapeFill",
+            "HybridShapeCurveExplicit",
+            "HybridShapePolyline"
+          ]
+        }
+      ],
+      "file": "F92_M3_LBend_3mm.CATPart",
+      "filehash": "03746EB13A964D21C8E5E9491ED76030FDD6F54A4238BC90554FF98A05DCC900",
+      "reopen": true,
+      "end": {
+        "alerts": false,
+        "fixed": true,
+        "accuracy": 0.009999999776482582,
+        "refresh": false,
+        "documents": 1,
+        "existingSaved": [
+          true
+        ]
+      },
+      "sample": "F92_BentFoamStrip_Ruled.CATPart",
+      "temporaryCopy": "f92test_zhr_s_ny",
+      "scriptUnderTest": "4EDFFEB74E2334EBD0B5CCA3F9C6532880BC4B5C71D5477EAD1058BB297E12EB",
+      "entry": "UnfoldSurfaceNoUI",
+      "status": "PASS"
+    },
+    "M3b 中性层": {
+      "case": "3b",
+      "sha": "4EDFFEB74E2334EBD0B5CCA3F9C6532880BC4B5C71D5477EAD1058BB297E12EB",
+      "baseline": "5AD4A6176D635CB7875D65F1D108CB592A20ED4E8922251E1311564F9EC484EF",
+      "start": {
+        "alerts": false,
+        "fixed": true,
+        "accuracy": 0.009999999776482582,
+        "refresh": false,
+        "documents": 1,
+        "existingSaved": [
+          true
+        ]
+      },
+      "shots": [
+        {
+          "name": "M3b_Neutral_before.jpg",
+          "size": [
+            1858,
+            968
+          ],
+          "sha": "95B025755CCEEC3C81DD80614D8589948823F92F8EA201FBF09DAAF8821227EE"
+        },
+        {
+          "name": "M3b_Neutral_after.jpg",
+          "size": [
+            1858,
+            968
+          ],
+          "sha": "D6D957F897300E9C747F5498693C8657DA399F3CE309DCB5F3564F87F53FE20E"
+        }
+      ],
+      "before": [
+        false,
+        2,
+        1,
+        140,
+        0
+      ],
+      "seconds": 5.572,
+      "raw": "OK|license=HD2|patches=1|unfoldMode=Developable (Exact Hinge)|area3dCad=5122.56631032565|area3dMesh=5122.35973183978|area2d=5122.35973183978|areaErrPct=-4.03271472453337E-03|maxStretchPct=8.43769498715119E-13|maxShrinkPct=9.43689570931383E-13|perim2d=336.117986591989|holes=0|flatL=128.058993295995|flatW=40|flatDevMm=0|thickMm=3|solidVolMm3=15367.0791955193|flipped=0|resultSet=F92_Unfold_PlanarFace_Multi3_01|mesh2d=5122.35973183978|meshErrPct=0|rawBox=5122.35973183978|curvature=0|closure=0|initialGap=0|vertices=44|triangles=42|init=Hinge|passes=2|seam=None|neutralOffsetMm=-1.5|localPct=9.43689570931383E-13|warning=False|worstCoord=72.2869501144425, 13.3333333333333, 0|carrierCopies=1|tableScans=1|guideSegments=0|holeFallbacks=0|sagTargetMm=3.61137580775435E-02|startEnergy=1.83753328360613E-26|lastEnergy=1.83753328360613E-26|energyRelChange=0|converged=True",
+      "after": [
+        false,
+        3,
+        2,
+        230,
+        0
+      ],
+      "readback": [
+        {
+          "extra": {},
+          "label": "F92_Unfold_PlanarFace_Multi3_01",
+          "styles": {
+            "Unfolded_Surface": "0,176,120,2,1,0",
+            "Unfolded_Boundary": "255,102,0,3,1,0",
+            "FlatBlank_Rect": "64,142,152,1,2,0",
+            "Aux_Construction": "243,254,177,1,1,1"
+          },
+          "params": {
+            "ScriptVersion": "v0.1",
+            "LicenseProfile": "HD2 (No DL1)",
+            "SourceName": "PlanarFace_Multi3",
+            "PatchCount": 1,
+            "UnfoldModeUsed": "Developable (Exact Hinge)",
+            "TargetPlaneMode": "XY",
+            "SeamMode": "None",
+            "Initialization": "Hinge",
+            "SolverIterations": 2,
+            "TriangleCount": 42,
+            "VertexCount": 44,
+            "FlippedTriangleCount": 0,
+            "HoleCount": 0,
+            "ThicknessRestored_mm": 3.0,
+            "Area3D_CAD_mm2": 5122.566310325653,
+            "Area3D_Mesh_mm2": 5122.3597318397815,
+            "Area2D_mm2": 5122.359731839782,
+            "AreaDistortion_Pct": -0.0040327147245333705,
+            "MaxEdgeStretch_Pct": 8.43769498715119e-13,
+            "MaxEdgeShrink_Pct": 9.43689570931383e-13,
+            "Perimeter2D_mm": 336.11798659198905,
+            "FlatLength_mm": 128.05899329599453,
+            "FlatWidth_mm": 40.0,
+            "FlatnessMaxZDev_mm": 0.0,
+            "MeshArea2D_mm2": 5122.3597318397815,
+            "MeshAreaDistortion_Pct": 0.0,
+            "InitialBoxArea_mm2": 5122.359731839782,
+            "AbsoluteCurvature_rad": 0.0,
+            "ClosureError_mm": 0.0,
+            "InitialClosure_mm": 0.0,
+            "SolidVolume_mm3": 15367.079195519345,
+            "NeutralOffset_mm": -1.5,
+            "MaxLocalDistortion_Pct": 9.43689570931383e-13,
+            "HasDistortionPoint": false,
+            "MaxDistortionCoord_mm": "72.2869501144425, 13.3333333333333, 0",
+            "DistortionWarning": false,
+            "Summary": "F92_Unfold_PlanarFace_Multi3_01  Developable (Exact Hinge)   128.059 x 40 mm  面积偏差 -0.004%   最大拉伸 / 收缩 0% / 0%"
+          },
+          "nativeArea": 5122.359731839782,
+          "vol": 15367.079195519345,
+          "flatness": 0.0,
+          "target": [
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          "plane": [
+            64.0294966479973,
+            20.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          "cog": [
+            64.0294966479973,
+            20.0,
+            0.0
+          ],
+          "corners": [
+            [
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              128.058993295995,
+              0.0,
+              0.0
+            ],
+            [
+              128.058993295995,
+              40.0,
+              0.0
+            ],
+            [
+              0.0,
+              40.0,
+              0.0
+            ]
+          ],
+          "u": [
+            0.0,
+            128.058993295995
+          ],
+          "dims": [
+            128.058993295995,
+            40.0
+          ],
+          "types": [
+            "HybridShapeFill",
+            "HybridShapeCurveExplicit",
+            "HybridShapePolyline"
+          ]
+        }
+      ],
+      "file": "F92_M3b_Neutral.CATPart",
+      "filehash": "174991EA560A538320A1045E41E6AE56BF6806CA6DC564E2B483901CB5240BF2",
+      "reopen": true,
+      "end": {
+        "alerts": false,
+        "fixed": true,
+        "accuracy": 0.009999999776482582,
+        "refresh": false,
+        "documents": 1,
+        "existingSaved": [
+          true
+        ]
+      },
+      "sample": "F92_BentFoamStrip_Ruled.CATPart",
+      "temporaryCopy": "f92test_b4yj0j2c",
+      "scriptUnderTest": "4EDFFEB74E2334EBD0B5CCA3F9C6532880BC4B5C71D5477EAD1058BB297E12EB",
+      "entry": "UnfoldSurfaceExNoUI",
+      "status": "PASS"
+    },
+    "M3b 外偏对照": {
+      "case": "3p",
+      "sha": "4EDFFEB74E2334EBD0B5CCA3F9C6532880BC4B5C71D5477EAD1058BB297E12EB",
+      "baseline": "5AD4A6176D635CB7875D65F1D108CB592A20ED4E8922251E1311564F9EC484EF",
+      "start": {
+        "alerts": false,
+        "fixed": true,
+        "accuracy": 0.009999999776482582,
+        "refresh": false,
+        "documents": 1,
+        "existingSaved": [
+          true
+        ]
+      },
+      "shots": [],
+      "before": [
+        true,
+        2,
+        1,
+        140,
+        0
+      ],
+      "seconds": 6.04,
+      "raw": "OK|license=HD2|patches=1|unfoldMode=Developable (Exact Hinge)|area3dCad=5311.06186954104|area3dMesh=5310.86889055938|area2d=5310.86889055938|areaErrPct=-3.6335291585865E-03|maxStretchPct=2.22044604925031E-12|maxShrinkPct=1.01030295240889E-12|perim2d=345.543444527969|holes=0|flatL=132.771722263984|flatW=40|flatDevMm=0|thickMm=3|solidVolMm3=15932.6066716781|flipped=0|resultSet=F92_Unfold_PlanarFace_Multi3_01|mesh2d=5310.86889055938|meshErrPct=4.44089209850063E-14|rawBox=5310.86889055938|curvature=0|closure=0|initialGap=0|vertices=50|triangles=48|init=Hinge|passes=2|seam=None|neutralOffsetMm=1.5|localPct=2.22044604925031E-12|warning=False|worstCoord=87.4267029456847, 13.3333333333333, 0|carrierCopies=1|tableScans=1|guideSegments=0|holeFallbacks=0|sagTargetMm=3.61137580775435E-02|startEnergy=4.35528473542267E-26|lastEnergy=4.35528473542267E-26|energyRelChange=0|converged=True",
+      "after": [
+        false,
+        3,
+        2,
+        230,
+        0
+      ],
+      "readback": [
+        {
+          "extra": {},
+          "label": "F92_Unfold_PlanarFace_Multi3_01",
+          "styles": {
+            "Unfolded_Surface": "0,176,120,2,1,0",
+            "Unfolded_Boundary": "255,102,0,3,1,0",
+            "FlatBlank_Rect": "64,142,152,1,2,0",
+            "Aux_Construction": "243,254,177,1,1,1"
+          },
+          "params": {
+            "ScriptVersion": "v0.1",
+            "LicenseProfile": "HD2 (No DL1)",
+            "SourceName": "PlanarFace_Multi3",
+            "PatchCount": 1,
+            "UnfoldModeUsed": "Developable (Exact Hinge)",
+            "TargetPlaneMode": "XY",
+            "SeamMode": "None",
+            "Initialization": "Hinge",
+            "SolverIterations": 2,
+            "TriangleCount": 48,
+            "VertexCount": 50,
+            "FlippedTriangleCount": 0,
+            "HoleCount": 0,
+            "ThicknessRestored_mm": 3.0,
+            "Area3D_CAD_mm2": 5311.061869541039,
+            "Area3D_Mesh_mm2": 5310.868890559377,
+            "Area2D_mm2": 5310.868890559379,
+            "AreaDistortion_Pct": -0.0036335291585865015,
+            "MaxEdgeStretch_Pct": 2.220446049250313e-12,
+            "MaxEdgeShrink_Pct": 1.0103029524088925e-12,
+            "Perimeter2D_mm": 345.543444527969,
+            "FlatLength_mm": 132.7717222639845,
+            "FlatWidth_mm": 40.000000000000014,
+            "FlatnessMaxZDev_mm": 0.0,
+            "MeshArea2D_mm2": 5310.868890559379,
+            "MeshAreaDistortion_Pct": 4.440892098500626e-14,
+            "InitialBoxArea_mm2": 5310.868890559383,
+            "AbsoluteCurvature_rad": 0.0,
+            "ClosureError_mm": 0.0,
+            "InitialClosure_mm": 0.0,
+            "SolidVolume_mm3": 15932.60667167814,
+            "NeutralOffset_mm": 1.5,
+            "MaxLocalDistortion_Pct": 2.220446049250313e-12,
+            "HasDistortionPoint": false,
+            "MaxDistortionCoord_mm": "87.4267029456847, 13.3333333333333, 0",
+            "DistortionWarning": false,
+            "Summary": "F92_Unfold_PlanarFace_Multi3_01  Developable (Exact Hinge)   132.772 x 40 mm  面积偏差 -0.0036%   最大拉伸 / 收缩 0% / 0%"
+          },
+          "nativeArea": 5310.868890559379,
+          "vol": 15932.60667167814,
+          "flatness": 0.0,
+          "target": [
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          "plane": [
+            66.3858611319922,
+            20.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          "cog": [
+            66.3858611319922,
+            20.0,
+            0.0
+          ],
+          "corners": [
+            [
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              132.771722263984,
+              0.0,
+              0.0
+            ],
+            [
+              132.771722263984,
+              40.0,
+              0.0
+            ],
+            [
+              0.0,
+              40.0,
+              0.0
+            ]
+          ],
+          "u": [
+            0.0,
+            132.771722263984
+          ],
+          "dims": [
+            132.771722263984,
+            40.0
+          ],
+          "types": [
+            "HybridShapeFill",
+            "HybridShapeCurveExplicit",
+            "HybridShapePolyline"
+          ]
+        }
+      ],
+      "end": {
+        "alerts": false,
+        "fixed": true,
+        "accuracy": 0.009999999776482582,
+        "refresh": false,
+        "documents": 1,
+        "existingSaved": [
+          true
+        ]
+      },
+      "sample": "F92_BentFoamStrip_Ruled.CATPart",
+      "temporaryCopy": "f92test_gyhtlwml",
+      "scriptUnderTest": "4EDFFEB74E2334EBD0B5CCA3F9C6532880BC4B5C71D5477EAD1058BB297E12EB",
+      "entry": "UnfoldSurfaceExNoUI",
+      "status": "PASS"
+    },
+    "M4 尖角": {
+      "case": "4",
+      "sha": "4EDFFEB74E2334EBD0B5CCA3F9C6532880BC4B5C71D5477EAD1058BB297E12EB",
+      "baseline": "5AD4A6176D635CB7875D65F1D108CB592A20ED4E8922251E1311564F9EC484EF",
+      "start": {
+        "alerts": false,
+        "fixed": true,
+        "accuracy": 0.009999999776482582,
+        "refresh": false,
+        "documents": 1,
+        "existingSaved": [
+          true
+        ]
+      },
+      "shots": [],
+      "before": [
+        true,
+        2,
+        1,
+        140,
+        0
+      ],
+      "seconds": 5.458,
+      "raw": "OK|license=HD2|patches=1|unfoldMode=Developable (Exact Hinge)|area3dCad=5750|area3dMesh=5750|area2d=5750|areaErrPct=6.66133814775094E-14|maxStretchPct=0|maxShrinkPct=0|perim2d=330|holes=0|flatL=115|flatW=50|flatDevMm=0|thickMm=0|solidVolMm3=0|flipped=0|resultSet=F92_Unfold_Foam_SharpLBend_G0_01|mesh2d=5750|meshErrPct=0|rawBox=5750|curvature=0|closure=0|initialGap=0|vertices=6|triangles=4|init=Hinge|passes=2|seam=None|neutralOffsetMm=0|localPct=0|warning=False|worstCoord=85, 33.3333333333333, 0|carrierCopies=0|tableScans=0|guideSegments=0|holeFallbacks=0|sagTargetMm=3.79143772202578E-02|startEnergy=4.55787815407301E-29|lastEnergy=4.55787815407301E-29|energyRelChange=0|converged=True",
+      "after": [
+        false,
+        3,
+        1,
+        227,
+        0
+      ],
+      "readback": [
+        {
+          "extra": {},
+          "label": "F92_Unfold_Foam_SharpLBend_G0_01",
+          "styles": {
+            "Unfolded_Surface": "0,176,120,2,1,0",
+            "Unfolded_Boundary": "255,102,0,3,1,0",
+            "FlatBlank_Rect": "64,142,152,1,2,0",
+            "Aux_Construction": "243,254,177,1,1,1"
+          },
+          "params": {
+            "ScriptVersion": "v0.1",
+            "LicenseProfile": "HD2 (No DL1)",
+            "SourceName": "Foam_SharpLBend_G0",
+            "PatchCount": 1,
+            "UnfoldModeUsed": "Developable (Exact Hinge)",
+            "TargetPlaneMode": "XY",
+            "SeamMode": "None",
+            "Initialization": "Hinge",
+            "SolverIterations": 2,
+            "TriangleCount": 4,
+            "VertexCount": 6,
+            "FlippedTriangleCount": 0,
+            "HoleCount": 0,
+            "ThicknessRestored_mm": 0.0,
+            "Area3D_CAD_mm2": 5750.0,
+            "Area3D_Mesh_mm2": 5750.000000000002,
+            "Area2D_mm2": 5750.000000000004,
+            "AreaDistortion_Pct": 6.661338147750939e-14,
+            "MaxEdgeStretch_Pct": 0.0,
+            "MaxEdgeShrink_Pct": 0.0,
+            "Perimeter2D_mm": 330.0000000000001,
+            "FlatLength_mm": 115.00000000000004,
+            "FlatWidth_mm": 50.0,
+            "FlatnessMaxZDev_mm": 0.0,
+            "MeshArea2D_mm2": 5750.000000000002,
+            "MeshAreaDistortion_Pct": 0.0,
+            "InitialBoxArea_mm2": 5750.000000000002,
+            "AbsoluteCurvature_rad": 0.0,
+            "ClosureError_mm": 0.0,
+            "InitialClosure_mm": 0.0,
+            "SolidVolume_mm3": 0.0,
+            "NeutralOffset_mm": 0.0,
+            "MaxLocalDistortion_Pct": 0.0,
+            "HasDistortionPoint": false,
+            "MaxDistortionCoord_mm": "85, 33.3333333333333, 0",
+            "DistortionWarning": false,
+            "Summary": "F92_Unfold_Foam_SharpLBend_G0_01  Developable (Exact Hinge)   115 x 50 mm  面积偏差 0%   最大拉伸 / 收缩 0% / 0%"
+          },
+          "nativeArea": 5750.000000000004,
+          "vol": 0.0,
+          "flatness": 0.0,
+          "target": [
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          "plane": [
+            57.5,
+            25.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          "cog": [
+            57.5,
+            25.0,
+            0.0
+          ],
+          "corners": [
+            [
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              115.0,
+              0.0,
+              0.0
+            ],
+            [
+              115.0,
+              50.0,
+              0.0
+            ],
+            [
+              0.0,
+              50.0,
+              0.0
+            ]
+          ],
+          "u": [
+            0.0,
+            115.0
+          ],
+          "dims": [
+            115.0,
+            50.0
+          ],
+          "types": [
+            "HybridShapeFill",
+            "HybridShapeCurveExplicit",
+            "HybridShapePolyline"
+          ]
+        }
+      ],
+      "end": {
+        "alerts": false,
+        "fixed": true,
+        "accuracy": 0.009999999776482582,
+        "refresh": false,
+        "documents": 1,
+        "existingSaved": [
+          true
+        ]
+      },
+      "sample": "F92_BentFoamStrip_Ruled.CATPart",
+      "temporaryCopy": "f92test_hma9a5bn",
+      "scriptUnderTest": "4EDFFEB74E2334EBD0B5CCA3F9C6532880BC4B5C71D5477EAD1058BB297E12EB",
+      "entry": "UnfoldSurfaceNoUI",
+      "status": "PASS"
+    },
+    "M5 XY": {
+      "case": "5",
+      "sha": "4EDFFEB74E2334EBD0B5CCA3F9C6532880BC4B5C71D5477EAD1058BB297E12EB",
+      "baseline": "2DF483A456A4CA6C94E2BD08FED31B90932E59A9A896BAB9C5BC79B5C7B06894",
+      "start": {
+        "alerts": false,
+        "fixed": true,
+        "accuracy": 0.009999999776482582,
+        "refresh": false,
+        "documents": 1,
+        "existingSaved": [
+          true
+        ]
+      },
+      "shots": [
+        {
+          "name": "M5_Gasket_XY_before.jpg",
+          "size": [
+            1858,
+            968
+          ],
+          "sha": "594D3795B2331439006E3DD2E2E978B999BF6B64B75BD1FD7C6B6C98D9E0BDF6"
+        },
+        {
+          "name": "M5_Gasket_XY_after.jpg",
+          "size": [
+            1858,
+            968
+          ],
+          "sha": "1C19536E19C2889E9F8402AE92A8058EB95AD71F95F818E8EAADD67995BD8E51"
+        }
+      ],
+      "before": [
+        false,
+        2,
+        1,
+        65,
+        0
+      ],
+      "seconds": 5.507,
+      "raw": "OK|license=HD2|patches=1|unfoldMode=Developable (Exact Hinge)|area3dCad=10746.1783893319|area3dMesh=10746.8410325217|area2d=10745.9857008844|areaErrPct=-1.7930881146766E-03|maxStretchPct=1.39381986322462E-02|maxShrinkPct=5.63526296203376E-03|perim2d=683.125482878569|holes=2|flatL=139.99873042123|flatW=90.0008343277572|flatDevMm=0|thickMm=0|solidVolMm3=0|flipped=0|resultSet=F92_Unfold_Gasket_Film_01|mesh2d=10746.8412627712|meshErrPct=2.1424853668961E-06|rawBox=24277.348006803|curvature=7.76238446853483E-07|closure=2.36708559908726E-03|initialGap=2.36708559908726E-03|vertices=208|triangles=230|init=Hinge|passes=3|seam=None|neutralOffsetMm=0|localPct=1.39381986322462E-02|warning=False|worstCoord=88.0519093635052, 12.1090709333491, 0|carrierCopies=0|tableScans=0|guideSegments=0|holeFallbacks=0|sagTargetMm=5.18318878426493E-02|startEnergy=2.64656005235401E-04|lastEnergy=1.6419894811161E-05|energyRelChange=0.623334535893134|converged=False",
+      "after": [
+        false,
+        3,
+        1,
+        604,
+        0
+      ],
+      "readback": [
+        {
+          "extra": {},
+          "label": "F92_Unfold_Gasket_Film_01",
+          "styles": {
+            "Unfolded_Surface": "0,176,120,2,1,0",
+            "Unfolded_Boundary": "255,102,0,3,1,0",
+            "FlatBlank_Rect": "64,142,152,1,2,0",
+            "Aux_Construction": "243,254,177,1,1,1"
+          },
+          "params": {
+            "ScriptVersion": "v0.1",
+            "LicenseProfile": "HD2 (No DL1)",
+            "SourceName": "Gasket_Film",
+            "PatchCount": 1,
+            "UnfoldModeUsed": "Developable (Exact Hinge)",
+            "TargetPlaneMode": "XY",
+            "SeamMode": "None",
+            "Initialization": "Hinge",
+            "SolverIterations": 3,
+            "TriangleCount": 230,
+            "VertexCount": 208,
+            "FlippedTriangleCount": 0,
+            "HoleCount": 2,
+            "ThicknessRestored_mm": 0.0,
+            "Area3D_CAD_mm2": 10746.178389331917,
+            "Area3D_Mesh_mm2": 10746.841032521663,
+            "Area2D_mm2": 10745.985700884436,
+            "AreaDistortion_Pct": -0.0017930881146765998,
+            "MaxEdgeStretch_Pct": 0.013938198632246213,
+            "MaxEdgeShrink_Pct": 0.00563526296203376,
+            "Perimeter2D_mm": 683.1254828785687,
+            "FlatLength_mm": 139.99873042123042,
+            "FlatWidth_mm": 90.00083432775719,
+            "FlatnessMaxZDev_mm": 0.0,
+            "MeshArea2D_mm2": 10746.84126277116,
+            "MeshAreaDistortion_Pct": 2.1424853668960964e-06,
+            "InitialBoxArea_mm2": 24277.348006802953,
+            "AbsoluteCurvature_rad": 7.762384468534833e-07,
+            "ClosureError_mm": 0.002367085599087258,
+            "InitialClosure_mm": 0.002367085599087258,
+            "SolidVolume_mm3": 0.0,
+            "NeutralOffset_mm": 0.0,
+            "MaxLocalDistortion_Pct": 0.013938198632246213,
+            "HasDistortionPoint": false,
+            "MaxDistortionCoord_mm": "88.0519093635052, 12.1090709333491, 0",
+            "DistortionWarning": false,
+            "Summary": "F92_Unfold_Gasket_Film_01  Developable (Exact Hinge)   139.999 x 90.001 mm  面积偏差 -0.0018%   最大拉伸 / 收缩 0.014% / 0.006%"
+          },
+          "nativeArea": 10745.985700884436,
+          "vol": 0.0,
+          "flatness": 0.0,
+          "target": [
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          "plane": [
+            69.9992602923179,
+            44.999999529181,
+            0.0,
+            0.999999999998659,
+            1.63796355659808e-06,
+            0.0,
+            -1.63796355659808e-06,
+            0.999999999998659,
+            -0.0
+          ],
+          "cog": [
+            67.8246548720526,
+            45.0000570302693,
+            0.0
+          ],
+          "corners": [
+            [
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              139.99873042123,
+              0.0,
+              0.0
+            ],
+            [
+              139.99873042123,
+              90.0008343277572,
+              0.0
+            ],
+            [
+              0.0,
+              90.0008343277572,
+              0.0
+            ]
+          ],
+          "u": [
+            0.0,
+            139.99873042123
+          ],
+          "dims": [
+            139.99873042123,
+            90.0008343277572
+          ],
+          "types": [
+            "HybridShapeSplit",
+            "HybridShapeAssemble",
+            "HybridShapePolyline"
+          ]
+        }
+      ],
+      "file": "F92_M5_Gasket_XY.CATPart",
+      "filehash": "F2BB824F6093458CE37DE7C1420394EF24823555AD70D86D55F7F7AD715C2982",
+      "reopen": true,
+      "end": {
+        "alerts": false,
+        "fixed": true,
+        "accuracy": 0.009999999776482582,
+        "refresh": false,
+        "documents": 1,
+        "existingSaved": [
+          true
+        ]
+      },
+      "sample": "F92_GasketFilm_WithCutouts.CATPart",
+      "temporaryCopy": "f92test_8srh9ajd",
+      "scriptUnderTest": "4EDFFEB74E2334EBD0B5CCA3F9C6532880BC4B5C71D5477EAD1058BB297E12EB",
+      "entry": "UnfoldSurfaceNoUI",
+      "status": "PASS"
+    },
+    "M5 原地": {
+      "case": "5t",
+      "sha": "4EDFFEB74E2334EBD0B5CCA3F9C6532880BC4B5C71D5477EAD1058BB297E12EB",
+      "baseline": "2DF483A456A4CA6C94E2BD08FED31B90932E59A9A896BAB9C5BC79B5C7B06894",
+      "start": {
+        "alerts": false,
+        "fixed": true,
+        "accuracy": 0.009999999776482582,
+        "refresh": false,
+        "documents": 1,
+        "existingSaved": [
+          true
+        ]
+      },
+      "shots": [
+        {
+          "name": "M5_Gasket_Tangent_before.jpg",
+          "size": [
+            1858,
+            968
+          ],
+          "sha": "6B25C135F30CE79D85BBF2997480588D5572D9E846D50CD3495D1C60CC138682"
+        },
+        {
+          "name": "M5_Gasket_Tangent_after.jpg",
+          "size": [
+            1858,
+            968
+          ],
+          "sha": "235B43654F65C60B9365695AEF234F2E41990DBA907900C85CE6E9FA87211FBA"
+        }
+      ],
+      "before": [
+        false,
+        2,
+        1,
+        65,
+        0
+      ],
+      "seconds": 6.188,
+      "raw": "OK|license=HD2|patches=1|unfoldMode=Developable (Exact Hinge)|area3dCad=10746.1783893319|area3dMesh=10746.8410325217|area2d=10745.9857008844|areaErrPct=-1.7930881146655E-03|maxStretchPct=1.39381986322462E-02|maxShrinkPct=5.63526296203376E-03|perim2d=683.125482878569|holes=2|flatL=139.99873042123|flatW=90.0008343277572|flatDevMm=1.66533453693773E-14|thickMm=0|solidVolMm3=0|flipped=0|resultSet=F92_Unfold_Gasket_Film_01|mesh2d=10746.8412627712|meshErrPct=2.1424853668961E-06|rawBox=24277.348006803|curvature=7.76238446853483E-07|closure=2.36708559908726E-03|initialGap=2.36708559908726E-03|vertices=208|triangles=230|init=Hinge|passes=3|seam=None|neutralOffsetMm=0|localPct=1.39381986322462E-02|warning=False|worstCoord=98.1914023939762, 77.8208283179099, 75.5498436758183|carrierCopies=0|tableScans=0|guideSegments=0|holeFallbacks=0|sagTargetMm=5.18318878426493E-02|startEnergy=2.64656005235401E-04|lastEnergy=1.6419894811161E-05|energyRelChange=0.623334535893134|converged=False",
+      "after": [
+        false,
+        3,
+        1,
+        604,
+        0
+      ],
+      "readback": [
+        {
+          "extra": {},
+          "label": "F92_Unfold_Gasket_Film_01",
+          "styles": {
+            "Unfolded_Surface": "0,176,120,2,1,0",
+            "Unfolded_Boundary": "255,102,0,3,1,0",
+            "FlatBlank_Rect": "64,142,152,1,2,0",
+            "Aux_Construction": "243,254,177,1,1,1"
+          },
+          "params": {
+            "ScriptVersion": "v0.1",
+            "LicenseProfile": "HD2 (No DL1)",
+            "SourceName": "Gasket_Film",
+            "PatchCount": 1,
+            "UnfoldModeUsed": "Developable (Exact Hinge)",
+            "TargetPlaneMode": "TANGENT",
+            "SeamMode": "None",
+            "Initialization": "Hinge",
+            "SolverIterations": 3,
+            "TriangleCount": 230,
+            "VertexCount": 208,
+            "FlippedTriangleCount": 0,
+            "HoleCount": 2,
+            "ThicknessRestored_mm": 0.0,
+            "Area3D_CAD_mm2": 10746.178389331917,
+            "Area3D_Mesh_mm2": 10746.841032521663,
+            "Area2D_mm2": 10745.985700884437,
+            "AreaDistortion_Pct": -0.0017930881146654976,
+            "MaxEdgeStretch_Pct": 0.013938198632246213,
+            "MaxEdgeShrink_Pct": 0.00563526296203376,
+            "Perimeter2D_mm": 683.1254828785688,
+            "FlatLength_mm": 139.99873042123042,
+            "FlatWidth_mm": 90.00083432775719,
+            "FlatnessMaxZDev_mm": 1.6653345369377348e-14,
+            "MeshArea2D_mm2": 10746.84126277116,
+            "MeshAreaDistortion_Pct": 2.1424853668960964e-06,
+            "InitialBoxArea_mm2": 24277.348006802953,
+            "AbsoluteCurvature_rad": 7.762384468534833e-07,
+            "ClosureError_mm": 0.002367085599087258,
+            "InitialClosure_mm": 0.002367085599087258,
+            "SolidVolume_mm3": 0.0,
+            "NeutralOffset_mm": 0.0,
+            "MaxLocalDistortion_Pct": 0.013938198632246213,
+            "HasDistortionPoint": false,
+            "MaxDistortionCoord_mm": "98.1914023939762, 77.8208283179099, 75.5498436758183",
+            "DistortionWarning": false,
+            "Summary": "F92_Unfold_Gasket_Film_01  Developable (Exact Hinge)   139.999 x 90.001 mm  面积偏差 -0.0018%   最大拉伸 / 收缩 0.014% / 0.006%"
+          },
+          "nativeArea": 10745.985700884437,
+          "vol": 0.0,
+          "flatness": 2.582923232291774e-14,
+          "target": [
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          "plane": [
+            80.0255947965042,
+            44.9929378321527,
+            75.3392184866593,
+            0.999926725614234,
+            -0.00348250377877105,
+            0.0115937728900723,
+            -0.00348226989010214,
+            -0.99999393606533,
+            -4.03606474967061e-05
+          ],
+          "cog": [
+            77.8511485065745,
+            45.0004498411033,
+            75.3140066028278
+          ],
+          "corners": [
+            [
+              10.1880916982747,
+              90.2363227738424,
+              74.529478330291
+            ],
+            [
+              150.176564596867,
+              89.7490059775558,
+              76.1525918249462
+            ],
+            [
+              149.863304808688,
+              -0.251283104285044,
+              76.1489610421293
+            ],
+            [
+              9.87483191009619,
+              0.236033692001548,
+              74.5258475474741
+            ]
+          ],
+          "u": [
+            9.87483191009619,
+            150.176564596867
+          ],
+          "dims": [
+            139.99873042123056,
+            90.00083432775718
+          ],
+          "types": [
+            "HybridShapeSplit",
+            "HybridShapeAssemble",
+            "HybridShapePolyline"
+          ]
+        }
+      ],
+      "file": "F92_M5_Gasket_Tangent.CATPart",
+      "filehash": "BF06AFA1AFDD7113438C54C388E2CC28CD82922871D475DB0F794115A80F345F",
+      "reopen": true,
+      "end": {
+        "alerts": false,
+        "fixed": true,
+        "accuracy": 0.009999999776482582,
+        "refresh": false,
+        "documents": 1,
+        "existingSaved": [
+          true
+        ]
+      },
+      "sample": "F92_GasketFilm_WithCutouts.CATPart",
+      "temporaryCopy": "f92test_zu584g97",
+      "scriptUnderTest": "4EDFFEB74E2334EBD0B5CCA3F9C6532880BC4B5C71D5477EAD1058BB297E12EB",
+      "entry": "UnfoldSurfaceNoUI",
+      "status": "PASS"
+    },
+    "M5 补测单孔": {
+      "case": "5a",
+      "sha": "4EDFFEB74E2334EBD0B5CCA3F9C6532880BC4B5C71D5477EAD1058BB297E12EB",
+      "baseline": "2DF483A456A4CA6C94E2BD08FED31B90932E59A9A896BAB9C5BC79B5C7B06894",
+      "start": {
+        "alerts": false,
+        "fixed": true,
+        "accuracy": 0.009999999776482582,
+        "refresh": false,
+        "documents": 1,
+        "existingSaved": [
+          true
+        ]
+      },
+      "shots": [],
+      "before": [
+        true,
+        2,
+        1,
+        65,
+        0
+      ],
+      "seconds": 5.524,
+      "raw": "OK|license=HD2|patches=1|unfoldMode=Developable (Exact Hinge)|area3dCad=11212.4325928422|area3dMesh=11213.0854474917|area2d=11212.2354631437|areaErrPct=-1.75813497157451E-03|maxStretchPct=5.09883408619238E-03|maxShrinkPct=2.15487219381583E-03|perim2d=592.042866249648|holes=1|flatL=139.998799515879|flatW=90.0008888472973|flatDevMm=0|thickMm=0|solidVolMm3=0|flipped=0|resultSet=F92_Unfold_Gasket_OneHole_01|mesh2d=11213.0851126349|meshErrPct=-2.98630409290013E-06|rawBox=24277.4196821961|curvature=7.76238445077126E-07|closure=2.29525279986153E-03|initialGap=2.29525279986153E-03|vertices=202|triangles=226|init=Hinge|passes=3|seam=None|neutralOffsetMm=0|localPct=5.09883408619238E-03|warning=False|worstCoord=68.6201793423204, 82.0003898201381, 0|carrierCopies=0|tableScans=0|guideSegments=0|holeFallbacks=0|sagTargetMm=5.29443873154706E-02|startEnergy=1.4848834833559E-05|lastEnergy=1.26245578661379E-06|energyRelChange=0.141297288634067|converged=False",
+      "after": [
+        false,
+        3,
+        1,
+        572,
+        0
+      ],
+      "readback": [
+        {
+          "extra": {},
+          "label": "F92_Unfold_Gasket_OneHole_01",
+          "styles": {
+            "Unfolded_Surface": "0,176,120,2,1,0",
+            "Unfolded_Boundary": "255,102,0,3,1,0",
+            "FlatBlank_Rect": "64,142,152,1,2,0",
+            "Aux_Construction": "243,254,177,1,1,1"
+          },
+          "params": {
+            "ScriptVersion": "v0.1",
+            "LicenseProfile": "HD2 (No DL1)",
+            "SourceName": "Gasket_OneHole",
+            "PatchCount": 1,
+            "UnfoldModeUsed": "Developable (Exact Hinge)",
+            "TargetPlaneMode": "XY",
+            "SeamMode": "None",
+            "Initialization": "Hinge",
+            "SolverIterations": 3,
+            "TriangleCount": 226,
+            "VertexCount": 202,
+            "FlippedTriangleCount": 0,
+            "HoleCount": 1,
+            "ThicknessRestored_mm": 0.0,
+            "Area3D_CAD_mm2": 11212.432592842248,
+            "Area3D_Mesh_mm2": 11213.085447491723,
+            "Area2D_mm2": 11212.235463143668,
+            "AreaDistortion_Pct": -0.0017581349715745098,
+            "MaxEdgeStretch_Pct": 0.005098834086192383,
+            "MaxEdgeShrink_Pct": 0.0021548721938158266,
+            "Perimeter2D_mm": 592.0428662496479,
+            "FlatLength_mm": 139.99879951587943,
+            "FlatWidth_mm": 90.00088884729726,
+            "FlatnessMaxZDev_mm": 0.0,
+            "MeshArea2D_mm2": 11213.085112634893,
+            "MeshAreaDistortion_Pct": -2.9863040929001272e-06,
+            "InitialBoxArea_mm2": 24277.41968219609,
+            "AbsoluteCurvature_rad": 7.762384450771265e-07,
+            "ClosureError_mm": 0.0022952527998615284,
+            "InitialClosure_mm": 0.0022952527998615284,
+            "SolidVolume_mm3": 0.0,
+            "NeutralOffset_mm": 0.0,
+            "MaxLocalDistortion_Pct": 0.005098834086192383,
+            "HasDistortionPoint": false,
+            "MaxDistortionCoord_mm": "68.6201793423204, 82.0003898201381, 0",
+            "DistortionWarning": false,
+            "Summary": "F92_Unfold_Gasket_OneHole_01  Developable (Exact Hinge)   139.999 x 90.001 mm  面积偏差 -0.0018%   最大拉伸 / 收缩 0.005% / 0.002%"
+          },
+          "nativeArea": 11212.235463143668,
+          "vol": 0.0,
+          "flatness": 0.0,
+          "target": [
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          "plane": [
+            69.9994216088132,
+            45.0000001325047,
+            0.0,
+            0.999999999999943,
+            -3.38647271897982e-07,
+            0.0,
+            3.38647271897982e-07,
+            0.999999999999943,
+            0.0
+          ],
+          "cog": [
+            69.9994148191793,
+            45.0000399110808,
+            0.0
+          ],
+          "corners": [
+            [
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              139.998799515879,
+              0.0,
+              0.0
+            ],
+            [
+              139.998799515879,
+              90.0008888472973,
+              0.0
+            ],
+            [
+              0.0,
+              90.0008888472972,
+              0.0
+            ]
+          ],
+          "u": [
+            0.0,
+            139.998799515879
+          ],
+          "dims": [
+            139.998799515879,
+            90.0008888472973
+          ],
+          "types": [
+            "HybridShapeSplit",
+            "HybridShapeAssemble",
+            "HybridShapePolyline"
+          ]
+        }
+      ],
+      "end": {
+        "alerts": false,
+        "fixed": true,
+        "accuracy": 0.009999999776482582,
+        "refresh": false,
+        "documents": 1,
+        "existingSaved": [
+          true
+        ]
+      },
+      "sample": "F92_GasketFilm_WithCutouts.CATPart",
+      "temporaryCopy": "f92test_sgeug61_",
+      "scriptUnderTest": "4EDFFEB74E2334EBD0B5CCA3F9C6532880BC4B5C71D5477EAD1058BB297E12EB",
+      "entry": "UnfoldSurfaceNoUI",
+      "status": "PASS"
+    },
+    "M6 双曲膜": {
+      "case": "6",
+      "sha": "4EDFFEB74E2334EBD0B5CCA3F9C6532880BC4B5C71D5477EAD1058BB297E12EB",
+      "baseline": "48EED57ADE92F093569C20CA00B94C5B2848B3564EB8C63176EA430214B2F9E2",
+      "start": {
+        "alerts": false,
+        "fixed": true,
+        "accuracy": 0.009999999776482582,
+        "refresh": false,
+        "documents": 1,
+        "existingSaved": [
+          true
+        ]
+      },
+      "shots": [
+        {
+          "name": "M6_Freeform_before.jpg",
+          "size": [
+            1858,
+            968
+          ],
+          "sha": "A22FDE5B078EA672FE88BCB3675E1AD51D7B97D2F1EA30B43D3424DA66F83991"
+        },
+        {
+          "name": "M6_Freeform_after.jpg",
+          "size": [
+            1858,
+            968
+          ],
+          "sha": "779C70AAB73565E0925A2851626C624F207D62F3C9AADB130F575CA1E0E29A14"
+        }
+      ],
+      "before": [
+        false,
+        3,
+        1,
+        529,
+        0
+      ],
+      "seconds": 12.827,
+      "raw": "OK|license=HD2|patches=1|unfoldMode=ARAP (Isometric Freeform)|area3dCad=8773.29414483102|area3dMesh=8773.21328595411|area2d=8775.34598686172|areaErrPct=2.33873616548586E-02|maxStretchPct=0.875931858645229|maxShrinkPct=0.403423113229695|perim2d=388.875069492358|holes=0|flatL=121.714050769097|flatW=72.7150849626937|flatDevMm=0|thickMm=0|solidVolMm3=0|flipped=0|resultSet=F92_Unfold_DoubleCurved_Film_01|mesh2d=8773.11815609677|meshErrPct=-1.08432172150064E-03|rawBox=9273.41343470791|curvature=0.172590436977496|closure=4.46458304542872|initialGap=4.46458304542872|vertices=1126|triangles=2116|init=Hinge|passes=50|seam=None|neutralOffsetMm=0|localPct=0.875931858645229|warning=False|worstCoord=63.3761191318362, 0.852796675105697, 0|carrierCopies=0|tableScans=0|guideSegments=0|holeFallbacks=0|sagTargetMm=4.68329321760634E-02|startEnergy=209.192381337723|lastEnergy=8.28280674551521E-02|energyRelChange=2.05548027681779E-06|converged=False",
+      "after": [
+        false,
+        4,
+        1,
+        701,
+        0
+      ],
+      "readback": [
+        {
+          "extra": {},
+          "label": "F92_Unfold_DoubleCurved_Film_01",
+          "styles": {
+            "Unfolded_Surface": "0,176,120,2,1,0",
+            "Unfolded_Boundary": "255,102,0,3,1,0",
+            "FlatBlank_Rect": "64,142,152,1,2,0",
+            "Aux_Construction": "243,254,177,1,1,1"
+          },
+          "params": {
+            "ScriptVersion": "v0.1",
+            "LicenseProfile": "HD2 (No DL1)",
+            "SourceName": "DoubleCurved_Film",
+            "PatchCount": 1,
+            "UnfoldModeUsed": "ARAP (Isometric Freeform)",
+            "TargetPlaneMode": "XY",
+            "SeamMode": "None",
+            "Initialization": "Hinge",
+            "SolverIterations": 50,
+            "TriangleCount": 2116,
+            "VertexCount": 1126,
+            "FlippedTriangleCount": 0,
+            "HoleCount": 0,
+            "ThicknessRestored_mm": 0.0,
+            "Area3D_CAD_mm2": 8773.294144831025,
+            "Area3D_Mesh_mm2": 8773.213285954105,
+            "Area2D_mm2": 8775.345986861721,
+            "AreaDistortion_Pct": 0.02338736165485855,
+            "MaxEdgeStretch_Pct": 0.8759318586452292,
+            "MaxEdgeShrink_Pct": 0.40342311322969504,
+            "Perimeter2D_mm": 388.8750694923576,
+            "FlatLength_mm": 121.71405076909656,
+            "FlatWidth_mm": 72.71508496269371,
+            "FlatnessMaxZDev_mm": 0.0,
+            "MeshArea2D_mm2": 8773.118156096773,
+            "MeshAreaDistortion_Pct": -0.0010843217215006362,
+            "InitialBoxArea_mm2": 9273.41343470791,
+            "AbsoluteCurvature_rad": 0.17259043697749643,
+            "ClosureError_mm": 4.464583045428721,
+            "InitialClosure_mm": 4.464583045428721,
+            "SolidVolume_mm3": 0.0,
+            "NeutralOffset_mm": 0.0,
+            "MaxLocalDistortion_Pct": 0.8759318586452292,
+            "HasDistortionPoint": false,
+            "MaxDistortionCoord_mm": "63.3761191318362, 0.852796675105697, 0",
+            "DistortionWarning": false,
+            "Summary": "F92_Unfold_DoubleCurved_Film_01  ARAP (Isometric Freeform)   121.714 x 72.715 mm  面积偏差 0.0234%   最大拉伸 / 收缩 0.876% / 0.403%"
+          },
+          "nativeArea": 8775.345986861721,
+          "vol": 0.0,
+          "flatness": 0.0,
+          "target": [
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          "plane": [
+            81.0452040543089,
+            37.1362576527878,
+            0.0,
+            0.999999113693524,
+            0.00133139482000083,
+            0.0,
+            0.00133139482000083,
+            -0.999999113693524,
+            0.0
+          ],
+          "cog": [
+            60.8596636452839,
+            36.3568249046466,
+            0.0
+          ],
+          "corners": [
+            [
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              121.714050769097,
+              0.0,
+              0.0
+            ],
+            [
+              121.714050769097,
+              72.7150849626937,
+              0.0
+            ],
+            [
+              0.0,
+              72.7150849626937,
+              0.0
+            ]
+          ],
+          "u": [
+            0.0,
+            121.714050769097
+          ],
+          "dims": [
+            121.714050769097,
+            72.7150849626937
+          ],
+          "types": [
+            "HybridShapeFill",
+            "HybridShapeCurveExplicit",
+            "HybridShapePolyline"
+          ]
+        }
+      ],
+      "file": "F92_M6_Freeform.CATPart",
+      "filehash": "A765550EF6F3B945EB8E2CA851DA0FE437462C09DF4FA37DB6F2B65DFD6CD06E",
+      "reopen": true,
+      "end": {
+        "alerts": false,
+        "fixed": true,
+        "accuracy": 0.009999999776482582,
+        "refresh": false,
+        "documents": 1,
+        "existingSaved": [
+          true
+        ]
+      },
+      "sample": "F92_FreeformFilm_DoubleCurved.CATPart",
+      "temporaryCopy": "f92test_4d7k3r2w",
+      "scriptUnderTest": "4EDFFEB74E2334EBD0B5CCA3F9C6532880BC4B5C71D5477EAD1058BB297E12EB",
+      "entry": "UnfoldSurfaceNoUI",
+      "status": "PASS"
+    },
+    "M6b 高曲率膜": {
+      "case": "6b",
+      "sha": "4EDFFEB74E2334EBD0B5CCA3F9C6532880BC4B5C71D5477EAD1058BB297E12EB",
+      "baseline": "48EED57ADE92F093569C20CA00B94C5B2848B3564EB8C63176EA430214B2F9E2",
+      "start": {
+        "alerts": false,
+        "fixed": true,
+        "accuracy": 0.009999999776482582,
+        "refresh": false,
+        "documents": 1,
+        "existingSaved": [
+          true
+        ]
+      },
+      "shots": [
+        {
+          "name": "M6b_LSCM_Risk_before.jpg",
+          "size": [
+            1858,
+            968
+          ],
+          "sha": "CAE18BA4860FBDF8DD4644CF1752A4E7FA912E2A6ABC41EA971E7606106BB093"
+        },
+        {
+          "name": "M6b_LSCM_Risk_after.jpg",
+          "size": [
+            1858,
+            968
+          ],
+          "sha": "79A828FBA09A2FAD51A410000214A8FDB3E38C7AAAFE951CC86031CFF4660B8A"
+        }
+      ],
+      "before": [
+        false,
+        3,
+        1,
+        529,
+        0
+      ],
+      "seconds": 15.661,
+      "raw": "OK|license=HD2|patches=1|unfoldMode=ARAP (Isometric Freeform)|area3dCad=2540.95779090576|area3dMesh=2540.69484778226|area2d=2540.09228049465|areaErrPct=-0.034062368694554|maxStretchPct=5.86700235591433|maxShrinkPct=2.55543233077852|perim2d=224.009093792012|holes=0|flatL=77.74287730982|flatW=34.0995335810414|flatDevMm=0|thickMm=0|solidVolMm3=0|flipped=0|resultSet=F92_Unfold_HighCurvature_Film_01|mesh2d=2539.65317036666|meshErrPct=-4.09997059077183E-02|rawBox=5354.79828303358|curvature=0.991741162096939|closure=11.3204574754289|initialGap=11.3204574754289|vertices=1904|triangles=3594|init=LSCM|passes=25|seam=None|neutralOffsetMm=0|localPct=5.86700235591433|warning=True|worstCoord=39.2838024720794, 33.5194805557254, 0|carrierCopies=0|tableScans=0|guideSegments=0|holeFallbacks=0|sagTargetMm=2.52039569854902E-02|startEnergy=33.6747736141783|lastEnergy=0.748924466600135|energyRelChange=5.68537443026244E-07|converged=True",
+      "after": [
+        false,
+        4,
+        1,
+        856,
+        0
+      ],
+      "readback": [
+        {
+          "extra": {
+            "redPoint": [
+              39.2838024720794,
+              33.5194805557254,
+              0.0
+            ]
+          },
+          "label": "F92_Unfold_HighCurvature_Film_01",
+          "styles": {
+            "Unfolded_Surface": "0,176,120,2,1,0",
+            "Unfolded_Boundary": "255,102,0,3,1,0",
+            "FlatBlank_Rect": "64,142,152,1,2,0",
+            "Aux_Construction": "243,254,177,1,1,1",
+            "MaxDistortion_Point": "220,30,30,0,0,0"
+          },
+          "params": {
+            "ScriptVersion": "v0.1",
+            "LicenseProfile": "HD2 (No DL1)",
+            "SourceName": "HighCurvature_Film",
+            "PatchCount": 1,
+            "UnfoldModeUsed": "ARAP (Isometric Freeform)",
+            "TargetPlaneMode": "XY",
+            "SeamMode": "None",
+            "Initialization": "LSCM",
+            "SolverIterations": 25,
+            "TriangleCount": 3594,
+            "VertexCount": 1904,
+            "FlippedTriangleCount": 0,
+            "HoleCount": 0,
+            "ThicknessRestored_mm": 0.0,
+            "Area3D_CAD_mm2": 2540.9577909057607,
+            "Area3D_Mesh_mm2": 2540.6948477822643,
+            "Area2D_mm2": 2540.0922804946495,
+            "AreaDistortion_Pct": -0.034062368694554035,
+            "MaxEdgeStretch_Pct": 5.86700235591433,
+            "MaxEdgeShrink_Pct": 2.5554323307785176,
+            "Perimeter2D_mm": 224.00909379201235,
+            "FlatLength_mm": 77.74287730982,
+            "FlatWidth_mm": 34.099533581041364,
+            "FlatnessMaxZDev_mm": 0.0,
+            "MeshArea2D_mm2": 2539.653170366661,
+            "MeshAreaDistortion_Pct": -0.04099970590771829,
+            "InitialBoxArea_mm2": 5354.798283033576,
+            "AbsoluteCurvature_rad": 0.9917411620969387,
+            "ClosureError_mm": 11.320457475428864,
+            "InitialClosure_mm": 11.320457475428864,
+            "SolidVolume_mm3": 0.0,
+            "NeutralOffset_mm": 0.0,
+            "MaxLocalDistortion_Pct": 5.86700235591433,
+            "HasDistortionPoint": true,
+            "MaxDistortionCoord_mm": "39.2838024720794, 33.5194805557254, 0",
+            "DistortionWarning": true,
+            "Summary": "F92_Unfold_HighCurvature_Film_01  ARAP (Isometric Freeform)   77.743 x 34.1 mm  面积偏差 -0.0341%   最大拉伸 / 收缩 5.867% / 2.555%  警告：面积或局部边长畸变超过 2%，请复核红点附近的材料变形。"
+          },
+          "nativeArea": 2540.0922804946495,
+          "vol": 0.0,
+          "flatness": 0.0,
+          "target": [
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          "plane": [
+            39.431566205386,
+            17.1804354747086,
+            0.0,
+            0.999995641354989,
+            0.00295250250211646,
+            0.0,
+            0.00295250250211646,
+            -0.999995641354989,
+            0.0
+          ],
+          "cog": [
+            38.8775831104962,
+            17.0086120508547,
+            0.0
+          ],
+          "corners": [
+            [
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              77.74287730982,
+              0.0,
+              0.0
+            ],
+            [
+              77.74287730982,
+              34.0995335810414,
+              0.0
+            ],
+            [
+              0.0,
+              34.0995335810414,
+              0.0
+            ]
+          ],
+          "u": [
+            0.0,
+            77.74287730982
+          ],
+          "dims": [
+            77.74287730982,
+            34.0995335810414
+          ],
+          "types": [
+            "HybridShapeFill",
+            "HybridShapeCurveExplicit",
+            "HybridShapePolyline"
+          ]
+        }
+      ],
+      "file": "F92_M6b_LSCM_Risk.CATPart",
+      "filehash": "1EF28F83DD68E3F1D4B0711B7E74F7759EEA84A9C4E733ACC5A20D8703BFD8D3",
+      "reopen": true,
+      "end": {
+        "alerts": false,
+        "fixed": true,
+        "accuracy": 0.009999999776482582,
+        "refresh": false,
+        "documents": 1,
+        "existingSaved": [
+          true
+        ]
+      },
+      "sample": "F92_FreeformFilm_DoubleCurved.CATPart",
+      "temporaryCopy": "f92test_3f6a_iel",
+      "scriptUnderTest": "4EDFFEB74E2334EBD0B5CCA3F9C6532880BC4B5C71D5477EAD1058BB297E12EB",
+      "entry": "UnfoldSurfaceNoUI",
+      "status": "PASS"
+    },
+    "M7a 未给缝": {
+      "case": "7",
+      "sha": "4EDFFEB74E2334EBD0B5CCA3F9C6532880BC4B5C71D5477EAD1058BB297E12EB",
+      "baseline": "5E6F721774AB23AA2E42CAE843C91AD4393D3720F70116FEC27A6E06125E7239",
+      "start": {
+        "alerts": false,
+        "fixed": true,
+        "accuracy": 0.009999999776482582,
+        "refresh": false,
+        "documents": 1,
+        "existingSaved": [
+          true
+        ]
+      },
+      "shots": [],
+      "before": [
+        true,
+        3,
+        1,
+        47,
+        0
+      ],
+      "seconds": 4.46,
+      "raw": "ERROR|HINGE SEAM_REQUIRED: provide tear edge or AUTO_SEAM",
+      "after": [
+        true,
+        3,
+        1,
+        47,
+        0
+      ],
+      "end": {
+        "alerts": false,
+        "fixed": true,
+        "accuracy": 0.009999999776482582,
+        "refresh": false,
+        "documents": 1,
+        "existingSaved": [
+          true
+        ]
+      },
+      "sample": "F92_ClosedFoamSleeve_TearEdge.CATPart",
+      "temporaryCopy": "f92test_j219z2i5",
+      "scriptUnderTest": "4EDFFEB74E2334EBD0B5CCA3F9C6532880BC4B5C71D5477EAD1058BB297E12EB",
+      "entry": "UnfoldSurfaceNoUI",
+      "status": "PASS"
+    },
+    "M7b 指定缝": {
+      "case": "7b",
+      "sha": "4EDFFEB74E2334EBD0B5CCA3F9C6532880BC4B5C71D5477EAD1058BB297E12EB",
+      "baseline": "5E6F721774AB23AA2E42CAE843C91AD4393D3720F70116FEC27A6E06125E7239",
+      "start": {
+        "alerts": false,
+        "fixed": true,
+        "accuracy": 0.009999999776482582,
+        "refresh": false,
+        "documents": 1,
+        "existingSaved": [
+          true
+        ]
+      },
+      "shots": [
+        {
+          "name": "M7_Sleeve_Guided_before.jpg",
+          "size": [
+            1858,
+            968
+          ],
+          "sha": "724384CFC3101F1A59ACB5499498BEEF4F347ED5ACBD5FE2C9A7A793E355FA79"
+        },
+        {
+          "name": "M7_Sleeve_Guided_after.jpg",
+          "size": [
+            1858,
+            968
+          ],
+          "sha": "F2AF45B36FB2A6FCA2BAAF3D8C0469E032935015DFE7143BCC218481174D38FC"
+        }
+      ],
+      "before": [
+        false,
+        3,
+        1,
+        47,
+        0
+      ],
+      "seconds": 7.758,
+      "raw": "OK|license=HD2|patches=1|unfoldMode=Developable (Exact Hinge)|area3dCad=10053.0964914873|area3dMesh=10051.4373106115|area2d=10051.4373106116|areaErrPct=-1.65041773664831E-02|maxStretchPct=2.68673971959288E-12|maxShrinkPct=1.45439216225896E-12|perim2d=411.285932765289|holes=0|flatL=125.642966382644|flatW=80.0000000000004|flatDevMm=0|thickMm=0|solidVolMm3=0|flipped=0|resultSet=F92_Unfold_Foam_Sleeve_01|mesh2d=10051.4373106115|meshErrPct=4.21884749357559E-13|rawBox=10051.4373106116|curvature=0|closure=0|initialGap=125.642966382644|vertices=202|triangles=200|init=Hinge|passes=2|seam=GUIDED|neutralOffsetMm=0|localPct=2.68673971959288E-12|warning=False|worstCoord=121.454882313089, 53.3333333333336, 0|carrierCopies=0|tableScans=0|guideSegments=17|holeFallbacks=0|sagTargetMm=0.05013256549262|startEnergy=5.91475982235123E-25|lastEnergy=5.91475982235123E-25|energyRelChange=0|converged=True",
+      "after": [
+        false,
+        4,
+        1,
+        134,
+        0
+      ],
+      "readback": [
+        {
+          "extra": {},
+          "label": "F92_Unfold_Foam_Sleeve_01",
+          "styles": {
+            "Unfolded_Surface": "0,176,120,2,1,0",
+            "Unfolded_Boundary": "255,102,0,3,1,0",
+            "FlatBlank_Rect": "64,142,152,1,2,0",
+            "Aux_Construction": "243,254,177,1,1,1"
+          },
+          "params": {
+            "ScriptVersion": "v0.1",
+            "LicenseProfile": "HD2 (No DL1)",
+            "SourceName": "Foam_Sleeve",
+            "PatchCount": 1,
+            "UnfoldModeUsed": "Developable (Exact Hinge)",
+            "TargetPlaneMode": "XY",
+            "SeamMode": "GUIDED",
+            "Initialization": "Hinge",
+            "SolverIterations": 2,
+            "TriangleCount": 200,
+            "VertexCount": 202,
+            "FlippedTriangleCount": 0,
+            "HoleCount": 0,
+            "ThicknessRestored_mm": 0.0,
+            "Area3D_CAD_mm2": 10053.096491487338,
+            "Area3D_Mesh_mm2": 10051.437310611505,
+            "Area2D_mm2": 10051.43731061156,
+            "AreaDistortion_Pct": -0.01650417736648313,
+            "MaxEdgeStretch_Pct": 2.686739719592879e-12,
+            "MaxEdgeShrink_Pct": 1.454392162258955e-12,
+            "Perimeter2D_mm": 411.28593276528875,
+            "FlatLength_mm": 125.64296638264408,
+            "FlatWidth_mm": 80.00000000000038,
+            "FlatnessMaxZDev_mm": 0.0,
+            "MeshArea2D_mm2": 10051.437310611547,
+            "MeshAreaDistortion_Pct": 4.218847493575595e-13,
+            "InitialBoxArea_mm2": 10051.437310611576,
+            "AbsoluteCurvature_rad": 0.0,
+            "ClosureError_mm": 0.0,
+            "InitialClosure_mm": 125.64296638264392,
+            "SolidVolume_mm3": 0.0,
+            "NeutralOffset_mm": 0.0,
+            "MaxLocalDistortion_Pct": 2.686739719592879e-12,
+            "HasDistortionPoint": false,
+            "MaxDistortionCoord_mm": "121.454882313089, 53.3333333333336, 0",
+            "DistortionWarning": false,
+            "Summary": "F92_Unfold_Foam_Sleeve_01  Developable (Exact Hinge)   125.643 x 80 mm  面积偏差 -0.0165%   最大拉伸 / 收缩 0% / 0%"
+          },
+          "nativeArea": 10051.43731061156,
+          "vol": 0.0,
+          "flatness": 0.0,
+          "target": [
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          "plane": [
+            62.821483191322,
+            40.0000000000002,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          "cog": [
+            62.821483191322,
+            40.0000000000001,
+            0.0
+          ],
+          "corners": [
+            [
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              125.642966382644,
+              0.0,
+              0.0
+            ],
+            [
+              125.642966382644,
+              80.0000000000004,
+              0.0
+            ],
+            [
+              0.0,
+              80.0000000000004,
+              0.0
+            ]
+          ],
+          "u": [
+            0.0,
+            125.642966382644
+          ],
+          "dims": [
+            125.642966382644,
+            80.0000000000004
+          ],
+          "types": [
+            "HybridShapeFill",
+            "HybridShapeCurveExplicit",
+            "HybridShapePolyline"
+          ]
+        }
+      ],
+      "file": "F92_M7_Sleeve_Guided.CATPart",
+      "filehash": "680366CF3FE4B5F8725F078AF415528D4C1217D4A991485D7A34B2DE909BCA0B",
+      "reopen": true,
+      "end": {
+        "alerts": false,
+        "fixed": true,
+        "accuracy": 0.009999999776482582,
+        "refresh": false,
+        "documents": 1,
+        "existingSaved": [
+          true
+        ]
+      },
+      "sample": "F92_ClosedFoamSleeve_TearEdge.CATPart",
+      "temporaryCopy": "f92test_tr8pk425",
+      "scriptUnderTest": "4EDFFEB74E2334EBD0B5CCA3F9C6532880BC4B5C71D5477EAD1058BB297E12EB",
+      "entry": "UnfoldSurfaceNoUI",
+      "status": "PASS"
+    },
+    "M7c 自动缝": {
+      "case": "7a",
+      "sha": "4EDFFEB74E2334EBD0B5CCA3F9C6532880BC4B5C71D5477EAD1058BB297E12EB",
+      "baseline": "5E6F721774AB23AA2E42CAE843C91AD4393D3720F70116FEC27A6E06125E7239",
+      "start": {
+        "alerts": false,
+        "fixed": true,
+        "accuracy": 0.009999999776482582,
+        "refresh": false,
+        "documents": 1,
+        "existingSaved": [
+          true
+        ]
+      },
+      "shots": [
+        {
+          "name": "M7_Sleeve_Auto_before.jpg",
+          "size": [
+            1858,
+            968
+          ],
+          "sha": "724384CFC3101F1A59ACB5499498BEEF4F347ED5ACBD5FE2C9A7A793E355FA79"
+        },
+        {
+          "name": "M7_Sleeve_Auto_after.jpg",
+          "size": [
+            1858,
+            968
+          ],
+          "sha": "F2AF45B36FB2A6FCA2BAAF3D8C0469E032935015DFE7143BCC218481174D38FC"
+        }
+      ],
+      "before": [
+        false,
+        3,
+        1,
+        47,
+        0
+      ],
+      "seconds": 4.915,
+      "raw": "OK|license=HD2|patches=1|unfoldMode=Developable (Exact Hinge)|area3dCad=10053.0964914873|area3dMesh=10051.4373106115|area2d=10051.4373106115|areaErrPct=-1.65041773666941E-02|maxStretchPct=1.99840144432528E-12|maxShrinkPct=2.4535928844216E-12|perim2d=411.285932765288|holes=0|flatL=125.642966382644|flatW=80.0000000000002|flatDevMm=0|thickMm=0|solidVolMm3=0|flipped=0|resultSet=F92_Unfold_Foam_Sleeve_01|mesh2d=10051.4373106115|meshErrPct=1.99840144432528E-13|rawBox=10051.4373106116|curvature=0|closure=0|initialGap=125.642966382644|vertices=202|triangles=200|init=Hinge|passes=2|seam=AUTO_SEAM|neutralOffsetMm=0|localPct=2.4535928844216E-12|warning=False|worstCoord=7.11978714244201, 53.3333333333335, 0|carrierCopies=0|tableScans=0|guideSegments=0|holeFallbacks=0|sagTargetMm=0.05013256549262|startEnergy=5.03677129601073E-25|lastEnergy=5.03677129601073E-25|energyRelChange=0|converged=True",
+      "after": [
+        false,
+        4,
+        1,
+        134,
+        0
+      ],
+      "readback": [
+        {
+          "extra": {},
+          "label": "F92_Unfold_Foam_Sleeve_01",
+          "styles": {
+            "Unfolded_Surface": "0,176,120,2,1,0",
+            "Unfolded_Boundary": "255,102,0,3,1,0",
+            "FlatBlank_Rect": "64,142,152,1,2,0",
+            "Aux_Construction": "243,254,177,1,1,1"
+          },
+          "params": {
+            "ScriptVersion": "v0.1",
+            "LicenseProfile": "HD2 (No DL1)",
+            "SourceName": "Foam_Sleeve",
+            "PatchCount": 1,
+            "UnfoldModeUsed": "Developable (Exact Hinge)",
+            "TargetPlaneMode": "XY",
+            "SeamMode": "AUTO_SEAM",
+            "Initialization": "Hinge",
+            "SolverIterations": 2,
+            "TriangleCount": 200,
+            "VertexCount": 202,
+            "FlippedTriangleCount": 0,
+            "HoleCount": 0,
+            "ThicknessRestored_mm": 0.0,
+            "Area3D_CAD_mm2": 10053.096491487338,
+            "Area3D_Mesh_mm2": 10051.437310611505,
+            "Area2D_mm2": 10051.437310611538,
+            "AreaDistortion_Pct": -0.016504177366694073,
+            "MaxEdgeStretch_Pct": 1.9984014443252818e-12,
+            "MaxEdgeShrink_Pct": 2.453592884421596e-12,
+            "Perimeter2D_mm": 411.285932765288,
+            "FlatLength_mm": 125.64296638264393,
+            "FlatWidth_mm": 80.00000000000021,
+            "FlatnessMaxZDev_mm": 0.0,
+            "MeshArea2D_mm2": 10051.437310611525,
+            "MeshAreaDistortion_Pct": 1.9984014443252818e-13,
+            "InitialBoxArea_mm2": 10051.437310611554,
+            "AbsoluteCurvature_rad": 0.0,
+            "ClosureError_mm": 0.0,
+            "InitialClosure_mm": 125.64296638264392,
+            "SolidVolume_mm3": 0.0,
+            "NeutralOffset_mm": 0.0,
+            "MaxLocalDistortion_Pct": 2.453592884421596e-12,
+            "HasDistortionPoint": false,
+            "MaxDistortionCoord_mm": "7.11978714244201, 53.3333333333335, 0",
+            "DistortionWarning": false,
+            "Summary": "F92_Unfold_Foam_Sleeve_01  Developable (Exact Hinge)   125.643 x 80 mm  面积偏差 -0.0165%   最大拉伸 / 收缩 0% / 0%"
+          },
+          "nativeArea": 10051.437310611538,
+          "vol": 0.0,
+          "flatness": 0.0,
+          "target": [
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          "plane": [
+            62.8214831913219,
+            40.0000000000001,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          "cog": [
+            62.8214831913219,
+            40.0000000000001,
+            0.0
+          ],
+          "corners": [
+            [
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              125.642966382644,
+              0.0,
+              0.0
+            ],
+            [
+              125.642966382644,
+              80.0000000000002,
+              0.0
+            ],
+            [
+              0.0,
+              80.0000000000002,
+              0.0
+            ]
+          ],
+          "u": [
+            0.0,
+            125.642966382644
+          ],
+          "dims": [
+            125.642966382644,
+            80.0000000000002
+          ],
+          "types": [
+            "HybridShapeFill",
+            "HybridShapeCurveExplicit",
+            "HybridShapePolyline"
+          ]
+        }
+      ],
+      "file": "F92_M7_Sleeve_Auto.CATPart",
+      "filehash": "7F2B7C5FFB7AE7B9A6478FA7A29059D34D84F2816EA43DF3E044B9A866BFE9BF",
+      "reopen": true,
+      "end": {
+        "alerts": false,
+        "fixed": true,
+        "accuracy": 0.009999999776482582,
+        "refresh": false,
+        "documents": 1,
+        "existingSaved": [
+          true
+        ]
+      },
+      "sample": "F92_ClosedFoamSleeve_TearEdge.CATPart",
+      "temporaryCopy": "f92test_j9ic6zev",
+      "scriptUnderTest": "4EDFFEB74E2334EBD0B5CCA3F9C6532880BC4B5C71D5477EAD1058BB297E12EB",
+      "entry": "UnfoldSurfaceNoUI",
+      "status": "PASS"
+    },
+    "M7d 缺少撕裂边": {
+      "case": "7d0",
+      "sha": "4EDFFEB74E2334EBD0B5CCA3F9C6532880BC4B5C71D5477EAD1058BB297E12EB",
+      "baseline": "5E6F721774AB23AA2E42CAE843C91AD4393D3720F70116FEC27A6E06125E7239",
+      "start": {
+        "alerts": false,
+        "fixed": true,
+        "accuracy": 0.009999999776482582,
+        "refresh": false,
+        "documents": 1,
+        "existingSaved": [
+          true
+        ]
+      },
+      "shots": [],
+      "before": [
+        true,
+        3,
+        1,
+        47,
+        0
+      ],
+      "seconds": 5.113,
+      "raw": "ERROR|HINGE SEAM_REQUIRED: provide tear edge or AUTO_SEAM",
+      "after": [
+        true,
+        3,
+        1,
+        47,
+        0
+      ],
+      "end": {
+        "alerts": false,
+        "fixed": true,
+        "accuracy": 0.009999999776482582,
+        "refresh": false,
+        "documents": 1,
+        "existingSaved": [
+          true
+        ]
+      },
+      "sample": "F92_ClosedFoamSleeve_TearEdge.CATPart",
+      "temporaryCopy": "f92test_vda2hwtw",
+      "scriptUnderTest": "4EDFFEB74E2334EBD0B5CCA3F9C6532880BC4B5C71D5477EAD1058BB297E12EB",
+      "entry": "UnfoldSurfaceNoUI",
+      "status": "PASS"
+    },
+    "M7d 侧孔指定缝": {
+      "case": "7dg",
+      "sha": "4EDFFEB74E2334EBD0B5CCA3F9C6532880BC4B5C71D5477EAD1058BB297E12EB",
+      "baseline": "5E6F721774AB23AA2E42CAE843C91AD4393D3720F70116FEC27A6E06125E7239",
+      "start": {
+        "alerts": false,
+        "fixed": true,
+        "accuracy": 0.009999999776482582,
+        "refresh": false,
+        "documents": 1,
+        "existingSaved": [
+          true
+        ]
+      },
+      "shots": [
+        {
+          "name": "M7d_Hole_Guided_before.jpg",
+          "size": [
+            1858,
+            968
+          ],
+          "sha": "825968E70814E9FB7B8D6F2D0C35E0C36CFD5BD4EAF068C88CEA6999872BE770"
+        },
+        {
+          "name": "M7d_Hole_Guided_after.jpg",
+          "size": [
+            1858,
+            968
+          ],
+          "sha": "50443CAB19C40C9E849216FC66F6AC1C01CA77342207F4E5D2894BEEB4E18CBE"
+        }
+      ],
+      "before": [
+        false,
+        3,
+        1,
+        47,
+        0
+      ],
+      "seconds": 7.714,
+      "raw": "OK|license=HD2|patches=1|unfoldMode=Developable (Exact Hinge)|area3dCad=9938.68176884241|area3dMesh=9937.30277013806|area2d=9937.12259766094|areaErrPct=-1.56879072872318E-02|maxStretchPct=1.25548396435748E-02|maxShrinkPct=2.18739270655632E-02|perim2d=449.20936475572|holes=1|flatL=125.646207407149|flatW=80.0009964064479|flatDevMm=0|thickMm=0|solidVolMm3=0|flipped=0|resultSet=F92_Unfold_Sleeve_WithHole_01|mesh2d=9937.32180334907|meshErrPct=1.91532968774055E-04|rawBox=10747.4477222387|curvature=4.55192561688023E-05|closure=3.99577644852415E-03|initialGap=125.644713039654|vertices=304|triangles=344|init=Hinge|passes=3|seam=GUIDED|neutralOffsetMm=0|localPct=2.18739270655632E-02|warning=False|worstCoord=26.9365317753528, 12.0483401934405, 0|carrierCopies=0|tableScans=0|guideSegments=17|holeFallbacks=0|sagTargetMm=0.049846468703516|startEnergy=7.10204987662392E-04|lastEnergy=3.34466609391557E-05|energyRelChange=0.523802294484308|converged=False",
+      "after": [
+        false,
+        4,
+        1,
+        386,
+        0
+      ],
+      "readback": [
+        {
+          "extra": {},
+          "label": "F92_Unfold_Sleeve_WithHole_01",
+          "styles": {
+            "Unfolded_Surface": "0,176,120,2,1,0",
+            "Unfolded_Boundary": "255,102,0,3,1,0",
+            "FlatBlank_Rect": "64,142,152,1,2,0",
+            "Aux_Construction": "243,254,177,1,1,1"
+          },
+          "params": {
+            "ScriptVersion": "v0.1",
+            "LicenseProfile": "HD2 (No DL1)",
+            "SourceName": "Sleeve_WithHole",
+            "PatchCount": 1,
+            "UnfoldModeUsed": "Developable (Exact Hinge)",
+            "TargetPlaneMode": "XY",
+            "SeamMode": "GUIDED",
+            "Initialization": "Hinge",
+            "SolverIterations": 3,
+            "TriangleCount": 344,
+            "VertexCount": 304,
+            "FlippedTriangleCount": 0,
+            "HoleCount": 1,
+            "ThicknessRestored_mm": 0.0,
+            "Area3D_CAD_mm2": 9938.681768842413,
+            "Area3D_Mesh_mm2": 9937.302770138058,
+            "Area2D_mm2": 9937.122597660944,
+            "AreaDistortion_Pct": -0.015687907287231795,
+            "MaxEdgeStretch_Pct": 0.012554839643574844,
+            "MaxEdgeShrink_Pct": 0.021873927065563237,
+            "Perimeter2D_mm": 449.2093647557197,
+            "FlatLength_mm": 125.64620740714906,
+            "FlatWidth_mm": 80.00099640644791,
+            "FlatnessMaxZDev_mm": 0.0,
+            "MeshArea2D_mm2": 9937.32180334907,
+            "MeshAreaDistortion_Pct": 0.00019153296877405523,
+            "InitialBoxArea_mm2": 10747.447722238727,
+            "AbsoluteCurvature_rad": 4.551925616880226e-05,
+            "ClosureError_mm": 0.003995776448524149,
+            "InitialClosure_mm": 125.6447130396543,
+            "SolidVolume_mm3": 0.0,
+            "NeutralOffset_mm": 0.0,
+            "MaxLocalDistortion_Pct": 0.021873927065563237,
+            "HasDistortionPoint": false,
+            "MaxDistortionCoord_mm": "26.9365317753528, 12.0483401934405, 0",
+            "DistortionWarning": false,
+            "Summary": "F92_Unfold_Sleeve_WithHole_01  Developable (Exact Hinge)   125.646 x 80.001 mm  面积偏差 -0.0157%   最大拉伸 / 收缩 0.013% / 0.022%"
+          },
+          "nativeArea": 9937.122597660944,
+          "vol": 0.0,
+          "flatness": 0.0,
+          "target": [
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          "plane": [
+            62.823603229384,
+            40.0000075203119,
+            0.0,
+            0.999999999962575,
+            -8.65154710917124e-06,
+            0.0,
+            8.65154710917124e-06,
+            0.999999999962576,
+            0.0
+          ],
+          "cog": [
+            63.18527131385,
+            40.0002075017848,
+            0.0
+          ],
+          "corners": [
+            [
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              125.646207407149,
+              0.0,
+              0.0
+            ],
+            [
+              125.646207407149,
+              80.0009964064479,
+              0.0
+            ],
+            [
+              0.0,
+              80.0009964064479,
+              0.0
+            ]
+          ],
+          "u": [
+            0.0,
+            125.646207407149
+          ],
+          "dims": [
+            125.646207407149,
+            80.0009964064479
+          ],
+          "types": [
+            "HybridShapeSplit",
+            "HybridShapeAssemble",
+            "HybridShapePolyline"
+          ]
+        }
+      ],
+      "file": "F92_M7d_Hole_Guided.CATPart",
+      "filehash": "1419C9DE262F6DC5FCD7243870C4E5B17D62037C9F6DF19412B5CF150D57317F",
+      "reopen": true,
+      "end": {
+        "alerts": false,
+        "fixed": true,
+        "accuracy": 0.009999999776482582,
+        "refresh": false,
+        "documents": 1,
+        "existingSaved": [
+          true
+        ]
+      },
+      "sample": "F92_ClosedFoamSleeve_TearEdge.CATPart",
+      "temporaryCopy": "f92test_ib7dxz5v",
+      "scriptUnderTest": "4EDFFEB74E2334EBD0B5CCA3F9C6532880BC4B5C71D5477EAD1058BB297E12EB",
+      "entry": "UnfoldSurfaceNoUI",
+      "status": "PASS"
+    },
+    "M7d 侧孔自动缝": {
+      "case": "7da",
+      "sha": "4EDFFEB74E2334EBD0B5CCA3F9C6532880BC4B5C71D5477EAD1058BB297E12EB",
+      "baseline": "5E6F721774AB23AA2E42CAE843C91AD4393D3720F70116FEC27A6E06125E7239",
+      "start": {
+        "alerts": false,
+        "fixed": true,
+        "accuracy": 0.009999999776482582,
+        "refresh": false,
+        "documents": 1,
+        "existingSaved": [
+          true
+        ]
+      },
+      "shots": [
+        {
+          "name": "M7d_Hole_Auto_before.jpg",
+          "size": [
+            1858,
+            968
+          ],
+          "sha": "825968E70814E9FB7B8D6F2D0C35E0C36CFD5BD4EAF068C88CEA6999872BE770"
+        },
+        {
+          "name": "M7d_Hole_Auto_after.jpg",
+          "size": [
+            1858,
+            968
+          ],
+          "sha": "2E73C83A5E4595FC2996CB7D15CE7A96F3469FB33600A7E77F6B0499421BBA80"
+        }
+      ],
+      "before": [
+        false,
+        3,
+        1,
+        47,
+        0
+      ],
+      "seconds": 6.032,
+      "raw": "OK|license=HD2|patches=1|unfoldMode=Developable (Exact Hinge)|area3dCad=9938.68176884241|area3dMesh=9937.30277013806|area2d=9936.6957937862|areaErrPct=-1.99822783585213E-02|maxStretchPct=1.38233980495044|maxShrinkPct=0.684531620429629|perim2d=449.172947149444|holes=1|flatL=125.735619618227|flatW=80.0118199682218|flatDevMm=0|thickMm=0|solidVolMm3=0|flipped=0|resultSet=F92_Unfold_Sleeve_WithHole_01|mesh2d=9938.04239971152|meshErrPct=7.44296103853959E-03|rawBox=10749.3500233656|curvature=4.55192561688023E-05|closure=1.65230768288537E-03|initialGap=125.644713039654|vertices=305|triangles=344|init=Hinge|passes=3|seam=AUTO_SEAM|neutralOffsetMm=0|localPct=1.38233980495044|warning=False|worstCoord=113.935025840128, 12.1833950349088, 0|carrierCopies=0|tableScans=0|guideSegments=0|holeFallbacks=0|sagTargetMm=0.049846468703516|startEnergy=3.06359105127714|lastEnergy=0.165452858416692|energyRelChange=0.544365053346778|converged=False",
+      "after": [
+        false,
+        4,
+        1,
+        407,
+        0
+      ],
+      "readback": [
+        {
+          "extra": {},
+          "label": "F92_Unfold_Sleeve_WithHole_01",
+          "styles": {
+            "Unfolded_Surface": "0,176,120,2,1,0",
+            "Unfolded_Boundary": "255,102,0,3,1,0",
+            "FlatBlank_Rect": "64,142,152,1,2,0",
+            "Aux_Construction": "243,254,177,1,1,1"
+          },
+          "params": {
+            "ScriptVersion": "v0.1",
+            "LicenseProfile": "HD2 (No DL1)",
+            "SourceName": "Sleeve_WithHole",
+            "PatchCount": 1,
+            "UnfoldModeUsed": "Developable (Exact Hinge)",
+            "TargetPlaneMode": "XY",
+            "SeamMode": "AUTO_SEAM",
+            "Initialization": "Hinge",
+            "SolverIterations": 3,
+            "TriangleCount": 344,
+            "VertexCount": 305,
+            "FlippedTriangleCount": 0,
+            "HoleCount": 1,
+            "ThicknessRestored_mm": 0.0,
+            "Area3D_CAD_mm2": 9938.681768842413,
+            "Area3D_Mesh_mm2": 9937.302770138058,
+            "Area2D_mm2": 9936.695793786195,
+            "AreaDistortion_Pct": -0.019982278358521288,
+            "MaxEdgeStretch_Pct": 1.3823398049504387,
+            "MaxEdgeShrink_Pct": 0.6845316204296292,
+            "Perimeter2D_mm": 449.17294714944427,
+            "FlatLength_mm": 125.7356196182266,
+            "FlatWidth_mm": 80.01181996822177,
+            "FlatnessMaxZDev_mm": 0.0,
+            "MeshArea2D_mm2": 9938.042399711521,
+            "MeshAreaDistortion_Pct": 0.007442961038539586,
+            "InitialBoxArea_mm2": 10749.350023365627,
+            "AbsoluteCurvature_rad": 4.551925616880226e-05,
+            "ClosureError_mm": 0.0016523076828853717,
+            "InitialClosure_mm": 125.6447130396543,
+            "SolidVolume_mm3": 0.0,
+            "NeutralOffset_mm": 0.0,
+            "MaxLocalDistortion_Pct": 1.3823398049504387,
+            "HasDistortionPoint": false,
+            "MaxDistortionCoord_mm": "113.935025840128, 12.1833950349088, 0",
+            "DistortionWarning": false,
+            "Summary": "F92_Unfold_Sleeve_WithHole_01  Developable (Exact Hinge)   125.736 x 80.012 mm  面积偏差 -0.02%   最大拉伸 / 收缩 1.382% / 0.685%"
+          },
+          "nativeArea": 9936.695793786195,
+          "vol": 0.0,
+          "flatness": 0.0,
+          "target": [
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          "plane": [
+            99.9338295121495,
+            40.0090221871081,
+            0.0,
+            0.999999544038736,
+            -0.000954946239671213,
+            0.0,
+            0.000954946239671213,
+            0.999999544038736,
+            0.0
+          ],
+          "cog": [
+            62.2880952987985,
+            40.0089763234126,
+            0.0
+          ],
+          "corners": [
+            [
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              125.735619618227,
+              0.0,
+              0.0
+            ],
+            [
+              125.735619618227,
+              80.0118199682218,
+              0.0
+            ],
+            [
+              0.0,
+              80.0118199682218,
+              0.0
+            ]
+          ],
+          "u": [
+            0.0,
+            125.735619618227
+          ],
+          "dims": [
+            125.735619618227,
+            80.0118199682218
+          ],
+          "types": [
+            "HybridShapeSplit",
+            "HybridShapeAssemble",
+            "HybridShapePolyline"
+          ]
+        }
+      ],
+      "file": "F92_M7d_Hole_Auto.CATPart",
+      "filehash": "AF5854F46A2DB1BCB02F75251EE5DB1E01006DC5687C630BB856EA8D1683B676",
+      "reopen": true,
+      "end": {
+        "alerts": false,
+        "fixed": true,
+        "accuracy": 0.009999999776482582,
+        "refresh": false,
+        "documents": 1,
+        "existingSaved": [
+          true
+        ]
+      },
+      "sample": "F92_ClosedFoamSleeve_TearEdge.CATPart",
+      "temporaryCopy": "f92test_obi0ggsg",
+      "scriptUnderTest": "4EDFFEB74E2334EBD0B5CCA3F9C6532880BC4B5C71D5477EAD1058BB297E12EB",
+      "entry": "UnfoldSurfaceNoUI",
+      "status": "PASS"
+    },
+    "M8 斜平面": {
+      "case": "8",
+      "sha": "4EDFFEB74E2334EBD0B5CCA3F9C6532880BC4B5C71D5477EAD1058BB297E12EB",
+      "baseline": "5AD4A6176D635CB7875D65F1D108CB592A20ED4E8922251E1311564F9EC484EF",
+      "start": {
+        "alerts": false,
+        "fixed": true,
+        "accuracy": 0.009999999776482582,
+        "refresh": false,
+        "documents": 1,
+        "existingSaved": [
+          true
+        ]
+      },
+      "shots": [
+        {
+          "name": "M8_Custom_Batch_before.jpg",
+          "size": [
+            1858,
+            968
+          ],
+          "sha": "B933290054F8D419667F2C837B72CFAE8C2166C374BD309029AA0246124F366D"
+        },
+        {
+          "name": "M8_Custom_Batch_after.jpg",
+          "size": [
+            1858,
+            968
+          ],
+          "sha": "BA96EE047E186B89C476FD17AF31545A49DF7FA944363A970C8D835C5CE32BCB"
+        }
+      ],
+      "before": [
+        false,
+        2,
+        1,
+        140,
+        0
+      ],
+      "seconds": 8.194,
+      "raw": "OK|license=HD2|patches=2|unfoldMode=Developable (Exact Hinge)|area3dCad=6283.18530717959|area3dMesh=6282.77721533452|area2d=6282.77721533453|areaErrPct=-6.49498343762156E-03|maxStretchPct=4.88498130835069E-13|maxShrinkPct=5.32907051820075E-13|perim2d=329.425907177818|holes=0|flatL=104.712953588909|flatW=60|flatDevMm=8.88178419700125E-15|thickMm=0|solidVolMm3=0|flipped=0|resultSet=F92_Unfold_Foam_ArcStrip_01|mesh2d=6282.77721533453|meshErrPct=4.44089209850063E-14|rawBox=6761.87663839643|curvature=0|closure=0|initialGap=0|vertices=108|triangles=106|init=Hinge|passes=2|seam=None|neutralOffsetMm=0|localPct=5.32907051820075E-13|warning=False|worstCoord=104.054424651723, 47.1410161513776, -1.65063509461094|carrierCopies=0|tableScans=0|guideSegments=0|holeFallbacks=0|sagTargetMm=5.48479382182676E-02|startEnergy=4.4536657239686E-26|lastEnergy=4.4536657239686E-26|energyRelChange=0|converged=True|p2.unfoldMode=Developable (Exact Hinge)|p2.area3dCad=5750|p2.area3dMesh=5750|p2.area2d=5750.00000000001|p2.areaErrPct=8.88178419700125E-14|p2.maxStretchPct=0|p2.maxShrinkPct=0|p2.perim2d=330|p2.holes=0|p2.flatL=115|p2.flatW=50|p2.flatDevMm=3.5527136788005E-15|p2.thickMm=0|p2.solidVolMm3=0|p2.flipped=0|p2.resultSet=F92_Unfold_Foam_SharpLBend_G0_01|p2.mesh2d=5750|p2.meshErrPct=0|p2.rawBox=5750|p2.curvature=0|p2.closure=0|p2.initialGap=0|p2.vertices=6|p2.triangles=4|p2.init=Hinge|p2.passes=2|p2.seam=None|p2.neutralOffsetMm=0|p2.localPct=0|p2.warning=False|p2.worstCoord=209.712953588909, 41.3675134594813, -4.9839684279443|p2.carrierCopies=0|p2.tableScans=0|p2.guideSegments=0|p2.holeFallbacks=0|p2.sagTargetMm=5.48479382182676E-02|p2.startEnergy=4.55787815407301E-29|p2.lastEnergy=4.55787815407301E-29|p2.energyRelChange=0|p2.converged=True",
+      "after": [
+        false,
+        4,
+        1,
+        314,
+        0
+      ],
+      "readback": [
+        {
+          "extra": {},
+          "label": "F92_Unfold_Foam_ArcStrip_01",
+          "styles": {
+            "Unfolded_Surface": "0,176,120,2,1,0",
+            "Unfolded_Boundary": "255,102,0,3,1,0",
+            "FlatBlank_Rect": "64,142,152,1,2,0",
+            "Aux_Construction": "243,254,177,1,1,1"
+          },
+          "params": {
+            "ScriptVersion": "v0.1",
+            "LicenseProfile": "HD2 (No DL1)",
+            "SourceName": "Foam_ArcStrip",
+            "PatchCount": 2,
+            "UnfoldModeUsed": "Developable (Exact Hinge)",
+            "TargetPlaneMode": "CUSTOM",
+            "SeamMode": "None",
+            "Initialization": "Hinge",
+            "SolverIterations": 2,
+            "TriangleCount": 106,
+            "VertexCount": 108,
+            "FlippedTriangleCount": 0,
+            "HoleCount": 0,
+            "ThicknessRestored_mm": 0.0,
+            "Area3D_CAD_mm2": 6283.185307179589,
+            "Area3D_Mesh_mm2": 6282.777215334525,
+            "Area2D_mm2": 6282.777215334532,
+            "AreaDistortion_Pct": -0.00649498343762156,
+            "MaxEdgeStretch_Pct": 4.884981308350689e-13,
+            "MaxEdgeShrink_Pct": 5.329070518200751e-13,
+            "Perimeter2D_mm": 329.4259071778176,
+            "FlatLength_mm": 104.71295358890876,
+            "FlatWidth_mm": 60.00000000000004,
+            "FlatnessMaxZDev_mm": 8.881784197001252e-15,
+            "MeshArea2D_mm2": 6282.777215334528,
+            "MeshAreaDistortion_Pct": 4.440892098500626e-14,
+            "InitialBoxArea_mm2": 6761.876638396435,
+            "AbsoluteCurvature_rad": 0.0,
+            "ClosureError_mm": 0.0,
+            "InitialClosure_mm": 0.0,
+            "SolidVolume_mm3": 0.0,
+            "NeutralOffset_mm": 0.0,
+            "MaxLocalDistortion_Pct": 5.329070518200751e-13,
+            "HasDistortionPoint": false,
+            "MaxDistortionCoord_mm": "104.054424651723, 47.1410161513776, -1.65063509461094",
+            "DistortionWarning": false,
+            "Summary": "F92_Unfold_Foam_ArcStrip_01  Developable (Exact Hinge)   104.713 x 60 mm  面积偏差 -0.0065%   最大拉伸 / 收缩 0% / 0%"
+          },
+          "nativeArea": 6282.777215334532,
+          "vol": 0.0,
+          "flatness": 2.842170943040401e-14,
+          "target": [
+            0.0,
+            12.5,
+            -21.650635094611,
+            1.0,
+            0.0,
+            0.0,
+            -0.0,
+            0.866025403784438,
+            0.5
+          ],
+          "plane": [
+            52.3564767944544,
+            38.4807621135332,
+            -6.65063509461095,
+            1.0,
+            0.0,
+            0.0,
+            -0.0,
+            0.866025403784439,
+            0.5
+          ],
+          "cog": [
+            52.3564767944544,
+            38.4807621135332,
+            -6.65063509461096
+          ],
+          "corners": [
+            [
+              0.0,
+              12.5,
+              -21.650635094611
+            ],
+            [
+              104.712953588909,
+              12.5,
+              -21.650635094611
+            ],
+            [
+              104.712953588909,
+              64.4615242270664,
+              8.34936490538906
+            ],
+            [
+              0.0,
+              64.4615242270664,
+              8.34936490538906
+            ]
+          ],
+          "u": [
+            0.0,
+            104.712953588909
+          ],
+          "dims": [
+            104.712953588909,
+            60.00000000000011
+          ],
+          "types": [
+            "HybridShapeFill",
+            "HybridShapeCurveExplicit",
+            "HybridShapePolyline"
+          ]
+        },
+        {
+          "extra": {},
+          "label": "F92_Unfold_Foam_SharpLBend_G0_01",
+          "styles": {
+            "Unfolded_Surface": "0,176,120,2,1,0",
+            "Unfolded_Boundary": "255,102,0,3,1,0",
+            "FlatBlank_Rect": "64,142,152,1,2,0",
+            "Aux_Construction": "243,254,177,1,1,1"
+          },
+          "params": {
+            "ScriptVersion": "v0.1",
+            "LicenseProfile": "HD2 (No DL1)",
+            "SourceName": "Foam_SharpLBend_G0",
+            "PatchCount": 2,
+            "UnfoldModeUsed": "Developable (Exact Hinge)",
+            "TargetPlaneMode": "CUSTOM",
+            "SeamMode": "None",
+            "Initialization": "Hinge",
+            "SolverIterations": 2,
+            "TriangleCount": 4,
+            "VertexCount": 6,
+            "FlippedTriangleCount": 0,
+            "HoleCount": 0,
+            "ThicknessRestored_mm": 0.0,
+            "Area3D_CAD_mm2": 5750.0,
+            "Area3D_Mesh_mm2": 5750.000000000002,
+            "Area2D_mm2": 5750.0000000000055,
+            "AreaDistortion_Pct": 8.881784197001252e-14,
+            "MaxEdgeStretch_Pct": 0.0,
+            "MaxEdgeShrink_Pct": 0.0,
+            "Perimeter2D_mm": 330.0000000000001,
+            "FlatLength_mm": 115.00000000000004,
+            "FlatWidth_mm": 50.0,
+            "FlatnessMaxZDev_mm": 3.552713678800501e-15,
+            "MeshArea2D_mm2": 5750.000000000002,
+            "MeshAreaDistortion_Pct": 0.0,
+            "InitialBoxArea_mm2": 5750.000000000002,
+            "AbsoluteCurvature_rad": 0.0,
+            "ClosureError_mm": 0.0,
+            "InitialClosure_mm": 0.0,
+            "SolidVolume_mm3": 0.0,
+            "NeutralOffset_mm": 0.0,
+            "MaxLocalDistortion_Pct": 0.0,
+            "HasDistortionPoint": false,
+            "MaxDistortionCoord_mm": "209.712953588909, 41.3675134594813, -4.9839684279443",
+            "DistortionWarning": false,
+            "Summary": "F92_Unfold_Foam_SharpLBend_G0_01  Developable (Exact Hinge)   115 x 50 mm  面积偏差 0%   最大拉伸 / 收缩 0% / 0%"
+          },
+          "nativeArea": 5750.0000000000055,
+          "vol": 0.0,
+          "flatness": 3.552713678800501e-14,
+          "target": [
+            0.0,
+            12.5,
+            -21.650635094611,
+            1.0,
+            0.0,
+            0.0,
+            -0.0,
+            0.866025403784438,
+            0.5
+          ],
+          "plane": [
+            182.212953588909,
+            34.150635094611,
+            -9.15063509461096,
+            1.0,
+            0.0,
+            0.0,
+            -0.0,
+            0.866025403784439,
+            0.5
+          ],
+          "cog": [
+            182.212953588909,
+            34.150635094611,
+            -9.15063509461096
+          ],
+          "corners": [
+            [
+              124.712953588909,
+              12.5,
+              -21.650635094611
+            ],
+            [
+              239.712953588909,
+              12.5,
+              -21.650635094611
+            ],
+            [
+              239.712953588909,
+              55.8012701892219,
+              3.34936490538904
+            ],
+            [
+              124.712953588909,
+              55.8012701892219,
+              3.34936490538904
+            ]
+          ],
+          "u": [
+            124.712953588909,
+            239.712953588909
+          ],
+          "dims": [
+            114.99999999999999,
+            49.99999999999999
+          ],
+          "types": [
+            "HybridShapeFill",
+            "HybridShapeCurveExplicit",
+            "HybridShapePolyline"
+          ],
+          "gap": 20.0
+        }
+      ],
+      "file": "F92_M8_Custom_Batch.CATPart",
+      "filehash": "955BD743886A172B68813AADE41354EAB15CE16A32DA2747949C7E77F99967EB",
+      "reopen": true,
+      "end": {
+        "alerts": false,
+        "fixed": true,
+        "accuracy": 0.009999999776482582,
+        "refresh": false,
+        "documents": 1,
+        "existingSaved": [
+          true
+        ]
+      },
+      "sample": "F92_BentFoamStrip_Ruled.CATPart",
+      "temporaryCopy": "f92test_5hho8jpv",
+      "scriptUnderTest": "4EDFFEB74E2334EBD0B5CCA3F9C6532880BC4B5C71D5477EAD1058BB297E12EB",
+      "entry": "UnfoldSurfaceNoUI",
+      "status": "PASS"
+    },
+    "M8 补测几何集": {
+      "case": "8a",
+      "sha": "4EDFFEB74E2334EBD0B5CCA3F9C6532880BC4B5C71D5477EAD1058BB297E12EB",
+      "baseline": "5AD4A6176D635CB7875D65F1D108CB592A20ED4E8922251E1311564F9EC484EF",
+      "start": {
+        "alerts": false,
+        "fixed": true,
+        "accuracy": 0.009999999776482582,
+        "refresh": false,
+        "documents": 1,
+        "existingSaved": [
+          true
+        ]
+      },
+      "shots": [],
+      "before": [
+        true,
+        2,
+        1,
+        140,
+        0
+      ],
+      "seconds": 8.391,
+      "raw": "OK|license=HD2|patches=2|unfoldMode=Developable (Exact Hinge)|area3dCad=6283.18530717959|area3dMesh=6282.77721533452|area2d=6282.77721533453|areaErrPct=-6.49498343765487E-03|maxStretchPct=4.88498130835069E-13|maxShrinkPct=5.32907051820075E-13|perim2d=329.425907177818|holes=0|flatL=104.712953588909|flatW=60|flatDevMm=0|thickMm=0|solidVolMm3=0|flipped=0|resultSet=F92_Unfold_Foam_ArcStrip_01|mesh2d=6282.77721533453|meshErrPct=4.44089209850063E-14|rawBox=6761.87663839643|curvature=0|closure=0|initialGap=0|vertices=108|triangles=106|init=Hinge|passes=2|seam=None|neutralOffsetMm=0|localPct=5.32907051820075E-13|warning=False|worstCoord=104.054424651723, 40, 0|carrierCopies=0|tableScans=0|guideSegments=0|holeFallbacks=0|sagTargetMm=5.48479382182676E-02|startEnergy=4.4536657239686E-26|lastEnergy=4.4536657239686E-26|energyRelChange=0|converged=True|p2.unfoldMode=Developable (Exact Hinge)|p2.area3dCad=5750|p2.area3dMesh=5750|p2.area2d=5750|p2.areaErrPct=6.66133814775094E-14|p2.maxStretchPct=0|p2.maxShrinkPct=0|p2.perim2d=330|p2.holes=0|p2.flatL=115|p2.flatW=50|p2.flatDevMm=0|p2.thickMm=0|p2.solidVolMm3=0|p2.flipped=0|p2.resultSet=F92_Unfold_Foam_SharpLBend_G0_01|p2.mesh2d=5750|p2.meshErrPct=0|p2.rawBox=5750|p2.curvature=0|p2.closure=0|p2.initialGap=0|p2.vertices=6|p2.triangles=4|p2.init=Hinge|p2.passes=2|p2.seam=None|p2.neutralOffsetMm=0|p2.localPct=0|p2.warning=False|p2.worstCoord=209.712953588909, 33.3333333333333, 0|p2.carrierCopies=0|p2.tableScans=0|p2.guideSegments=0|p2.holeFallbacks=0|p2.sagTargetMm=5.48479382182676E-02|p2.startEnergy=4.55787815407301E-29|p2.lastEnergy=4.55787815407301E-29|p2.energyRelChange=0|p2.converged=True",
+      "after": [
+        false,
+        4,
+        1,
+        314,
+        0
+      ],
+      "readback": [
+        {
+          "extra": {},
+          "label": "F92_Unfold_Foam_ArcStrip_01",
+          "styles": {
+            "Unfolded_Surface": "0,176,120,2,1,0",
+            "Unfolded_Boundary": "255,102,0,3,1,0",
+            "FlatBlank_Rect": "64,142,152,1,2,0",
+            "Aux_Construction": "243,254,177,1,1,1"
+          },
+          "params": {
+            "ScriptVersion": "v0.1",
+            "LicenseProfile": "HD2 (No DL1)",
+            "SourceName": "Foam_ArcStrip",
+            "PatchCount": 2,
+            "UnfoldModeUsed": "Developable (Exact Hinge)",
+            "TargetPlaneMode": "XY",
+            "SeamMode": "None",
+            "Initialization": "Hinge",
+            "SolverIterations": 2,
+            "TriangleCount": 106,
+            "VertexCount": 108,
+            "FlippedTriangleCount": 0,
+            "HoleCount": 0,
+            "ThicknessRestored_mm": 0.0,
+            "Area3D_CAD_mm2": 6283.185307179589,
+            "Area3D_Mesh_mm2": 6282.777215334525,
+            "Area2D_mm2": 6282.77721533453,
+            "AreaDistortion_Pct": -0.0064949834376548665,
+            "MaxEdgeStretch_Pct": 4.884981308350689e-13,
+            "MaxEdgeShrink_Pct": 5.329070518200751e-13,
+            "Perimeter2D_mm": 329.4259071778176,
+            "FlatLength_mm": 104.71295358890876,
+            "FlatWidth_mm": 60.00000000000004,
+            "FlatnessMaxZDev_mm": 0.0,
+            "MeshArea2D_mm2": 6282.777215334528,
+            "MeshAreaDistortion_Pct": 4.440892098500626e-14,
+            "InitialBoxArea_mm2": 6761.876638396435,
+            "AbsoluteCurvature_rad": 0.0,
+            "ClosureError_mm": 0.0,
+            "InitialClosure_mm": 0.0,
+            "SolidVolume_mm3": 0.0,
+            "NeutralOffset_mm": 0.0,
+            "MaxLocalDistortion_Pct": 5.329070518200751e-13,
+            "HasDistortionPoint": false,
+            "MaxDistortionCoord_mm": "104.054424651723, 40, 0",
+            "DistortionWarning": false,
+            "Summary": "F92_Unfold_Foam_ArcStrip_01  Developable (Exact Hinge)   104.713 x 60 mm  面积偏差 -0.0065%   最大拉伸 / 收缩 0% / 0%"
+          },
+          "nativeArea": 6282.77721533453,
+          "vol": 0.0,
+          "flatness": 0.0,
+          "target": [
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          "plane": [
+            52.3564767944544,
+            30.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          "cog": [
+            52.3564767944544,
+            30.0,
+            0.0
+          ],
+          "corners": [
+            [
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              104.712953588909,
+              0.0,
+              0.0
+            ],
+            [
+              104.712953588909,
+              60.0,
+              0.0
+            ],
+            [
+              0.0,
+              60.0,
+              0.0
+            ]
+          ],
+          "u": [
+            0.0,
+            104.712953588909
+          ],
+          "dims": [
+            104.712953588909,
+            60.0
+          ],
+          "types": [
+            "HybridShapeFill",
+            "HybridShapeCurveExplicit",
+            "HybridShapePolyline"
+          ]
+        },
+        {
+          "extra": {},
+          "label": "F92_Unfold_Foam_SharpLBend_G0_01",
+          "styles": {
+            "Unfolded_Surface": "0,176,120,2,1,0",
+            "Unfolded_Boundary": "255,102,0,3,1,0",
+            "FlatBlank_Rect": "64,142,152,1,2,0",
+            "Aux_Construction": "243,254,177,1,1,1"
+          },
+          "params": {
+            "ScriptVersion": "v0.1",
+            "LicenseProfile": "HD2 (No DL1)",
+            "SourceName": "Foam_SharpLBend_G0",
+            "PatchCount": 2,
+            "UnfoldModeUsed": "Developable (Exact Hinge)",
+            "TargetPlaneMode": "XY",
+            "SeamMode": "None",
+            "Initialization": "Hinge",
+            "SolverIterations": 2,
+            "TriangleCount": 4,
+            "VertexCount": 6,
+            "FlippedTriangleCount": 0,
+            "HoleCount": 0,
+            "ThicknessRestored_mm": 0.0,
+            "Area3D_CAD_mm2": 5750.0,
+            "Area3D_Mesh_mm2": 5750.000000000002,
+            "Area2D_mm2": 5750.000000000004,
+            "AreaDistortion_Pct": 6.661338147750939e-14,
+            "MaxEdgeStretch_Pct": 0.0,
+            "MaxEdgeShrink_Pct": 0.0,
+            "Perimeter2D_mm": 330.0000000000001,
+            "FlatLength_mm": 115.00000000000004,
+            "FlatWidth_mm": 50.0,
+            "FlatnessMaxZDev_mm": 0.0,
+            "MeshArea2D_mm2": 5750.000000000002,
+            "MeshAreaDistortion_Pct": 0.0,
+            "InitialBoxArea_mm2": 5750.000000000002,
+            "AbsoluteCurvature_rad": 0.0,
+            "ClosureError_mm": 0.0,
+            "InitialClosure_mm": 0.0,
+            "SolidVolume_mm3": 0.0,
+            "NeutralOffset_mm": 0.0,
+            "MaxLocalDistortion_Pct": 0.0,
+            "HasDistortionPoint": false,
+            "MaxDistortionCoord_mm": "209.712953588909, 33.3333333333333, 0",
+            "DistortionWarning": false,
+            "Summary": "F92_Unfold_Foam_SharpLBend_G0_01  Developable (Exact Hinge)   115 x 50 mm  面积偏差 0%   最大拉伸 / 收缩 0% / 0%"
+          },
+          "nativeArea": 5750.000000000004,
+          "vol": 0.0,
+          "flatness": 0.0,
+          "target": [
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          "plane": [
+            182.212953588909,
+            25.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          "cog": [
+            182.212953588909,
+            25.0,
+            0.0
+          ],
+          "corners": [
+            [
+              124.712953588909,
+              0.0,
+              0.0
+            ],
+            [
+              239.712953588909,
+              0.0,
+              0.0
+            ],
+            [
+              239.712953588909,
+              50.0,
+              0.0
+            ],
+            [
+              124.712953588909,
+              50.0,
+              0.0
+            ]
+          ],
+          "u": [
+            124.712953588909,
+            239.712953588909
+          ],
+          "dims": [
+            114.99999999999999,
+            50.0
+          ],
+          "types": [
+            "HybridShapeFill",
+            "HybridShapeCurveExplicit",
+            "HybridShapePolyline"
+          ],
+          "gap": 20.0
+        }
+      ],
+      "end": {
+        "alerts": false,
+        "fixed": true,
+        "accuracy": 0.009999999776482582,
+        "refresh": false,
+        "documents": 1,
+        "existingSaved": [
+          true
+        ]
+      },
+      "sample": "F92_BentFoamStrip_Ruled.CATPart",
+      "temporaryCopy": "f92test_5k3w7xg1",
+      "scriptUnderTest": "4EDFFEB74E2334EBD0B5CCA3F9C6532880BC4B5C71D5477EAD1058BB297E12EB",
+      "entry": "UnfoldSurfaceNoUI",
+      "status": "PASS"
+    },
+    "M8b 有序集": {
+      "case": "8b",
+      "sha": "4EDFFEB74E2334EBD0B5CCA3F9C6532880BC4B5C71D5477EAD1058BB297E12EB",
+      "baseline": "81EEF873090FBB87DAD5BCF31763EA8D998FDF406D4B91A95C5C175D1BF8DBF0",
+      "start": {
+        "alerts": false,
+        "fixed": true,
+        "accuracy": 0.009999999776482582,
+        "refresh": false,
+        "documents": 1,
+        "existingSaved": [
+          true
+        ]
+      },
+      "shots": [
+        {
+          "name": "M8b_Ordered_Panel_before.jpg",
+          "size": [
+            1858,
+            968
+          ],
+          "sha": "72810D791B21A85AFC18F9F2DA0F6E97CEA5846C57B89CD01D1A2D7061A586FB"
+        },
+        {
+          "name": "M8b_Ordered_Panel_after.jpg",
+          "size": [
+            1858,
+            968
+          ],
+          "sha": "B675408465E5E52EA2F9FAC4CD38F2C6FAE2B4FF2A71DEC5DB5B9EDD703771EE"
+        }
+      ],
+      "before": [
+        false,
+        2,
+        1,
+        115,
+        0
+      ],
+      "seconds": 6.064,
+      "raw": "OK|license=HD2|patches=1|unfoldMode=Developable (Exact Hinge)|area3dCad=5492.67258771282|area3dMesh=5492.8379564005|area2d=5492.67160236374|areaErrPct=-1.79393376598114E-05|maxStretchPct=8.59312621059871E-12|maxShrinkPct=3.83026943495679E-12|perim2d=381.663611182326|holes=1|flatL=100|flatW=60|flatDevMm=0|thickMm=0|solidVolMm3=0|flipped=0|resultSet=F92_Unfold_Rounded_Panel_01|mesh2d=5492.8379564005|meshErrPct=-6.66133814775094E-14|rawBox=7636.25890359924|curvature=0|closure=9.10631969331369E-14|initialGap=9.10631969331369E-14|vertices=146|triangles=146|init=Hinge|passes=2|seam=None|neutralOffsetMm=0|localPct=8.59312621059871E-12|warning=False|worstCoord=82.2613666666666, 49.9871666666667, 0|carrierCopies=0|tableScans=0|guideSegments=0|holeFallbacks=0|sagTargetMm=3.70562835012931E-02|startEnergy=1.57802792983296E-23|lastEnergy=1.57802792983296E-23|energyRelChange=0|converged=True",
+      "after": [
+        false,
+        3,
+        1,
+        778,
+        0
+      ],
+      "readback": [
+        {
+          "extra": {
+            "auxTypes": [
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapeSpline",
+              "HybridShapeLineTangency",
+              "HybridShapeSpline",
+              "HybridShapeLineTangency",
+              "HybridShapeSpline",
+              "HybridShapeLineTangency",
+              "HybridShapeSpline",
+              "HybridShapeLineTangency",
+              "HybridShapeAssemble",
+              "HybridShapeFill",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapeSpline",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent"
+            ],
+            "lines": [
+              43.99999999999999,
+              83.99999999999989,
+              43.99999999999997,
+              83.99999999999997
+            ],
+            "arcs": [
+              12.566364815241979,
+              12.566375749767404,
+              12.566319997511558,
+              12.566309009597338,
+              75.39824161020813
+            ]
+          },
+          "label": "F92_Unfold_Rounded_Panel_01",
+          "styles": {
+            "Unfolded_Surface": "0,176,120,2,1,0",
+            "Unfolded_Boundary": "255,102,0,3,1,0",
+            "FlatBlank_Rect": "64,142,152,1,2,0",
+            "Aux_Construction": "243,254,177,1,1,1"
+          },
+          "params": {
+            "ScriptVersion": "v0.1",
+            "LicenseProfile": "HD2 (No DL1)",
+            "SourceName": "Rounded_Panel",
+            "PatchCount": 1,
+            "UnfoldModeUsed": "Developable (Exact Hinge)",
+            "TargetPlaneMode": "XY",
+            "SeamMode": "None",
+            "Initialization": "Hinge",
+            "SolverIterations": 2,
+            "TriangleCount": 146,
+            "VertexCount": 146,
+            "FlippedTriangleCount": 0,
+            "HoleCount": 1,
+            "ThicknessRestored_mm": 0.0,
+            "Area3D_CAD_mm2": 5492.672587712817,
+            "Area3D_Mesh_mm2": 5492.837956400499,
+            "Area2D_mm2": 5492.6716023637355,
+            "AreaDistortion_Pct": -1.7939337659811372e-05,
+            "MaxEdgeStretch_Pct": 8.593126210598712e-12,
+            "MaxEdgeShrink_Pct": 3.83026943495679e-12,
+            "Perimeter2D_mm": 381.66361118232624,
+            "FlatLength_mm": 99.99999999999996,
+            "FlatWidth_mm": 59.999999999999986,
+            "FlatnessMaxZDev_mm": 0.0,
+            "MeshArea2D_mm2": 5492.837956400495,
+            "MeshAreaDistortion_Pct": -6.661338147750939e-14,
+            "InitialBoxArea_mm2": 7636.258903599237,
+            "AbsoluteCurvature_rad": 0.0,
+            "ClosureError_mm": 9.106319693313691e-14,
+            "InitialClosure_mm": 9.106319693313691e-14,
+            "SolidVolume_mm3": 0.0,
+            "NeutralOffset_mm": 0.0,
+            "MaxLocalDistortion_Pct": 8.593126210598712e-12,
+            "HasDistortionPoint": false,
+            "MaxDistortionCoord_mm": "82.2613666666666, 49.9871666666667, 0",
+            "DistortionWarning": false,
+            "Summary": "F92_Unfold_Rounded_Panel_01  Developable (Exact Hinge)   100 x 60 mm  面积偏差 0%   最大拉伸 / 收缩 0% / 0%"
+          },
+          "nativeArea": 5492.6716023637355,
+          "vol": 0.0,
+          "flatness": 0.0,
+          "target": [
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          "plane": [
+            50.0000095854736,
+            30.0000013480599,
+            0.0,
+            1.0,
+            -4.34449533138974e-11,
+            0.0,
+            -4.34449533138974e-11,
+            -1.0,
+            -0.0
+          ],
+          "cog": [
+            50.0000080979262,
+            30.000000886707,
+            0.0
+          ],
+          "corners": [
+            [
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              100.0,
+              0.0,
+              0.0
+            ],
+            [
+              100.0,
+              60.0,
+              0.0
+            ],
+            [
+              0.0,
+              60.0,
+              0.0
+            ]
+          ],
+          "u": [
+            0.0,
+            100.0
+          ],
+          "dims": [
+            100.0,
+            60.0
+          ],
+          "types": [
+            "HybridShapeSplit",
+            "HybridShapeAssemble",
+            "HybridShapePolyline"
+          ]
+        }
+      ],
+      "file": "F92_M8b_Ordered_Panel.CATPart",
+      "filehash": "6BC0A8358C3B13633808279EB0AE060C7C126FC146F2D909885A5FF1B15F899A",
+      "reopen": true,
+      "end": {
+        "alerts": false,
+        "fixed": true,
+        "accuracy": 0.009999999776482582,
+        "refresh": false,
+        "documents": 1,
+        "existingSaved": [
+          true
+        ]
+      },
+      "sample": "F92_Ordered_RoundedPanel.CATPart",
+      "temporaryCopy": "f92test_scak9o2p",
+      "scriptUnderTest": "4EDFFEB74E2334EBD0B5CCA3F9C6532880BC4B5C71D5477EAD1058BB297E12EB",
+      "entry": "UnfoldSurfaceNoUI",
+      "status": "PASS"
+    },
+    "M8b 兜底故障注入": {
+      "case": "8f",
+      "sha": "4EDFFEB74E2334EBD0B5CCA3F9C6532880BC4B5C71D5477EAD1058BB297E12EB",
+      "baseline": "81EEF873090FBB87DAD5BCF31763EA8D998FDF406D4B91A95C5C175D1BF8DBF0",
+      "start": {
+        "alerts": false,
+        "fixed": true,
+        "accuracy": 0.009999999776482582,
+        "refresh": false,
+        "documents": 1,
+        "existingSaved": [
+          true
+        ]
+      },
+      "shots": [],
+      "before": [
+        true,
+        2,
+        1,
+        115,
+        0
+      ],
+      "instrumentedSha": "D4B2E37873226716A450363AE207CD433A51A5E062B085A17E53B3EFCB2313C1",
+      "seconds": 8.928,
+      "raw": "OK|license=HD2|patches=1|unfoldMode=Developable (Exact Hinge)|area3dCad=5492.67258771282|area3dMesh=5492.8379564005|area2d=5493.16069572087|areaErrPct=8.88653019555097E-03|maxStretchPct=8.59312621059871E-12|maxShrinkPct=3.83026943495679E-12|perim2d=381.64322845564|holes=1|flatL=100|flatW=60|flatDevMm=0|thickMm=0|solidVolMm3=0|flipped=0|resultSet=F92_Unfold_Rounded_Panel_01|mesh2d=5492.8379564005|meshErrPct=-6.66133814775094E-14|rawBox=7636.25890359924|curvature=0|closure=9.10631969331369E-14|initialGap=9.10631969331369E-14|vertices=146|triangles=146|init=Hinge|passes=2|seam=None|neutralOffsetMm=0|localPct=8.59312621059871E-12|warning=False|worstCoord=82.2613666666666, 49.9871666666667, 0|carrierCopies=0|tableScans=0|guideSegments=0|holeFallbacks=1|sagTargetMm=3.70562835012931E-02|startEnergy=1.57802792983296E-23|lastEnergy=1.57802792983296E-23|energyRelChange=0|converged=True",
+      "after": [
+        false,
+        3,
+        1,
+        778,
+        0
+      ],
+      "readback": [
+        {
+          "extra": {
+            "auxTypes": [
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapeSpline",
+              "HybridShapeLineTangency",
+              "HybridShapeSpline",
+              "HybridShapeLineTangency",
+              "HybridShapeSpline",
+              "HybridShapeLineTangency",
+              "HybridShapeSpline",
+              "HybridShapeLineTangency",
+              "HybridShapeAssemble",
+              "HybridShapeFill",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePolyline",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent",
+              "HybridShapePointTangent"
+            ],
+            "lines": [
+              43.99999999999999,
+              83.99999999999989,
+              43.99999999999997,
+              83.99999999999997
+            ],
+            "arcs": [
+              12.566364815241979,
+              12.566375749767404,
+              12.566319997511558,
+              12.566309009597338
+            ]
+          },
+          "label": "F92_Unfold_Rounded_Panel_01",
+          "styles": {
+            "Unfolded_Surface": "0,176,120,2,1,0",
+            "Unfolded_Boundary": "255,102,0,3,1,0",
+            "FlatBlank_Rect": "64,142,152,1,2,0",
+            "Aux_Construction": "243,254,177,1,1,1"
+          },
+          "params": {
+            "ScriptVersion": "v0.1",
+            "LicenseProfile": "HD2 (No DL1)",
+            "SourceName": "Rounded_Panel",
+            "PatchCount": 1,
+            "UnfoldModeUsed": "Developable (Exact Hinge)",
+            "TargetPlaneMode": "XY",
+            "SeamMode": "None",
+            "Initialization": "Hinge",
+            "SolverIterations": 2,
+            "TriangleCount": 146,
+            "VertexCount": 146,
+            "FlippedTriangleCount": 0,
+            "HoleCount": 1,
+            "ThicknessRestored_mm": 0.0,
+            "Area3D_CAD_mm2": 5492.672587712817,
+            "Area3D_Mesh_mm2": 5492.837956400499,
+            "Area2D_mm2": 5493.160695720868,
+            "AreaDistortion_Pct": 0.008886530195550968,
+            "MaxEdgeStretch_Pct": 8.593126210598712e-12,
+            "MaxEdgeShrink_Pct": 3.83026943495679e-12,
+            "Perimeter2D_mm": 381.6432284556404,
+            "FlatLength_mm": 99.99999999999996,
+            "FlatWidth_mm": 59.999999999999986,
+            "FlatnessMaxZDev_mm": 0.0,
+            "MeshArea2D_mm2": 5492.837956400495,
+            "MeshAreaDistortion_Pct": -6.661338147750939e-14,
+            "InitialBoxArea_mm2": 7636.258903599237,
+            "AbsoluteCurvature_rad": 0.0,
+            "ClosureError_mm": 9.106319693313691e-14,
+            "InitialClosure_mm": 9.106319693313691e-14,
+            "SolidVolume_mm3": 0.0,
+            "NeutralOffset_mm": 0.0,
+            "MaxLocalDistortion_Pct": 8.593126210598712e-12,
+            "HasDistortionPoint": false,
+            "MaxDistortionCoord_mm": "82.2613666666666, 49.9871666666667, 0",
+            "DistortionWarning": false,
+            "Summary": "F92_Unfold_Rounded_Panel_01  Developable (Exact Hinge)   100 x 60 mm  面积偏差 0.0089%   最大拉伸 / 收缩 0% / 0%"
+          },
+          "nativeArea": 5493.160695720868,
+          "vol": 0.0,
+          "flatness": 0.0,
+          "target": [
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          "plane": [
+            50.0000095854736,
+            30.0000013480599,
+            0.0,
+            1.0,
+            -4.34449533138974e-11,
+            0.0,
+            -4.34449533138974e-11,
+            -1.0,
+            -0.0
+          ],
+          "cog": [
+            50.0000080972052,
+            30.0000008866281,
+            0.0
+          ],
+          "corners": [
+            [
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              100.0,
+              0.0,
+              0.0
+            ],
+            [
+              100.0,
+              60.0,
+              0.0
+            ],
+            [
+              0.0,
+              60.0,
+              0.0
+            ]
+          ],
+          "u": [
+            0.0,
+            100.0
+          ],
+          "dims": [
+            100.0,
+            60.0
+          ],
+          "types": [
+            "HybridShapeSplit",
+            "HybridShapeAssemble",
+            "HybridShapePolyline"
+          ]
+        }
+      ],
+      "end": {
+        "alerts": false,
+        "fixed": true,
+        "accuracy": 0.009999999776482582,
+        "refresh": false,
+        "documents": 1,
+        "existingSaved": [
+          true
+        ]
+      },
+      "sample": "F92_Ordered_RoundedPanel.CATPart",
+      "temporaryCopy": "f92test_e__k7hx4",
+      "scriptUnderTest": "D4B2E37873226716A450363AE207CD433A51A5E062B085A17E53B3EFCB2313C1",
+      "entry": "UnfoldSurfaceNoUI",
+      "status": "PASS",
+      "testInjection": "Temporary copy raises HOLE_AREA_CHECK immediately after first Split update, before area read. No injection in delivered source."
+    },
+    "M9 非法输入": {
+      "case": "9",
+      "sha": "4EDFFEB74E2334EBD0B5CCA3F9C6532880BC4B5C71D5477EAD1058BB297E12EB",
+      "baseline": "5AD4A6176D635CB7875D65F1D108CB592A20ED4E8922251E1311564F9EC484EF",
+      "start": {
+        "alerts": false,
+        "fixed": true,
+        "accuracy": 0.009999999776482582,
+        "refresh": false,
+        "documents": 1,
+        "existingSaved": [
+          true
+        ]
+      },
+      "shots": [],
+      "before": [
+        true,
+        2,
+        1,
+        140,
+        0
+      ],
+      "negative": [
+        [
+          "Check_Point",
+          0.0,
+          "ERROR|NO_SURFACE",
+          [
+            true,
+            2,
+            1,
+            140,
+            0
+          ]
+        ],
+        [
+          "Check_Line",
+          0.0,
+          "ERROR|NO_SURFACE",
+          [
+            true,
+            2,
+            1,
+            140,
+            0
+          ]
+        ],
+        [
+          "Empty_Set",
+          0.0,
+          "ERROR|NO_SURFACE",
+          [
+            true,
+            2,
+            1,
+            140,
+            0
+          ]
+        ],
+        [
+          "Foam_ArcStrip",
+          -2.0,
+          "ERROR|INVALID_THICKNESS",
+          [
+            true,
+            2,
+            1,
+            140,
+            0
+          ]
+        ],
+        [
+          "",
+          0.0,
+          "ERROR|NO_SURFACE",
+          [
+            true,
+            2,
+            1,
+            140,
+            0
+          ]
+        ],
+        [
+          "Foam_ArcStrip",
+          "abc",
+          "ERROR|INVALID_THICKNESS",
+          [
+            true,
+            2,
+            1,
+            140,
+            0
+          ]
+        ],
+        [
+          "Foam_LBend_Solid",
+          0.0,
+          "ERROR|NO_SURFACE",
+          [
+            true,
+            2,
+            1,
+            140,
+            0
+          ]
+        ],
+        [
+          "Foam_ArcStrip",
+          "bad",
+          "ERROR|INVALID_OFFSET",
+          [
+            true,
+            2,
+            1,
+            140,
+            0
+          ]
+        ]
+      ],
+      "product": [
+        "ERROR|CATPart_REQUIRED",
+        [
+          true,
+          0
+        ],
+        [
+          true,
+          0
+        ]
+      ],
+      "end": {
+        "alerts": false,
+        "fixed": true,
+        "accuracy": 0.009999999776482582,
+        "refresh": false,
+        "documents": 1,
+        "existingSaved": [
+          true
+        ]
+      },
+      "sample": "F92_BentFoamStrip_Ruled.CATPart",
+      "temporaryCopy": "f92test_ayg3f_zp",
+      "scriptUnderTest": "4EDFFEB74E2334EBD0B5CCA3F9C6532880BC4B5C71D5477EAD1058BB297E12EB",
+      "entry": "UnfoldSurfaceNoUI + UnfoldSurfaceExNoUI",
+      "status": "PASS"
+    }
+  },
+  "M6_control": {
+    "sha": "4EDFFEB74E2334EBD0B5CCA3F9C6532880BC4B5C71D5477EAD1058BB297E12EB",
+    "forcedHinge": "ERROR|SOLVER NOT_DEVELOPABLE",
+    "snapshot": [
+      true,
+      3,
+      1,
+      529,
+      0
+    ],
+    "forceArap": "OK|license=HD2|patches=1|unfoldMode=ARAP (Isometric Freeform)|area3dCad=8773.29414483102|area3dMesh=8773.21328595411|area2d=8775.34598686484|areaErrPct=2.33873616904523E-02|maxStretchPct=0.875931858645229|maxShrinkPct=0.403423113229695|perim2d=388.875069492358|holes=0|flatL=121.714050769097|flatW=72.7150849626937|flatDevMm=0|thickMm=0|solidVolMm3=0|flipped=0|resultSet=F92_Unfold_DoubleCurved_Film_01|mesh2d=8773.11815609677|meshErrPct=-1.08432172150064E-03|rawBox=9273.41343470791|curvature=0.172590436977496|closure=4.46458304542872|initialGap=4.46458304542872|vertices=1126|triangles=2116|init=Hinge|passes=50|seam=None|neutralOffsetMm=0|localPct=0.875931858645229|warning=False|worstCoord=73.0742098693887, 64.8741987330625, 0|carrierCopies=0|tableScans=0|guideSegments=0|holeFallbacks=0|sagTargetMm=4.68329321760634E-02|startEnergy=209.192381337723|lastEnergy=8.28280674551521E-02|energyRelChange=2.05548027681779E-06|converged=False",
+    "pointCount": 20,
+    "span": [
+      75.2607324166541,
+      123.217156370057
+    ],
+    "envelope": 9273.413434707885,
+    "envelopeReductionPct": 4.561059364573994
+  },
+  "staticChecks": {
+    "license": "HD2",
+    "ascii": true,
+    "bom": false,
+    "lineEndings": "CRLF",
+    "forbiddenRegex": "AddNewUnfold|AddNewDevelop|HybridShapeUnfold|HybridShapeDevelop|SheetMetal|DL1|SH1|SMD|\\bGSO\\b|\\bFS2\\b|\\bDim\\s+\\w+\\s+As\\s+",
+    "hits": 0,
+    "creationAPIs": [
+      ".AddNewCurveDatum",
+      ".AddNewExtract",
+      ".AddNewFill",
+      ".AddNewHybridSplit",
+      ".AddNewJoin",
+      ".AddNewLinePtPt",
+      ".AddNewOffset",
+      ".AddNewPointCoord",
+      ".AddNewPointOnCurveFromPercent",
+      ".AddNewPolyline",
+      ".AddNewSpline",
+      ".AddNewThickSurface"
+    ]
+  },
+  "samples": {
+    "5AD4A6176D635CB7875D65F1D108CB592A20ED4E8922251E1311564F9EC484EF": "F92_BentFoamStrip_Ruled.CATPart",
+    "5E6F721774AB23AA2E42CAE843C91AD4393D3720F70116FEC27A6E06125E7239": "F92_ClosedFoamSleeve_TearEdge.CATPart",
+    "48EED57ADE92F093569C20CA00B94C5B2848B3564EB8C63176EA430214B2F9E2": "F92_FreeformFilm_DoubleCurved.CATPart",
+    "2DF483A456A4CA6C94E2BD08FED31B90932E59A9A896BAB9C5BC79B5C7B06894": "F92_GasketFilm_WithCutouts.CATPart",
+    "81EEF873090FBB87DAD5BCF31763EA8D998FDF406D4B91A95C5C175D1BF8DBF0": "F92_Ordered_RoundedPanel.CATPart"
+  },
+  "previousM3": {
+    "sha": "22609FE48ABD47667AE22ABA8CA1EBA05FBFB4BBD49487A32ABC61176D111D6F",
+    "seconds": 12.076,
+    "improvementPct": 50.22358396820139,
+    "improvementMedianPct": 50.22358396820139
+  },
+  "supplementary": {
+    "sha": "4EDFFEB74E2334EBD0B5CCA3F9C6532880BC4B5C71D5477EAD1058BB297E12EB",
+    "traceSha": "2227861234B11B274471C334F037DE2629782F8EE0436548B5AA636C8A043990",
+    "hidden": {
+      "raw": "ERROR|NO_SURFACE",
+      "before": [
+        false,
+        2,
+        1,
+        115,
+        0
+      ],
+      "after": [
+        false,
+        2,
+        1,
+        115,
+        0
+      ]
+    },
+    "hiddenSet": {
+      "raw": "ERROR|NO_SURFACE",
+      "before": [
+        false,
+        2,
+        1,
+        115,
+        0
+      ],
+      "after": [
+        false,
+        2,
+        1,
+        115,
+        0
+      ]
+    },
+    "energy": {
+      "raw": "OK|license=HD2|patches=1|unfoldMode=ARAP (Isometric Freeform)|area3dCad=2540.95779090576|area3dMesh=2540.69484778226|area2d=2540.09228049465|areaErrPct=-0.034062368694554|maxStretchPct=5.86700235591433|maxShrinkPct=2.55543233077852|perim2d=224.009093792012|holes=0|flatL=77.74287730982|flatW=34.0995335810414|flatDevMm=0|thickMm=0|solidVolMm3=0|flipped=0|resultSet=F92_Unfold_HighCurvature_Film_01|mesh2d=2539.65317036666|meshErrPct=-4.09997059077183E-02|rawBox=5354.79828303358|curvature=0.991741162096939|closure=11.3204574754289|initialGap=11.3204574754289|vertices=1904|triangles=3594|init=LSCM|passes=25|seam=None|neutralOffsetMm=0|localPct=5.86700235591433|warning=True|worstCoord=39.2838024720794, 33.5194805557254, 0|carrierCopies=0|tableScans=0|guideSegments=0|holeFallbacks=0|sagTargetMm=2.52039569854902E-02|startEnergy=33.6747736141783|lastEnergy=0.748924466600135|energyRelChange=5.68537443026244E-07|converged=True",
+      "before": [
+        false,
+        true,
+        0.009999999776482582,
+        false
+      ],
+      "after": [
+        false,
+        true,
+        0.009999999776482582,
+        false
+      ],
+      "energy": [
+        33.6747736141783,
+        5.00074096488891,
+        1.579571608608,
+        0.923104135297888,
+        0.796266854133306,
+        0.764979765392864,
+        0.756086423164937,
+        0.753267943186498,
+        0.751844805894189,
+        0.751015310980815,
+        0.750298025188738,
+        0.749785677504689,
+        0.74955148185819,
+        0.749303361247656,
+        0.74917642313017,
+        0.749105853698465,
+        0.749042880187964,
+        0.749016027243007,
+        0.74897875364729,
+        0.748975888229154,
+        0.748948347049157,
+        0.748953139087003,
+        0.748930067311318,
+        0.748925903611802,
+        0.748924892391978,
+        0.748924466600135
+      ]
+    },
+    "adaptive": {
+      "raw": "OK|license=HD2|patches=1|unfoldMode=ARAP (Isometric Freeform)|area3dCad=2540.95779090576|area3dMesh=2540.99032025589|area2d=2539.87800593642|areaErrPct=-4.24951950482977E-02|maxStretchPct=5.41094466464267|maxShrinkPct=2.44305034473603|perim2d=224.000891443076|holes=0|flatL=77.7086379171497|flatW=34.0689542019053|flatDevMm=0|thickMm=0|solidVolMm3=0|flipped=0|resultSet=F92_Unfold_HighCurvature_Film_01|mesh2d=2539.89732589492|meshErrPct=-4.30145031352969E-02|rawBox=5352.14787674987|curvature=0.975336408924921|closure=21.7197670520745|initialGap=21.7197670520745|vertices=844|triangles=1586|init=LSCM|passes=32|seam=None|neutralOffsetMm=0|localPct=5.41094466464267|warning=True|worstCoord=43.5484896424047, 0.676582236897652, 0|carrierCopies=0|tableScans=0|guideSegments=0|holeFallbacks=0|sagTargetMm=2.52039569854902E-02|startEnergy=33.4156545322733|lastEnergy=0.758214209021724|energyRelChange=9.62570014055704E-07|converged=True",
+      "before": [
+        false,
+        true,
+        0.10000000149011612,
+        false
+      ],
+      "after": [
+        false,
+        true,
+        0.10000000149011612,
+        false
+      ],
+      "energy": []
+    },
+    "tracePurpose": "Temporary copy logs the pre-update ARAP energy. Identical result string checked against final source on a separate fresh CATPart copy."
+  },
+  "M3Timing": {
+    "sha": "4EDFFEB74E2334EBD0B5CCA3F9C6532880BC4B5C71D5477EAD1058BB297E12EB",
+    "baseline": "5AD4A6176D635CB7875D65F1D108CB592A20ED4E8922251E1311564F9EC484EF",
+    "additionalRuns": [
+      {
+        "temporaryCopy": "f92test_9_kjrkgt",
+        "seconds": 5.489,
+        "identicalReturn": true,
+        "volume": 15649.870425562545,
+        "area": 5216.623475187517
+      },
+      {
+        "temporaryCopy": "f92test_6g5a91fj",
+        "seconds": 6.15,
+        "identicalReturn": true,
+        "volume": 15649.870425562545,
+        "area": 5216.623475187517
+      },
+      {
+        "temporaryCopy": "f92test_a0rzqguq",
+        "seconds": 6.06,
+        "identicalReturn": true,
+        "volume": 15649.870425562545,
+        "area": 5216.623475187517
+      },
+      {
+        "temporaryCopy": "f92test_60dbeu1t",
+        "seconds": 5.448,
+        "identicalReturn": true,
+        "volume": 15649.870425562545,
+        "area": 5216.623475187517
+      }
+    ],
+    "seconds": [
+      6.011,
+      5.489,
+      6.15,
+      6.06,
+      5.448
+    ],
+    "median": 6.011
+  },
+  "synthetic": {
+    "sleeveAndInput": [
+      {
+        "file": "tube.vbs",
+        "sha256": "5687D849B0FF0A13912279D169002E2804D4DD263AB3501D0D001022EAB49A63",
+        "output": [
+          "v0.1",
+          "1148 624 1",
+          "AUTO_SEAM Developable (Exact Hinge) 125.574008121875 72.0000000000003 1 125.574008121875 5.36521522695173E-13 0",
+          "1148 624 1",
+          "GUIDED Developable (Exact Hinge) 125.574008121875 72 1 125.574008121875 4.45153748037145E-13 0",
+          "1 -1 XY 0 AUTO 0",
+          "1,3.0 -1 XY 3 AUTO 0",
+          "2,3.0,AUTO -1 TANGENT 3 AUTO 0",
+          "1,3,AUTO,-1.5 -1 XY 3 AUTO -1.5",
+          "3,0,HINGE,+1.5 -1 CUSTOM 0 HINGE 1.5",
+          "1,2,AUTO,bad 0 XY 2 AUTO 0",
+          "1,-2,ARAP,0 0 XY 0 AUTO 0",
+          "1,3,AUTO,1.5,4 0 XY 0 AUTO 0"
+        ]
+      },
+      {
+        "file": "badpair.vbs",
+        "sha256": "803A8D03D6F2DC9E8BA2DD51D8CEEAC44794568BB06739CF65671020F8E1646C",
+        "output": [
+          "v0.1",
+          "1148 624 1",
+          "TRY 2 1",
+          "RESTORE SEAM_DID_NOT_CLOSE",
+          "TRY 2 0",
+          "AUTO_SEAM Developable (Exact Hinge) 125.574008121875 72.0000000000003 1 125.574008121875 5.36521522695173E-13 0",
+          "1148 624 1",
+          "GUIDED Developable (Exact Hinge) 125.574008121875 72 1 125.574008121875 4.45153748037145E-13 0",
+          "1 -1 XY 0 AUTO 0",
+          "1,3.0 -1 XY 3 AUTO 0",
+          "2,3.0,AUTO -1 TANGENT 3 AUTO 0",
+          "1,3,AUTO,-1.5 -1 XY 3 AUTO -1.5",
+          "3,0,HINGE,+1.5 -1 CUSTOM 0 HINGE 1.5",
+          "1,2,AUTO,bad 0 XY 2 AUTO 0",
+          "1,-2,ARAP,0 0 XY 0 AUTO 0",
+          "1,3,AUTO,1.5,4 0 XY 0 AUTO 0"
+        ]
+      }
+    ],
+    "tutte": [
+      {
+        "file": "solveFalse.vbs",
+        "sha256": "41784A7F6F627814754F842221B08DA066CF75960226CB61DAD4E44F19B5DAD0",
+        "output": [
+          "v0.1",
+          "512 289 1",
+          "ARAP (Isometric Freeform) 55.5704985815116 38.6174348886721 1904.36632252912 1901.57980545765 13.6846048554735 6.73042218389737 0 LSCM 36 2.208008"
+        ]
+      },
+      {
+        "file": "solveTrue.vbs",
+        "sha256": "51602D1CF7E5134A27342E3FBF56435C66C08416C6F892FBECAC120B34C2B293",
+        "output": [
+          "v0.1",
+          "512 289 1",
+          "reversed 512",
+          "ARAP (Isometric Freeform) 55.5843395775391 38.5986204192578 1904.36632252912 1901.57591306467 13.6948708128656 6.73746216302358 0 Tutte 50 3.003906"
+        ]
+      }
+    ]
+  }
+}
