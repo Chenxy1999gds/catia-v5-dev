@@ -1,0 +1,2043 @@
+{
+  "version": "v0.1",
+  "scriptSha256": "C50ACC2C21A5AE4220AD20A7FDCF4E09ADA6B5CAC95D311A6A5708B75452122F",
+  "scriptBytes": 47074,
+  "crlf": 1286,
+  "cases": {
+    "1": {
+      "case": "1",
+      "script": "C50ACC2C21A5AE4220AD20A7FDCF4E09ADA6B5CAC95D311A6A5708B75452122F",
+      "initial": {
+        "F12_CurvedTrimShell.CATPart": [
+          "093BE1AEE51C6B106954127665FA7184CDEABA3F02A00586634BDFC408F994D8",
+          1
+        ],
+        "F12_EdgeCasesAndValidation.CATPart": [
+          "ECBCC1D6F8A2538BA95E6CE7F420E1A9C280C14DFB1DC2CD9C03A1E84D8106AB",
+          1
+        ],
+        "F12_MixedFullFeatureDemo.CATPart": [
+          "00F5488041216385A9BDBCA641B2710652B1C62B37B70893B59A365953B2F2D7",
+          1
+        ],
+        "F12_PlanarPlasticPlate.CATPart": [
+          "279E7DB0D606C382DACD4FB76D7E3AD816C838B011C498B6EC6DA391593258F8",
+          1
+        ]
+      },
+      "docs": 1,
+      "flags": [
+        true,
+        false
+      ],
+      "probe": "v0.1",
+      "date": "2026-12-22T19:59:48.857570",
+      "release": [
+        33,
+        5,
+        4
+      ],
+      "start": [
+        5,
+        1,
+        1,
+        50,
+        0,
+        0,
+        true,
+        true
+      ],
+      "v0": 57600.0,
+      "boundary0": {
+        "bounds": [
+          0.0,
+          3.0
+        ],
+        "gaps": [
+          0.0
+        ],
+        "outer": [
+          19200.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "batches": [
+        {
+          "points": "GS_CrossRib_Pts",
+          "kind": "CROSS_RIB",
+          "spec": "Angle=0",
+          "delta": 1449.63263347045,
+          "result": "OK|Version=v0.1|Type=CROSS_RIB|Body=PartBody|Count=3|Dir=NORMAL|Done=CrossRib_01>CrossRib_01:FULL(0.5/12),CrossRib_02>CrossRib_02:FULL(0.5/12),CrossRib_03>CrossRib_03:FULL(0.5/12),",
+          "time": 2.40273118019104
+        },
+        {
+          "points": "LocatingBoss_01",
+          "kind": "LOCATING_BOSS",
+          "spec": "ID=3.6",
+          "delta": 623.8030109251922,
+          "result": "OK|Version=v0.1|Type=LOCATING_BOSS|Body=PartBody|Count=1|Dir=NORMAL|Done=LocatingBoss_01>LocatingBoss_01:FULL(0.6/4),",
+          "time": 1.222184181213379
+        },
+        {
+          "points": "LocatingBoss_02",
+          "kind": "LOCATING_BOSS",
+          "spec": "ID=0",
+          "delta": 778.5201432818285,
+          "result": "OK|Version=v0.1|Type=LOCATING_BOSS|Body=PartBody|Count=1|Dir=NORMAL|Done=LocatingBoss_02>LocatingBoss_02:FULL(0.6/4),",
+          "time": 1.2847175598144531
+        },
+        {
+          "points": "GS_SnapFit_Pts",
+          "kind": "SNAP_FIT",
+          "spec": "Angle=0",
+          "delta": 454.7431845404644,
+          "result": "OK|Version=v0.1|Type=SNAP_FIT|Body=PartBody|Count=2|Dir=NORMAL|Done=SnapFit_01>SnapFit_01:FULL(0.6/4),SnapFit_02>SnapFit_02:FULL(0.6/4),",
+          "time": 2.1195499897003174
+        }
+      ],
+      "made": {
+        "vol": 60906.698972217935,
+        "params": {
+          "F12_Params_CrossRib_01": {
+            "ScriptVersion": "v0.1",
+            "FeatureType": "CROSS_RIB",
+            "SourcePoint": "CrossRib_01",
+            "GrowthDir": "NORMAL",
+            "AxisSystem": "F12_Axis_CrossRib_01",
+            "L": 24.0,
+            "W": 24.0,
+            "T": 1.2,
+            "H": 10.0,
+            "Draft": 1.0,
+            "RootFilletR": 0.5,
+            "Angle": 0.0,
+            "Dir": "NORMAL",
+            "Assemble": 1,
+            "BaseEmbed": 0.8,
+            "Assembled": true,
+            "FilletStatus": "FULL",
+            "RootEdgeCount": 12,
+            "GrowthVector": "0,0,1",
+            "ActualEmbed_mm": 0.8,
+            "InitialFillet_mm": 0.5
+          },
+          "F12_Params_CrossRib_02": {
+            "ScriptVersion": "v0.1",
+            "FeatureType": "CROSS_RIB",
+            "SourcePoint": "CrossRib_02",
+            "GrowthDir": "NORMAL",
+            "AxisSystem": "F12_Axis_CrossRib_02",
+            "L": 24.0,
+            "W": 24.0,
+            "T": 1.2,
+            "H": 10.0,
+            "Draft": 1.0,
+            "RootFilletR": 0.5,
+            "Angle": 0.0,
+            "Dir": "NORMAL",
+            "Assemble": 1,
+            "BaseEmbed": 0.8,
+            "Assembled": true,
+            "FilletStatus": "FULL",
+            "RootEdgeCount": 12,
+            "GrowthVector": "0,0,1",
+            "ActualEmbed_mm": 0.8,
+            "InitialFillet_mm": 0.5
+          },
+          "F12_Params_CrossRib_03": {
+            "ScriptVersion": "v0.1",
+            "FeatureType": "CROSS_RIB",
+            "SourcePoint": "CrossRib_03",
+            "GrowthDir": "NORMAL",
+            "AxisSystem": "F12_Axis_CrossRib_03",
+            "L": 24.0,
+            "W": 24.0,
+            "T": 1.2,
+            "H": 10.0,
+            "Draft": 1.0,
+            "RootFilletR": 0.5,
+            "Angle": 0.0,
+            "Dir": "NORMAL",
+            "Assemble": 1,
+            "BaseEmbed": 0.8,
+            "Assembled": true,
+            "FilletStatus": "FULL",
+            "RootEdgeCount": 12,
+            "GrowthVector": "0,0,1",
+            "ActualEmbed_mm": 0.8,
+            "InitialFillet_mm": 0.5
+          },
+          "F12_Params_LocatingBoss_01": {
+            "ScriptVersion": "v0.1",
+            "FeatureType": "LOCATING_BOSS",
+            "SourcePoint": "LocatingBoss_01",
+            "GrowthDir": "NORMAL",
+            "AxisSystem": "F12_Axis_LocatingBoss_01",
+            "OD": 8.0,
+            "ID": 3.6,
+            "H": 16.0,
+            "KeyW": 1.8,
+            "KeyL": 2.2,
+            "Chamfer": 1.0,
+            "Draft": 1.0,
+            "RootFilletR": 0.6,
+            "Angle": 0.0,
+            "Dir": "NORMAL",
+            "Assemble": 1,
+            "BaseEmbed": 0.8,
+            "Assembled": true,
+            "FilletStatus": "FULL",
+            "RootEdgeCount": 4,
+            "GrowthVector": "0,0,1",
+            "ActualEmbed_mm": 0.8,
+            "InitialFillet_mm": 0.6
+          },
+          "F12_Params_LocatingBoss_02": {
+            "ScriptVersion": "v0.1",
+            "FeatureType": "LOCATING_BOSS",
+            "SourcePoint": "LocatingBoss_02",
+            "GrowthDir": "NORMAL",
+            "AxisSystem": "F12_Axis_LocatingBoss_02",
+            "OD": 8.0,
+            "ID": 0.0,
+            "H": 16.0,
+            "KeyW": 1.8,
+            "KeyL": 2.2,
+            "Chamfer": 1.0,
+            "Draft": 1.0,
+            "RootFilletR": 0.6,
+            "Angle": 0.0,
+            "Dir": "NORMAL",
+            "Assemble": 1,
+            "BaseEmbed": 0.8,
+            "Assembled": true,
+            "FilletStatus": "FULL",
+            "RootEdgeCount": 4,
+            "GrowthVector": "0,0,1",
+            "ActualEmbed_mm": 0.8,
+            "InitialFillet_mm": 0.6
+          },
+          "F12_Params_SnapFit_01": {
+            "ScriptVersion": "v0.1",
+            "FeatureType": "SNAP_FIT",
+            "SourcePoint": "SnapFit_01",
+            "GrowthDir": "NORMAL",
+            "AxisSystem": "F12_Axis_SnapFit_01",
+            "W": 8.0,
+            "Tbase": 2.0,
+            "Ttip": 1.4,
+            "H": 15.0,
+            "Hook": 1.8,
+            "HookH": 3.5,
+            "Lead": 30.0,
+            "Ret": 80.0,
+            "Draft": 0.5,
+            "RootFilletR": 0.6,
+            "Angle": 0.0,
+            "Dir": "NORMAL",
+            "Assemble": 1,
+            "BaseEmbed": 0.8,
+            "Assembled": true,
+            "FilletStatus": "FULL",
+            "RootEdgeCount": 4,
+            "GrowthVector": "0,0,1",
+            "ActualEmbed_mm": 0.8,
+            "InitialFillet_mm": 0.6
+          },
+          "F12_Params_SnapFit_02": {
+            "ScriptVersion": "v0.1",
+            "FeatureType": "SNAP_FIT",
+            "SourcePoint": "SnapFit_02",
+            "GrowthDir": "NORMAL",
+            "AxisSystem": "F12_Axis_SnapFit_02",
+            "W": 8.0,
+            "Tbase": 2.0,
+            "Ttip": 1.4,
+            "H": 15.0,
+            "Hook": 1.8,
+            "HookH": 3.5,
+            "Lead": 30.0,
+            "Ret": 80.0,
+            "Draft": 0.5,
+            "RootFilletR": 0.6,
+            "Angle": 0.0,
+            "Dir": "NORMAL",
+            "Assemble": 1,
+            "BaseEmbed": 0.8,
+            "Assembled": true,
+            "FilletStatus": "FULL",
+            "RootEdgeCount": 4,
+            "GrowthVector": "0,0,1",
+            "ActualEmbed_mm": 0.8,
+            "InitialFillet_mm": 0.6
+          }
+        },
+        "fillets": {
+          "F12_RootFillet_CrossRib_01": [
+            0.5,
+            12
+          ],
+          "F12_RootFillet_CrossRib_02": [
+            0.5,
+            12
+          ],
+          "F12_RootFillet_CrossRib_03": [
+            0.5,
+            12
+          ],
+          "F12_RootFillet_LocatingBoss_01": [
+            0.6,
+            4
+          ],
+          "F12_RootFillet_LocatingBoss_02": [
+            0.6,
+            4
+          ],
+          "F12_RootFillet_SnapFit_01": [
+            0.6,
+            4
+          ],
+          "F12_RootFillet_SnapFit_02": [
+            0.6,
+            4
+          ]
+        },
+        "bodies": {
+          "CrossRib_01": {
+            "types": [
+              "Pad",
+              "Draft"
+            ],
+            "limits": [
+              10.0,
+              0.8
+            ],
+            "draft": 1.0
+          },
+          "CrossRib_02": {
+            "types": [
+              "Pad",
+              "Draft"
+            ],
+            "limits": [
+              10.0,
+              0.8
+            ],
+            "draft": 1.0
+          },
+          "CrossRib_03": {
+            "types": [
+              "Pad",
+              "Draft"
+            ],
+            "limits": [
+              10.0,
+              0.8
+            ],
+            "draft": 1.0
+          },
+          "LocatingBoss_01": {
+            "types": [
+              "Pad",
+              "Pad",
+              "Draft",
+              "Chamfer",
+              "Pocket"
+            ],
+            "limits": [
+              16.0,
+              0.8
+            ],
+            "draft": 1.0
+          },
+          "LocatingBoss_02": {
+            "types": [
+              "Pad",
+              "Pad",
+              "Draft",
+              "Chamfer"
+            ],
+            "limits": [
+              16.0,
+              0.8
+            ],
+            "draft": 1.0
+          },
+          "SnapFit_01": {
+            "types": [
+              "Pad",
+              "Draft"
+            ],
+            "limits": [
+              4.006981494232607,
+              4.006981494232607
+            ],
+            "draft": 0.5
+          },
+          "SnapFit_02": {
+            "types": [
+              "Pad",
+              "Draft"
+            ],
+            "limits": [
+              4.006981494232607,
+              4.006981494232607
+            ],
+            "draft": 0.5
+          }
+        },
+        "axes": [
+          {
+            "key": "CrossRib_01",
+            "z": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "x": [
+              1.0,
+              0.0,
+              0.0
+            ],
+            "org": [
+              -50.0,
+              28.0,
+              3.0
+            ],
+            "normal": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "err": 0.0
+          },
+          {
+            "key": "CrossRib_02",
+            "z": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "x": [
+              1.0,
+              0.0,
+              0.0
+            ],
+            "org": [
+              0.0,
+              28.0,
+              3.0
+            ],
+            "normal": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "err": 0.0
+          },
+          {
+            "key": "CrossRib_03",
+            "z": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "x": [
+              1.0,
+              0.0,
+              0.0
+            ],
+            "org": [
+              50.0,
+              28.0,
+              3.0
+            ],
+            "normal": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "err": 0.0
+          },
+          {
+            "key": "LocatingBoss_01",
+            "z": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "x": [
+              1.0,
+              0.0,
+              0.0
+            ],
+            "org": [
+              -48.0,
+              -20.0,
+              3.0
+            ],
+            "normal": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "err": 0.0
+          },
+          {
+            "key": "LocatingBoss_02",
+            "z": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "x": [
+              1.0,
+              0.0,
+              0.0
+            ],
+            "org": [
+              46.0,
+              -20.0,
+              3.0
+            ],
+            "normal": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "err": 0.0
+          },
+          {
+            "key": "SnapFit_01",
+            "z": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "x": [
+              1.0,
+              0.0,
+              0.0
+            ],
+            "org": [
+              -15.0,
+              -25.0,
+              3.0
+            ],
+            "normal": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "err": 0.0
+          },
+          {
+            "key": "SnapFit_02",
+            "z": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "x": [
+              1.0,
+              0.0,
+              0.0
+            ],
+            "org": [
+              15.0,
+              -25.0,
+              3.0
+            ],
+            "normal": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "err": 0.0
+          }
+        ],
+        "assemblies": [
+          "F12_Assemble_CrossRib_01",
+          "F12_Assemble_CrossRib_02",
+          "F12_Assemble_CrossRib_03",
+          "F12_Assemble_LocatingBoss_01",
+          "F12_Assemble_LocatingBoss_02",
+          "F12_Assemble_SnapFit_01",
+          "F12_Assemble_SnapFit_02"
+        ],
+        "rel": 157,
+        "uptodate": true
+      },
+      "boundary": {
+        "bounds": [
+          0.0,
+          19.0
+        ],
+        "gaps": [
+          0.0,
+          2.2,
+          2.2,
+          2.2,
+          2.2,
+          2.2,
+          2.199999999999994,
+          2.199999999999994
+        ],
+        "outer": [
+          19200.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "output": "F12_Case1_Planar_All.CATPart",
+      "outputhash": "F7222D866004E906DDF41350EBC289ADE1E4866FE59AE2DF96A4E5C66B30F231",
+      "seconds": 14.771782159805298,
+      "reopen": 60906.698972217884,
+      "reopenok": true,
+      "air": [
+        [
+          0.5,
+          0.0
+        ],
+        [
+          0.5,
+          0.0
+        ],
+        [
+          0.5,
+          0.0
+        ],
+        [
+          0.5,
+          0.0
+        ],
+        [
+          0.5,
+          0.0
+        ],
+        [
+          0.5,
+          0.0
+        ],
+        [
+          0.5,
+          0.0
+        ]
+      ],
+      "reopen_seconds": 4.012503147125244
+    },
+    "2A": {
+      "case": "2A",
+      "script": "C50ACC2C21A5AE4220AD20A7FDCF4E09ADA6B5CAC95D311A6A5708B75452122F",
+      "initial": {
+        "F12_CurvedTrimShell.CATPart": [
+          "093BE1AEE51C6B106954127665FA7184CDEABA3F02A00586634BDFC408F994D8",
+          1
+        ],
+        "F12_EdgeCasesAndValidation.CATPart": [
+          "ECBCC1D6F8A2538BA95E6CE7F420E1A9C280C14DFB1DC2CD9C03A1E84D8106AB",
+          1
+        ],
+        "F12_MixedFullFeatureDemo.CATPart": [
+          "00F5488041216385A9BDBCA641B2710652B1C62B37B70893B59A365953B2F2D7",
+          1
+        ],
+        "F12_PlanarPlasticPlate.CATPart": [
+          "279E7DB0D606C382DACD4FB76D7E3AD816C838B011C498B6EC6DA391593258F8",
+          1
+        ]
+      },
+      "docs": 1,
+      "flags": [
+        true,
+        false
+      ],
+      "probe": "v0.1",
+      "date": "2026-12-22T20:00:09.050422",
+      "release": [
+        33,
+        5,
+        4
+      ],
+      "start": [
+        4,
+        1,
+        1,
+        510,
+        0,
+        0,
+        true,
+        true
+      ],
+      "v0": 61566.19955659045,
+      "boundary0": {
+        "bounds": [
+          0.1999907820001141,
+          16.725000000000023
+        ],
+        "gaps": [
+          0.0
+        ],
+        "outer": [
+          22140.016819970133,
+          -2.4587732600989304e-07,
+          2.282587249247104e-06,
+          4.822324511949438
+        ]
+      },
+      "batches": [
+        {
+          "points": "GS_CurvedRib_Pts",
+          "kind": "CROSS_RIB",
+          "spec": "Dir=NORMAL",
+          "delta": 958.923305629396,
+          "result": "OK|Version=v0.1|Type=CROSS_RIB|Body=PartBody|Count=2|Dir=NORMAL|Done=CurvedRib_01>CrossRib_01:FULL(0.5/12),CurvedRib_02>CrossRib_02:FULL(0.5/12),",
+          "time": 3.0651967525482178
+        }
+      ],
+      "made": {
+        "vol": 62525.12286221985,
+        "params": {
+          "F12_Params_CrossRib_01": {
+            "ScriptVersion": "v0.1",
+            "FeatureType": "CROSS_RIB",
+            "SourcePoint": "CurvedRib_01",
+            "GrowthDir": "NORMAL",
+            "AxisSystem": "F12_Axis_CrossRib_01",
+            "L": 24.0,
+            "W": 24.0,
+            "T": 1.2,
+            "H": 10.0,
+            "Draft": 1.0,
+            "RootFilletR": 0.5,
+            "Angle": 0.0,
+            "Dir": "NORMAL",
+            "Assemble": 1,
+            "BaseEmbed": 0.8,
+            "Assembled": true,
+            "FilletStatus": "FULL",
+            "RootEdgeCount": 12,
+            "GrowthVector": "0.112375764739114,-7.36695390168237E-02,0.990931120976805",
+            "ActualEmbed_mm": 0.8,
+            "InitialFillet_mm": 0.5
+          },
+          "F12_Params_CrossRib_02": {
+            "ScriptVersion": "v0.1",
+            "FeatureType": "CROSS_RIB",
+            "SourcePoint": "CurvedRib_02",
+            "GrowthDir": "NORMAL",
+            "AxisSystem": "F12_Axis_CrossRib_02",
+            "L": 24.0,
+            "W": 24.0,
+            "T": 1.2,
+            "H": 10.0,
+            "Draft": 1.0,
+            "RootFilletR": 0.5,
+            "Angle": 0.0,
+            "Dir": "NORMAL",
+            "Assemble": 1,
+            "BaseEmbed": 0.8,
+            "Assembled": true,
+            "FilletStatus": "FULL",
+            "RootEdgeCount": 12,
+            "GrowthVector": "-0.108292765570995,-6.98141944981622E-02,0.991664588039504",
+            "ActualEmbed_mm": 0.8,
+            "InitialFillet_mm": 0.5
+          }
+        },
+        "fillets": {
+          "F12_RootFillet_CrossRib_01": [
+            0.5,
+            12
+          ],
+          "F12_RootFillet_CrossRib_02": [
+            0.5,
+            12
+          ]
+        },
+        "bodies": {
+          "CrossRib_01": {
+            "types": [
+              "Pad",
+              "Draft"
+            ],
+            "limits": [
+              10.0,
+              0.8
+            ],
+            "draft": 1.0
+          },
+          "CrossRib_02": {
+            "types": [
+              "Pad",
+              "Draft"
+            ],
+            "limits": [
+              10.0,
+              0.8
+            ],
+            "draft": 1.0
+          }
+        },
+        "axes": [
+          {
+            "key": "CrossRib_01",
+            "z": [
+              0.1123757647391145,
+              -0.07366953901682366,
+              0.9909311209768055
+            ],
+            "x": [
+              0.9936311071614298,
+              0.0,
+              -0.11268195454974746
+            ],
+            "org": [
+              -54.00179006390393,
+              23.001173501981672,
+              6.813065190570137
+            ],
+            "normal": [
+              0.11237576473911447,
+              -0.07366953901682365,
+              0.9909311209768052
+            ],
+            "err": 0.0
+          },
+          {
+            "key": "CrossRib_02",
+            "z": [
+              -0.1082927655709952,
+              -0.06981419449816216,
+              0.9916645880395037
+            ],
+            "x": [
+              0.9940901557390851,
+              0.0,
+              0.10855764488345168
+            ],
+            "org": [
+              52.002500304646446,
+              22.001611896731713,
+              6.518104070026124
+            ],
+            "normal": [
+              -0.1082927655709952,
+              -0.06981419449816216,
+              0.9916645880395036
+            ],
+            "err": 7.951386703658788e-16
+          }
+        ],
+        "assemblies": [
+          "F12_Assemble_CrossRib_01",
+          "F12_Assemble_CrossRib_02"
+        ],
+        "rel": 56,
+        "uptodate": true
+      },
+      "boundary": {
+        "bounds": [
+          0.1999907820001141,
+          18.086034186253386
+        ],
+        "gaps": [
+          0.0,
+          1.658440901956902,
+          1.6617826854923046
+        ],
+        "outer": [
+          22140.01681997013,
+          -2.4587732464196194e-07,
+          2.2825872439890486e-06,
+          4.822324511949438
+        ]
+      },
+      "output": "F12_Case2A_Curved_Normal.CATPart",
+      "outputhash": "4CA32E9A9438343DAB1DAD2B7F633E5DF351D10C2147DAF8AD1DAF4A9F58CB0E",
+      "seconds": 7.301833152770996,
+      "reopen": 62525.12286221985,
+      "reopenok": true,
+      "air": [
+        [
+          0.5,
+          0.0
+        ],
+        [
+          0.5000000000000012,
+          0.0
+        ]
+      ],
+      "reopen_seconds": 2.7451953887939453
+    },
+    "2B": {
+      "case": "2B",
+      "script": "C50ACC2C21A5AE4220AD20A7FDCF4E09ADA6B5CAC95D311A6A5708B75452122F",
+      "initial": {
+        "F12_CurvedTrimShell.CATPart": [
+          "093BE1AEE51C6B106954127665FA7184CDEABA3F02A00586634BDFC408F994D8",
+          1
+        ],
+        "F12_EdgeCasesAndValidation.CATPart": [
+          "ECBCC1D6F8A2538BA95E6CE7F420E1A9C280C14DFB1DC2CD9C03A1E84D8106AB",
+          1
+        ],
+        "F12_MixedFullFeatureDemo.CATPart": [
+          "00F5488041216385A9BDBCA641B2710652B1C62B37B70893B59A365953B2F2D7",
+          1
+        ],
+        "F12_PlanarPlasticPlate.CATPart": [
+          "279E7DB0D606C382DACD4FB76D7E3AD816C838B011C498B6EC6DA391593258F8",
+          1
+        ]
+      },
+      "docs": 1,
+      "flags": [
+        true,
+        false
+      ],
+      "probe": "v0.1",
+      "date": "2026-12-22T20:00:20.498218",
+      "release": [
+        33,
+        5,
+        4
+      ],
+      "start": [
+        4,
+        1,
+        1,
+        510,
+        0,
+        0,
+        true,
+        true
+      ],
+      "v0": 61566.19955659045,
+      "boundary0": {
+        "bounds": [
+          0.1999907820001141,
+          16.725000000000023
+        ],
+        "gaps": [
+          0.0
+        ],
+        "outer": [
+          22140.016819970133,
+          -2.4587732600989304e-07,
+          2.282587249247104e-06,
+          4.822324511949438
+        ]
+      },
+      "batches": [
+        {
+          "points": "GS_CurvedBoss_Pts",
+          "kind": "LOCATING_BOSS",
+          "spec": "Dir=+Z",
+          "delta": 1869.4679329014543,
+          "result": "OK|Version=v0.1|Type=LOCATING_BOSS|Body=PartBody|Count=3|Dir=+Z|Done=CurvedBoss_01>LocatingBoss_01:FULL(0.6/4),CurvedBoss_02>LocatingBoss_02:FULL(0.6/4),CurvedBoss_03>LocatingBoss_03:FULL(0.6/4),",
+          "time": 4.210498571395874
+        }
+      ],
+      "made": {
+        "vol": 63435.667489491905,
+        "params": {
+          "F12_Params_LocatingBoss_01": {
+            "ScriptVersion": "v0.1",
+            "FeatureType": "LOCATING_BOSS",
+            "SourcePoint": "CurvedBoss_01",
+            "GrowthDir": "+Z",
+            "AxisSystem": "F12_Axis_LocatingBoss_01",
+            "OD": 8.0,
+            "ID": 3.6,
+            "H": 16.0,
+            "KeyW": 1.8,
+            "KeyL": 2.2,
+            "Chamfer": 1.0,
+            "Draft": 1.0,
+            "RootFilletR": 0.6,
+            "Angle": 0.0,
+            "Dir": "+Z",
+            "Assemble": 1,
+            "BaseEmbed": 0.8,
+            "Assembled": true,
+            "FilletStatus": "FULL",
+            "RootEdgeCount": 4,
+            "GrowthVector": "0,0,1",
+            "ActualEmbed_mm": 0.8,
+            "InitialFillet_mm": 0.6
+          },
+          "F12_Params_LocatingBoss_02": {
+            "ScriptVersion": "v0.1",
+            "FeatureType": "LOCATING_BOSS",
+            "SourcePoint": "CurvedBoss_02",
+            "GrowthDir": "+Z",
+            "AxisSystem": "F12_Axis_LocatingBoss_02",
+            "OD": 8.0,
+            "ID": 3.6,
+            "H": 16.0,
+            "KeyW": 1.8,
+            "KeyL": 2.2,
+            "Chamfer": 1.0,
+            "Draft": 1.0,
+            "RootFilletR": 0.6,
+            "Angle": 0.0,
+            "Dir": "+Z",
+            "Assemble": 1,
+            "BaseEmbed": 0.8,
+            "Assembled": true,
+            "FilletStatus": "FULL",
+            "RootEdgeCount": 4,
+            "GrowthVector": "0,0,1",
+            "ActualEmbed_mm": 0.8,
+            "InitialFillet_mm": 0.6
+          },
+          "F12_Params_LocatingBoss_03": {
+            "ScriptVersion": "v0.1",
+            "FeatureType": "LOCATING_BOSS",
+            "SourcePoint": "CurvedBoss_03",
+            "GrowthDir": "+Z",
+            "AxisSystem": "F12_Axis_LocatingBoss_03",
+            "OD": 8.0,
+            "ID": 3.6,
+            "H": 16.0,
+            "KeyW": 1.8,
+            "KeyL": 2.2,
+            "Chamfer": 1.0,
+            "Draft": 1.0,
+            "RootFilletR": 0.6,
+            "Angle": 0.0,
+            "Dir": "+Z",
+            "Assemble": 1,
+            "BaseEmbed": 0.8,
+            "Assembled": true,
+            "FilletStatus": "FULL",
+            "RootEdgeCount": 4,
+            "GrowthVector": "0,0,1",
+            "ActualEmbed_mm": 0.8,
+            "InitialFillet_mm": 0.6
+          }
+        },
+        "fillets": {
+          "F12_RootFillet_LocatingBoss_01": [
+            0.6,
+            4
+          ],
+          "F12_RootFillet_LocatingBoss_02": [
+            0.6,
+            4
+          ],
+          "F12_RootFillet_LocatingBoss_03": [
+            0.6,
+            4
+          ]
+        },
+        "bodies": {
+          "LocatingBoss_01": {
+            "types": [
+              "Pad",
+              "Pad",
+              "Draft",
+              "Chamfer",
+              "Pocket"
+            ],
+            "limits": [
+              16.0,
+              0.8
+            ],
+            "draft": 1.0
+          },
+          "LocatingBoss_02": {
+            "types": [
+              "Pad",
+              "Pad",
+              "Draft",
+              "Chamfer",
+              "Pocket"
+            ],
+            "limits": [
+              16.0,
+              0.8
+            ],
+            "draft": 1.0
+          },
+          "LocatingBoss_03": {
+            "types": [
+              "Pad",
+              "Pad",
+              "Draft",
+              "Chamfer",
+              "Pocket"
+            ],
+            "limits": [
+              16.0,
+              0.8
+            ],
+            "draft": 1.0
+          }
+        },
+        "axes": [
+          {
+            "key": "LocatingBoss_01",
+            "z": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "x": [
+              1.0,
+              0.0,
+              0.0
+            ],
+            "org": [
+              -44.001007174488755,
+              -16.000388547056332,
+              5.393099650442322
+            ],
+            "normal": [
+              0.09194854832100098,
+              0.03547184542769554,
+              0.9951317564240497
+            ],
+            "err": 0.0
+          },
+          {
+            "key": "LocatingBoss_02",
+            "z": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "x": [
+              1.0,
+              0.0,
+              0.0
+            ],
+            "org": [
+              0.0,
+              22.001628939355427,
+              3.6786620159560295
+            ],
+            "normal": [
+              7.115925569495884e-17,
+              -0.07022727342722135,
+              0.997531017095197
+            ],
+            "err": 0.0
+          },
+          {
+            "key": "LocatingBoss_03",
+            "z": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "x": [
+              1.0,
+              0.0,
+              0.0
+            ],
+            "org": [
+              42.00096159089216,
+              -16.000388621380576,
+              5.2124975654337975
+            ],
+            "normal": [
+              -0.08780324330897571,
+              0.035485171409792925,
+              0.9955055967067401
+            ],
+            "err": 0.0
+          }
+        ],
+        "assemblies": [
+          "F12_Assemble_LocatingBoss_01",
+          "F12_Assemble_LocatingBoss_02",
+          "F12_Assemble_LocatingBoss_03"
+        ],
+        "rel": 60,
+        "uptodate": true
+      },
+      "boundary": {
+        "bounds": [
+          0.1999907820001141,
+          21.393099650442323
+        ],
+        "gaps": [
+          0.0,
+          1.589444050917569,
+          1.696571521964858,
+          1.3852145158481102
+        ],
+        "outer": [
+          22140.01681997013,
+          -2.4587732464196194e-07,
+          2.2825872439890486e-06,
+          4.822324511949438
+        ]
+      },
+      "output": "F12_Case2B_Curved_PullZ.CATPart",
+      "outputhash": "1A9101AAEBD983B0079763017CE750D2915C402AB76CAF1AFF7BD695272B97A8",
+      "seconds": 8.697465181350708,
+      "reopen": 63435.667489491905,
+      "reopenok": true,
+      "air": [
+        [
+          0.4975630481454714,
+          0.0
+        ],
+        [
+          0.49876276122142904,
+          0.0
+        ],
+        [
+          0.49775015783981746,
+          0.0
+        ]
+      ],
+      "reopen_seconds": 3.1888267993927
+    },
+    "3": {
+      "case": "3",
+      "script": "C50ACC2C21A5AE4220AD20A7FDCF4E09ADA6B5CAC95D311A6A5708B75452122F",
+      "initial": {
+        "F12_CurvedTrimShell.CATPart": [
+          "093BE1AEE51C6B106954127665FA7184CDEABA3F02A00586634BDFC408F994D8",
+          1
+        ],
+        "F12_EdgeCasesAndValidation.CATPart": [
+          "ECBCC1D6F8A2538BA95E6CE7F420E1A9C280C14DFB1DC2CD9C03A1E84D8106AB",
+          1
+        ],
+        "F12_MixedFullFeatureDemo.CATPart": [
+          "00F5488041216385A9BDBCA641B2710652B1C62B37B70893B59A365953B2F2D7",
+          1
+        ],
+        "F12_PlanarPlasticPlate.CATPart": [
+          "279E7DB0D606C382DACD4FB76D7E3AD816C838B011C498B6EC6DA391593258F8",
+          1
+        ]
+      },
+      "docs": 1,
+      "flags": [
+        true,
+        false
+      ],
+      "probe": "v0.1",
+      "date": "2026-12-22T19:59:01.229310",
+      "release": [
+        33,
+        5,
+        4
+      ],
+      "start": [
+        5,
+        1,
+        2,
+        93,
+        0,
+        0,
+        true,
+        true
+      ],
+      "v0": 70600.3324856046,
+      "boundary0": {
+        "bounds": [
+          0.0,
+          12.0
+        ],
+        "gaps": [
+          0.0
+        ],
+        "outer": [
+          19076.38934211693,
+          -3.814116751181806e-16,
+          7.628233502363612e-16,
+          0.0
+        ]
+      },
+      "batches": [
+        {
+          "points": "GS_CrossRib_Pts",
+          "kind": "CROSS_RIB",
+          "spec": "Angle=30",
+          "delta": 966.4217543266277,
+          "result": "OK|Version=v0.1|Type=CROSS_RIB|Body=PartBody|Count=2|Dir=NORMAL|Done=CrossRib_01>CrossRib_01:FULL(0.5/12),CrossRib_02>CrossRib_02:FULL(0.5/12),",
+          "time": 1.6414270401000977
+        },
+        {
+          "points": "GS_LocatingBoss_Pts",
+          "kind": "LOCATING_BOSS",
+          "spec": "Angle=45",
+          "delta": 1247.6059413953917,
+          "result": "OK|Version=v0.1|Type=LOCATING_BOSS|Body=PartBody|Count=2|Dir=NORMAL|Done=LocatingBoss_01>LocatingBoss_01:FULL(0.6/4),LocatingBoss_02>LocatingBoss_02:FULL(0.6/4),",
+          "time": 2.396218776702881
+        },
+        {
+          "points": "GS_SnapFit_Pts",
+          "kind": "SNAP_FIT",
+          "spec": "Angle=180",
+          "delta": 454.7431845404499,
+          "result": "OK|Version=v0.1|Type=SNAP_FIT|Body=PartBody|Count=2|Dir=NORMAL|Done=SnapFit_01>SnapFit_01:FULL(0.6/4),SnapFit_02>SnapFit_02:FULL(0.6/4),",
+          "time": 2.0044264793395996
+        }
+      ],
+      "made": {
+        "vol": 73269.10336586706,
+        "params": {
+          "F12_Params_CrossRib_01": {
+            "ScriptVersion": "v0.1",
+            "FeatureType": "CROSS_RIB",
+            "SourcePoint": "CrossRib_01",
+            "GrowthDir": "NORMAL",
+            "AxisSystem": "F12_Axis_CrossRib_01",
+            "L": 24.0,
+            "W": 24.0,
+            "T": 1.2,
+            "H": 10.0,
+            "Draft": 1.0,
+            "RootFilletR": 0.5,
+            "Angle": 30.0,
+            "Dir": "NORMAL",
+            "Assemble": 1,
+            "BaseEmbed": 0.8,
+            "Assembled": true,
+            "FilletStatus": "FULL",
+            "RootEdgeCount": 12,
+            "GrowthVector": "0,0,1",
+            "ActualEmbed_mm": 0.8,
+            "InitialFillet_mm": 0.5
+          },
+          "F12_Params_CrossRib_02": {
+            "ScriptVersion": "v0.1",
+            "FeatureType": "CROSS_RIB",
+            "SourcePoint": "CrossRib_02",
+            "GrowthDir": "NORMAL",
+            "AxisSystem": "F12_Axis_CrossRib_02",
+            "L": 24.0,
+            "W": 24.0,
+            "T": 1.2,
+            "H": 10.0,
+            "Draft": 1.0,
+            "RootFilletR": 0.5,
+            "Angle": 30.0,
+            "Dir": "NORMAL",
+            "Assemble": 1,
+            "BaseEmbed": 0.8,
+            "Assembled": true,
+            "FilletStatus": "FULL",
+            "RootEdgeCount": 12,
+            "GrowthVector": "0,0,1",
+            "ActualEmbed_mm": 0.8,
+            "InitialFillet_mm": 0.5
+          },
+          "F12_Params_LocatingBoss_01": {
+            "ScriptVersion": "v0.1",
+            "FeatureType": "LOCATING_BOSS",
+            "SourcePoint": "LocatingBoss_01",
+            "GrowthDir": "NORMAL",
+            "AxisSystem": "F12_Axis_LocatingBoss_01",
+            "OD": 8.0,
+            "ID": 3.6,
+            "H": 16.0,
+            "KeyW": 1.8,
+            "KeyL": 2.2,
+            "Chamfer": 1.0,
+            "Draft": 1.0,
+            "RootFilletR": 0.6,
+            "Angle": 45.0,
+            "Dir": "NORMAL",
+            "Assemble": 1,
+            "BaseEmbed": 0.8,
+            "Assembled": true,
+            "FilletStatus": "FULL",
+            "RootEdgeCount": 4,
+            "GrowthVector": "0,0,1",
+            "ActualEmbed_mm": 0.8,
+            "InitialFillet_mm": 0.6
+          },
+          "F12_Params_LocatingBoss_02": {
+            "ScriptVersion": "v0.1",
+            "FeatureType": "LOCATING_BOSS",
+            "SourcePoint": "LocatingBoss_02",
+            "GrowthDir": "NORMAL",
+            "AxisSystem": "F12_Axis_LocatingBoss_02",
+            "OD": 8.0,
+            "ID": 3.6,
+            "H": 16.0,
+            "KeyW": 1.8,
+            "KeyL": 2.2,
+            "Chamfer": 1.0,
+            "Draft": 1.0,
+            "RootFilletR": 0.6,
+            "Angle": 45.0,
+            "Dir": "NORMAL",
+            "Assemble": 1,
+            "BaseEmbed": 0.8,
+            "Assembled": true,
+            "FilletStatus": "FULL",
+            "RootEdgeCount": 4,
+            "GrowthVector": "0,0,1",
+            "ActualEmbed_mm": 0.8,
+            "InitialFillet_mm": 0.6
+          },
+          "F12_Params_SnapFit_01": {
+            "ScriptVersion": "v0.1",
+            "FeatureType": "SNAP_FIT",
+            "SourcePoint": "SnapFit_01",
+            "GrowthDir": "NORMAL",
+            "AxisSystem": "F12_Axis_SnapFit_01",
+            "W": 8.0,
+            "Tbase": 2.0,
+            "Ttip": 1.4,
+            "H": 15.0,
+            "Hook": 1.8,
+            "HookH": 3.5,
+            "Lead": 30.0,
+            "Ret": 80.0,
+            "Draft": 0.5,
+            "RootFilletR": 0.6,
+            "Angle": 180.0,
+            "Dir": "NORMAL",
+            "Assemble": 1,
+            "BaseEmbed": 0.8,
+            "Assembled": true,
+            "FilletStatus": "FULL",
+            "RootEdgeCount": 4,
+            "GrowthVector": "0,0,1",
+            "ActualEmbed_mm": 0.8,
+            "InitialFillet_mm": 0.6
+          },
+          "F12_Params_SnapFit_02": {
+            "ScriptVersion": "v0.1",
+            "FeatureType": "SNAP_FIT",
+            "SourcePoint": "SnapFit_02",
+            "GrowthDir": "NORMAL",
+            "AxisSystem": "F12_Axis_SnapFit_02",
+            "W": 8.0,
+            "Tbase": 2.0,
+            "Ttip": 1.4,
+            "H": 15.0,
+            "Hook": 1.8,
+            "HookH": 3.5,
+            "Lead": 30.0,
+            "Ret": 80.0,
+            "Draft": 0.5,
+            "RootFilletR": 0.6,
+            "Angle": 180.0,
+            "Dir": "NORMAL",
+            "Assemble": 1,
+            "BaseEmbed": 0.8,
+            "Assembled": true,
+            "FilletStatus": "FULL",
+            "RootEdgeCount": 4,
+            "GrowthVector": "0,0,1",
+            "ActualEmbed_mm": 0.8,
+            "InitialFillet_mm": 0.6
+          }
+        },
+        "fillets": {
+          "F12_RootFillet_CrossRib_01": [
+            0.5,
+            12
+          ],
+          "F12_RootFillet_CrossRib_02": [
+            0.5,
+            12
+          ],
+          "F12_RootFillet_LocatingBoss_01": [
+            0.6,
+            4
+          ],
+          "F12_RootFillet_LocatingBoss_02": [
+            0.6,
+            4
+          ],
+          "F12_RootFillet_SnapFit_01": [
+            0.6,
+            4
+          ],
+          "F12_RootFillet_SnapFit_02": [
+            0.6,
+            4
+          ]
+        },
+        "bodies": {
+          "CrossRib_01": {
+            "types": [
+              "Pad",
+              "Draft"
+            ],
+            "limits": [
+              10.0,
+              0.8
+            ],
+            "draft": 1.0
+          },
+          "CrossRib_02": {
+            "types": [
+              "Pad",
+              "Draft"
+            ],
+            "limits": [
+              10.0,
+              0.8
+            ],
+            "draft": 1.0
+          },
+          "LocatingBoss_01": {
+            "types": [
+              "Pad",
+              "Pad",
+              "Draft",
+              "Chamfer",
+              "Pocket"
+            ],
+            "limits": [
+              16.0,
+              0.8
+            ],
+            "draft": 1.0
+          },
+          "LocatingBoss_02": {
+            "types": [
+              "Pad",
+              "Pad",
+              "Draft",
+              "Chamfer",
+              "Pocket"
+            ],
+            "limits": [
+              16.0,
+              0.8
+            ],
+            "draft": 1.0
+          },
+          "SnapFit_01": {
+            "types": [
+              "Pad",
+              "Draft"
+            ],
+            "limits": [
+              4.006981494232607,
+              4.006981494232607
+            ],
+            "draft": 0.5
+          },
+          "SnapFit_02": {
+            "types": [
+              "Pad",
+              "Draft"
+            ],
+            "limits": [
+              4.006981494232607,
+              4.006981494232607
+            ],
+            "draft": 0.5
+          }
+        },
+        "axes": [
+          {
+            "key": "CrossRib_01",
+            "z": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "x": [
+              0.8660254037844386,
+              0.5,
+              0.0
+            ],
+            "org": [
+              -43.0,
+              24.0,
+              3.0
+            ],
+            "normal": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "err": 0.0
+          },
+          {
+            "key": "CrossRib_02",
+            "z": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "x": [
+              0.8660254037844386,
+              0.5,
+              0.0
+            ],
+            "org": [
+              43.0,
+              24.0,
+              3.0
+            ],
+            "normal": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "err": 0.0
+          },
+          {
+            "key": "LocatingBoss_01",
+            "z": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "x": [
+              0.7071067811865474,
+              0.7071067811865477,
+              0.0
+            ],
+            "org": [
+              -51.0,
+              -23.0,
+              3.0
+            ],
+            "normal": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "err": 0.0
+          },
+          {
+            "key": "LocatingBoss_02",
+            "z": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "x": [
+              0.7071067811865474,
+              0.7071067811865477,
+              0.0
+            ],
+            "org": [
+              51.0,
+              -23.0,
+              3.0
+            ],
+            "normal": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "err": 0.0
+          },
+          {
+            "key": "SnapFit_01",
+            "z": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "x": [
+              -1.0,
+              -7.657137397853899e-16,
+              0.0
+            ],
+            "org": [
+              -16.0,
+              -19.0,
+              3.0
+            ],
+            "normal": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "err": 0.0
+          },
+          {
+            "key": "SnapFit_02",
+            "z": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "x": [
+              -1.0,
+              -7.657137397853899e-16,
+              0.0
+            ],
+            "org": [
+              16.0,
+              -19.0,
+              3.0
+            ],
+            "normal": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "err": 0.0
+          }
+        ],
+        "assemblies": [
+          "F12_Assemble_CrossRib_01",
+          "F12_Assemble_CrossRib_02",
+          "F12_Assemble_LocatingBoss_01",
+          "F12_Assemble_LocatingBoss_02",
+          "F12_Assemble_SnapFit_01",
+          "F12_Assemble_SnapFit_02"
+        ],
+        "rel": 132,
+        "uptodate": true
+      },
+      "boundary": {
+        "bounds": [
+          0.0,
+          19.0
+        ],
+        "gaps": [
+          0.0,
+          2.1999999999999993,
+          2.1999999999999993,
+          2.2,
+          2.1999999999999966,
+          2.199999999999994,
+          2.199999999999994
+        ],
+        "outer": [
+          19076.38934211693,
+          -3.814116751181806e-16,
+          7.628233502363612e-16,
+          0.0
+        ]
+      },
+      "output": "F12_Case3_Mixed_Flange.CATPart",
+      "outputhash": "0BDA8322784D11BFA5CAAE351D114F520FEC7E983CE03A4A6E519462F9335351",
+      "seconds": 12.791450500488281,
+      "reopen": 73269.10336586714,
+      "reopenok": true,
+      "air": [
+        [
+          0.5,
+          0.0
+        ],
+        [
+          0.5,
+          0.0
+        ],
+        [
+          0.5,
+          0.0
+        ],
+        [
+          0.5,
+          0.0
+        ],
+        [
+          0.5,
+          0.0
+        ],
+        [
+          0.5,
+          0.0
+        ]
+      ],
+      "reopen_seconds": 3.6381781101226807
+    }
+  },
+  "boundaries": {
+    "script": "C50ACC2C21A5AE4220AD20A7FDCF4E09ADA6B5CAC95D311A6A5708B75452122F",
+    "initial": {
+      "F12_CurvedTrimShell.CATPart": [
+        "093BE1AEE51C6B106954127665FA7184CDEABA3F02A00586634BDFC408F994D8",
+        1
+      ],
+      "F12_EdgeCasesAndValidation.CATPart": [
+        "ECBCC1D6F8A2538BA95E6CE7F420E1A9C280C14DFB1DC2CD9C03A1E84D8106AB",
+        1
+      ],
+      "F12_MixedFullFeatureDemo.CATPart": [
+        "00F5488041216385A9BDBCA641B2710652B1C62B37B70893B59A365953B2F2D7",
+        1
+      ],
+      "F12_PlanarPlasticPlate.CATPart": [
+        "279E7DB0D606C382DACD4FB76D7E3AD816C838B011C498B6EC6DA391593258F8",
+        1
+      ]
+    },
+    "docs": 1,
+    "flags": [
+      true,
+      false
+    ],
+    "tests": [
+      [
+        "dryRun / GS_Valid_Pts",
+        "PREVIEW|Version=v0.1|Type=CROSS_RIB|Body=PartBody|Count=2|Dir=NORMAL|L=24;W=24;T=1.2;H=10;Draft=1;R=0.5;Angle=0;Dir=NORMAL;Assemble=1;BaseEmbed=0.8;"
+      ],
+      [
+        "GS_Empty",
+        "ERROR|NO_POINTS|No usable points"
+      ],
+      [
+        "GS_NoPoints",
+        "ERROR|NO_POINTS|No usable points"
+      ],
+      [
+        "GS_DuplicatePts",
+        "ERROR|DUPLICATE_POINTS|DuplicatePts_01/DuplicatePts_02 < 0.5 mm"
+      ],
+      [
+        "GS_OutOfBounds",
+        "ERROR|OUT_OF_BOUNDS|OutOfBounds_01"
+      ],
+      [
+        "CROSS_RIB / H=-1",
+        "ERROR|PARAM|H"
+      ],
+      [
+        "CROSS_RIB / T=0",
+        "ERROR|PARAM|T/L/W/Draft"
+      ],
+      [
+        "CROSS_RIB / Draft=16",
+        "ERROR|PARAM|Draft"
+      ],
+      [
+        "CROSS_RIB / Draft=-1",
+        "ERROR|PARAM|Draft"
+      ],
+      [
+        "CROSS_RIB / BaseEmbed=0",
+        "ERROR|PARAM|BaseEmbed"
+      ],
+      [
+        "CROSS_RIB / Dir=BAD",
+        "ERROR|PARAM|Dir"
+      ],
+      [
+        "CROSS_RIB / L=1",
+        "ERROR|PARAM|T/L/W/Draft"
+      ],
+      [
+        "CROSS_RIB / Assemble=2",
+        "ERROR|PARAM|Assemble"
+      ],
+      [
+        "CROSS_RIB / Wrong=0",
+        "ERROR|PARAM|Unknown Wrong"
+      ],
+      [
+        "CROSS_RIB / R=-1",
+        "ERROR|PARAM|R"
+      ],
+      [
+        "CROSS_RIB / T=0.1",
+        "ERROR|PARAM|T/L/W/Draft"
+      ],
+      [
+        "LOCATING_BOSS / ID=8;OD=8",
+        "ERROR|PARAM|OD/ID"
+      ],
+      [
+        "LOCATING_BOSS / ID=6.8",
+        "ERROR|PARAM|OD/ID"
+      ],
+      [
+        "LOCATING_BOSS / Chamfer=-1",
+        "ERROR|PARAM|Chamfer"
+      ],
+      [
+        "SNAP_FIT / Lead=5",
+        "ERROR|PARAM|Lead/Ret"
+      ],
+      [
+        "SNAP_FIT / Ret=96",
+        "ERROR|PARAM|Lead/Ret"
+      ],
+      [
+        "SNAP_FIT / HookH=1",
+        "ERROR|PARAM|HookH too small for Lead/Ret"
+      ],
+      [
+        "MissingBody",
+        "ERROR|BODY|方法 Item 失败"
+      ],
+      [
+        "MissingSupport",
+        "ERROR|SUPPORT|Face/BiDim/Plane"
+      ],
+      [
+        "InvalidType",
+        "ERROR|FEATURE_TYPE|INVALIDTYPE"
+      ],
+      [
+        "Missing CATPart",
+        "ERROR|TEMPLATE_FILE|<临时目录>\\Control.CATPart"
+      ],
+      [
+        "Control / FACTORY",
+        "ERROR|TEMPLATE_NAME|方法 BeginInstanceFactory 失败|Done=|Failed=|Pending=Valid_01,"
+      ],
+      [
+        "Control / FACTORY",
+        "ERROR|TEMPLATE_NAME|方法 BeginInstanceFactory 失败|Done=|Failed=|Pending=Valid_01,"
+      ],
+      [
+        "Control / ADD",
+        "ERROR|TEMPLATE_NAME|MissingF12Template|Done=|Failed=|Pending=Valid_01,"
+      ],
+      [
+        "Control / ADD",
+        "ERROR|TEMPLATE_NAME|MissingF12Template|Done=|Failed=|Pending=Valid_01,"
+      ],
+      [
+        "BoundingBlock / FACTORY",
+        "ERROR|INPUT_SLOT|方法 GetInput 失败|Done=|Failed=|Pending=Valid_01,"
+      ],
+      [
+        "BoundingBlock / FACTORY",
+        "ERROR|INPUT_SLOT|方法 GetInput 失败|Done=|Failed=|Pending=Valid_01,"
+      ],
+      [
+        "BoundingBlock / ADD",
+        "ERROR|INPUT_SLOT|方法 GetInput 失败|Done=|Failed=|Pending=Valid_01,"
+      ],
+      [
+        "BoundingBlock / ADD",
+        "ERROR|INPUT_SLOT|方法 GetInput 失败|Done=|Failed=|Pending=Valid_01,"
+      ]
+    ],
+    "product": "ERROR|DOCUMENT|CATPart",
+    "base": [
+      8,
+      2,
+      1,
+      82,
+      0,
+      0,
+      true,
+      true
+    ],
+    "factory": "InstanceFactory",
+    "after": [
+      8,
+      2,
+      1,
+      82,
+      0,
+      0,
+      true,
+      true
+    ],
+    "thin": "ERROR|WALL_CLEARANCE|Embed exceeds wall|Done=|Failed=Valid_01|Pending=",
+    "rollback": "ERROR|WALL_CLEARANCE|Footprint outside wall|Done=Rollback_01>CrossRib_01:FULL(0.5/12),|Failed=Rollback_02|Pending=Rollback_03,",
+    "postrollback": [
+      9,
+      3,
+      3,
+      239,
+      0,
+      28,
+      false,
+      true
+    ],
+    "retry": "OK|Version=v0.1|Type=CROSS_RIB|Body=PartBody|Count=1|Dir=NORMAL|Done=Valid_01>CrossRib_02:REDUCED(7/12),",
+    "skip": "OK|Version=v0.1|Type=CROSS_RIB|Body=PartBody|Count=1|Dir=NORMAL|Done=Valid_02>CrossRib_03:SKIPPED(0/12),",
+    "end": [
+      9,
+      5,
+      6,
+      550,
+      0,
+      83,
+      false,
+      true
+    ],
+    "brep": "OK|Version=v0.1|Type=CROSS_RIB|Body=PartBody|Count=1|Dir=NORMAL|Done=CrossRib_01>CrossRib_01:FULL(0.5/12),",
+    "driver": [
+      58083.21087782221,
+      58158.96152575449,
+      58322.041525002845,
+      58326.865695462686
+    ],
+    "noasm": "OK|Version=v0.1|Type=LOCATING_BOSS|Body=PartBody|Count=1|Dir=-Z|Done=LocatingBoss_01>LocatingBoss_01:OFF(0/0),",
+    "reverse": "OK|Version=v0.1|Type=SNAP_FIT|Body=PartBody|Count=1|Dir=NORMAL,FLIP|Done=SnapFit_02>SnapFit_01:OFF(0/0),",
+    "duration": 11.960688352584839
+  },
+  "extraReadback": {
+    "1": {
+      "main": true,
+      "features": 34,
+      "zlist": [
+        13.0,
+        13.0,
+        13.0,
+        18.0,
+        18.0,
+        19.0,
+        19.0
+      ],
+      "holes": [
+        [
+          1.8,
+          15.2,
+          11.4
+        ]
+      ]
+    },
+    "2A": {
+      "main": true,
+      "features": 9,
+      "wall": [
+        "ThickSurface",
+        2.8,
+        0.0
+      ]
+    },
+    "2B": {
+      "main": true,
+      "features": 22,
+      "wall": [
+        "ThickSurface",
+        2.8,
+        0.0
+      ]
+    },
+    "3": {
+      "main": true,
+      "features": 32
+    },
+    "snapcurve": "OK|Version=v0.1|Type=SNAP_FIT|Body=PartBody|Count=3|Dir=NORMAL|Done=CurvedBoss_01>SnapFit_01:FULL(0.6/4),CurvedBoss_02>SnapFit_02:FULL(0.6/4),CurvedBoss_03>SnapFit_03:FULL(0.6/4),",
+    "docs": [
+      "Product1.CATProduct"
+    ]
+  },
+  "estimatedDelta_mm3": {
+    "1": 3307.174461342154,
+    "2A": 966.7447429563023,
+    "2B": 1871.4437637109645,
+    "3": 2669.0849348600127
+  },
+  "captures": {
+    "case1_after.jpg": "5F8104A1F58E6D471B759267B8EBF1F609265A14A0E98A063D2E91430771F695",
+    "case1_before.jpg": "E7C2D2A710ED96A4223824C8FA00B23A3B028480B613ACC3124F2031732D268A",
+    "case1_boss_snap.jpg": "4390C97FB5805D2F270A2064A7A55B325DB852706B49213AA6F05620046DB66F",
+    "case1_hook.jpg": "90F736097A359449B512DAFB3B27CBC0A49B4AC411893B00A68A1F8C464D9C85",
+    "case2A_after.jpg": "0ABFC0B0DE32A667D4774E5697259293C94329F12DBD65EB591FD4AF843FBD79",
+    "case2A_before.jpg": "39151FEEEC7025D3C709CFFABF9CC71DCB56B5D5AC1757D785205EA11FBECBD0",
+    "case2A_root.jpg": "6AF2427CC530214059C841B088B1029D99A7916DC3CE9E9FF9DA6675867B9B0B",
+    "case2B_after.jpg": "3514A4BDB811817CAAA45AC4AC7823F01B033C23C22BD2EDB1CD18FE5A749808",
+    "case2B_before.jpg": "39151FEEEC7025D3C709CFFABF9CC71DCB56B5D5AC1757D785205EA11FBECBD0",
+    "case2B_key.jpg": "0F4EBB15A73439533AFB69E2AD64939D764B0E4AB5FC9AD6F1A8DD52ECD0A496",
+    "case3_after.jpg": "63CE89D42E10FFD21EDC299022F14735789B0C30D272E15B222346027FE514B6",
+    "case3_before.jpg": "13A8C30B4706580C2B0C750A5396CDCD1322E5A591A45341EC5367EDB085C9B5",
+    "case3_detail.jpg": "29E35AB526C512D64AB1D149149A524B313CC8D519CF5AD547DE9D075947047D"
+  }
+}

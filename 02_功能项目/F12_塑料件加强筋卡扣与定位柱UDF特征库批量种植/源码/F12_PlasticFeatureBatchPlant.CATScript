@@ -1,0 +1,1286 @@
+Language="VBSCRIPT"
+Const SCRIPT_VERSION = "v0.1"
+Const DEG = 0.0174532925199433
+Const REF_ROOT = "F12_PlasticPlant_Refs"
+Dim doc, part, target, spa, hf, sf, cfg, support, pts, kind, stage
+Dim factoryOpen, journal, grp, axis, proj, normalLine, growthLine, surf, center, vx, vy, vz, embed
+Dim body, tag, ps, fields, links, editSketch, factory, library, definition, inCycle
+Dim attempted, succeeded, nextNames, currentPoint, actualR, filletState, joined, edgeCount
+
+Function ProbeVersion()
+    ProbeVersion = SCRIPT_VERSION
+End Function
+
+Function Dict()
+    Dim obj
+    Set obj = CreateObject("Scripting.Dictionary")
+    obj.CompareMode = 1
+    Set Dict = obj
+End Function
+
+Function Defaults(t)
+    Select Case t
+    Case "CROSS_RIB"
+        Defaults = "L=24;W=24;T=1.2;H=10;Draft=1.0;R=0.5;Angle=0;Dir=NORMAL;Assemble=1"
+    Case "LOCATING_BOSS"
+        Defaults = "OD=8.0;ID=3.6;H=16;KeyW=1.8;KeyL=2.2;Chamfer=1.0;Draft=1.0;R=0.6;Angle=0;Dir=NORMAL;Assemble=1"
+    Case "SNAP_FIT"
+        Defaults = "W=8.0;Tbase=2.0;Ttip=1.4;H=15;Hook=1.8;HookH=3.5;Lead=30;Ret=80;Draft=0.5;R=0.6;Angle=0;Dir=NORMAL;Assemble=1"
+    Case "UDF_TEMPLATE"
+        Defaults = "File=<CATPart>;Name=<Template>;SurfIn=MountingSurface;PtIn=CenterPoint;DirIn=;Params=;Assemble=1;R=0.5;Mode=FACTORY"
+    End Select
+End Function
+
+Function PartReady()
+    PartReady = False
+    If CATIA.Documents.Count = 0 Then Exit Function
+    Set doc = CATIA.ActiveDocument
+    If TypeName(doc) <> "PartDocument" Then Exit Function
+    Set part = doc.Part
+    Set spa = doc.GetWorkbench("SPAWorkbench")
+    PartReady = True
+End Function
+
+Sub CATMain()
+    Dim sel, filters, state, ob, i, choice, prompt, spec, result, title, msg, mode, objects, face
+    title = "F12 " & SCRIPT_VERSION
+    If Not PartReady() Then
+        MsgBox CN("document"), vbExclamation, title
+        Exit Sub
+    End If
+    Set sel = doc.Selection
+    Set face = Nothing
+    Set objects = Dict()
+    For i = 1 To sel.Count2
+        Set ob = sel.Item2(i).Value
+        If TypeName(ob) = "HybridBody" Or IsPt(ob) Then
+            objects.Add objects.Count, ob
+        ElseIf IsSurface(ob) Then
+            Set face = ob
+        End If
+    Next
+    sel.Clear
+    If face Is Nothing Then
+        filters = Array("Face","BiDim","Plane")
+        state = sel.SelectElement2(filters, CN("face"), False)
+        If state <> "Normal" Then Exit Sub
+        Set face = sel.Item2(1).Value
+        sel.Clear
+    End If
+    If objects.Count = 0 Then
+        filters = Array("Point","HybridBody")
+        state = sel.SelectElement3(filters, CN("points"), False, 2, False)
+        If state <> "Normal" Then Exit Sub
+        For i = 1 To sel.Count2
+            objects.Add objects.Count, sel.Item2(i).Value
+        Next
+        sel.Clear
+    End If
+    choice = Trim(InputBox(CN("choice"),title,"1"))
+    Select Case choice
+    Case "1": mode = "CROSS_RIB"
+    Case "2": mode = "LOCATING_BOSS"
+    Case "3": mode = "SNAP_FIT"
+    Case "4": mode = "UDF_TEMPLATE"
+    Case "": Exit Sub
+    Case Else
+        MsgBox CN("invalid"), vbExclamation, title
+        Exit Sub
+    End Select
+    spec = Trim(InputBox(CN("spec"),title,Defaults(mode)))
+    If spec = "" Then Exit Sub
+    result = RunBatch("",face,objects,mode,spec,True)
+    If Left(result,8) <> "PREVIEW|" Then
+        MsgBox CN("invalid") & vbCrLf & result, vbExclamation, title
+        Exit Sub
+    End If
+    msg = CN("preview") & mode & vbCrLf & CN("body") & target.Name & "   " & CN("count") & pts.Count & vbCrLf
+    msg = msg & CN("dir") & cfg("Dir") & "   " & CN("assemble") & cfg("Assemble") & "   R=" & cfg("R") & " mm" & vbCrLf
+    msg = msg & EffectiveSpec() & vbCrLf & CN("dfm") & vbCrLf & CN("confirm")
+    If MsgBox(msg,vbOKCancel + vbQuestion + vbDefaultButton2,title) <> vbOK Then Exit Sub
+    result = RunBatch("",face,objects,mode,spec,False)
+    If Left(result,3) = "OK|" Then
+        MsgBox CN("done") & vbCrLf & result, vbInformation, title
+    Else
+        MsgBox CN("stop") & vbCrLf & result, vbExclamation, title
+    End If
+End Sub
+
+Function BatchPlantPlasticFeaturesNoUI(targetBodyName, supportName, pointsSpec, featureType, paramSpec, dryRun)
+    BatchPlantPlasticFeaturesNoUI = RunBatch(targetBodyName,supportName,pointsSpec,featureType,paramSpec,dryRun)
+End Function
+
+Function BatchPlantUdfTemplateNoUI(targetBodyName,supportName,pointsSpec,templateFile,templateName,inputMapSpec,paramOverrideSpec,autoAssemble,rootFilletR,protoMode)
+    Dim spec, flag
+    flag = autoAssemble
+    If VarType(flag) = vbBoolean Then flag = Abs(CInt(flag))
+    spec = "File=" & templateFile & ";Name=" & templateName & ";" & inputMapSpec & ";Params=" & paramOverrideSpec & _
+        ";Assemble=" & flag & ";R=" & rootFilletR & ";Mode=" & protoMode
+    BatchPlantUdfTemplateNoUI = RunBatch(targetBodyName,supportName,pointsSpec,"UDF_TEMPLATE",spec,False)
+End Function
+
+Function EffectiveSpec()
+    Dim key, s
+    For Each key In cfg.Keys
+        s = s & key & "=" & cfg(key) & ";"
+    Next
+    EffectiveSpec = s
+End Function
+
+Sub Require(ok,why)
+    If Not ok Then Err.Raise 1201,"F12",why
+End Sub
+
+Function RunBatch(bodyName,surfaceArg,pointsArg,t,spec,dry)
+    Dim oldAlerts, oldDisplay, oldWork, code, info, errText, failAt, clean, restore, i
+    On Error Resume Next
+    RunBatch = "ERROR|DOCUMENT|CATPart"
+    If Not PartReady() Then Exit Function
+    If Err.Number <> 0 Then Exit Function
+    If VarType(dry) <> vbBoolean Then
+        RunBatch = "ERROR|DRY_RUN|Boolean"
+        Exit Function
+    End If
+    stage = "INPUT"
+    Validate bodyName,surfaceArg,pointsArg,t,spec
+    If Err.Number <> 0 Then
+        RunBatch = "ERROR|" & stage & "|" & Err.Description
+        Exit Function
+    End If
+    info = "Version=" & SCRIPT_VERSION & "|Type=" & kind & "|Body=" & target.Name & "|Count=" & pts.Count & "|Dir=" & cfg("Dir")
+    If dry Then
+        RunBatch = "PREVIEW|" & info & "|" & EffectiveSpec()
+        Exit Function
+    End If
+    oldAlerts = CATIA.DisplayFileAlerts
+    oldDisplay = CATIA.RefreshDisplay
+    Set oldWork = part.InWorkObject
+    If Err.Number <> 0 Then
+        RunBatch = "ERROR|SESSION|" & Err.Description
+        Exit Function
+    End If
+    Set factory = Nothing
+    Set library = Nothing
+    Set definition = Nothing
+    Set journal = Nothing
+    Set editSketch = Nothing
+    inCycle = False
+    factoryOpen = False
+    nextNames = ""
+    succeeded = ""
+    attempted = 0
+    currentPoint = ""
+    stage = "SESSION"
+    CATIA.DisplayFileAlerts = False
+    If Err.Number = 0 Then CATIA.RefreshDisplay = False
+    If Err.Number = 0 Then PlantAll
+    If Err.Number <> 0 Then
+        failAt = stage
+        errText = Err.Description
+    End If
+    Err.Clear
+    clean = CloseFactory()
+    If failAt <> "" Then
+        If Not journal Is Nothing Then clean = clean & UndoCurrent()
+        For i = attempted To pts.Count-1
+            nextNames = nextNames & pts(i).Name & ","
+        Next
+        code = "ERROR|" & failAt & "|" & errText & "|Done=" & succeeded & "|Failed=" & currentPoint & "|Pending=" & nextNames
+    Else
+        code = "OK|" & info & "|Done=" & succeeded
+    End If
+    Err.Clear
+    doc.Selection.Clear
+    If attempted>0 Then part.InWorkObject = oldWork
+    If Err.Number <> 0 Then restore = "|IN_WORK_OBJECT"
+    Err.Clear
+    CATIA.RefreshDisplay = oldDisplay
+    If Err.Number <> 0 Then restore = restore & "|REFRESH"
+    Err.Clear
+    CATIA.DisplayFileAlerts = oldAlerts
+    If Err.Number <> 0 Then restore = restore & "|ALERTS"
+    If clean & restore <> "" Then code = "ERROR|CLEANUP" & clean & restore & "|" & code
+    RunBatch = code
+End Function
+
+Function AsRef(o)
+    If InStr(TypeName(o),"Face") > 0 Or InStr(TypeName(o),"Edge") > 0 Or TypeName(o)="Reference" Then
+        Set AsRef = o
+    Else
+        Set AsRef = part.CreateReferenceFromObject(o)
+    End If
+End Function
+
+Function Measure(o)
+    Set Measure = spa.GetMeasurable(AsRef(o))
+End Function
+
+Function IsPt(o)
+    Dim a(2)
+    On Error Resume Next
+    Err.Clear
+    Measure(o).GetPoint a
+    IsPt = (Err.Number = 0)
+    Err.Clear
+End Function
+
+Function IsSurface(o)
+    Dim a(8), area
+    On Error Resume Next
+    Err.Clear
+    Measure(o).GetPlane a
+    IsSurface = (Err.Number = 0)
+    If IsSurface Then Exit Function
+    Err.Clear
+    area = Measure(o).Area
+    IsSurface = (Err.Number = 0 And area > 0 And TypeName(o) <> "Body")
+    Err.Clear
+End Function
+
+Function XYZ(o)
+    Dim a(2)
+    Measure(o).GetPoint a
+    XYZ = Array(a(0),a(1),a(2))
+End Function
+
+Function Lookup(coll,nm)
+    On Error Resume Next
+    Set Lookup = Nothing
+    Set Lookup = coll.Item(nm)
+    Err.Clear
+End Function
+
+Function Owner(o)
+    Dim parent, i
+    Set Owner = part.MainBody
+    If InStr(TypeName(o),"Face") = 0 Then Exit Function
+    Set parent = o
+    For i = 1 To 20
+        Set parent = parent.Parent
+        If TypeName(parent) = "Body" Then
+            Set Owner = parent
+            Exit Function
+        End If
+        If TypeName(parent) = "Part" Then Exit For
+    Next
+End Function
+
+Sub Collect(o)
+    Dim i, pt, d, a
+    If TypeName(o) = "HybridBody" Then
+        For i = 1 To o.HybridShapes.Count
+            If IsPt(o.HybridShapes.Item(i)) Then Collect o.HybridShapes.Item(i)
+        Next
+        For i = 1 To o.HybridBodies.Count
+            Collect o.HybridBodies.Item(i)
+        Next
+        Exit Sub
+    End If
+    Require IsPt(o),"Point"
+    a = XYZ(o)
+    For Each pt In pts.Items
+        If pt Is o Then Exit Sub
+        d = SubV(XYZ(pt),a)
+        stage = "DUPLICATE_POINTS"
+        Require Dot(d,d) >= 0.25,pt.Name & "/" & o.Name & " < 0.5 mm"
+    Next
+    pts.Add pts.Count,o
+End Sub
+
+Sub ParsePairs(s,initial)
+    Dim entry,k,v,pos,seen
+    Set seen = Dict()
+    For Each entry In Split(s,";")
+        If Trim(entry) <> "" Then
+            pos = InStr(entry,"=")
+            Require pos>1,entry
+            k = Trim(Left(entry,pos-1))
+            v = Trim(Mid(entry,pos+1))
+            Require Not seen.Exists(k),"Duplicate " & k
+            seen.Add k,1
+            Require initial Or cfg.Exists(k),"Unknown " & k
+            cfg(k) = v
+        End If
+    Next
+End Sub
+
+Sub Validate(bodyName,surfaceArg,pointsArg,t,spec)
+    Dim o,k,v,pt,s,delta,tanD,re,filename,path,mem,mode,entry,over,top,hookRun
+    kind = UCase(Trim(t))
+    stage = "FEATURE_TYPE"
+    Require Defaults(kind) <> "",kind
+    stage = "PARAM"
+    Set cfg = Dict()
+    ParsePairs Defaults(kind),True
+    cfg("BaseEmbed") = "0.8"
+    If kind = "UDF_TEMPLATE" Then cfg("Dir") = "NORMAL"
+    ParsePairs spec,False
+    Set re = CreateObject("VBScript.RegExp")
+    re.Pattern = "^[+-]?([0-9]+(\.[0-9]*)?|\.[0-9]+)$"
+    For Each k In cfg.Keys
+        v = cfg(k)
+        Select Case UCase(k)
+        Case "DIR","MODE"
+            cfg(k) = UCase(v)
+        Case "FILE","NAME","SURFIN","PTIN","DIRIN","PARAMS"
+        Case Else
+            Require re.Test(v),k
+            cfg(k) = CDbl(Replace(v,".",Mid(CStr(1.5),2,1)))
+            Require Abs(cfg(k))<100000,k
+        End Select
+    Next
+    Require cfg("Assemble")=1 Or cfg("Assemble")=0,"Assemble"
+    Require cfg("R")>=0,"R"
+    Require cfg("BaseEmbed")>0 And cfg("BaseEmbed")<3.5,"BaseEmbed"
+    mode = Split(cfg("Dir"),",")(0)
+    Require InStr("|NORMAL|+X|-X|+Y|-Y|+Z|-Z|","|" & mode & "|")>0 And InStr(mode,"|")=0,"Dir"
+    Require cfg("Dir")=mode Or cfg("Dir")=mode & ",FLIP","Dir"
+    If kind <> "UDF_TEMPLATE" Then
+        Require cfg("H")>0,"H"
+        Require cfg("Draft")>=0 And cfg("Draft")<=15,"Draft"
+        tanD = Tan(cfg("Draft")*DEG)
+        delta = cfg("H")*tanD
+    End If
+    Select Case kind
+    Case "CROSS_RIB"
+        Require cfg("T")>2*delta+0.01 And cfg("L")>cfg("T") And cfg("W")>cfg("T"),"T/L/W/Draft"
+    Case "LOCATING_BOSS"
+        top = cfg("OD") - 2*delta - 2*cfg("Chamfer")
+        Require cfg("ID")>=0 And cfg("ID")<cfg("OD")-1.2 And top>cfg("ID")+0.05,"OD/ID"
+        Require cfg("KeyW")>=0 And cfg("KeyL")>=0,"KeyW/KeyL"
+        If cfg("KeyW")*cfg("KeyL")>0 Then Require cfg("KeyW")<cfg("OD")*0.86,"KeyW/OD"
+        Require cfg("Chamfer")>=0 And cfg("Chamfer")<0.34*cfg("H"),"Chamfer"
+        If cfg("KeyW")*cfg("KeyL")>0 Then Require cfg("KeyW")>1.3*delta+0.01,"Key draft"
+    Case "SNAP_FIT"
+        Require cfg("W")>2*delta+0.01 And cfg("Ttip")>0 And cfg("Tbase")>=cfg("Ttip"),"W/Tbase/Ttip"
+        Require cfg("Hook")>0 And cfg("HookH")>0 And cfg("HookH")<cfg("H"),"Hook/HookH"
+        Require cfg("Lead")>5 And cfg("Lead")<80 And cfg("Ret")>=45 And cfg("Ret")<=95,"Lead/Ret"
+        hookRun = cfg("Hook")*(1/Tan(cfg("Lead")*DEG)+1/Tan(cfg("Ret")*DEG))
+        Require hookRun<cfg("HookH")-0.001,"HookH too small for Lead/Ret"
+        Require cfg("H")-cfg("HookH")+cfg("Hook")/Tan(cfg("Ret")*DEG)>0,"Hook below root"
+    Case "UDF_TEMPLATE"
+        stage = "TEMPLATE_PARAMETER"
+        Require cfg("Mode")="FACTORY" Or cfg("Mode")="ADD","Mode"
+        Require cfg("Name")<>"" And cfg("SurfIn")<>"" And cfg("PtIn")<>"" And cfg("SurfIn")<>cfg("PtIn"),"Name/inputs"
+        For Each entry In Split(cfg("Params"),",")
+            over = Split(entry,"=")
+            Require UBound(over)=1,"Params"
+            Require Trim(over(0))<>"" And Trim(over(1))<>"","Params"
+        Next
+        stage = "TEMPLATE_FILE"
+        Set path = CreateObject("Scripting.FileSystemObject")
+        filename = cfg("File")
+        Require LCase(Right(filename,8))=".catpart" And path.FileExists(filename),filename
+        For Each mem In CATIA.Documents
+            Require LCase(mem.FullName)<>LCase(path.GetAbsolutePathName(filename)),"Template is already open"
+        Next
+    End Select
+    stage = "SUPPORT"
+    If IsObject(surfaceArg) Then
+        Set support = surfaceArg
+    Else
+        Set support = part.FindObjectByName(surfaceArg)
+    End If
+    Require IsSurface(support),"Face/BiDim/Plane"
+    stage = "BODY"
+    If bodyName="" Then
+        Set target = Owner(support)
+    Else
+        Set target = part.Bodies.Item(bodyName)
+    End If
+    Require target.Shapes.Count>0 And part.IsUpToDate(target),"Empty or out-of-date body"
+    stage = "POINTS"
+    Set pts = Dict()
+    If IsObject(pointsArg) Then
+        For Each o In pointsArg.Items
+            Collect o
+        Next
+    Else
+        For Each s In Split(Replace(pointsArg,";",","),",")
+            stage = "POINTS"
+            Set pt = part.FindObjectByName(Trim(s))
+            Collect pt
+        Next
+    End If
+    stage = "NO_POINTS"
+    Require pts.Count>0,"No usable points"
+    stage = "OUT_OF_BOUNDS"
+    For Each pt In pts.Items
+        delta = Measure(pt).GetMinimumDistance(AsRef(support))
+        Require Measure(pt).GetMinimumDistance(AsRef(target)) <= delta+0.05,pt.Name
+    Next
+End Sub
+
+Function Dot(a,b)
+    Dot = a(0)*b(0)+a(1)*b(1)+a(2)*b(2)
+End Function
+Function Mul(a,k)
+    Mul = Array(a(0)*k,a(1)*k,a(2)*k)
+End Function
+Function AddV(a,b)
+    AddV = Array(a(0)+b(0),a(1)+b(1),a(2)+b(2))
+End Function
+Function SubV(a,b)
+    SubV = AddV(a,Mul(b,-1))
+End Function
+Function Unit(a)
+    Unit = Mul(a,1/Sqr(Dot(a,a)))
+End Function
+Function Cross(a,b)
+    Cross = Array(a(1)*b(2)-a(2)*b(1),a(2)*b(0)-a(0)*b(2),a(0)*b(1)-a(1)*b(0))
+End Function
+
+Sub Remember(obj)
+    journal.Add journal.Count,obj
+End Sub
+
+Sub EraseObject(obj)
+    Dim sel
+    Set sel = doc.Selection
+    sel.Clear
+    sel.Add obj
+    Require sel.Count2=1,"Deletion target"
+    sel.Delete
+    sel.Clear
+End Sub
+
+Function UndoCurrent()
+    Dim i, issues
+    On Error Resume Next
+    If Not editSketch Is Nothing Then editSketch.CloseEdition
+    part.InWorkObject = target
+    For i = journal.Count-1 To 0 Step -1
+        Err.Clear
+        EraseObject journal(i)
+        If Err.Number<>0 Then issues = issues & "|DELETE_" & i & ":" & Err.Description
+    Next
+    Err.Clear
+    part.Update
+    If Err.Number<>0 Then issues = issues & "|UPDATE"
+    If Not part.IsUpToDate(target) Then issues = issues & "|BODY"
+    UndoCurrent = issues
+End Function
+
+Sub Hide(o)
+    Dim sel
+    Set sel = doc.Selection
+    sel.Clear
+    sel.Add o
+    sel.VisProperties.SetShow 1
+    sel.Clear
+End Sub
+
+Function CloseFactory()
+    Dim issue, item, name, path
+    On Error Resume Next
+    If Not factory Is Nothing Then
+        If inCycle Then factory.EndInstantiate
+        Err.Clear
+        factory.EndInstanceFactory
+        If Err.Number<>0 And factoryOpen Then issue = "|END_FACTORY"
+    End If
+    If Not library Is Nothing Then
+        Err.Clear
+        library.Close
+        If Err.Number<>0 Then issue = issue & "|LIBRARY"
+    End If
+    Set definition = Nothing
+    Set library = Nothing
+    Set factory = Nothing
+    If kind="UDF_TEMPLATE" Then
+        Set path = CreateObject("Scripting.FileSystemObject")
+        name = LCase(path.GetAbsolutePathName(cfg("File")))
+        ' A failed PutInputData may leave the factory-owned document loaded.
+        ' Preflight refuses documents that were open before this invocation.
+        For Each item In CATIA.Documents
+            Err.Clear
+            If LCase(item.FullName)=name Then
+                If Err.Number=0 Then
+                    item.Close
+                    If Err.Number<>0 Then issue = issue & "|TEMPLATE_CLOSE"
+                    Exit For
+                End If
+            End If
+        Next
+    End If
+    inCycle = False
+    CloseFactory = issue
+End Function
+
+Sub BeginLibrary()
+    stage = "INSTANCE_FACTORY"
+    Set factory = part.GetCustomerFactory("InstanceFactory")
+    On Error Resume Next
+    factory.EndInstanceFactory
+    Err.Clear
+    On Error GoTo 0
+    stage = "TEMPLATE_NAME"
+    If cfg("Mode")="FACTORY" Then
+        factory.BeginInstanceFactory cfg("Name"), cfg("File")
+        factoryOpen = True
+        CheckFactorySlots
+    Else
+        Set library = CATIA.Documents.Read(cfg("File"))
+        Set definition = library.Part.FindObjectByName(cfg("Name"))
+        Require Not definition Is Nothing,cfg("Name")
+        CheckUdfSlots definition
+    End If
+End Sub
+
+' V5 may cache a failed, incomplete BeginInstantiate until the target closes.
+' Validate exposed UDF slots on the reference before entering that cycle.
+Sub CheckFactorySlots()
+    Dim libDoc, obj, fso
+    Set obj = Nothing
+    Set fso = CreateObject("Scripting.FileSystemObject")
+    On Error Resume Next
+    Set libDoc = CATIA.Documents.Item(fso.GetFileName(cfg("File")))
+    Set obj = libDoc.Part.FindObjectByName(cfg("Name"))
+    Err.Clear
+    On Error GoTo 0
+    If Not obj Is Nothing Then CheckUdfSlots obj
+End Sub
+
+Sub CheckUdfSlots(obj)
+    Dim item, key, entry, pair
+    If TypeName(obj)<>"ShapeInstance" And TypeName(obj)<>"HybridShapeInstance" Then Exit Sub
+    stage = "INPUT_SLOT"
+    For Each key In Array("SurfIn","PtIn","DirIn")
+        If cfg(key)<>"" Then
+            Set item = obj.GetInput(cfg(key))
+            Require Not item Is Nothing,cfg(key)
+        End If
+    Next
+    stage = "PUBLISHED_PARAMETER"
+    For Each entry In Split(cfg("Params"),",")
+        pair = Split(entry,"=")
+        Set item = obj.GetParameter(Trim(pair(0)))
+        Require Not item Is Nothing,pair(0)
+    Next
+End Sub
+
+Sub SetOverrides(obj)
+    Dim entry,pair,param
+    For Each entry In Split(cfg("Params"),",")
+        pair = Split(entry,"=")
+        stage = "PUBLISHED_PARAMETER"
+        Set param = obj.GetParameter(Trim(pair(0)))
+        param.ValuateFromString Trim(pair(1))
+    Next
+End Sub
+
+Sub UseLibrary()
+    Dim instance, countBefore, shapeBefore, k, candidate, nBodies, groupBefore, shapeGroups, relationBefore
+    part.InWorkObject = target
+    countBefore = part.Bodies.Count
+    shapeBefore = target.Shapes.Count
+    groupBefore = part.HybridBodies.Count
+    relationBefore = part.Relations.Count
+    stage = "INSTANTIATE"
+    If cfg("Mode")="FACTORY" Then
+        factory.BeginInstantiate
+        inCycle = True
+        stage = "INPUT_SLOT"
+        factory.PutInputData cfg("SurfIn"),surf
+        factory.PutInputData cfg("PtIn"),proj
+        If cfg("DirIn")<>"" Then factory.PutInputData cfg("DirIn"),growthLine
+        SetOverrides factory
+        stage = "INSTANTIATE"
+        Set instance = factory.Instantiate
+        factory.EndInstantiate
+        inCycle = False
+    Else
+        Set instance = factory.AddInstance(definition)
+        Remember instance
+        stage = "INPUT_SLOT"
+        instance.PutInput cfg("SurfIn"),surf
+        instance.PutInput cfg("PtIn"),proj
+        If cfg("DirIn")<>"" Then instance.PutInput cfg("DirIn"),growthLine
+        SetOverrides instance
+    End If
+    For k = countBefore+1 To part.Bodies.Count
+        Set candidate = part.Bodies.Item(k)
+        Remember candidate
+        If Not candidate.InBooleanOperation Then
+            Set body = candidate
+            nBodies = nBodies+1
+        End If
+    Next
+    For k = groupBefore+1 To part.HybridBodies.Count
+        Remember part.HybridBodies.Item(k)
+    Next
+    If cfg("Mode")="FACTORY" And part.Bodies.Count=countBefore Then
+        For k = shapeBefore+1 To target.Shapes.Count
+            Remember target.Shapes.Item(k)
+        Next
+        If target.Shapes.Count=shapeBefore And groupBefore=part.HybridBodies.Count Then
+            If Not instance Is Nothing Then Remember instance
+        End If
+    End If
+    For k = relationBefore+1 To part.Relations.Count
+        Remember part.Relations.Item(k)
+    Next
+    stage = "TEMPLATE_UPDATE"
+    Require nBodies<=1 Or cfg("Assemble")=0,"Use one output body per template"
+    part.Update
+End Sub
+
+Sub PlantAll()
+    Dim pt, key, i, root, label, sets, feat, note
+    Set hf = part.HybridShapeFactory
+    Set sf = part.ShapeFactory
+    If kind="UDF_TEMPLATE" Then BeginLibrary
+    Select Case kind
+        Case "CROSS_RIB": label = "CrossRib"
+        Case "LOCATING_BOSS": label = "LocatingBoss"
+        Case "SNAP_FIT": label = "SnapFit"
+        Case "UDF_TEMPLATE": label = "Template"
+    End Select
+    Set root = Lookup(part.HybridBodies,REF_ROOT)
+    For Each pt In pts.Items
+        Set journal = Dict()
+        Set body = Nothing
+        Set editSketch = Nothing
+        attempted = attempted+1
+        currentPoint = pt.Name
+        actualR = 0
+        edgeCount = 0
+        filletState = "OFF"
+        joined = False
+        stage = "REFERENCE_SET"
+        If root Is Nothing Then
+            Set root = part.HybridBodies.Add
+            Remember root
+            root.Name = REF_ROOT
+        End If
+        Set sets = part.Parameters.RootParameterSet.ParameterSets
+        Do
+            i = i+1
+            tag = label & "_" & CStr(i)
+            If i<10 Then tag = label & "_0" & CStr(i)
+        Loop Until Available(tag,root,sets)
+        Set grp = root.HybridBodies.Add
+        Remember grp
+        grp.Name = "F12_Ref_" & tag
+        part.InWorkObject = grp
+        Locate pt
+        Hide grp
+        stage = "PARAMETER_SET"
+        Set ps = sets.CreateSet("F12_Params_" & tag)
+        Remember ps
+        Set fields = ps.DirectParameters
+        Set links = Dict()
+        InitParameters pt
+        If kind="UDF_TEMPLATE" Then
+            UseLibrary
+        Else
+            stage = "BODY_CREATE"
+            Set body = part.Bodies.Add
+            Remember body
+            body.Name = "F12_" & tag
+            part.InWorkObject = body
+            Select Case kind
+            Case "CROSS_RIB": Rib
+            Case "LOCATING_BOSS": Boss
+            Case "SNAP_FIT": Snap
+            End Select
+            part.Update
+            Require part.IsUpToDate(body),"Feature body not up to date"
+        End If
+        If Not body Is Nothing Then
+            If cfg("Assemble")=1 Then AssembleBody
+        End If
+        stage = "FINAL_UPDATE"
+        fields.CreateBoolean "Assembled",joined
+        fields.CreateString "FilletStatus",filletState
+        fields.CreateInteger "RootEdgeCount",edgeCount
+        fields.CreateString "GrowthVector",CStr(vz(0)) & "," & CStr(vz(1)) & "," & CStr(vz(2))
+        fields.CreateReal "ActualEmbed_mm",embed
+        fields.CreateReal "InitialFillet_mm",actualR
+        part.Update
+        Require part.IsUpToDate(target),"Target not up to date"
+        succeeded = succeeded & currentPoint & ">" & tag & ":" & filletState & "(" & actualR & "/" & edgeCount & "),"
+        Set journal = Nothing
+    Next
+End Sub
+
+Function Available(key,root,sets)
+    Dim obj
+    Available = False
+    Set obj = Lookup(root.HybridBodies,"F12_Ref_" & key)
+    If Not obj Is Nothing Then Exit Function
+    Set obj = Lookup(part.Bodies,"F12_" & key)
+    If Not obj Is Nothing Then Exit Function
+    Set obj = Lookup(part.AxisSystems,"F12_Axis_" & key)
+    If Not obj Is Nothing Then Exit Function
+    Set obj = Lookup(sets,"F12_Params_" & key)
+    Available = (obj Is Nothing)
+End Function
+
+Function RefGeom(obj,nm)
+    grp.AppendHybridShape obj
+    obj.Name = nm
+    part.UpdateObject obj
+    Set RefGeom = obj
+End Function
+
+Function Gap(pos,element)
+    Dim probe
+    Set probe = hf.AddNewPointCoord(pos(0),pos(1),pos(2))
+    probe.Compute
+    Gap = Measure(probe).GetMinimumDistance(AsRef(element))
+End Function
+
+Function Here(x,y,z)
+    Here = AddV(center,AddV(Mul(vz,z),AddV(Mul(vx,x),Mul(vy,y))))
+End Function
+
+Sub Locate(pt)
+    Dim d(2), mode, sign, gapP, gapM, helper, u, v, ang, vec, flip, supportRef
+    stage = "PROJECTION"
+    Set surf = support
+    If InStr(TypeName(support),"Face")>0 Then
+        Set surf = hf.AddNewExtract(AsRef(support))
+        surf.PropagationType = 3
+        Set surf = RefGeom(surf,"Srf_Support")
+    End If
+    Set supportRef = AsRef(surf)
+    Set proj = hf.AddNewProject(AsRef(pt),supportRef)
+    proj.SolutionType = 0
+    proj.Normal = True
+    Set proj = RefGeom(proj,"P_proj")
+    center = XYZ(proj)
+    stage = "NORMAL"
+    Set normalLine = RefGeom(hf.AddNewLineNormal(supportRef,AsRef(proj),0,5,False),"SurfaceNormal")
+    Measure(normalLine).GetDirection d
+    mode = Split(cfg("Dir"),",")(0)
+    sign = 1
+    If Left(mode,1)="-" Then sign = -1
+    Select Case Right(mode,1)
+    Case "X": vz = Array(sign,0,0)
+    Case "Y": vz = Array(0,sign,0)
+    Case "Z": vz = Array(0,0,sign)
+    Case Else: vz = Unit(d)
+    End Select
+    stage = "AIR_SIDE"
+    gapP = Gap(AddV(center,Mul(vz,0.5)),target)
+    gapM = Gap(AddV(center,Mul(vz,-0.5)),target)
+    If gapM>0.1 And gapP<0.001 Then
+        vz = Mul(vz,-1)
+    Else
+        Require gapP>0.1 And gapM<0.001,"Ambiguous +/-0.5 mm probes"
+    End If
+    flip = (InStr(cfg("Dir"),",FLIP")>0)
+    If flip Then vz = Mul(vz,-1)
+    helper = Array(0,1,0)
+    If Abs(vz(1))>0.95 Then helper = Array(0,0,1)
+    u = Unit(Cross(helper,vz))
+    v = Cross(vz,u)
+    ang = 0
+    If kind<>"UDF_TEMPLATE" Then ang = cfg("Angle")*DEG
+    vx = AddV(Mul(u,Cos(ang)),Mul(v,Sin(ang)))
+    vy = Cross(vz,vx)
+    embed = cfg("BaseEmbed")
+    If kind<>"UDF_TEMPLATE" Then
+        stage = "WALL_CLEARANCE"
+        If flip Then
+            If cfg("Assemble")=1 Then Require FitsWall(cfg("H")+0.15),"FLIP would break through wall"
+        Else
+            CheckFootprint
+        End If
+    End If
+    stage = "AXIS"
+    Set vec = hf.AddNewDirectionByCoord(vz(0),vz(1),vz(2))
+    Set growthLine = RefGeom(hf.AddNewLinePtDir(AsRef(proj),vec,0,20,False),"GrowthDirection")
+    NestAxis
+    Hide axis
+End Sub
+
+Sub CreateAxis()
+    part.InWorkObject = grp
+    Set axis = part.AxisSystems.Add
+    Remember axis
+    axis.Name = "F12_Axis_" & tag
+    axis.OriginType = 0
+    axis.OriginPoint = AsRef(proj)
+    axis.XAxisType = 0
+    axis.YAxisType = 0
+    axis.ZAxisType = 0
+    axis.PutVectors vx,vy
+    part.UpdateObject axis
+End Sub
+
+' AxisSystem is not a HybridShape. Use CATIA's native move only for the
+' axis created here. If Clipboard is busy, recreate from the vectors.
+Sub NestAxis()
+    Dim sel,key,attempt,why,ok
+    key = "F12_Axis_" & tag
+    Set sel = doc.Selection
+    Set axis = Nothing
+    For attempt=1 To 3
+        If axis Is Nothing Then CreateAxis
+        sel.Clear
+        sel.Add axis
+        Require sel.Count2=1,"Axis selection"
+        On Error Resume Next
+        Err.Clear
+        sel.Cut
+        ok = (Err.Number=0)
+        why = Err.Description
+        Err.Clear
+        On Error GoTo 0
+        If ok Then
+            journal.Remove journal.Count-1
+            Set axis = Nothing
+            sel.Clear
+            sel.Add grp
+            On Error Resume Next
+            Err.Clear
+            sel.Paste
+            why = Err.Description
+            Err.Clear
+            On Error GoTo 0
+            sel.Clear
+            sel.Add grp
+            sel.Search "CATPrtSearch.AxisSystem,sel"
+            If sel.Count2=1 Then
+                Set axis = sel.Item2(1).Value
+                sel.Clear
+                Require TypeName(axis)="AxisSystem" And axis.Name=key,"Axis identity"
+                part.UpdateObject axis
+                Exit Sub
+            End If
+        End If
+        sel.Clear
+        part.UpdateObject grp
+    Next
+    Err.Raise 1203,"F12","Axis move: " & why
+End Sub
+
+Function Footprint()
+    Dim a,b,t,w,r,k,xy,i,phi
+    Select Case kind
+    Case "CROSS_RIB"
+        a = cfg("L")/2
+        b = cfg("W")/2
+        t = cfg("T")/2
+        Footprint = Array(Array(-a,-t),Array(-a,t),Array(-t,t),Array(-t,b),Array(t,b),Array(t,t), _
+          Array(a,t),Array(a,-t),Array(t,-t),Array(t,-b),Array(-t,-b),Array(-t,-t))
+    Case "LOCATING_BOSS"
+        r = cfg("OD")/2
+        w = cfg("KeyW")/2
+        k = cfg("KeyL")
+        ReDim xy(11)
+        For i = 0 To 11
+            phi = i*30*DEG
+            xy(i) = Array(r*Cos(phi),r*Sin(phi))
+        Next
+        If k*w>0 Then
+            ReDim Preserve xy(13)
+            xy(12) = Array(r+k,w)
+            xy(13) = Array(r+k,-w)
+        End If
+        Footprint = xy
+    Case "SNAP_FIT"
+        a = cfg("Ttip")/2
+        b = a-cfg("Tbase")-(cfg("Tbase")-cfg("Ttip"))*embed/cfg("H")
+        w = cfg("W")/2
+        Footprint = Array(Array(a,w),Array(a,-w),Array(b,w),Array(b,-w))
+    End Select
+End Function
+
+Function FitsWall(z)
+    Dim xy
+    FitsWall = False
+    If Gap(Here(0,0,z),target)>0.001 Then Exit Function
+    For Each xy In Footprint()
+        If Gap(Here(xy(0),xy(1),z),target)>0.001 Then Exit Function
+    Next
+    FitsWall = True
+End Function
+
+Sub CheckFootprint()
+    Dim k
+    For k = 0 To 8
+        Require Gap(Here(0,0,-embed-0.15),target)<0.001,"Embed exceeds wall"
+        If FitsWall(-embed+0.05) Then
+            Require FitsWall(-embed-0.15),"Insufficient back wall"
+            Exit Sub
+        End If
+        embed = embed+0.15
+    Next
+    Err.Raise 1202,"F12","Footprint outside wall"
+End Sub
+
+' The dimension values exposed to the operator are in millimetres and degrees.
+Sub InitParameters(pt)
+    Dim k,p,n,u
+    fields.CreateString "ScriptVersion",SCRIPT_VERSION
+    fields.CreateString "FeatureType",kind
+    fields.CreateString "SourcePoint",pt.Name
+    fields.CreateString "GrowthDir",cfg("Dir")
+    fields.CreateString "AxisSystem",axis.Name
+    For Each k In cfg.Keys
+        n = k
+        If k="R" Then n="RootFilletR"
+        Select Case UCase(k)
+        Case "DIR","FILE","NAME","SURFIN","PTIN","DIRIN","PARAMS","MODE"
+            fields.CreateString n,CStr(cfg(k))
+        Case "ASSEMBLE"
+            fields.CreateInteger "Assemble",CInt(cfg(k))
+        Case Else
+            u = "LENGTH"
+            If InStr("|ANGLE|DRAFT|LEAD|RET|","|" & UCase(k) & "|")>0 Then u="ANGLE"
+            Set p = fields.CreateDimension(n,u,0)
+            If u="ANGLE" Then
+                p.ValuateFromString CStr(cfg(k)) & "deg"
+            Else
+                p.Value = cfg(k)
+                If k="BaseEmbed" Then p.Value = embed
+            End If
+            links.Add k,Chr(96) & part.Parameters.GetNameToUseInRelation(p) & Chr(96)
+        End Select
+    Next
+End Sub
+
+Sub Drive(dimObj,expr)
+    Dim formula
+    If expr="" Then Exit Sub
+    Set formula = part.Relations.CreateFormula("F12_" & tag & "_D" & CStr(part.Relations.Count+1),"",dimObj,expr)
+    Remember formula
+End Sub
+
+Function PlaneAt(origin,line,nm)
+    Set PlaneAt = RefGeom(hf.AddNewPlaneNormal(AsRef(line),AsRef(origin)),nm)
+End Function
+
+Function SketchOn(pl,org,x,y,nm)
+    Dim s,ax
+    part.InWorkObject = body
+    Set s = body.Sketches.Add(AsRef(pl))
+    s.Name = nm
+    ax = Array(org(0),org(1),org(2),x(0),x(1),x(2),y(0),y(1),y(2))
+    s.SetAbsoluteAxisData ax
+    Set SketchOn = s
+End Function
+
+Sub PointDim(s,pt,dir,value,expr)
+    Dim cons
+    If expr="" Then Exit Sub
+    Set cons = s.Constraints.AddBiEltCst(1,AsRef(pt),AsRef(dir))
+    cons.Mode = 0
+    cons.Dimension.Value = Abs(value)
+    Drive cons.Dimension,expr
+End Sub
+
+Sub Polygon(s,coords,eq)
+    Dim f,i,j,c,pointObjs(),ln,ab,hdir,vdir
+    Set f = s.OpenEdition()
+    Set editSketch = s
+    Set ab = s.AbsoluteAxis
+    Set hdir = ab.HorizontalReference
+    Set vdir = ab.VerticalReference
+    ReDim pointObjs(UBound(coords))
+    For i=0 To UBound(coords)
+        c = coords(i)
+        Set pointObjs(i) = f.CreatePoint(c(0),c(1))
+    Next
+    For i=0 To UBound(coords)
+        j = (i+1) Mod (UBound(coords)+1)
+        Set ln = f.CreateLine(coords(i)(0),coords(i)(1),coords(j)(0),coords(j)(1))
+        ln.StartPoint = pointObjs(i)
+        ln.EndPoint = pointObjs(j)
+    Next
+    For i=0 To UBound(coords)
+        PointDim s,pointObjs(i),vdir,coords(i)(0),eq(i)(0)
+        PointDim s,pointObjs(i),hdir,coords(i)(1),eq(i)(1)
+    Next
+    s.CloseEdition
+    Set editSketch = Nothing
+    part.UpdateObject s
+End Sub
+
+Sub CircleProfile(s,radius,expr)
+    Dim f,circle,con
+    Set f = s.OpenEdition()
+    Set editSketch = s
+    Set circle = f.CreateClosedCircle(0,0,radius)
+    Set con = s.Constraints.AddMonoEltCst(14,AsRef(circle))
+    con.Mode = 0
+    con.Dimension.Value = radius
+    Drive con.Dimension,expr
+    s.CloseEdition
+    Set editSketch = Nothing
+    part.UpdateObject s
+End Sub
+
+Function PadBoth(s,h,expr,nm)
+    Dim pad
+    part.InWorkObject = body
+    Set pad = sf.AddNewPad(s,h)
+    pad.Name = nm
+    pad.SecondLimit.Dimension.Value = embed
+    Drive pad.FirstLimit.Dimension,expr
+    Drive pad.SecondLimit.Dimension,links("BaseEmbed")
+    part.UpdateObject pad
+    Set PadBoth = pad
+End Function
+
+Function Topology(obj,query)
+    Dim sel,list,i
+    Set list = Dict()
+    Set sel = doc.Selection
+    sel.Clear
+    sel.Add obj
+    sel.Search query
+    For i=1 To sel.Count2
+        list.Add list.Count,sel.Item2(i).Value
+    Next
+    sel.Clear
+    Set Topology = list
+End Function
+
+Function FaceCenter(face)
+    Dim a(2)
+    spa.GetMeasurable(face).GetCOG a
+    FaceCenter = Array(a(0),a(1),a(2))
+End Function
+
+Function Midpoint(edge)
+    Dim a(8)
+    spa.GetMeasurable(edge).GetPointsOnCurve a
+    Midpoint = Array(a(3),a(4),a(5))
+End Function
+
+Sub DraftSides()
+    Dim faces,face,sides,z,base,loc,dr,domain,i,include
+    If cfg("Draft")=0 Then Exit Sub
+    stage = "DRAFT_FACES"
+    Set faces = Topology(body,"Topology.CGMFace,sel")
+    Set sides = Dict()
+    Set base = Nothing
+    For Each face In faces.Items
+        loc = SubV(FaceCenter(face),center)
+        z = Dot(loc,vz)
+        If Abs(z+embed)<0.001 Then
+            Set base = face
+        Else
+            include = (z<cfg("H")-0.001)
+            If kind="LOCATING_BOSS" And Abs(z-0.65*cfg("H"))<0.001 Then include=False
+            If kind="SNAP_FIT" Then include = Abs(Abs(Dot(loc,vy))-(cfg("W")/2+embed*Tan(cfg("Draft")*DEG)))<0.001
+            If include Then sides.Add sides.Count,face
+        End If
+    Next
+    Require Not base Is Nothing And sides.Count>0,"Neutral or side face missing"
+    stage = "DRAFT"
+    Set dr = sf.AddNewDraft(sides(0),base,0,base,vz(0),vz(1),vz(2),0,cfg("Draft"),0)
+    dr.Name = "F12_Draft_" & tag
+    Set domain = dr.DraftDomains.Item(1)
+    For i=1 To sides.Count-1
+        domain.AddFaceToDraft sides(i)
+    Next
+    Drive domain.DraftAngle,links("Draft")
+    part.UpdateObject dr
+End Sub
+
+Function Compensation()
+    Compensation = " + " & links("BaseEmbed") & " * tan(" & links("Draft") & ")"
+End Function
+
+Sub Rib()
+    Dim pl,s,pad,a,b,t,fa,fb,ft,offset,coords,eq
+    stage = "RIB_SKETCH"
+    Set pl = PlaneAt(proj,growthLine,"Rib_XY")
+    Set s = SketchOn(pl,center,vx,vy,"Cross_profile")
+    offset = embed*Tan(cfg("Draft")*DEG)
+    a = cfg("L")/2+offset
+    b = cfg("W")/2+offset
+    t = cfg("T")/2+offset
+    fa = links("L") & " / 2" & Compensation()
+    fb = links("W") & " / 2" & Compensation()
+    ft = links("T") & " / 2" & Compensation()
+    coords = Array(Array(-a,-t),Array(-a,t),Array(-t,t),Array(-t,b),Array(t,b),Array(t,t), _
+        Array(a,t),Array(a,-t),Array(t,-t),Array(t,-b),Array(-t,-b),Array(-t,-t))
+    eq = Array(Array(fa,ft),Array(fa,ft),Array(ft,ft),Array(ft,fb),Array(ft,fb),Array(ft,ft), _
+        Array(fa,ft),Array(fa,ft),Array(ft,ft),Array(ft,fb),Array(ft,fb),Array(ft,ft))
+    Polygon s,coords,eq
+    stage = "RIB_PAD"
+    Set pad = PadBoth(s,cfg("H"),links("H"),"Cross_Pad")
+    DraftSides
+End Sub
+
+Sub Boss()
+    Dim pl,s,pad,rad,offset,fr,x0,x1,w,a,b,c,edges,e,ch,top,basePt,pocket,baseHeight
+    stage = "BOSS_SKETCH"
+    Set pl = PlaneAt(proj,growthLine,"Boss_XY")
+    Set s = SketchOn(pl,center,vx,vy,"Boss_OD")
+    offset = embed*Tan(cfg("Draft")*DEG)
+    rad = cfg("OD")/2+offset
+    fr = links("OD") & " / 2" & Compensation()
+    CircleProfile s,rad,fr
+    stage = "BOSS_PAD"
+    Set pad = PadBoth(s,cfg("H"),links("H"),"Boss_Pad")
+    If cfg("KeyW")*cfg("KeyL")>0 Then
+        stage = "KEY"
+        Set s = SketchOn(pl,center,vx,vy,"Key_profile")
+        x0 = cfg("OD")/4
+        x1 = rad+cfg("KeyL")
+        w = cfg("KeyW")/2+offset
+        a = links("OD") & " / 4"
+        b = fr & " + " & links("KeyL")
+        c = links("KeyW") & " / 2" & Compensation()
+        Polygon s,Array(Array(x0,-w),Array(x1,-w),Array(x1,w),Array(x0,w)),Array(Array(a,c),Array(b,c),Array(b,c),Array(a,c))
+        Set pad = PadBoth(s,cfg("H")*0.65,links("H") & " * 0.65","Poka_Yoke_Key")
+    End If
+    DraftSides
+    If cfg("Chamfer")>0 Then
+        stage = "CHAMFER"
+        Set edges = Topology(body,"Topology.CGMEdge,sel")
+        Set top = Nothing
+        For Each e In edges.Items
+            If Abs(Dot(SubV(Midpoint(e),center),vz)-cfg("H"))<0.001 Then
+                Set top = e
+                Exit For
+            End If
+        Next
+        Require Not top Is Nothing,"Top rim"
+        Set ch = sf.AddNewChamfer(top,0,0,0,cfg("Chamfer"),cfg("Chamfer"))
+        ch.Name = "Lead_in"
+        Drive ch.Length1,links("Chamfer")
+        Drive ch.Length2,links("Chamfer")
+        part.UpdateObject ch
+    End If
+    If cfg("ID")>0 Then
+        stage = "BLIND_BORE"
+        baseHeight = cfg("H")*0.05
+        Set basePt = RefGeom(hf.AddNewPointOnCurveFromDistance(AsRef(growthLine),baseHeight,False),"Bore_bottom")
+        Drive basePt.Offset,links("H") & " * 0.05"
+        Set pl = PlaneAt(basePt,growthLine,"Bore_XY")
+        Set s = SketchOn(pl,Here(0,0,baseHeight),vx,vy,"Bore_ID")
+        CircleProfile s,cfg("ID")/2,links("ID") & " / 2"
+        part.InWorkObject = body
+        Set pocket = sf.AddNewPocket(s,cfg("H"))
+        pocket.DirectionOrientation = 0
+        pocket.Name = "Blind_core"
+        Drive pocket.FirstLimit.Dimension,links("H")
+        part.UpdateObject pocket
+    End If
+End Sub
+
+Sub Snap()
+    Dim vec,ln,pl,s,h,a,b,k,w,low,high,loExpr,fl,fh,fa,fb,fk,fw,lo,hi,coords,eq,pad
+    stage = "SNAP_PROFILE"
+    Set vec = hf.AddNewDirectionByCoord(-vy(0),-vy(1),-vy(2))
+    Set ln = RefGeom(hf.AddNewLinePtDir(AsRef(proj),vec,0,5,False),"MinusY")
+    Set pl = PlaneAt(proj,ln,"Hook_XZ")
+    Set s = SketchOn(pl,center,vx,vz,"Cantilever_hook")
+    h = cfg("H")
+    a = cfg("Ttip")/2
+    b = a-cfg("Tbase")-(cfg("Tbase")-cfg("Ttip"))*embed/h
+    k = a+cfg("Hook")
+    w = cfg("W")/2+embed*Tan(cfg("Draft")*DEG)
+    low = h-cfg("HookH")
+    high = h-cfg("Hook")/Tan(cfg("Lead")*DEG)
+    lo = low+cfg("Hook")/Tan(cfg("Ret")*DEG)
+    fa = links("Ttip") & " / 2"
+    fb = links("Tbase") & " - " & fa & " + (" & links("Tbase") & " - " & links("Ttip") & ") * " & links("BaseEmbed") & " / " & links("H")
+    fk = fa & " + " & links("Hook")
+    fw = links("W") & " / 2" & Compensation()
+    fh = links("H")
+    fl = fh & " - " & links("HookH")
+    hi = fh & " - " & links("Hook") & " / tan(" & links("Lead") & ")"
+    loExpr = fl & " + " & links("Hook") & " * cos(" & links("Ret") & ") / sin(" & links("Ret") & ")"
+    coords = Array(Array(b,-embed),Array(a,-embed),Array(a,low),Array(k,lo),Array(k,high),Array(a,h),Array(-a,h))
+    eq = Array(Array(fb,links("BaseEmbed")),Array(fa,links("BaseEmbed")),Array(fa,fl),Array(fk,loExpr),Array(fk,hi),Array(fa,fh),Array(fa,fh))
+    Polygon s,coords,eq
+    stage = "SNAP_PAD"
+    part.InWorkObject = body
+    Set pad = sf.AddNewPad(s,w)
+    pad.Name = "Symmetric_beam"
+    pad.SecondLimit.Dimension.Value = w
+    Drive pad.FirstLimit.Dimension,fw
+    Drive pad.SecondLimit.Dimension,fw
+    part.UpdateObject pad
+    DraftSides
+End Sub
+
+Sub AssembleBody()
+    Dim asm,roots,e,edges,mid,fil
+    stage = "ASSEMBLE"
+    part.InWorkObject = target
+    Set asm = sf.AddNewAssemble(body)
+    Remember asm
+    asm.Name = "F12_Assemble_" & tag
+    part.UpdateObject asm
+    joined = True
+    If cfg("R")=0 Then Exit Sub
+    stage = "ROOT_EDGES"
+    Set edges = Topology(asm,"Topology.CGMEdge,sel")
+    Set roots = Dict()
+    For Each e In edges.Items
+        mid = Midpoint(e)
+        If Gap(mid,surf)<0.15 Then roots.Add roots.Count,e
+    Next
+    edgeCount = roots.Count
+    filletState = "SKIPPED"
+    If edgeCount=0 Then Exit Sub
+    If TryFillet(roots,1) Then
+        filletState = "FULL"
+    Else
+        part.InWorkObject = asm
+        If TryFillet(roots,0.5) Then filletState = "REDUCED"
+    End If
+End Sub
+
+Function TryFillet(roots,factor)
+    Dim fil,i,ok,expr
+    Set fil = Nothing
+    On Error Resume Next
+    Err.Clear
+    Set fil = sf.AddNewSolidEdgeFilletWithConstantRadius(roots(0),1,cfg("R")*factor)
+    If Err.Number=0 Then
+        For i=1 To roots.Count-1
+            fil.AddObjectToFillet roots(i)
+            If Err.Number<>0 Then Exit For
+        Next
+    End If
+    If Err.Number=0 Then part.UpdateObject fil
+    ok = (Err.Number=0)
+    If ok Then ok = part.IsUpToDate(fil)
+    Err.Clear
+    On Error GoTo 0
+    If Not ok Then
+        If Not fil Is Nothing Then EraseObject fil
+        part.Update
+        TryFillet = False
+        Exit Function
+    End If
+    Remember fil
+    fil.Name = "F12_RootFillet_" & tag
+    expr = links("R")
+    If factor<>1 Then expr = expr & " / 2"
+    Drive fil.Radius,expr
+    part.UpdateObject fil
+    actualR = fil.Radius.Value
+    TryFillet = True
+End Function
+
+Function CN(k)
+    Select Case k
+    Case "document": CN = ChrW(35831) & ChrW(25171) & ChrW(24320) & ChrW(25110) & ChrW(28608) & ChrW(27963) & ChrW(32) & ChrW(67) & ChrW(65) & ChrW(84) & ChrW(80) & ChrW(97) & ChrW(114) & ChrW(116) & ChrW(32) & ChrW(38646) & ChrW(20214) & ChrW(25991) & ChrW(26723) & ChrW(12290)
+    Case "face": CN = ChrW(35831) & ChrW(36873) & ChrW(25321) & ChrW(23433) & ChrW(35013) & ChrW(38754) & ChrW(12289) & ChrW(21442) & ChrW(32771) & ChrW(26354) & ChrW(38754) & ChrW(25110) & ChrW(24179) & ChrW(38754) & ChrW(12290)
+    Case "points": CN = ChrW(35831) & ChrW(36873) & ChrW(25321) & ChrW(20013) & ChrW(24515) & ChrW(28857) & ChrW(25110) & ChrW(20960) & ChrW(20309) & ChrW(22270) & ChrW(24418) & ChrW(38598) & ChrW(65292) & ChrW(22810) & ChrW(36873) & ChrW(21518) & ChrW(30830) & ChrW(35748) & ChrW(12290)
+    Case "choice": CN = ChrW(36873) & ChrW(25321) & ChrW(29305) & ChrW(24449) & ChrW(31867) & ChrW(22411) & ChrW(12288) & ChrW(49) & ChrW(32) & ChrW(21313) & ChrW(23383) & ChrW(21152) & ChrW(24378) & ChrW(31563) & ChrW(12288) & ChrW(50) & ChrW(32) & ChrW(38450) & ChrW(38169) & ChrW(23450) & ChrW(20301) & ChrW(26609) & ChrW(12288) & ChrW(51) & ChrW(32) & ChrW(24377) & ChrW(24615) & ChrW(21345) & ChrW(25187) & ChrW(12288) & ChrW(52) & ChrW(32) & ChrW(22806) & ChrW(37096) & ChrW(27169) & ChrW(26495)
+    Case "spec": CN = ChrW(36755) & ChrW(20837) & ChrW(21442) & ChrW(25968) & ChrW(65292) & ChrW(20998) & ChrW(21495) & ChrW(20998) & ChrW(38548) & ChrW(12290) & ChrW(23610) & ChrW(23544) & ChrW(29992) & ChrW(27627) & ChrW(31859) & ChrW(65292) & ChrW(35282) & ChrW(24230) & ChrW(29992) & ChrW(24230) & ChrW(12290)
+    Case "invalid": CN = ChrW(39044) & ChrW(26816) & ChrW(26410) & ChrW(36890) & ChrW(36807) & ChrW(65292) & ChrW(35831) & ChrW(26816) & ChrW(26597) & ChrW(36755) & ChrW(20837) & ChrW(12290) & ChrW(26410) & ChrW(20889) & ChrW(20837) & ChrW(27169) & ChrW(22411) & ChrW(12290)
+    Case "preview": CN = ChrW(31181) & ChrW(26893) & ChrW(39044) & ChrW(35272) & ChrW(12288)
+    Case "body": CN = ChrW(30446) & ChrW(26631) & ChrW(23454) & ChrW(20307) & ChrW(12288)
+    Case "count": CN = ChrW(28857) & ChrW(20301) & ChrW(25968) & ChrW(12288)
+    Case "dir": CN = ChrW(26041) & ChrW(21521) & ChrW(12288)
+    Case "assemble": CN = ChrW(32452) & ChrW(35013) & ChrW(12288)
+    Case "dfm": CN = ChrW(35831) & ChrW(26680) & ChrW(23545) & ChrW(22721) & ChrW(21402) & ChrW(12289) & ChrW(25300) & ChrW(27169) & ChrW(12289) & ChrW(20498) & ChrW(25187) & ChrW(21450) & ChrW(22278) & ChrW(35282) & ChrW(31354) & ChrW(38388) & ChrW(12290) & ChrW(21453) & ChrW(21521) & ChrW(21487) & ChrW(33021) & ChrW(31359) & ChrW(22721) & ChrW(12290)
+    Case "confirm": CN = ChrW(30830) & ChrW(35748) & ChrW(24320) & ChrW(22987) & ChrW(31181) & ChrW(26893) & ChrW(65311)
+    Case "done": CN = ChrW(31181) & ChrW(26893) & ChrW(23436) & ChrW(25104) & ChrW(12290) & ChrW(35831) & ChrW(26816) & ChrW(26597) & ChrW(22278) & ChrW(35282) & ChrW(21644) & ChrW(22806) & ChrW(35266) & ChrW(38754) & ChrW(21518) & ChrW(33258) & ChrW(34892) & ChrW(21478) & ChrW(23384) & ChrW(12290)
+    Case "stop": CN = ChrW(24050) & ChrW(20572) & ChrW(27490) & ChrW(12290) & ChrW(35831) & ChrW(26816) & ChrW(26597) & ChrW(25104) & ChrW(21151) & ChrW(39033) & ChrW(21450) & ChrW(22833) & ChrW(36133) & ChrW(28857) & ChrW(12290) & ChrW(25918) & ChrW(24323) & ChrW(20851) & ChrW(38381) & ChrW(20250) & ChrW(20002) & ChrW(22833) & ChrW(20854) & ChrW(20182) & ChrW(26410) & ChrW(20445) & ChrW(23384) & ChrW(32534) & ChrW(36753) & ChrW(12290)
+    End Select
+End Function
