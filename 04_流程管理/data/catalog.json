@@ -4980,29 +4980,49 @@
       "quarter": "Q2",
       "excelStatus": "待评估",
       "excelNotes": "",
-      "status": "backlog",
-      "version": "",
+      "status": "plan_review",
+      "version": "v0.1",
       "userRequirement": "",
       "lastError": "",
       "reworkNote": "",
       "workflow": {
-        "agyConversationId": null,
-        "agyConversationTitle": null,
+        "agyConversationId": "185d91b2-2748-44dd-9aaf-f0fd04b3f96e",
+        "agyConversationTitle": "[F33] 基于标准的塑料件公差自动标注",
         "agyRunState": null,
         "cospanJobId": null,
         "cospanSessionId": null,
-        "planMarkdown": null,
-        "planUpdatedAt": null,
+        "planMarkdown": "# F33 基于标准的塑料件公差自动标注 · v0.1 立项与验收方案\n\n## 1. 功能定位与工程场景\n\n- **功能编号与名称**：`F33` 基于标准的塑料件公差自动标注（版本：`v0.1`）\n- **业务模块**：`工程图与标注`（已核对，无需修正）\n- **适用文档**：`CATDrawing`（兼容关联 `CATPart` 的生成视图及纯 2D 交互视图）\n- **目标验证环境**：Windows 64 位 · CATIA V5-6R2023 B33 SP4 中文界面（VBA 7.1 + MSForms 2.0）\n- **典型工程场景**：\n  塑料注塑件在出 2D 工程图时，金属机加工的通用未注公差并不适用，需按塑料模塑件公差标准（如 **ISO 20457:2018**，等效 DIN 16742:2013 与新国标 GB/T 47067-2026，或企业自定义国标/企标表）根据材料收缩特性确定公差等级，并进一步区分 **模具固定部分成型尺寸（W / 模具相关，较严）** 与 **跨分型面・滑块・活动镶件成型尺寸（NW / 非模具相关，较宽）**。人工逐条查表录入效率低、易漏标或误改关键配合/参考/理论尺寸。本工具在活动 `CATDrawing` 中先进行只读扫描与预览，确认后按所选标准、等级与语义标记批量施加线性尺寸一般公差，同时严格保护关键尺寸、理论尺寸、参考尺寸及已有显式公差，并支持零改代码扩展企业国标/企标表。\n\n---\n\n## 2. 上游参考调研与改造点（评估状态：已在线查阅）\n\n- **参考仓库**：[Scibourne23/Vectia-CATIA-Macros](https://github.com/Scibourne23/Vectia-CATIA-Macros)（MIT License，Copyright (c) 2025 VikramKR232）\n- **直接参考源码**：`Vectia_ApplyTolerances_ISO20457_v1.1.catvbs`（13,578 字节）\n- **保留与复用的优秀机制**：\n  1. 材料族 → ISO 20457 推荐公差等级（TG4–TG8）引导；\n  2. 颜色语义区分：纯绿 `RGB(0,255,0)` = 关键保护尺寸（跳过且不改色）、纯蓝 `RGB(0,0,255)` = 非模具相关 NW、默认/黑色 = 模具相关 W；\n  3. 基本尺寸（带方框 `ValueFrame <> 0`）与参考尺寸（括号 `(...)`）跳过护栏；\n  4. 可选将已处理尺寸颜色重置为黑色。\n- **在线审读发现的上游缺陷及 F33 关键升级**：\n  1. **修复非线性尺寸误标 Bug**：原脚本未判断 `DrawingDimension.DimType`，会误将线性毫米公差写到角度（`catDimAngle`）、倒角（`catDimChamfer`）、斜率（`catDimSlope`）等尺寸上。F33 严格按 `CatDimType` 白名单过滤线性与直径尺寸，半径/圆角独立可控，彻底排除角度/倒角/斜率。\n  2. **修复硬编码 ANSI 样式问题**：原脚本写死 `\"ANS_NUM2\"`（1.0× 字高），不符合国内及 ISO/GB 工程图习惯。实测本机 B33 `ISO.xml / ANSI.xml / ASME.xml / JIS.xml` 均内置 **`TOL_NUM2`**（`TolType=2, MergeSame=1, Scale=0.7`，标准 0.7× 字高 `±` 对称格式）。F33 默认使用 `TOL_NUM2`，并支持切换 `ANS_NUM2`、`DIN_NUM2`、`TOL_1.0`。\n  3. **修复强制 `0.05` 圆整导致偏离标准问题**：原脚本无条件执行 `RoundToNearest05`，把 `±0.03 → ±0.05`、`±0.07 → ±0.05`、`±0.22 → ±0.20`、`±0.31 → ±0.30`。F33 默认写入**精确标准值（不二次圆整）**，将 `0.05 mm` 圆整保留为显式可选项。\n  4. **补齐保护与批量改模安全闭环（对齐 `AGENTS.md`）**：\n     - 自动跳过各图纸页的 **背景视图（`Views.Item(2)`，语言无关）**，避免误改图框/标题栏；\n     - 新增**保护已有公差**开关（默认开启：通过 `GetTolerances` 检测 `TolType <> 0` 自动跳过已手动标注的数值或字母配合公差如 `H7/g6`）；\n     - 新增**四档作用域**（预选尺寸 / 当前视图 / 当前图纸页 / 全部图纸页）；\n     - 实现 **两阶段只读预览 → 用户确认 → 快照写入 + 遇错即停事务回滚与逐项回读**；\n     - 补充快捷标注辅助（将选中尺寸一键标蓝 NW / 标绿保护 / 清除一般公差）、可选写入图纸公差总注、导出 UTF-8 BOM CSV 核查表。\n  5. **增强标准体系与企业国标扩展能力**：\n     - 内置 **ISO 20457:2018**（等效 DIN 16742:2013 / 新国标 GB/T 47067-2026），在原 `1~400 mm` 基础上补齐 `≤1 mm` 微尺寸段（共 13 段 × TG4–TG8 × W/NW 精确双表），超限 `>400 mm` 显式计入 `OutOfRange` 跳过告警；\n     - 内置 **GB/T 1804-2000**（线性尺寸未注公差 `f / m / c / v`，等效 ISO 2768-1，`0.5~4000 mm` 完整 8 段）；\n     - 内置 **外部可编辑企业标准表加载器（`F33_CustomStandards.ini`）+ 一键导出中文模板**：支持 UTF-8 / UTF-8-BOM / GBK 编码，企业可直接录入受控的 **GB/T 14486-2008（历史国标 MT1–MT7）**、**GB/T 47067-2026 全段（TG1–TG9 / 400–1000 mm）** 或主机厂/企业专标，**无需修改宏源码或重新编译**。\n\n---\n\n## 3. 技术路线选型与交付结构\n\n### 3.1 技术路线：**模块化 CATVBA（带中文动态 UserForm，单文件交付）**\n\n- **选型依据**（对照 `AGENTS.md` 第 3 节与台账 `VBA / C#` 建议）：\n  - 本工具存在**标准体系 ↔ 材料族 ↔ 推荐等级三级联动**、作用域单选、多项保护/格式复选框、同屏只读预览汇总及快捷标蓝/标绿/清除/导出模板等交互操作，属于典型的「同屏核对、列表勾选、联动校验」场景；\n  - 相比纯 `.CATScript` 需串联 6–7 个 `InputBox/MsgBox`，带 UserForm 的 `.catvba` 体验与防误操作能力显著更优；\n  - 相比 Python + PyInstaller，`.catvba` 为**单文件免安装部署**（仅依赖 CATIA 自带 VBA 7.1、MSForms 2.0 及 Windows Scripting / ADODB.Stream），零 Python / .NET 依赖，无需维护数十 MB 运行时 ZIP，且在工作区 F79 中已形成成熟的纯明文 `vba_src/` 编译与无人值守机验链路。\n- **保留纯明文源码与零 `.frx` 约束**：\n  - 所有组件（`.bas` / `.cls` / `.frm`）均以纯 ASCII、无 BOM、CRLF 存放在 `源码/vba_src/`（界面中文通过 `ChrW` 编码函数构建，控件在 `UserForm_Initialize` 动态生成，不含二进制 `.frx`），通过 `build_catvba.py` 经 CATIA `MSAPC.Apc.7.1` 自动编译并逐模块核对正文一致性，生成交付单文件 `源码/F33_PlasticToleranceAnnotator.catvba`。\n  - *(注：如您偏好不带 UserForm 的纯单文件 `.CATScript` 路线，可在确认前说明，将按同样核心逻辑改为单文件 `.CATScript`。)*\n\n### 3.2 目录与文件规划（确认方案后创建）\n\n```text\n02_功能项目/F33_基于标准的塑料件公差自动标注/\n├── README.md                                     # 完整中文使用说明（含加载、标准表、自定义企标、操作步骤与限制）\n├── 源码/\n│   ├── F33_PlasticToleranceAnnotator.catvba      # 唯一正式发布宏工程（单文件部署）\n│   └── vba_src/\n│       ├── F33_TolCore.bas                       # 主入口 CATMain、版本常量 v0.1、只读分析/写入/回滚/CSV/总注及全套无弹窗机验入口\n│       ├── F33_TolTables.bas                     # 内置 ISO 20457 / GB/T 1804 标准数据、外部 INI 解析（UTF-8/GBK）与模板导出\n│       ├── F33_TolView.frm                       # 动态中文 UserForm（零 .frx，支持同屏联动、预览汇总、快捷标记与安全退出）\n│       ├── F33_TolEvents.cls                     # 控件事件与非重入保护分发器\n│       └── build_catvba.py                       # 从纯明文 vba_src/ 自动构建并校验 .catvba 的构建脚本\n├── 测试样件/                                      # 只读管理，本机 CATIA V5-6R2023 B33 SP4 创建\n│   ├── F33_PlasticBracket_Sample.CATPart         # 塑料壳体基准件（含多段尺寸、孔、圆角、斜面、倒角）\n│   ├── F33_PlasticBracket_Sample.CATDrawing      # 关联 2 页 ISO 工程图基准件（含 W/NW/绿标/基本/参考/已有公差/角度/半径/背景视图/超限尺寸）\n│   └── F33_EnterpriseCustom_Demo.ini             # 演示用企业自定义塑料公差标准表（UTF-8，含材料推荐与 W/NW 规则）\n└── 验收记录/\n    ├── 自动验证.md                                # 机验报告（含 CATIA 版本、SHA-256、M0–M8 实测数据、嵌入前后 2D 工程图截图）\n    ├── f33_machine.py                            # 可重复执行的无人值守本机 CATIA 机验驱动\n    ├── 机验产物/                                  # 留存关键用例生成的 .CATDrawing + .CATPart + CSV（不纳入 03_发布包）\n    ├── 机验截图/                                  # ActiveWindow.ActiveViewer.CaptureToFile 截取的前后 2D 图纸对比图\n    └── 机验数据/                                  # M0–M8 原始 JSON 核对数据\n```\n\n---\n\n## 4. 核心算法、标准表与接口设计\n\n### 4.1 内置标准公差表\n\n#### 标准 1：`ISO20457` — ISO 20457:2018（等效 DIN 16742:2013 / 新国标 GB/T 47067-2026，对称偏差 `± mm`）\n\n- **材料族推荐映射**：\n  - `PEEK / PPSU / PEI（高温特种工程塑料）` → 推荐 `TG4`\n  - `PC / PC+ABS / ABS / PMMA / PS（非晶工程/通用塑料）` → 推荐 `TG5`\n  - `PA66-GF / PBT-GF / POM / PA6（玻纤增强或常规结晶塑料）` → 推荐 `TG6`\n  - `PP / PP+TD / PE / TPE（高收缩结晶/弹性体）` → 推荐 `TG7`\n  - `大尺寸粗放件 / 滚塑 / 非配合件` → 推荐 `TG8`\n- **精确公差表（13 个尺寸分段 × TG4–TG8 × W / NW，单位 `± mm`）**：\n\n| 公称尺寸区间 (mm) | W-TG4 | W-TG5 | W-TG6 | W-TG7 | W-TG8 | NW-TG4 | NW-TG5 | NW-TG6 | NW-TG7 | NW-TG8 |\n|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|\n| `0 < L ≤ 1` | 0.022 | 0.035 | 0.05 | 0.08 | 0.13 | 0.03 | 0.05 | 0.07 | 0.13 | 0.20 |\n| `1 < L ≤ 3` | 0.03 | 0.05 | 0.07 | 0.13 | 0.20 | 0.05 | 0.08 | 0.12 | 0.20 | 0.30 |\n| `3 < L ≤ 6` | 0.05 | 0.08 | 0.12 | 0.20 | 0.30 | 0.08 | 0.11 | 0.18 | 0.29 | 0.45 |\n| `6 < L ≤ 10` | 0.08 | 0.11 | 0.18 | 0.29 | 0.45 | 0.09 | 0.14 | 0.22 | 0.35 | 0.55 |\n| `10 < L ≤ 18` | 0.09 | 0.14 | 0.22 | 0.35 | 0.55 | 0.11 | 0.17 | 0.26 | 0.42 | 0.65 |\n| `18 < L ≤ 30` | 0.11 | 0.17 | 0.26 | 0.42 | 0.65 | 0.13 | 0.20 | 0.31 | 0.50 | 0.80 |\n| `30 < L ≤ 50` | 0.13 | 0.20 | 0.31 | 0.50 | 0.80 | 0.15 | 0.23 | 0.37 | 0.60 | 0.95 |\n| `50 < L ≤ 80` | 0.15 | 0.23 | 0.37 | 0.60 | 0.95 | 0.23 | 0.36 | 0.57 | 0.90 | 1.40 |\n| `80 < L ≤ 120` | 0.23 | 0.36 | 0.57 | 0.90 | 1.40 | 0.32 | 0.50 | 0.80 | 1.25 | 2.00 |\n| `120 < L ≤ 180` | 0.32 | 0.50 | 0.80 | 1.25 | 2.00 | 0.35 | 0.58 | 0.93 | 1.45 | 2.30 |\n| `180 < L ≤ 250` | 0.35 | 0.58 | 0.93 | 1.45 | 2.30 | 0.41 | 0.65 | 1.05 | 1.60 | 2.60 |\n| `250 < L ≤ 315` | 0.41 | 0.65 | 1.05 | 1.60 | 2.60 | 0.45 | 0.70 | 1.15 | 1.80 | 2.85 |\n| `315 < L ≤ 400` | 0.45 | 0.70 | 1.15 | 1.80 | 2.85 | 0.49 | 0.78 | 1.25 | 2.00 | 3.15 |\n\n*(注：`L ≤ 0` 或 `L > 400 mm` 显式归类为「超出内置表适用范围」，跳过写入并在预览/CSV 中逐条提示，可通过外部标准表扩充至 `1000 mm` 或 `TG1–TG3 / TG9`。)*\n\n#### 标准 2：`GBT1804` — GB/T 1804-2000（线性尺寸未注公差，等效 ISO 2768-1，对称偏差 `± mm`）\n\n| 公称尺寸区间 (mm) | `f` (精密级) | `m` (中等级) | `c` (粗糙级) | `v` (最粗级) |\n|---|---:|---:|---:|---:|\n| `0.5 ≤ L ≤ 3` | 0.05 | 0.1 | 0.2 | N/A |\n| `3 < L ≤ 6` | 0.05 | 0.1 | 0.3 | 0.5 |\n| `6 < L ≤ 30` | 0.1 | 0.2 | 0.5 | 1.0 |\n| `30 < L ≤ 120` | 0.15 | 0.3 | 0.8 | 1.5 |\n| `120 < L ≤ 400` | 0.2 | 0.5 | 1.2 | 2.5 |\n| `400 < L ≤ 1000` | 0.3 | 0.8 | 2.0 | 4.0 |\n| `1000 < L ≤ 2000` | 0.5 | 1.2 | 3.0 | 6.0 |\n| `2000 < L ≤ 4000` | N/A | 2.0 | 4.0 | 8.0 |\n\n*(注：GB/T 1804-2000 不区分 W/NW，界面及预览中明确提示「本标准不区分 W/NW」，小于 0.5 mm 或标记 `N/A` 项安全跳过。)*\n\n#### 标准 3：外部企业自定义标准表（`F33_CustomStandards.ini`）\n\n- 查找优先级：调用显式路径 → 环境变量 `F33_STD_CONFIG` → 宏工程同目录 `F33_CustomStandards.ini`；\n- 编码支持：自动识别 UTF-8 / UTF-8-BOM / GBK；\n- 支持自定义任意多个标准节 `[Standard.<ID>]`、材料映射 `[Materials.<ID>]`、模具相关/非模具相关分段公差 `[Table.<ID>.W.<Grade>]` / `[Table.<ID>.NW.<Grade>]`（支持 `NA` 表示不适用），并提供「导出企业标准模板」一键生成带中文注释的样板文件（内置企业国标/企标配置示范）。\n\n### 4.2 尺寸过滤、分类与安全护栏规则\n\n1. **视图护栏**：按视图集合索引排除每页的 `Views.Item(2)`（`Background View`，语言无关），防止误改图框与标题栏。\n2. **尺寸类型白名单（`oDim.DimType`）**：\n   - 默认纳入（线性与直径）：`0 (Distance)`, `1 (DistanceOffset)`, `2 (Length)`, `3 (LengthCurvilinear)`, `9..13 (Diameter*)`, `16 (LengthCircular)`, `18 (DiameterTorus)`, `20 (DistanceMin)`；\n   - 可选纳入（由「包含半径/圆角尺寸」开关控制，默认关闭）：`5..8 (Radius*)`, `17 (RadiusFillet)`, `19 (RadiusTorus)`；\n   - 严格排除：`4 (Angle)`, `14 (Chamfer)`, `15 (Slope)` 及其他未知类型。\n3. **保护护栏（按优先级判定）**：\n   - **绿色保护尺寸**：`VisProperties.GetRealColor` 为纯绿 `(0, 255, 0)` → 跳过，且永不改色；\n   - **基本/理论尺寸**：`oDim.ValueFrame <> 0` → 跳过；\n   - **参考尺寸**：`GetValue.GetBaultText 1, sBefore, sAfter, ...` 中含半角/全角括号 `(` / `)` / `（` / `）` → 跳过；\n   - **已有显式公差**：`GetTolerances` 返回 `oTolType <> 0`，当「保护已有公差」开启（默认）时 → 跳过。\n4. **W / NW 判定**：\n   - 纯蓝 `RGB(0, 0, 255)` → `NW`（非模具相关 / 活动模）；\n   - 其他非绿非蓝颜色（如默认黑色 `RGB(0,0,0)`）→ `W`（模具相关 / 固定模）。\n5. **写入与事务回滚**：\n   - 写入前逐条缓存目标尺寸原 `GetTolerances`（7 项）与原 `GetRealColor`（RGB + 继承位）；\n   - 按所选格式（默认 `TOL_NUM2`）调用 `oDim.SetTolerances 1, tolStyle, \"\", \"\", +tol, -tol, 0`；\n   - 任一写入抛错立即中止后续写入，逆序回滚已改尺寸的公差与颜色并逐项回读核对，返回已改/已恢复/失败/未处理明细；\n   - 可选导出 UTF-8 BOM CSV 审核表，可选在当前图纸页生成/更新 `F33_GeneralTolNote` 总注文本（不自动保存图纸）。\n\n### 4.3 宏入口清单\n\n- **交互入口（`F33_TolCore`）**：\n  - `CATMain()`：打开中文同屏操作面板（非模态/模态安全管理，单实例防重入）；\n  - `MarkSelectedAsNW()`：快捷将预选线性尺寸标蓝（NW 活动模）；\n  - `MarkSelectedAsPreserved()`：快捷将预选尺寸标绿（关键保护）。\n- **无弹窗机验入口（`F33_TolCore`，绝不弹出 `MsgBox` / `InputBox` / `UserForm.Show` / `SelectElement`）**：\n  - `ProbeVersion()`\n  - `LoadStandardsSilent(customConfigPath)`\n  - `PreviewTolerancesSilent(stdId, gradeId, scopeMode, includeRadius, overwriteExisting, tolStyle, roundMode, resetColor, addNote, customConfigPath)`\n  - `ApplyTolerancesSilent(stdId, gradeId, scopeMode, includeRadius, overwriteExisting, tolStyle, roundMode, resetColor, addNote, csvOutputPath, customConfigPath)`\n  - `ClearTolerancesSilent(scopeMode, includeRadius, resetColor)`\n  - `MarkDimensionsSilent(markType)`\n  - `ExportStandardTemplateSilent(outputPath)`\n  - `VerifyFormBuildSilent(customConfigPath)`\n\n---\n\n## 5. 可重复的 CATIA 实机自动验收方案（M0–M8）\n\n全部机验均在独立可见 CATIA V5-6R2023 B33 SP4 会话中对系统临时目录内的**样件副本**执行，不修改只读基准件，外部驱动设单组超时（120 秒），不触碰任何弹窗：\n\n| 编号 | 验收目标 | 可重复断言与通过判据 |\n|---|---|---|\n| **M0** | Drafting COM API 实机探测 | 实测 B33 SP4 中文界面下 `DimType`、`GetTolerances`/`SetTolerances`（`TOL_NUM2` / `ANS_NUM2` / 清除 `0`）、`ValueFrame`、`GetBaultText`、`GetRealColor`、`Views.Item(2)` 背景视图及 `Viewer2D.CaptureToFile` 行为，保存 `M0.json`。 |\n| **M1** | 明文构建、字节校验与原生加载 | `vba_src/` 全部严格 ASCII、无 BOM、CRLF；自动编译 `.catvba`，重开校验 `Compiled=True` 且逐模块代码正文与明文源一致；`ExecuteScript(..., \"ProbeVersion\")` 返回 `v0.1`。 |\n| **M2** | ISO 20457:2018 端到端预览、写入与重开回读 | 先只读预览（文档 `Saved=True`、零修改）；再以 `ISO20457 / TG6 / AllSheets / TOL_NUM2 / 精确值 / 保护已有公差 / 导出CSV / 写总注` 执行：逐条回读 W（`0.8→±0.05`, `2.5→±0.07`, `Ø12→±0.22`, `15→±0.22`, `45→±0.31`, `120→±0.57`, `200→±0.93`）与 NW（`25→±0.31`, `60→±0.57`, `300→±1.15`）精确一致；绿标/方框基本/括号参考/已有 `±0.05`/角度/半径/背景视图/超限 `450 mm` 全部准确跳过；**保存关闭重开后再次回读 100% 一致**；留存 `.CATDrawing` + `.CATPart` + CSV 至 `验收记录/机验产物/`。 |\n| **M3** | 选项与作用域隔离矩阵 | 分别验证 `CurrentSelection` / `ActiveView` / `ActiveSheet` 严格边界；验证 `0.05` 圆整（`0.07→0.05`, `0.22→0.20`, `0.31→0.30`）、`includeRadius=True`、`overwriteExisting=True`、`resetColor=True`（蓝变黑、绿仍绿）及 `ANS_NUM2` 样式回读。 |\n| **M4** | GB/T 1804-2000 与外部自定义企业标准表 | 验证内置 `GBT1804 / m` 对各段含 `450 mm (±0.8)` 精确施加；验证 `ExportStandardTemplateSilent` 产出 UTF-8 无 BOM 模板；验证 UTF-8 与 GBK 两份外部企业表（含 1 条故意损坏行）加载、告警不崩溃并精准施加企业自定义公差。 |\n| **M5** | 快捷标记与安全清除公差 | 验证 `MarkDimensionsSilent` 批量标蓝(NW)/标绿(保护)/标黑并回读 RGB；验证 `ClearTolerancesSilent` 清除一般公差（`TolType=0`）同时不破坏绿标、基本、参考与角度尺寸。 |\n| **M6** | 负向门禁与故障注入回滚 | 验证无文档、`CATPart` 非工程图、空选区、非法标准/等级/样式/坏 CSV 路径全部在写入前拦截；在临时副本强制注入第 3 条写入异常，验证中断后续写入且已改尺寸的公差与 RGB **100% 恢复并逐项回读一致**。 |\n| **M7** | 无弹窗窗体构建与三级联动校验 | 调用 `VerifyFormBuildSilent`（不显示窗体），校验控件无重叠越界、标准↔材料↔等级联动刷新、预览统计输出、防重入守卫与 `FormsDelta=0`。 |\n| **M8** | 2D 图纸前后同视角截图与隔离清理 | 使用 `ActiveWindow.ActiveViewer.CaptureToFile 5` 截取 M2 执行前后同视角 2D 工程图存入 `验收记录/机验截图/` 并嵌入 `验收记录/自动验证.md`；校验基准件只读属性和前后 SHA-256 零变化、文档数与 APC 工程数归零、临时目录删除。 |\n\n---\n\n## 6. 请确认的决策点\n\n请在确认本版方案前核对以下 4 项（如无异议，回复确认即可进入 Codex 实现与机验）：\n\n1. **技术路线**：采用 **单文件模块化 `.catvba`（带中文联动 UserForm，零 Python/.NET 依赖，保留纯明文 `vba_src/`）**，还是偏好纯无窗体单文件 `.CATScript`？\n2. **默认公差显示样式与圆整**：默认使用 ISO/GB 标准 **`TOL_NUM2`**（0.7× 字高 `±`）且**保留精确标准值（不二次圆整）**，同时在界面保留 `ANS_NUM2` 与 `0.05 mm 圆整` 切换选项，是否认可？\n3. **默认保护与半径策略**：默认 **跳过已有公差**（避免误覆写手动配合公差）、默认 **包含直径尺寸**、默认 **不含圆角半径（可勾选包含）**，是否符合您的出图习惯？\n4. **标准表范围**：v0.1 内置 **ISO 20457:2018（TG4–TG8，≤400 mm，W/NW）** + **GB/T 1804-2000（f/m/c/v，0.5–4000 mm）** + **外部 `F33_CustomStandards.ini` 自定义企业国标表（含一键导出模板）**；如有企业专属公差表需要直接内置到 v0.1，请在本轮告知。\n",
+        "planUpdatedAt": "2026-12-24T16:22:23.436Z",
         "planApprovedAt": null,
         "machineVerifiedAt": null,
         "machineVerifySummary": null,
         "manualVerifiedAt": null,
         "manualVerifyNote": null,
         "releasedAt": null,
-        "portableRelease": null
+        "portableRelease": null,
+        "planVersion": "v0.1"
       },
       "manualChecks": {},
-      "history": [],
+      "history": [
+        {
+          "at": "2026-12-24T16:09:37.438Z",
+          "actor": "user",
+          "action": "launch",
+          "fromStatus": "backlog",
+          "toStatus": "planning",
+          "version": "",
+          "note": "Antigravity 对话 185d91b2-2748-44dd-9aaf-f0fd04b3f96e"
+        },
+        {
+          "at": "2026-12-24T16:22:23.437Z",
+          "actor": "agy",
+          "action": "save-plan",
+          "fromStatus": "planning",
+          "toStatus": "plan_review",
+          "version": "v0.1",
+          "note": "立项与验收方案已生成，等待人工确认"
+        }
+      ],
       "artifacts": {
         "projectFolder": null,
         "releaseFolder": null,
@@ -5670,39 +5690,68 @@
       "module": "工程图与标注",
       "name": "工程图尺寸线自动对齐、间距整理与规范核查",
       "mechanism": "自动对齐视图中杂乱错位的尺寸标注并按国标间距（如 7~10mm）均匀排布，同步排查未闭合公差、重叠文字与不规范小数位数。",
-      "apis": "DrawingDimensions, DrawingDimension.MoveValue / GetBoundaryBox",
+      "apis": "DrawingDimensions, DrawingDimension.MoveValue / GetBoundaryBox / GetTolerances / DimStatus, DrawingDimLine.GetGeomInfo / GetDimLineDir, DrawingDimExtLine.GetGeomInfo, DrawingDimValue.GetFormatPrecision / FakeDimType / GetBaultText, DrawingTexts, Viewer2D.CaptureToFile",
       "docTypes": "CATDrawing",
       "referenceSource": "Eng-Tips / Drafting 专业宏脚本",
-      "recommendedStack": "VBA / C#",
+      "recommendedStack": "CATScript (VBScript)",
       "difficulty": "中高",
       "frequency": "高频",
       "priority": "P1-重点建设",
       "quarter": "Q2",
       "excelStatus": "待评估",
       "excelNotes": "",
-      "status": "backlog",
-      "version": "",
+      "status": "plan_review",
+      "version": "v0.1",
       "userRequirement": "",
       "lastError": "",
       "reworkNote": "",
       "workflow": {
-        "agyConversationId": null,
-        "agyConversationTitle": null,
+        "agyConversationId": "cd716021-ce9d-473e-ae6b-66e3766d9755",
+        "agyConversationTitle": "[F43] 工程图尺寸线自动对齐、间距整理与规范核查",
         "agyRunState": null,
         "cospanJobId": null,
         "cospanSessionId": null,
-        "planMarkdown": null,
-        "planUpdatedAt": null,
+        "planMarkdown": "# F43 工程图尺寸线自动对齐、间距整理与规范核查 — 实施与验收方案（v0.1）\n\n## 1. 工程场景、目标与范围\n\n### 1.1 工程痛点与使用场景\n在 CATIA V5 工程图（`CATDrawing`）出图阶段，通过自动生成尺寸或手工补标后，视图四周常出现尺寸线参差错位、平行尺寸间距不均、小尺寸套在大尺寸外侧导致尺寸线与尺寸界线交叉、链式尺寸不共线、尺寸文字相互叠压或压住技术注释，以及未闭合/异常公差、封闭尺寸链过约束、过多无效小数位与假尺寸等问题。手工逐个拖拽与人工逐条目视审图耗时且易漏检。\n\n### 1.2 本轮目标（v0.1）\n交付一个可独立运行的单文件 CATIA V5 宏脚本 `F43_DrawingDimAlignAudit.CATScript`，在当前活动的 `CATDrawing` 中实现：\n1. **尺寸线自动对齐与国标间距均匀排布**：按视图轮廓分四侧（上/下/左/右及平行斜向分组），按 **GB/T 4458.4-2003** 规则自动执行「链式串联共线对齐 + 平行尺寸区间无碰撞分层（小尺寸在内、大尺寸在外）+ 按视图比例自动换算纸面毫米间距（默认首层 10 mm、层间距 8 mm，可调 7~10 mm）+ 文字居中与窄段防碰撞微调」。\n2. **工程图规范同步核查**：自动排查三大核心违规并分优先级着色高亮与输出 UTF-8 BOM CSV 明细表：\n   - **公差规范与未闭合核查**：单尺寸上下偏差倒置/零带宽/不完整、尺寸前后缀括号未闭合（如 `(40` 缺 `)`）、以及同方向**封闭尺寸链过约束**（链式各段之和等于总长且均未标注参考括号 `(xx)`）；\n   - **重叠文字核查**：整理前后定量统计尺寸文字-尺寸文字重叠（精确 `GetBoundaryBox`）、尺寸文字-视图 `DrawingText` 注释重叠、尺寸文字-他尺寸线交叉；\n   - **不规范小数位与完整性核查**：超过允许小数位（默认线性 ≤ 2 位、角度 ≤ 1 位，若数值公差本身要求更高精度则自动豁免）、主值与公差精度不匹配、**假尺寸（FakeDim）**及断链/孤立/未更新尺寸（`DimStatus`）。\n3. **安全交互与可回滚保障**：采用「只读预检预览 → 二次确认写入 → 中途失败回滚位置与颜色 → 不自动保存图纸」机制，并提供零弹窗 `RunDimAlignAuditNoUI` 入口支持无人值守 CATIA 实机自动验收。\n\n### 1.3 不在 v0.1 范围内（边界声明）\n- 不自动创建/删除尺寸，不自动修改公差数值或自动增删参考括号（规范缺陷仅标色提示并输出 CSV 整改建议，由工程师人工确认决策）。\n- 不重排锁定视图（`LockStatus = True`）、`Main View` / `Background View` 内的标注，不强行移动角度、圆角半径、倒角、引线型直径、裁剪（`IsClipped`）、缩短（`Forshortened`）、累积（`CumulateMode`）及半尺寸（`HalfDimMode`）的尺寸线，仅将其纳入规范核查。\n- 不跨文件批处理多个 `.CATDrawing`（聚焦当前活动工程图内的单视图 / 当前页全部工作视图 / 预选尺寸集合）。\n\n---\n\n## 2. 参考方案评估与技术路线选型\n\n### 2.1 参考资料与接口核查\n- **Eng-Tips / Drafting 社区宏方案**（已在线查阅）：传统方案多通过 `DrawingDimension.GetBoundaryBox` + `MoveValue` 将选定尺寸对齐到同一条参考线，未考虑视图轮廓包络、视图比例换算、小在内大在外分层、链式共线识别、规范核查与故障回滚。\n- **本机 CATIA V5-6R2023 B33 类型库核查**（已直接读取 `DraftingTypeLib.tlb` 与 `InfTypeLib.tlb`）：\n  - 确认可用接口：`DrawingDocument`, `DrawingSheet`, `DrawingView`（`Scale`, `Size`, `LockStatus`, `Dimensions`, `Texts`, `GeometricElements`）, `DrawingDimensions`, `DrawingDimension`（`DimType`, `DimStatus`, `IsClipped`, `Forshortened`, `CumulateMode`, `HalfDimMode`, `ValueAutoMode`, `MoveValue`, `RestoreValuePosition`, `GetBoundaryBox`, `GetTolerances`, `GetValue`, `GetDimLine`, `GetDimExtLine`）, `DrawingDimLine`（`DimLineType`, `DimLineRep`, `GetGeomInfo`, `GetDimLineDir`）, `DrawingDimExtLine`（`GetGeomInfo`）, `DrawingDimValue`（`Value`, `FakeDimType`, `GetFakeDimValue`, `GetFormatPrecision`, `GetFormatName`, `GetFormatType`, `GetBaultText`）, `DrawingText`（`Text`, `x`, `y`, `Angle`, `AnchorPosition`, `WrappingWidth`, `GetFontSize`）, `VisPropertySet`, `Viewer2D.CaptureToFile`。\n  - **关键发现**：`DrawingText` 在 B33 类型库中不提供 `GetBoundaryBox`，需结合 `(x, y)`、`AnchorPosition`、`Angle`、`GetFontSize` 与多行中英文宽度估算构造 2D 包围盒；此外 `MoveValue` / `GetBoundaryBox` / `GetGeomInfo` 在非 1:1 视图下的坐标系与比例映射，以及 `MoveValue` 的 `SubPart`（`-1/0/1/2`）具体行为，将在 **M0 接口探测**中实机实测锁定。\n\n### 2.2 技术路线选择：纯单文件 `.CATScript`（VBScript）\n- **选型结论**：采用工作区默认路线——单文件纯 ASCII、无 BOM、CRLF 换行的 `.CATScript`（`F43_DrawingDimAlignAudit.CATScript`），而非 `VBA / C#` 或 Python 免安装引擎。\n- **依据**：\n  1. F43 全部核心逻辑均基于 CATIA Drafting 原生 COM 接口与轻量 2D 平面几何计算，单文件 VBScript 毫秒级完成且**零外部依赖**（无需打包 Python `runtime/` 与数十 MB 免安装包，任何装有 CATIA V5 的工位 `Alt+F8` 即刻运行）。\n  2. 遵循 `AGENTS.md` 规范：严格 ASCII 源码 + `ChrW()` 中文提示 + `ADODB.Stream` 输出 UTF-8 BOM CSV + 无类型 `Dim sel` 选择集。\n  3. 若后续版本需要同屏多选项勾选面板（如企业多套标准模板切换），再评估演进为带 UserForm 的 `.catvba`。\n\n---\n\n## 3. 文件级交付规划\n\n所有项目文件位于 `E:\\CATIA Developent\\02_功能项目\\F43_工程图尺寸线自动对齐间距整理与规范核查\\`：\n\n| 路径 | 用途 |\n|---|---|\n| `源码/F43_DrawingDimAlignAudit.CATScript` | 最终交付单文件宏（纯 ASCII、无 BOM、CRLF、`Language=\"VBSCRIPT\"`、`Const SCRIPT_VERSION = \"v0.1\"`） |\n| `README.md` | 中文用户手册（入口、版本、适用文档、首次加载、参数预设、颜色分级、CSV 列说明、确认/取消/保存方式与边界说明） |\n| `测试样件/F43_BracketPart.CATPart` | 只读 3D 基准支架零件（台阶/通孔/圆角/倒角/斜面，几何真值精确可知） |\n| `测试样件/F43_MessyDims_Benchmark.CATDrawing` | 核心正控综合工程图（关联 `F43_BracketPart.CATPart`，含 1:1 正视图 + 1:2 俯视图，植入错位/逆序/重叠/异常公差/封闭尺寸链/超限小数位/假尺寸及角度半径保护对照） |\n| `测试样件/F43_Clean_NegativeControl.CATDrawing` | 负控洁净工程图（已合规排布、0 缺陷、用于零误报与幂等性验证） |\n| `测试样件/F43_EdgeCases.CATDrawing` | 边界样件（含锁定视图、空视图、纯非线性尺寸视图，用于验证跳过保护、`SHEET`/`SEL` 模式） |\n| `验收记录/f43_machine.py` | 可重复执行的无弹窗 CATIA V5 实机探测与自动验证脚本（支持 `probe` / `verify`） |\n| `验收记录/自动验证.md` | 机器自动验证报告（含环境、SHA-256、M0–M7 实测表、嵌入整理前后 2D 工程图高清截图） |\n| `验收记录/人工验收清单.md` | 操作参考与交互核查清单（菜单、弹窗、确认/取消路径，不阻塞发布） |\n| `验收记录/机验产物/` | 留存关键机验整理后的 `.CATDrawing`、关联 `.CATPart` 副本及 UTF-8 BOM CSV（不纳入 `03_发布包/`） |\n| `验收记录/机验截图/` | `ActiveWindow.ActiveViewer.CaptureToFile` 截取的整理前后 2D 工程图及局部特写对比图 |\n| `验收记录/机验数据/` | M0 接口探测与各用例 JSON 原始实测数据 |\n\n---\n\n## 4. 核心算法与交互设计\n\n### 4.1 尺寸线自动对齐与国标间距排布算法\n1. **比例与单位归一化**：依据 M0 实测确定视图坐标系与纸面毫米的换算系数 `scaleFactor`（确保在 `1:1`、`1:2`、`2:1` 视图下纸面实测间距均精确等于设定毫米值）。\n2. **视图几何轮廓估计**：综合 `DrawingDimExtLine.GetGeomInfo` 指向零件几何的起点锚点（排除被拉远的尺寸线外端）与视图 `GeometricElements` 的 2D 边界，构造不受错位尺寸污染的视图外轮廓框 `[geoMinX, geoMaxX, geoMinY, geoMaxY]`。\n3. **目标筛选与方向/方位分桶**：\n   - 仅对未锁视图中的正常线性尺寸（`catDimDistance`, `catDimDistanceOffset`, `catDimLength`, `catDimDistanceMin` 及直线型 `catDimDiameter*`，排除 `IsClipped`/`Forshortened`/`CumulateMode`/`HalfDimMode` 及异常 `DimStatus`）执行移动。\n   - 按 `DrawingDimLine.GetDimLineDir` 分组为水平（`TOP` / `BOTTOM`）、垂直（`LEFT` / `RIGHT`）及同倾角斜向组（角度容差 ±2°）。\n4. **区间无碰撞分层与链式共线（GB/T 4458.4）**：\n   - 组内按尺寸轴向跨度 $L = u_{\\max} - u_{\\min}$ **由小到大**排序（确定性次级排序：$u_{\\min}$、名称）。\n   - 贪心分配至最内层无重叠层 $T_k$：\n     - **首尾相接的链式尺寸**（共享界线端点容差 ≤ 0.2 mm）开区间不重叠，自动归入**同一层 $T_k$** 实现严格共线对齐；\n     - **嵌套/平行尺寸**区间重叠，自动由内向外递增排层，严格保证**小尺寸在内、大尺寸在外**，消除尺寸线与界线交叉。\n   - 目标层位坐标：第 $k$ 层距视图轮廓外缘为 $\\text{firstOffsetMm} + k \\cdot \\text{stepSpacingMm}$（默认 `10 + k × 8` mm 纸面值）。\n5. **文字居中与窄段防碰撞**：\n   - 通过 M0 确认的 `MoveValue` 参数同步移动尺寸线与文字至目标层及跨度中点；\n   - 回读 `GetBoundaryBox`，若同层相邻极窄尺寸的文字外框发生碰撞，沿轴向或微调外错避让并重新复核外框。\n\n### 4.2 规范核查规则与分色优先级\n\n| 优先级 | 缺陷代码（`IssueCode`） | 判定规则 | 着色 RGB |\n|---|---|---|---|\n| P1 | `OVERLAP_DIM_DIM` / `OVERLAP_DIM_TEXT` / `OVERLAP_DIM_LINE` | 整理后尺寸文字 `GetBoundaryBox` 与他尺寸文字、视图 `DrawingText` 估算框或他尺寸线相交（相交面积/穿透超阈值） | 亮红 `(220, 0, 0)` |\n| P1 | `FAKE_DIM` / `DIM_STATUS_ABNORMAL` | `FakeDimType <> 0`（假尺寸/手动覆盖），或 `DimStatus` 为未更新/断链/孤立/隐藏几何 | 亮红 `(220, 0, 0)` |\n| P2 | `TOL_INVERTED` / `TOL_ZERO_BAND` / `TOL_INCOMPLETE` / `TOL_BRACKET_UNCLOSED` | `GetTolerances` 数值公差上偏差 < 下偏差、上下偏差均为 0、文本公差代号残缺，或 `BaultText` 括号 `()`/`（）`/`[]` 未闭合、单侧残缺偏差 | 橙黄 `(230, 120, 0)` |\n| P2 | `TOL_CLOSED_CHAIN` | 同视图同轴向内，链式串联尺寸段之和等于某总长尺寸（容差 ≤ 0.01 mm 且共享起止界线坐标），且链上所有尺寸均未标参考括号 `(xx)` | 橙黄 `(230, 120, 0)` |\n| P3 | `PREC_TOO_MANY_DECIMALS` / `PREC_TOL_MISMATCH` | 线性小数位 > `maxLinearDecimals`（默认 2，公差本身需要更细精度时豁免）或角度小数位 > `maxAngleDecimals`（默认 1）；或存在数值公差但主尺寸显示精度粗于公差小数位 | 亮蓝 `(0, 110, 220)` |\n\n- 同一尺寸命中多项缺陷时，**CSV 逐条全部记录**，图纸着色按 `P1 > P2 > P3` 最高优先级显示。\n\n### 4.3 交互流程与无弹窗接口\n- **交互入口 `CATMain`**：\n  1. 校验当前文档为 `CATDrawing`；检测预选尺寸或活动视图。\n  2. `InputBox` 1：作用域与模式（默认 `VIEW;ALL`，可选 `VIEW`/`SHEET`/`SEL` 与 `ALL`/`ALIGN`/`AUDIT`）。\n  3. `InputBox` 2：排布与核查参数（默认 `10;8;2;1;1` = 首层间距 mm; 层间距 mm; 线性最大小数位; 角度最大小数位; 公差精度一致性校验开关）。\n  4. **只读预览弹窗**（`MsgBox vbOKCancel`）：展示扫描统计、拟移动数、链式共线组数、整理前后重叠变化、三大类规范缺陷明细计数与拟输出 CSV 路径；点击“取消”零改动退出。\n  5. 点击“确定”执行排布/着色/写 CSV；途中异常立即回滚已改尺寸的位置与颜色并汇报 `moved / restored / unprocessed`；结束时不保存 `.CATDrawing`，提醒用户目视检查后自行保存或放弃。\n- **无弹窗入口**：\n  - `ProbeVersion()` → 返回 `\"v0.1\"`\n  - `RunDimAlignAuditNoUI(scopeSpec, actionMode, firstOffsetMm, stepSpacingMm, maxLinearDecimals, maxAngleDecimals, tolPrecisionCheck, applyChanges, colorHighlight, csvOutputPath)` → 零弹窗执行，返回单行 ASCII 诊断 `OK|...` 或 `ERR|code=...|msg=...`。\n\n---\n\n## 5. 可重复的 CATIA 实机自动验证计划（M0–M7）\n\n所有验证均在**独立系统临时目录**中复制 `测试样件/`（含 `.CATDrawing` 与关联 `.CATPart`，核验链接指向副本且基准原件只读+前后 SHA-256 一致），使用本机 CATIA V5-6R2023 B33 经 `SystemService.ExecuteScript` 加载最终脚本并设超时：\n\n| 用例 | 覆盖内容 | 量化验收标准 |\n|---|---|---|\n| **M0** | B33 Drafting 接口探测 | 实测 `GetBoundaryBox`、`MoveValue(SubPart)`、`GetDimLine/ExtLine.GetGeomInfo`、1:2 比例坐标关系、`GetTolerances`、`GetFormatPrecision`、`VisPropertySet` 尺寸着色回读、`Viewer2D.CaptureToFile`，保存 `M0.json` |\n| **M1** | 源码字节与原生加载 | 严格 ASCII、无 BOM、CRLF、`Language=\"VBSCRIPT\"`、`Const SCRIPT_VERSION = \"v0.1\"`、`ProbeVersion()` 返回 `v0.1`、记录 SHA-256 |\n| **M2** | 正控综合样件（1:1 + 1:2 双视图） | ① 预览模式 `Saved=True`、0 移动、0 改色、0 CSV；② 写入模式后：链式共线误差 `< 0.05 mm`、层间距精确 `8.0 ± 0.1 mm`（1:1 与 1:2 纸面值均达标）、首层距轮廓 `10.0 ± 0.1 mm`、尺寸间文字重叠降至 `0`、角度/圆角 0 误移、植入的未闭合公差/封闭尺寸链/注释重叠/超限小数位/假尺寸 100% 检出并按 P1/P2/P3 正确着色、UTF-8 BOM CSV 字段完整 |\n| **M3** | 负控洁净样件 | 缺陷数为 `0`、无误标色；二次重复运行验证幂等性（坐标最大漂移 `< 0.05 mm`） |\n| **M4** | 模式隔离（`ALIGN_ONLY` / `AUDIT_ONLY`） | `AUDIT_ONLY` 所有尺寸坐标 0 变动仅着色与出表；`ALIGN_ONLY` 完成排布且 0 改色 |\n| **M5** | 范围与边界（`SHEET` / `SEL` / 锁定视图 / 空视图 / 7mm & 10mm 间距） | 锁定视图 0 变动并计入跳过；空视图不报错；`SEL` 仅移动选中尺寸；7 mm / 10 mm 参数实测间距精确跟随 |\n| **M6** | 负向输入拦截与故障回滚 | `CATPart`/无文档/非法间距/非法小数位/非法路径均返回 `ERR|code=...` 且 0 改动；故障注入在移动并改色部分尺寸后抛错，验证逐项回滚后坐标与原色 100% 恢复并准确报告 `moved/restored/unprocessed` |\n| **M7** | 重开核查、留存件与截图 | 保存关闭重开整理后 `.CATDrawing` 验证位置/颜色持久有效且链接正常；留存 `.CATDrawing` + `.CATPart` + CSV 至 `验收记录/机验产物/`；通过 `ActiveWindow.ActiveViewer.CaptureToFile` 截取整理前后 2D 工程图及局部特写存入 `验收记录/机验截图/` 并嵌入 `验收记录/自动验证.md` |\n\n---\n\n## 6. 待工程师确认的 4 项设计决策\n\n1. **技术路线**：同意采用**纯单文件 ASCII `.CATScript`（零外部依赖）**，而非 `.catvba` 窗体或 Python 免安装引擎？\n2. **国标默认参数**：默认纸面间距设为 **首层 10 mm、层间距 8 mm**（处于国标 7~10 mm 区间，运行时可调），线性默认允许最多 **2 位小数**（公差要求更细精度时自动豁免）、角度默认 **1 位小数**，是否符合团队出图习惯？\n3. **“未闭合公差”核查口径**：同时覆盖 **单尺寸公差残缺/倒置/括号未闭合** 与 **同轴向封闭尺寸链过约束（未标参考括号）**，是否确认保留双口径？\n4. **保护性跳过策略**：角度、圆角半径、倒角、裁剪/缩短/累积/半尺寸及锁定视图中的尺寸默认**仅核查不移动**，是否认可？\n",
+        "planUpdatedAt": "2026-12-24T16:14:31.379Z",
         "planApprovedAt": null,
         "machineVerifiedAt": null,
         "machineVerifySummary": null,
         "manualVerifiedAt": null,
         "manualVerifyNote": null,
         "releasedAt": null,
-        "portableRelease": null
+        "portableRelease": null,
+        "planVersion": "v0.1"
       },
       "manualChecks": {},
-      "history": [],
+      "history": [
+        {
+          "at": "2026-12-24T16:08:32.408Z",
+          "actor": "user",
+          "action": "launch",
+          "fromStatus": "backlog",
+          "toStatus": "planning",
+          "version": "",
+          "note": "Antigravity 对话 cd716021-ce9d-473e-ae6b-66e3766d9755"
+        },
+        {
+          "at": "2026-12-24T16:14:31.285Z",
+          "actor": "agy",
+          "action": "update-meta",
+          "fromStatus": "planning",
+          "toStatus": "planning",
+          "version": "",
+          "note": "核查 B33 DraftingTypeLib 后补充完整 API 与纯单文件 CATScript 路线"
+        },
+        {
+          "at": "2026-12-24T16:14:31.379Z",
+          "actor": "agy",
+          "action": "save-plan",
+          "fromStatus": "planning",
+          "toStatus": "plan_review",
+          "version": "v0.1",
+          "note": "v0.1 实施与机验方案已生成，等待确认"
+        }
+      ],
       "artifacts": {
         "projectFolder": null,
         "releaseFolder": null,
@@ -8912,7 +8961,7 @@
       "module": "校核与质量分析",
       "name": "跨零件公差链（1D/3D Stack-up）关键尺寸自动提取",
       "mechanism": "按指定装配配合链路径自动提取各组成环零件特征的名义尺寸与上下偏差，直接导入 Excel 公差分析模板计算极值法（WC）与方和根法（RSS）累积公差。",
-      "apis": "Parameters, Dimension.GetTolerances, SPAWorkbench",
+      "apis": "Parameters (RealParam.MinimumTolerance/MaximumTolerance), Dimension.GetTolerances (Dimension3D.Get2dAnnot), SPAWorkbench, Connections(CATIAConstraints), Product.Position",
       "docTypes": "CATProduct / CATPart",
       "referenceSource": "evereux/pycatia + scipy / Excel",
       "recommendedStack": "Python",
@@ -8922,29 +8971,67 @@
       "quarter": "Q3",
       "excelStatus": "待评估",
       "excelNotes": "",
-      "status": "backlog",
-      "version": "",
+      "status": "plan_review",
+      "version": "v0.1",
       "userRequirement": "",
       "lastError": "",
       "reworkNote": "",
       "workflow": {
-        "agyConversationId": null,
-        "agyConversationTitle": null,
+        "agyConversationId": "d729b113-8a96-4b6d-aee5-9d9888c703df",
+        "agyConversationTitle": "[F62] 跨零件公差链（1D/3D Stack-up）关键尺寸自动提取",
         "agyRunState": null,
         "cospanJobId": null,
         "cospanSessionId": null,
-        "planMarkdown": null,
-        "planUpdatedAt": null,
+        "planMarkdown": "# F62 跨零件公差链（1D/3D Stack-up）关键尺寸自动提取 · v0.1 立项与实施验收方案\n\n> 规划负责：Antigravity（Gemini 4 Neon Extra High） · 执行与机验委派：Codex via Cospan（`--model astra --effort xhigh`，GPT-6.3-Astra XHigh）\n\n## 1. 需求对齐与元数据判定\n\n| 字段 | 确认值 | 说明 |\n|---|---|---|\n| 功能编号与名称 | `F62` 跨零件公差链（1D/3D Stack-up）关键尺寸自动提取 | 首次立项，目标版本 `v0.1` |\n| 业务模块 | `校核与质量分析` | 已核对，无需迁移模块 |\n| 适用文档 | `CATProduct` / `CATPart` | 支持跨零件装配公差链与单零件多特征链 |\n| 项目目录 | `02_功能项目/F62_跨零件公差链关键尺寸自动提取/` | 目录名去除 Windows 非法字符 `/` |\n| 技术路线 | `Python` + CATIA 桥接 `.CATScript` + PyInstaller `--onedir` 免安装引擎 | 沿用工作区 F88/F89 成熟架构 |\n| 核心机制 | 按指定装配配合链路径自动提取各组成环零件特征的名义尺寸与上下偏差，直接导入 Excel 公差分析模板计算极值法（WC）与方和根法（RSS）累积公差，并支持 3D 矢量投影、统计过程能力（$C_p/C_{pk}$/PPM）及蒙特卡洛仿真 | 兼顾 1D 轴向链与 3D 空间矢量链 |\n\n### 参考项目与 API 核对（已在线查阅）\n\n- **上游参考**：`evereux/pycatia`（[pycatia.readthedocs.io](https://pycatia.readthedocs.io)）+ `scipy` / `openpyxl`（Excel）。评估状态：**已在线查阅**。\n- **核心 CATIA V5 Automation API 映射**：\n  1. `Parameters` / `RealParam`（`pycatia.knowledge_interfaces.real_param`）：读取 `Value`、`MaximumTolerance`、`MinimumTolerance`（注：CATIA V5 COM 中 `RealParam` 上下偏差存在 IS 单位“米/弧度”与显示单位“毫米/度”差异，开发阶段将在本机 V5-6R2023 B33 实机探针标定并统一换算为 `mm`/`deg`）。\n  2. `Dimension.GetTolerances`（`pycatia.cat_tps_interfaces.dimension_3d.Dimension3D.get_2d_annot()` → `DrawingDimension.get_tolerances()`）：若零件含 3D FTA 标注且具备许可，提取 7 元组数值上下偏差；无 FTA 时优雅降级不报错。\n  3. `Connections(\"CATIAConstraints\")` & `Constraint.GetConstraintElement(1|2)`：递归解析装配配合约束（接触/偏移/同轴/角度/固定），构建组件实例级配合图并读取 `Offset`/`Angle` 约束尺寸与公差。\n  4. `Product.Position.GetComponents` & `SPAWorkbench.GetMeasurable`：从根装配向下累积 4×3 世界变换矩阵（按完整实例路径区分同件多实例），精确测量装配中实际 3D 端面/轴/点与封闭环真实间隙，自动求取空间方向灵敏度 $\\alpha_i = \\vec{u}_i \\cdot \\vec{n}$ 并执行**代数名义和 vs 3D 实测间隙闭环校验**。\n- **架构决策（为何不将 `pycatia` 直接打包入运行时）**：参考 F88/F89 实测经验，Python COM 侧直接调用 CATIA `ByRef Variant` 数组方法（`GetComponents`、`GetMinimumDistancePoints`、`GetTolerances`）易受类型库版本差异影响，且 `pycatia` 全量依赖臃肿。因此采用 **CATIA 进程内轻量化桥接宏 `F62_CatiaBridge.CATScript`（经 `SystemService.ExecuteScript` 调用）+ Python 引擎（`pywin32` + `numpy` + `scipy` + `openpyxl`）**，打包为 `runtime/F62_Engine/F62_Engine.exe`，既无 `ByRef` 编组风险又保证终端用户免装 Python/Anaconda/Excel。\n\n---\n\n## 2. 工程场景与算法规格\n\n### 2.1 四类典型使用场景\n\n1. **跨零件 1D 线性公差链（`CATProduct`）**\n   - **输入**：打开的 `CATProduct`，指定封闭环两端特征（或起点/终点实例）与分析方向（`X`/`Y`/`Z`/自动法向/自定义矢量）。\n   - **配合链提取**：\n     - **自动配合链寻路模式（`--auto-chain`）**：遍历活跃的 `CATIAConstraints` 构建装配配合图，用最短路径搜索找出起点到终点的实际组成环序列，自动忽略禁用约束与无关零件。\n     - **显式/预选组成环模式（`--chain-config` / 树预选）**：支持无约束装配或从多条并联配合路径中指定基准传递路径。\n   - **四级尺寸与公差提取优先级**：`Parameters (Length/Angle)` → `FTA 3D Dimension3D.Get2dAnnot().GetTolerances` → `装配 Offset/Angle Constraint.Dimension` → `SPAWorkbench 3D 几何测量`。\n   - **未标注公差处理**：完整支持对称、双边不对称与单边偏置公差；对未赋公差（`ES=EI=0`）尺寸按策略回退 **ISO 2768-1（f/m/c）** 并在 Excel 中以琥珀色高亮标记来源，或选 `none` 保留 0 并告警。\n2. **跨零件 3D 矢量 / 斜向投影与蒙特卡洛分析（`CATProduct`，`--mode 3d`）**\n   - 通过 `Product.Position.GetComponents` 累积旋转矩阵，将局部特征方向映射至全局装配坐标系，自动计算倾斜件灵敏度 $\\alpha_i = \\vec{u}_i \\cdot \\vec{n}_{\\text{dir}}$（如 $\\cos 30^\\circ, \\sin 30^\\circ$）及 X/Y/Z 分量分解。\n   - 通过 `numpy` + `scipy.stats` 执行固定种子可复现的 **50,000 次 3D 矢量蒙特卡洛仿真**（支持正态分布按 $3\\sigma \\cdot C_{pk,i}$ 抽样），输出 3D 矢量均值、标准差、0.135%/99.865% 分位数、直方图分箱及超差 PPM。\n3. **单零件多特征尺寸链（`CATPart`）**\n   - 直接读取单个 `CATPart` 的特征/草图参数链或 FTA 3D 标注，导出同等结构的 Excel 公差分析模板。\n4. **非破坏性 3D 公差链可视化辅助（可选 `--viz-part-out`）**\n   - **严禁修改源 `CATProduct` / `CATPart` 几何**。可选新建独立可视化零件（如 `F62_Stackup_Viz.CATPart`），在 3D 空间绘制各组成环路径矢量（增环蓝色、减环橙色、封闭环红/绿色）并写入 `F62_Stackup_Results` 知识工程结果参数，便于工程师直观检查方向与正负号，并支持 3D 视图前后对比截图。\n\n### 2.2 公差链数学模型（ASME Y14.5 / ISO 标准）\n\n对第 $i$ 个组成环（名义 $L_i$、上偏差 $ES_i$、下偏差 $EI_i$、灵敏度 $\\alpha_i$、过程能力 $C_{pk,i}$ 默认 `1.0` 对应标准 $3\\sigma$）：\n- 环中值 $M_i = L_i + \\dfrac{ES_i + EI_i}{2}$，半公差 $T_i = \\dfrac{ES_i - EI_i}{2}$\n- 封闭环名义值 $L_0 = \\sum_i \\alpha_i L_i$，封闭环中值 $\\mu_0 = \\sum_i \\alpha_i M_i$\n- **闭环校验**：计算 $\\Delta_{\\text{closure}} = |L_0 - G_{\\text{3D,SPA}}|$，阈值 `0.01 mm` 以内判 `PASS`，否则标 `WARN`\n- **极值法（WC）**：$T_{\\text{WC}} = \\sum_i |\\alpha_i| T_i$，$G_{\\max,\\text{WC}} = \\mu_0 + T_{\\text{WC}}$，$G_{\\min,\\text{WC}} = \\mu_0 - T_{\\text{WC}}$\n- **方和根法（RSS）**：$T_{\\text{RSS}} = \\sqrt{\\sum_i (\\alpha_i T_i / C_{pk,i})^2}$，同时输出修正系数 $C_f = 1.5$ 的 Modified RSS 参考值；总标准差 $\\sigma_{\\text{total}} = T_{\\text{RSS}} / 3$\n- **公差贡献度（Pareto）**：$c_{i,\\text{WC}} = \\dfrac{|\\alpha_i| T_i}{T_{\\text{WC}}}$，$c_{i,\\text{RSS}} = \\dfrac{(\\alpha_i T_i / C_{pk,i})^2}{\\sum_j (\\alpha_j T_j / C_{pk,j})^2}$\n- **过程能力与不良率（`scipy.stats.norm`）**：给定上下规格限 `[LSL, USL]` 时计算 $C_p = \\dfrac{\\text{USL} - \\text{LSL}}{6\\sigma_{\\text{total}}}$、$C_{pk} = \\min\\!\\left(\\dfrac{\\text{USL}-\\mu_0}{3\\sigma_{\\text{total}}}, \\dfrac{\\mu_0-\\text{LSL}}{3\\sigma_{\\text{total}}}\\right)$、良率与预期不良率 **PPM**。\n\n### 2.3 Excel 公差分析模板输出（`openpyxl` 实时公式）\n\n导出 `.xlsx` 包含最多 4 张结构化工作表（支持 `--template <existing.xlsx>` 无损注入已有企业模板）：\n1. **`公差链总览_Summary`**：文档/装配元信息、分析方向与规格限、**3D SPA 实测 vs 代数闭环校验**、WC / RSS / Modified RSS / $C_p$ / $C_{pk}$ / PPM 实时 Excel 公式汇总卡片、以及内嵌 **公差贡献度 Pareto 柱状图**。\n2. **`组成环明细_Stackup`**：交互式工程明细表，含 `M_i`、`T_i`、`α·L`、`α·M`、`|α|·T`、`(α·T/Cpk)^2`、`WC%`、`RSS%` 全部原生 Excel 公式；工程师在 Excel 中直接修改任意偏差或 `α`，结果与图表自动重算。未标注公差回退行以琥珀色标示。\n3. **`装配配合与提取日志_Trace`**：完整组件实例清单（含 4×3 世界矩阵）、`CATIAConstraints` 约束图明细（含禁用/失效告警）、全部候选 `Parameters` / `FTA` 原始读数与单位换算记录、SPA 3D 测量点坐标。\n4. **`3D矢量与蒙特卡洛_3D_MC`**（3D 模式启用）：X/Y/Z 分量分解、空间欧氏/径向偏差、50,000 次蒙特卡洛统计指标与 20 区间分布直方图数据表。\n\n---\n\n## 3. 交付目录与文件规划\n\n项目目录：`02_功能项目/F62_跨零件公差链关键尺寸自动提取/`\n\n| 路径 | 职责与规范 |\n|---|---|\n| `源码/F62_StartPython.CATScript` | `v0.1`，ASCII/无 BOM/CRLF，`Language=\"VBSCRIPT\"`，`Const SCRIPT_VERSION = \"v0.1\"`，无类型 `Dim sel`。`CATMain` 交互入口 + 无弹窗 `LaunchF62` / `ResolveLaunchCommand` / `Probe`。按 `runtime\\F62_Engine\\F62_Engine.exe` → 记忆路径 → `.venv` → `PATH` 顺序定位引擎。 |\n| `源码/F62_CatiaBridge.CATScript` | `v0.1`，同上编码规范。无弹窗桥接：`Probe`、`InspectActiveDocument`、`ScanAssemblyTree`、`ScanAssemblyConstraints`、`ScanPartParametersAndFTA`、`MeasureElements`、`ReadSelection`、`BuildChainVisualizationPart`、`CaptureView`（使用 `ActiveWindow.ActiveViewer.CaptureToFile`）。 |\n| `源码/F62_ToleranceStackup.py` | `VERSION = \"v0.1\"`。支持 `--self-check`、`--from-catia`（交互预览 + 确认/取消安全退出）以及全套无弹窗 CLI 参数（`--doc`、`--chain-config`、`--auto-chain`、`--mode`、`--direction`、`--general-tol`、`--lsl/--usl/--cpk`、`--mc-samples/--mc-seed`、`--template`、`--output`、`--json-out`、`--viz-part-out`、`--yes`）。 |\n| `源码/requirements.txt` | 固定 `numpy`、`scipy`、`openpyxl`、`pywin32` 版本。 |\n| `打包构建/build_runtime.ps1`、`F62_Engine.spec`、`portable_zip.py`、`requirements-build.txt` | 独立 `.venv` + PyInstaller `--onedir` 构建 `runtime/F62_Engine/F62_Engine.exe`（排除 `pycatia`/`tkinter`/`matplotlib`/`vtk`/`PyQt`/`*.chm`），自动跑 `pip check` 与冻结 `--self-check`，并将两份 `.CATScript`、中文 `README.md` 与完整 `runtime/F62_Engine/` 打入 `打包构建/F62_v0.1_免安装.zip`（逐文件校验 SHA-256）。 |\n| `README.md` | 完整中文使用手册：免安装整包解压与首次加宏库、各宏入口与版本、交互确认/取消流程、CLI 参数表、Excel 模板列与公式说明、自定义模板用法、重打包命令与样件清单。 |\n| `测试样件/` | 只读基准样件（见第 4 节）。 |\n| `验收记录/` | `自动验证.md`（嵌入 3D 截图）、`SHA256.txt`、`机验产物/`（关键 `.CATPart` 副本与 `.xlsx` 报告，不纳入 `03_发布包/`）、`机验截图/`、`机验数据/`（JSON 回读）。 |\n\n---\n\n## 4. 基准样件与可重复 CATIA 实机验收用例\n\n所有测试样件均以只读基准件存放于 `测试样件/`，每轮机验必须**连同全部装配依赖复制到系统独立临时目录并核对链接指向临时副本**后再在 CATIA V5-6R2023 B33 上执行无弹窗入口（设置严格超时，绝不触发 `MsgBox`/`InputBox`/`SelectElement*`）。\n\n### 基准样件清单（B33 原生参数化生成）\n\n1. **样件组 1 · 1D 轴向跨零件装配**：`F62_1D_AxialStackup.CATProduct` + 5 零件（`F62_Housing.CATPart` $80^{+0.15}_{-0.05}$ 增环、`F62_Spacer.CATPart` $15^{\\pm 0.05}$ 减环、`F62_GearHub.CATPart` $42^{0}_{-0.10}$ 减环、`F62_EndCap.CATPart` $20^{+0.08}_{-0.04}$ 减环、装配 `Gasket_Offset` 约束 $1.5^{\\pm 0.05}$ 增环，以及无关干扰件 `F62_UnrelatedBracket.CATPart`）。\n   - **解析真值**：名义间隙 $L_0 = 4.500\\text{ mm}$，中值 $\\mu_0 = 4.580\\text{ mm}$；$T_{\\text{WC}} = 0.310\\text{ mm}$（$[4.270, 4.890]\\text{ mm}$）；$T_{\\text{RSS}} = \\sqrt{0.0211} \\approx 0.145258\\text{ mm}$（$[4.434742, 4.725258]\\text{ mm}$）；在 `LSL=4.300, USL=4.900` 下 WC 不合格而 RSS 合格，可精确核验 $C_p / C_{pk} /$ PPM。\n2. **样件组 2 · 3D 倾斜多轴装配**：`F62_3D_AngledBracketAsm.CATProduct` + 3 零件（`F62_BaseBlock.CATPart`、`F62_InclinedArm.CATPart` 空间旋转 $30^\\circ$ 且含长度 $60^{\\pm 0.12}$ 与厚度 $12^{\\pm 0.06}$、`F62_SensorStop.CATPart`）。验证世界位姿变换、自动计算 $\\sin 30^\\circ = 0.5$ / $\\cos 30^\\circ \\approx 0.866025$ 灵敏度、3D 矢量分量及 50,000 次蒙特卡洛结果。\n3. **样件组 3 · 单零件多特征链与回退**：`F62_SinglePart_StepBlock.CATPart`（3 段阶梯尺寸，其中 2 处带显式 CATIA 公差，1 处刻意留空为 `0/0`），验证单 `CATPart` 模式、ISO 2768-m 回退与 `none` 告警差异，以及 FTA 探针兼容。\n4. **样件组 4 · 自定义 Excel 模板**：`F62_CustomTemplate_Sample.xlsx`（含企业封面页与自定义样式），验证 `--template` 注入不破坏既有工作表。\n\n### 7 项可重复自动验收用例\n\n| 用例 | 验证内容 | 通过标准 |\n|---|---|---|\n| **Case 0** | B33 单位实机探针 + `.CATScript` 字节审计 + 启动路径解析单测 | 明确记录 B33 `RealParam` 公差单位换算实证；脚本 100% 无 BOM/全 CRLF/首行 `Language=\"VBSCRIPT\"`/无类型选择集；`Probe` 与 `ResolveLaunchCommand(dir, False)` 全路径命中预期。 |\n| **Case 1** | 1D 跨零件装配自动配合链提取（临时副本） | 链接核对指向临时副本；自动配合链忽略 `F62_UnrelatedBracket`；5 环参数、偏差、符号精确匹配；SPA 实测间隙 `4.500 mm` 且闭环误差 `< 0.001 mm`；WC/RSS/$C_p$/$C_{pk}$/PPM 与理论真值误差 `< 1e-5`；留存 `F62_1D_Stackup_Viz.CATPart` 及转换前后 3D 截图。 |\n| **Case 2** | 3D 倾斜装配矢量投影与蒙特卡洛（临时副本） | 世界矩阵变换准确；灵敏度自动命中 $\\sin 30^\\circ$/$\\cos 30^\\circ$（误差 `< 1e-5`）；3D X/Y/Z 分量与 SPA 闭环一致；50,000 次固定种子 MC 与解析 RSS 偏差 `< 2%`；留存 `F62_3D_Stackup_Viz.CATPart` 及前后 3D 截图。 |\n| **Case 3** | 单 `CATPart` 模式 + ISO 2768-m 回退 + FTA 兼容探针 | 单零件成功提取 3 环；`iso2768-m` 正确补齐未标注环并标黄，`none` 保留 0 并告警；FTA 存在时读 `GetTolerances`，无许可/无标注时优雅跳过无报错。 |\n| **Case 4** | Excel 公式完整性 + 图表 + 自定义模板注入 | 4 张表结构与内嵌 Pareto 图表完整；核心单元格均含有效原生 Excel 公式（若本机 Excel COM 可用则重算回读，否则另用独立校验器验证公式与 Python 结果误差 `< 1e-6`）；`--template` 保留原封面页与格式无损。 |\n| **Case 5** | 负向与边界用例 | 空选择、断开配合链、无效路径、交互取消/EOF、CATIA 未启动均返回明确错误码与中文提示，无崩溃、无多余遗留文档。 |\n| **Case 6** | 脱离工作区纯净环境免安装 ZIP 实机验证 | 将 `打包构建/F62_v0.1_免安装.zip` 解压至 `%TEMP%` 独立目录，清零 `PYTHON*`/`CONDA*`/`VIRTUAL_ENV`/`F62_*` 并将 `PATH` 仅留 `System32;Windows`；执行 `F62_Engine.exe --self-check` 及 Case 1 / Case 2 CATIA 实机验证全部通过；核对 ZIP/脚本/EXE 的 SHA-256。 |\n\n---\n\n## 5. 发布与后续流转\n\n1. 本方案确认后，状态流转至 `implementing`，通过 Cospan（`--model astra --effort xhigh`）委派 Codex 实现、打包并完成全部 CATIA 实机验证（绑定 `--cospan-job` 实时跟踪）。\n2. Antigravity 独立复核脚本字节格式、SHA-256、Excel 产物、留存 `.CATPart`、3D 截图与 `验收记录/自动验证.md` 后，执行 `record-machine-verify F62 --pass` 自动发布至 `03_发布包/F62_跨零件公差链关键尺寸自动提取/`、镜像 `runtime/`、刷新首页与索引、推送 GitHub 并上传 `F62_v0.1_Portable_Win64.zip` 至 GitHub Releases。\n3. 最后通过 `show F62 --json` 回读版本、交付路径、SHA-256、Git 与 Release 链接回执向用户汇报。\n",
+        "planUpdatedAt": "2026-12-24T16:12:56.324Z",
         "planApprovedAt": null,
         "machineVerifiedAt": null,
         "machineVerifySummary": null,
         "manualVerifiedAt": null,
         "manualVerifyNote": null,
         "releasedAt": null,
-        "portableRelease": null
+        "portableRelease": null,
+        "planVersion": "v0.1"
       },
       "manualChecks": {},
-      "history": [],
+      "history": [
+        {
+          "at": "2026-12-24T16:07:20.848Z",
+          "actor": "user",
+          "action": "launch",
+          "fromStatus": "backlog",
+          "toStatus": "planning",
+          "version": "",
+          "note": "Antigravity 对话 d729b113-8a96-4b6d-aee5-9d9888c703df"
+        },
+        {
+          "at": "2026-12-24T16:07:40.158Z",
+          "actor": "agy",
+          "action": "status",
+          "fromStatus": "planning",
+          "toStatus": "planning",
+          "version": "",
+          "note": "Gemini 4 Neon (Extra High) 正在调研并起草方案"
+        },
+        {
+          "at": "2026-12-24T16:12:48.238Z",
+          "actor": "agy",
+          "action": "update-meta",
+          "fromStatus": "planning",
+          "toStatus": "planning",
+          "version": "",
+          "note": "核对业务模块与 CATIA V5 COM / pycatia 参考 API"
+        },
+        {
+          "at": "2026-12-24T16:12:56.325Z",
+          "actor": "agy",
+          "action": "save-plan",
+          "fromStatus": "planning",
+          "toStatus": "plan_review",
+          "version": "v0.1",
+          "note": "立项与验收方案 v0.1 已生成，等待人工确认"
+        }
+      ],
       "artifacts": {
         "projectFolder": null,
         "releaseFolder": null,
@@ -9622,29 +9709,49 @@
       "quarter": "Q1",
       "excelStatus": "待评估",
       "excelNotes": "",
-      "status": "backlog",
-      "version": "",
+      "status": "plan_review",
+      "version": "v0.1",
       "userRequirement": "",
       "lastError": "",
       "reworkNote": "",
       "workflow": {
-        "agyConversationId": null,
-        "agyConversationTitle": null,
+        "agyConversationId": "d10dda45-9760-457e-aaaa-d434eff0c4f9",
+        "agyConversationTitle": "[F72] 多格式模型静默批量转换导出（STEP/IGES/STL/PDF）",
         "agyRunState": null,
         "cospanJobId": null,
         "cospanSessionId": null,
-        "planMarkdown": null,
-        "planUpdatedAt": null,
+        "planMarkdown": "# F72 多格式模型静默批量转换导出（STEP/IGES/STL/PDF）v0.1 实施方案与验收计划\n\n## 1. 需求对齐与元数据核对\n\n- **功能编号与名称**：`F72` · 多格式模型静默批量转换导出（STEP/IGES/STL/PDF）\n- **业务模块**：`数据交换与集成`（已核对，与台账一致，无需修正）\n- **适用文档**：`All`（覆盖 `.CATPart`、`.CATProduct`、`.CATDrawing`）\n- **核心机制**：无人值守批量读取目录中的 3D 数模与工程图，一键导出 STEP（`.stp`）、IGES（`.igs`）、STL（`.stl`）、3DXML（`.3dxml`）、VRML（`.wrl`）或 PDF（`.pdf`）/ DWG（`.dwg`）/ DXF（`.dxf`），并按“图号-版本-日期”规则自动归档命名，输出结构化清单（CSV + JSON）。\n- **参考 API**：`Documents.Open`, `Document.ExportData`, `SettingControllers`\n- **参考仓库评估状态（已在线查阅）**：\n  - `evereux/pycatia`（MIT License，Copyright © 2018 Paul Bourne）：已在线核对 `Document.export_data`、`Application.setting_controllers`、`StepSettingAtt`、`Ig2SettingAtt` 的调用方式与参数接口；本项目不打包冗余的 `pycatia` 整库，直接以 `pywin32` + CATIA 桥接宏实现更轻量、可控的免安装引擎。\n  - `catia-v5-mcp-server`（开源 CATIA V5 COM 自动化项目）：已在线查阅其通过 Python + `pywin32` 驱动本地 CATIA V5 批量导出 STEP/IGES/STL/PDF/DWG/3DXML/VRML 的架构思路。\n- **典型工程场景**：\n  - **外协发图 / 工艺下游交付**：一次性扫描项目文件夹（含子目录）中的 3D 零件、装配体和 2D 工程图，自动按“图号-版本-日期”规范重命名并分格式归档到 `STEP/`、`IGES/`、`STL/`、`PDF/`、`DWG/` 等子目录。\n  - **无人值守定时批处理**：通过命令行参数（`--yes`）接入批处理脚本或任务计划，在无需人工点击任何弹窗的前提下完成全目录转换，并输出可供 Excel 直接打开核对的 UTF-8 BOM CSV 清单与 JSON 汇总报告。\n\n---\n\n## 2. 技术路线选型与架构设计\n\n### 2.1 技术路线：Python + pywin32 免安装引擎（PyInstaller `--onedir`）+ 轻量 `.CATScript` 启动/桥接宏\n\n**选型依据**（遵循 `AGENTS.md` 第 3 节）：\n- 本功能核心诉求是**多文件目录递归扫描、3D/2D 混合格式自动路由、单件失败隔离与超时保护、复杂命名清洗/去重归档、UTF-8 BOM CSV + JSON 跨文件汇总清单，以及 CLI 无人值守队列**，且台账推荐技术栈为 `Python / C#`。\n- 采用与工作区 `F88` / `F89` 一致的**“轻量 `.CATScript` 启动宏 + `.CATScript` 原生桥接宏 + PyInstaller `--onedir` 免安装 Windows x64 引擎”**架构：\n  1. 终端工程师只需解压 ZIP，在 CATIA 内通过 `Alt+F8` 运行 `F72_StartBatchExport.CATScript`，无需安装 Python、Anaconda 或 `pycatia`，无需配置 `PATH`。\n  2. 自动化流水线或机验可直接调用 `runtime\\F72_Engine\\F72_Engine.exe --source ... --output ... --formats ... --yes` 实现纯无弹窗批处理。\n  3. 仅依赖最小运行库 `pywin32`（排除 `pycatia`、`tkinter`、`matplotlib`、`PyQt*`、`PySide*`、`pythonwin`、`*.chm`），免安装包体积小、启动快、可审计。\n\n### 2.2 项目目录与文件级设计\n\n项目目录：`02_功能项目/F72_多格式模型静默批量转换导出/`\n\n| 路径 | 职责与关键约束 |\n|---|---|\n| `源码/F72_StartBatchExport.CATScript` | v0.1 启动宏（ASCII、无 BOM、CRLF、`Language=\"VBSCRIPT\"`、`Const SCRIPT_VERSION = \"v0.1\"`）。入口 `CATMain` 支持空会话或带活动文档启动（将当前文档目录作为默认源目录提示），按 6 级查找顺序定位 `runtime\\F72_Engine\\F72_Engine.exe`（或开发态 `.venv`/Python），异步拉起控制台窗口避免阻塞 CATIA 主线程。提供无弹窗机验入口 `Probe(\"\")` 与 `ResolveLaunchCommand(overrideDir, allowPrompt)`。 |\n| `源码/F72_CatiaBridge.CATScript` | v0.1 原生桥接宏（ASCII、无 BOM、CRLF、`Language=\"VBSCRIPT\"`、`Const SCRIPT_VERSION = \"v0.1\"`，无类型 `Selection`）。由引擎经 `SystemService.ExecuteScript` 调用，全部函数无弹窗，负责：探测/读写与恢复 `SettingControllers`（STEP/IGES/VRML/DXF/图形格式等）、静默控制 `DisplayFileAlerts`、读取 3D `PartNumber`/`Revision` 及 `CATDrawing` 关联 3D 视图（`GenerativeBehavior.Document`）或 `Parameters` 元数据、安全执行 `ExportData`、查询当前打开文档列表、以及机验专用几何重导入 SPA 体积/面积对比与 `ActiveViewer.CaptureToFile` 截图辅助。 |\n| `源码/F72_BatchExport.py` | v0.1 主引擎。实现目录扫描（支持递归、跳过符号链接/目录联接）、格式能力路由、图号-版本-日期命名与合法性清洗、冲突处理、Dry-Run 预览确认（交互模式）与 `--yes` 无人值守执行、单件异常捕获与隔离继续、已打开文档只读保护（绝不关闭/保存用户原文档，本批新开文档导出后立即关闭）、SettingControllers 快照与退出还原、UTF-8 BOM CSV + JSON 清单生成，以及 `--self-check` 自检入口。 |\n| `源码/requirements.txt` | 锁定最小运行依赖（`pywin32`）。 |\n| `打包构建/build_runtime.ps1` | 在项目 `.venv` 中安装依赖、`pip check`、调用 PyInstaller `--onedir` 输出至 `runtime/F72_Engine/`，并执行冻结态 `--self-check` 校验版本、桥接宏与依赖。 |\n| `打包构建/F72_Engine.spec` | PyInstaller `--onedir` 规格文件，输出 `runtime/F72_Engine/F72_Engine.exe`，排除所有无关 GUI/科学库及 `.chm`。 |\n| `打包构建/requirements-build.txt` | 锁定 PyInstaller 构建依赖。 |\n| `打包构建/portable_zip.py` | 将 `源码/*.CATScript`、中文 `README.md` 和完整 `runtime/F72_Engine/` 打包为 `打包构建/F72_v0.1_免安装.zip`，并逐成员比对 SHA-256 原子落盘。 |\n| `README.md` | 完整中文文档：整包解压与首次添加宏库、每个脚本的入口/版本/参数说明、交互确认与取消行为、6 级查找顺序、命令行无人值守示例、命名与归档规则、CATIA 格式/权限限制说明、重打包步骤及上游许可声明。 |\n| `测试样件/` | 6 份自包含只读 CATIA V5-6R2023 B33 SP4 基准样件（见第 4 节）。 |\n| `验收记录/` | `自动验证.md`（含嵌入的转换前后 3D/2D 视图截图）、`机验产物/`（关键对比 `.CATPart` 与清单，不进 `03_发布包/`）、`机验截图/`、`SHA256.txt`。 |\n\n---\n\n## 3. 核心业务规则与边界处理\n\n### 3.1 文档类型与格式支持矩阵\n\n| 源文档 | 原生支持导出格式 | 扩展名参数 | 说明与边界处理 |\n|---|---|---|---|\n| `.CATPart` (`PartDocument`) | `STEP`, `IGES`, `STL`, `3DXML`, `VRML` | `stp`, `igs`, `stl`, `3dxml`, `wrl` | 自动忽略 2D 格式请求（不报错误） |\n| `.CATProduct` (`ProductDocument`) | `STEP`, `IGES`, `3DXML`, `VRML` | `stp`, `igs`, `3dxml`, `wrl` | CATIA V5 不支持对 `CATProduct` 直接调用 `ExportData(..., \"stl\")`；请求 `stl` 时明确记为 `SKIP`（原因 `UNSUPPORTED_CATPRODUCT_STL`），不触发弹窗命令，不中断同件其他格式导出 |\n| `.CATDrawing` (`DrawingDocument`) | `PDF`, `DWG`, `DXF` | `pdf`, `dwg`, `dxf` | 自动忽略 3D 格式请求；按需探测多页 PDF 导出设置，并准确统计实际生成的单/多文件产物 |\n\n- **按需打开优化**：若用户本次仅请求 3D 格式（如 `stp,stl`），引擎直接跳过 `.CATDrawing` 不打开；同理仅请求 2D 格式时跳过 `.CATPart`/`.CATProduct`。\n\n### 3.2 “图号-版本-日期”自动命名与归档规则\n\n1. **元数据提取优先级**：\n   - **3D（`.CATPart` / `.CATProduct`）**：读取 `doc.Product.PartNumber` 与 `doc.Product.Revision`；`PartNumber` 为空时回退为源文件名（不含扩展名）。\n   - **2D（`.CATDrawing`）**：优先遍历各工作表视图，通过 `view.GenerativeBehavior.Document` 获取首个有效关联 3D `Product` 的 `PartNumber` 与 `Revision`；若为纯 2D 图或 3D 断链，回退读取 `DrawingDocument.Parameters` 中常见命名属性（`PartNumber`/`DrawingNumber`/`图号`、`Revision`/`Version`/`版本`），仍无值则回退为源文件名。\n2. **命名模板**：\n   - 有版本号：`{PartNumber}-{Revision}-{YYYYMMDD}.{ext}`（例：`F72-BRK-001-B-20261225.stp`）\n   - 无版本号（默认省略空段，避免双连字符）：`{PartNumber}-{YYYYMMDD}.{ext}`（例：`F72_SFT_002_-20261225.stp`；可选 `--empty-rev-token` 填占位符）\n   - 日期默认取当天本地 `YYYYMMDD`，支持 `--date YYYYMMDD` 指定固定批次日期。\n3. **路径安全与字符清洗**：\n   - 非法字符 `\\ / : * ? \" < > |`、控制字符、首尾空格与末尾点替换为 `_`；规避 Windows 保留文件名（`CON`/`PRN`/`AUX`/`NUL`/`COM1-9`/`LPT1-9`）并检查完整路径长度。\n4. **归档布局（`--layout`）**：\n   - `by-format`（默认）：`<输出根目录>/<FORMAT_DIR>/<归档文件名>`（如 `STEP/`、`IGES/`、`STL/`、`3DXML/`、`VRML/`、`PDF/`、`DWG/`、`DXF/`）\n   - `flat`：全部平铺在 `<输出根目录>/`\n   - `mirror`：保持源目录相对层级输出\n5. **同名冲突策略（`--conflict`）**：\n   - `suffix`（默认）：保留已有文件，新文件依次追加 `_2`、`_3` 并在清单 `Note` 中记录冲突；\n   - `skip`：跳过已存在同名目标文件并记为 `SKIP`（支持断点续跑）；\n   - `overwrite`：覆盖已有同名文件。\n\n### 3.3 `SettingControllers` 控制与无污染安全策略\n\n- **STEP 协议控制（`--step-ap keep|203|214|242`，默认 `keep`）**：通过 `CATIA.SettingControllers.Item(\"CATSdeStepSettingCtrl\")`（带容错探测）在修改前保存原 `AttAP` 值，实测本机 B33 SP4 对应的协议枚举映射并在转换前切换，批次结束（含异常路径）强制还原原值，不污染用户个人配置。\n- **其他格式控制器诊断与可选控制**：安全探测 `CATIdeIgesSettingCtrl`、`CATVisVrmlSettingCtrl`、`CATDxfSettingCtrl` 及图形格式（多页单 PDF）控制器；凡修改均做执行前快照与退出还原，不支持或被管理员锁定的属性自动降级为只读记录并在清单 `SettingNote` 中注明。\n- **会话与文档零破坏**：\n  - 批次前记录 `CATIA.DisplayFileAlerts` 原值并设为 `False`，退出必还原。\n  - 转换前登记会话已打开文档集合：原本已打开的文档只读导出、不调用 `Save`、不关闭；本批新打开的文档导出完成后立即静默关闭，防止大批量转换导致 CATIA 内存溢出或窗口堆积。\n  - 交互模式必须先完成目录扫描并展示数量、样本列表、导出格式和输出路径预览，用户明确输入 `y` 确认后才创建目录与调用 CATIA；回车/`n`/EOF/无效输入均安全取消退出。\n\n### 3.4 输出清单与命令行接口\n\n- **导出清单**：\n  - `F72_Export_Manifest.csv`（UTF-8 BOM，含序号、相对路径、文档类型、图号、版本、目标格式、状态 `OK`/`SKIP`/`ERR`、输出相对路径、文件字节数、耗时秒、配置备注、说明）\n  - `F72_Export_Summary.json`（UTF-8，含版本、CATIA Release、命令行参数、SettingControllers 状态、汇总计数与逐条记录）\n- **核心 CLI 参数**：\n  - `--self-check`：无 CATIA 离线自检（返回 JSON）\n  - `--source <dir> --output <dir> --formats <list|all|3d|2d>`\n  - `--recursive` / `--no-recursive`（默认递归）\n  - `--layout by-format|flat|mirror`（默认 `by-format`）\n  - `--conflict suffix|skip|overwrite`（默认 `suffix`）\n  - `--date YYYYMMDD`、`--step-ap keep|203|214|242`\n  - `--dry-run`（仅扫描与命名预览，不连接 CATIA）\n  - `--yes`（跳过交互确认，无人值守直接执行）\n  - `--bridge-dir <dir>`（显式指定桥接宏目录）\n\n---\n\n## 4. 只读基准样件与可重复 CATIA 实机验收用例\n\n所有样件在本机 CATIA V5-6R2023 B33 SP4 生成后设为只读存入 `测试样件/`；每轮机验均完整复制到 `%TEMP%` 独立副本并核对装配及工程图链接全部指向副本。\n\n### 4.1 基准样件清单\n\n| 样件相对路径 | 文档类型 | 元数据 | 验收用途 |\n|---|---|---|---|\n| `F72_Bracket.CATPart` | `PartDocument` | `PartNumber=F72-BRK-001`, `Revision=B` | 带通孔与立筋标准机械件（已知真值体积/面积），验证 5 种 3D 格式导出与 STEP/IGES 重导入几何精度 |\n| `SubFolder/F72_Shaft_Special.CATPart` | `PartDocument` | `PartNumber=F72/SFT|002*`, `Revision=\"\"` | 验证子目录递归、非法字符清洗、空版本省略双连字符规则 |\n| `SubFolder_Dup/F72_Bracket_DupPN.CATPart` | `PartDocument` | `PartNumber=F72-BRK-001`, `Revision=B` | 与样件 1 同图号同版本但几何不同，验证冲突策略（`suffix`→`_2`、`skip`、`overwrite`） |\n| `F72_MiniAssembly.CATProduct`（关联 `F72_AsmBase.CATPart` + `F72_AsmPin.CATPart`） | `ProductDocument` | `PartNumber=F72-ASM-100`, `Revision=A` | 验证装配体导出 `stp`/`igs`/`3dxml`/`wrl`，以及遇 `stl` 静默 `SKIP` 不中断 |\n| `F72_Bracket_Drawing.CATDrawing`（关联 `F72_Bracket.CATPart`，2 页工作表） | `DrawingDocument` | 自动关联读取 `F72-BRK-001` / `B` | 验证从 3D 生成视图读取图号与版本，批量导出 `pdf`/`dwg`/`dxf` 及多页 PDF 行为 |\n| `SubFolder/F72_Standalone_2D.CATDrawing` | `DrawingDocument` | 无 3D 关联（纯 2D 图） | 验证元数据安全回退至源文件名 `F72_Standalone_2D` 并正确导出 `pdf`/`dwg` |\n\n### 4.2 自动机验用例清单（全无弹窗 + 超时保护）\n\n1. **脚本格式与静态审计**：核对 `F72_StartBatchExport.CATScript`、`F72_CatiaBridge.CATScript` 的 ASCII/无 BOM、全 CRLF、`Language=\"VBSCRIPT\"`、`Const SCRIPT_VERSION = \"v0.1\"`、无类型 `Selection` 及 SHA-256。\n2. **CATIA 原生加载与启动宏路径单测**：通过 `SystemService.ExecuteScript` 调用两份宏的 `Probe(\"\")` 与 `ResolveLaunchCommand(...)`，覆盖真实免安装包、源码目录、环境变量覆盖、记忆路径、缺运行时返回 `ERROR` 等场景。\n3. **全量混合目录批量导出（`--formats all --layout by-format --conflict suffix --date 20261225 --yes`）**：\n   - 验证全部 6 份样件（含装配子件共 8 份文档）按正确目录与“图号-版本-日期”命名产出；\n   - 逐类文件校验格式魔数与非空完整性：`STEP`（`ISO-10303-21;`）、`IGES`（`T` 终止段）、`STL`（二进制三角面片数或 ASCII `solid`）、`3DXML`（ZIP `PK` 头）、`VRML`（`#VRML`）、`PDF`（`%PDF-` 与 `%%EOF`）、`DWG`（`AC10`）、`DXF`（`SECTION`/`EOF`）；\n   - 校验装配体遇 `stl` 记录为 `SKIP` 且未触发任何弹窗，校验冲突件产出 `_2` 后缀，校验 CSV（UTF-8 BOM）与 JSON 清单计数 100% 吻合磁盘文件。\n4. **STEP 协议切换与 SettingControllers 无污染还原**：分别以 `--step-ap 203` 与 `--step-ap 214` 导出 `F72_Bracket.CATPart`，校验导出 STEP 文件头 `FILE_SCHEMA` 分别对应 `CONFIG_CONTROL_DESIGN` 与 `AUTOMOTIVE_DESIGN`（若本机支持 AP242 亦一并记录），并回读确认 CATIA 原始 `AttAP` 与 `DisplayFileAlerts` 在批次结束后完全恢复原值。\n5. **几何往返精度复核与 3D 截图**：将导出的 `F72-BRK-001-B-20261225.stp` 与 `.igs` 重新导入 CATIA，通过 `SPAWorkbench` 对比原样件与重导入件的体积/表面积（相对误差 `< 0.01%`）；留存关键 `.CATPart` 副本至 `验收记录/机验产物/`（不纳入 `03_发布包/`）；在可见 CATIA 会话中调用 `ActiveWindow.ActiveViewer.CaptureToFile` 截取转换前源零件/装配/工程图视图及重导入对比视图至 `验收记录/机验截图/` 并嵌入 `验收记录/自动验证.md`。\n6. **布局、冲突模式与格式过滤回归**：测试 `--layout flat`、`--layout mirror`、`--conflict skip`、`--conflict overwrite`、`--no-recursive`、仅 2D 格式（`--formats pdf,dwg` 不打开 3D 文档）及 `--dry-run`。\n7. **异常隔离、会话保护与负向用例**：\n   - 混入损坏的伪 `.CATPart` 文件，确认单件报错 `ERR` 且其余合法件全部导出成功；\n   - 预先在 CATIA 中打开一份源零件并做未保存临时编辑，运行批处理后确认该文档保持打开、未保存、编辑未丢失，且批处理新打开的其余文档均已关闭（无文档泄漏）；\n   - 空目录、非法格式名、目录联接跳过与交互取消（回车/`n`/EOF）安全退出测试。\n8. **脱离工作区无 Python 环境的免安装包实机验收**：\n   - 构建 `runtime/F72_Engine/` 与 `打包构建/F72_v0.1_免安装.zip`（含两份 `.CATScript`、中文 `README.md` 与完整 `runtime/F72_Engine/`），逐成员核对 SHA-256；\n   - 解压至 `%TEMP%` 独立工作区外目录，清空子进程 `PATH` 中的 Python/Anaconda 路径与相关环境变量，先执行 `.\\runtime\\F72_Engine\\F72_Engine.exe --self-check` 通过，再从解压目录对临时样件副本跑通完整 CATIA 批量导出用例，核对产物与哈希并写入 `验收记录/自动验证.md`。\n\n---\n\n## 5. 发布与后续流程\n\n- 机验全部通过并经 Antigravity 独立复核后，执行 `cli.mjs record-machine-verify F72 --pass` 自动发布至 `03_发布包/F72_多格式模型静默批量转换导出/`，同步 `runtime/`，刷新发布索引与仓库首页，推送 GitHub 并自动上传 `F72_v0.1_Portable_Win64.zip` 及 `SHA256.txt` 至 GitHub Releases（标签 `F72-v0.1`），回填下载链接。\n- 交互菜单的人工确认/取消路径写入 `README.md` 操作参考，不阻塞自动发布。\n",
+        "planUpdatedAt": "2026-12-24T16:11:32.363Z",
         "planApprovedAt": null,
         "machineVerifiedAt": null,
         "machineVerifySummary": null,
         "manualVerifiedAt": null,
         "manualVerifyNote": null,
         "releasedAt": null,
-        "portableRelease": null
+        "portableRelease": null,
+        "planVersion": "v0.1"
       },
       "manualChecks": {},
-      "history": [],
+      "history": [
+        {
+          "at": "2026-12-24T16:06:11.018Z",
+          "actor": "user",
+          "action": "launch",
+          "fromStatus": "backlog",
+          "toStatus": "planning",
+          "version": "",
+          "note": "Antigravity 对话 d10dda45-9760-457e-aaaa-d434eff0c4f9"
+        },
+        {
+          "at": "2026-12-24T16:11:32.364Z",
+          "actor": "user",
+          "action": "save-plan",
+          "fromStatus": "planning",
+          "toStatus": "plan_review",
+          "version": "v0.1",
+          "note": "v0.1 立项与 CATIA 实机验收方案已生成，等待人工确认"
+        }
+      ],
       "artifacts": {
         "projectFolder": null,
         "releaseFolder": null,
@@ -15644,6 +15751,319 @@
       "pendingManualSupplement": false,
       "initialized": true,
       "releaseError": ""
+    },
+    {
+      "id": "F93",
+      "module": "零件与3D几何",
+      "name": "Body工作场景极速管理",
+      "mechanism": "彻底零全量遍历：关闭HSO与视口实时刷新，通过Selection.Search一次内核全隐当前可见Body并用PutSelectionSetIntoCSO一次内核全显目标场景（0次全量part.Bodies遍历、0次GetShow、最多2次SetShow）；单文件CATVBA进程内非模态浮窗，会话内存多步回退不标脏参数，兼容原BodyScenes_Catalog_v1数据。",
+      "apis": "Selection.Search, CATIAVBSelectionSetsImpl, VisPropertySet.SetShow, CATIA.HSOSynchronized, CATIA.RefreshDisplay, Parameters, ActiveViewer.Update, MSForms.UserForm",
+      "docTypes": "CATPart",
+      "referenceSource": "原宏 BodyScenes.CATScript / BodyScenePanel.ps1（已本机分析）；工作区 F57 批量显隐与 F79 CATVBA 面板模式（已本机核对）；CATIA V5 Automation 文档（已在线查阅）",
+      "recommendedStack": "CATIA V5 / CATVBA",
+      "difficulty": "",
+      "frequency": "",
+      "priority": "P0-速赢落地",
+      "quarter": "Q1",
+      "excelStatus": "",
+      "excelNotes": "",
+      "status": "released",
+      "version": "v0.1",
+      "userRequirement": "分析并重构 BodyScenes.CATScript，彻底消除逐个 Body 遍历 GetShow/SetShow 与外部 PowerShell 冷启动造成的严重卡顿，实现毫秒级多实体 Body 场景管理并完成本机 CATIA 实机自动验证。",
+      "lastError": "",
+      "reworkNote": "",
+      "workflow": {
+        "agyConversationId": "6eddf0c3-8eb3-4a15-840b-4014fc18f631",
+        "agyConversationTitle": null,
+        "agyRunState": null,
+        "cospanJobId": "codex-261224163528-c7370e",
+        "cospanSessionId": "01a2a8e8-5bb8-72b3-b4a5-e35c4855d910",
+        "planMarkdown": "# F93 Body 工作场景极速管理 — 零全量遍历重构与 v0.1 实施验收方案（已确认修订）\n\n## 1. 功能定位与元数据\n\n- **功能编号 / 名称**：`F93` · Body 工作场景极速管理\n- **业务模块**：`零件与3D几何`\n- **适用文档**：`CATPart`（顶层实体 `Body`，100% 向下兼容原版 `BodyScenes_Catalog_v1` 与原生 Selection Sets）\n- **本轮版本**：`v0.1`\n- **交付技术路线**：单文件 **`CATIA V5 / CATVBA`**（`F93_BodyScenes.catvba`，进程内非模态浮动 UserForm，零 PowerShell/外部脚本依赖；`源码/vba_src/` 保留纯文本源码与确定性构建脚本）\n- **用户已确认约束**：\n  1. **严禁每次切换场景遍历整份零件的所有 Body 数据**（零全量 `part.Bodies` 遍历、零逐项 `GetShow`、零逐项 `SetShow`）；\n  2. 采用单文件 `.catvba` 进程内非模态常驻浮窗；\n  3. 仅切换场景时不反复创建/删除 `backup` Selection Set、不改脏 `BodyScenes_Catalog_v1` 参数，在会话内存中维护多步“返回切换前”撤销栈；仅在新建/更新/重命名/删除场景时持久化写入。\n\n---\n\n## 2. 核心提速架构：真正“零全量遍历”的 C++ 内核两步瞬切\n\n```mermaid\nflowchart LR\n    A[\"点击目标场景（0ms 常驻浮窗）\"] --> B[\"锁定 HSOSynchronized=False & RefreshDisplay=False\"]\n    B --> C[\"Step 1: Search 仅查当前可见 Body → 记轻量内存撤销点 → 1次 SetShow(1) 全隐\"]\n    C --> D[\"Step 2: PutSelectionSetIntoCSO 目标集合 → 1次 SetShow(0) 全显\"]\n    D --> E[\"清空 CSO → 恢复刷新锁 → 1次 ActiveViewer.Update\"]\n```\n\n### 2.1 全操作零全量遍历设计\n\n| 操作 | 核心实现（CATIA C++ 内核批处理） | 遍历全量 `part.Bodies` | `GetShow` 次数 | `SetShow` 次数 |\n|---|---|---|---|---|\n| **打开 / 刷新面板** | 仅读 `BodyScenes_Catalog_v1` XML 与 `part.Bodies.Count`；场景内 Body 数量缓存在 XML `count` 属性中，不加载各 Selection Set | **0 次** | **0** | **0** |\n| **切换场景 (`switch`)** | `Search(BodyFeature & Visibility=Shown)` 1 次全隐（`SetShow 1`）+ `PutSelectionSetIntoCSO(target)` 1 次全显（`SetShow 0`） | **0 次** | **0** | **最多 2 次** |\n| **新建 / 更新场景 (`new` / `update`)** | `Search(BodyFeature & Visibility=Shown)` 仅拿到当前可见项（如有布尔子 Body 仅在可见子集中逆序剔除）→ 1 次 `AddCSOIntoSelectionSet` | **0 次** | **0** | **0** |\n| **返回切换前 (`back`)** | 弹出会话内存多步撤销栈（最多 20 步）：`ALL_SHOWN`/`ALL_HIDDEN`/`SCENE_KEY` 全为 0 循环内核直通；手工临改态按最小侧快照（`min(shown, hidden)`）最多 2 次批量 `SetShow` 还原 | **0 次** | **0** | **最多 2 次** |\n| **全显 (`show_all`)** | `Search(BodyFeature & Visibility=Hidden)` → 1 次 `SetShow 0` | **0 次** | **0** | **1 次** |\n| **全隐 (`hide_all`)** | `Search(BodyFeature & Visibility=Shown)` → 1 次 `SetShow 1` | **0 次** | **0** | **1 次** |\n| **仅显所选 (`isolate_selected`)** | 缓存当前选中 Body → 1 次 `Search(Shown)` + `SetShow 1` → 批量 `sel.Add` 选中项 + 1 次 `SetShow 0` | **0 次** | **0** | **最多 2 次** |\n\n### 2.2 关键 CATIA V5 语义边界（实机核验并妥善处理）\n\n1. **刷新锁异常必恢复**：任何路径退出或出错都无条件恢复 `CATIA.HSOSynchronized` 与 `CATIA.RefreshDisplay` 原值并刷新视口。\n2. **布尔运算嵌套子 Body 与空 Body**：在本机 `CATIA V5-6R2023` 实测 `CATPrtSearch.BodyFeature & Visibility=Shown,all`（及 `.Visibility=Shown,all`）对普通 Body、空 Body、初始隐藏 Body 和布尔 Add/Remove/Assemble 子 Body 的实际行为；`Capture` 时在可见子集内排除 `InBooleanOperation = True` 的布尔子 Body；确保切换时绝不破坏父实体几何，也不引入全量遍历。\n3. **旧版数据兼容与失效容错**：100% 读取原版 `BodyScenes_Catalog_v1`（`version=\"1\"`）和原生 Selection Sets；对已删除 Body 残留安全兼容；对丢失 Selection Set 的场景报错并保持原显隐不破坏。\n4. **文档切换保护**：非模态面板每次执行按钮动作前实时校验 `CATIA.ActiveDocument`，若已切换到其他零件自动刷新场景列表并阻止误操作。\n\n---\n\n## 3. v0.1 文件级交付清单\n\n项目目录：`02_功能项目/F93_Body工作场景极速管理/`\n- `源码/F93_BodyScenes.catvba`（单文件交付宏工程，入口 `F93_SceneEngine.CATMain`）\n- `源码/vba_src/F93_SceneEngine.bas`、`F93_ScenePanel.frm`、`build_catvba.py`（纯文本源码与确定性构建脚本，所有中文界面文本采用 `U(\"...\")` / `ChrW` 跨代码页安全编码）\n- `测试样件/F93_MultiBody_Benchmark150.CATPart`（150 个顶层 Body：含普通实体、空 Body、初始隐藏 Body、含布尔嵌套子 Body 的复杂 Body）\n- `测试样件/F93_LegacyCompat_v1.CATPart`（预置原版 `BodyScenes_Catalog_v1`、原生 Selection Sets、已删除 Body 残留与缺失 Selection Set 边界）\n- `README.md`（完整中文使用说明、加载与工具栏绑定、非模态面板操作、无弹窗自动化入口说明）\n- `验收记录/f93_machine.py`、`自动验证.md`、`机验截图/*.jpg`、`机验产物/*.CATPart`\n\n---\n\n## 4. 本机 CATIA V5 无人值守机器验证与性能压测标准\n\n全部在 `os.tmpdir()` 复制的只读基准样件临时副本上运行，不弹窗、不改原样件：\n- **M1**：加载最终 `F93_BodyScenes.catvba`，`ProbeVersion()` 返回 `v0.1`，记录 SHA-256。\n- **M2**：150-Body 样件全流程 `new / switch / update / rename / delete`，每步后逐个 Body 独立回读核对显隐 100% 准确，且确认 `switch` 期间 `partBodyLoops=0`、`getShowCalls=0`、`setShowCalls<=2`。\n- **M3**：验证空 Body、初始隐藏 Body、布尔嵌套子 Body（验证父体几何与显隐不受破坏且不误收入场景）、全隐空场景（0 可见 Body）与全显场景。\n- **M4**：旧版 `BodyScenes_Catalog_v1` 兼容加载、含已删除 Body 的场景切换、Selection Set 缺失的明确中文报错与不破坏当前视图。\n- **M5**：重命名场景内 5 个 Body 后切换仍 100% 精准；连续 `A → B → C` 后连续 2 次 `back` 精准还原 `B → A`；核验纯切换后 Selection Sets 总数与 `BodyScenes_Catalog_v1` 内容**零变化**（不标脏）。\n- **M6**：非法场景键异常注入，核验退出后 `CATIA.HSOSynchronized` 与 `CATIA.RefreshDisplay` 100% 复原。\n- **M7**：**150-Body 同机性能压测**：对比原版逐项遍历逻辑（逐个 `GetShow` 建 backup + 逐个 `SetShow`）vs F93 零遍历内核多轮 `A ↔ B` 切换平均耗时（ms）与提速倍数，验证 F93 单次切换稳定达毫秒~百毫秒级且大幅提速。\n- **M8**：验证 `show_all` / `hide_all` / `isolate_selected`，截取 3D 视图前后对比图存入 `验收记录/机验截图/` 并嵌入 `自动验证.md`，留存关键 `.CATPart` 至 `验收记录/机验产物/`。\n",
+        "planUpdatedAt": "2026-12-24T16:35:17.302Z",
+        "planApprovedAt": "2026-12-24T16:35:17.398Z",
+        "machineVerifiedAt": "2026-12-24T17:02:16.380Z",
+        "machineVerifySummary": "CATIA V5-6R2023 B33 SP4 实机 M1-M8 全部通过，150-Body 切换单次均耗时 162.7ms（提速 53.49x，全量 Body 遍历 0 次、GetShow 0 次、SetShow <= 2 次），Antigravity 独立复核源码、SHA-256 与 3D 截图无误，自动正式发布",
+        "manualVerifiedAt": null,
+        "manualVerifyNote": null,
+        "releasedAt": "2026-12-24T17:02:16.496Z",
+        "gitPush": null,
+        "portableRelease": null,
+        "planVersion": "v0.1",
+        "machineFingerprint": "[[\"F93_BodyScenes.catvba\",\"B8DD7609F93C7B207E0F9DED51A9B6578E5A2F4D00F1CCD52C3BF06DAAD3C259\"]]",
+        "manualFingerprint": null,
+        "releaseVersion": "v0.1",
+        "releaseFiles": [
+          {
+            "name": "F93_BodyScenes.catvba",
+            "path": "03_发布包/F93_Body工作场景极速管理/F93_BodyScenes.catvba",
+            "version": "v0.1",
+            "sha256": "B8DD7609F93C7B207E0F9DED51A9B6578E5A2F4D00F1CCD52C3BF06DAAD3C259"
+          }
+        ]
+      },
+      "manualChecks": {},
+      "history": [
+        {
+          "at": "2026-12-24T16:29:42.127Z",
+          "actor": "user",
+          "action": "add",
+          "fromStatus": "backlog",
+          "toStatus": "backlog",
+          "version": "",
+          "note": ""
+        },
+        {
+          "at": "2026-12-24T16:29:42.220Z",
+          "actor": "agy",
+          "action": "status",
+          "fromStatus": "backlog",
+          "toStatus": "planning",
+          "version": "",
+          "note": "Gemini 4 Neon (Extra High) 正在分析 BodyScenes.CATScript 并起草 F93 极速优化方案"
+        },
+        {
+          "at": "2026-12-24T16:29:48.957Z",
+          "actor": "agy",
+          "action": "save-plan",
+          "fromStatus": "planning",
+          "toStatus": "plan_review",
+          "version": "v0.1",
+          "note": "F93 原宏瓶颈分析与 v0.1 极速优化验收方案已生成，等待人工确认"
+        },
+        {
+          "at": "2026-12-24T16:35:17.209Z",
+          "actor": "agy",
+          "action": "update-meta",
+          "fromStatus": "plan_review",
+          "toStatus": "plan_review",
+          "version": "v0.1",
+          "note": "按用户反馈修订为零全量遍历内核架构"
+        },
+        {
+          "at": "2026-12-24T16:35:17.303Z",
+          "actor": "agy",
+          "action": "save-plan",
+          "fromStatus": "plan_review",
+          "toStatus": "plan_review",
+          "version": "v0.1",
+          "note": "已按用户意见修订为零全量遍历 v0.1 方案"
+        },
+        {
+          "at": "2026-12-24T16:35:17.399Z",
+          "actor": "agy",
+          "action": "status",
+          "fromStatus": "plan_review",
+          "toStatus": "implementing",
+          "version": "v0.1",
+          "note": "工程师已确认方案（零全量遍历、CATVBA 非模态浮窗、纯切换不标脏参数），委派 Codex (gpt-6.3-astra xhigh) 实施与 CATIA 实机压测验收"
+        },
+        {
+          "at": "2026-12-24T16:35:38.417Z",
+          "actor": "agy",
+          "action": "status",
+          "fromStatus": "implementing",
+          "toStatus": "implementing",
+          "version": "v0.1",
+          "note": "已绑定 Cospan 任务 codex-261224163528-c7370e（gpt-6.3-astra xhigh），实时执行编码与 150-Body CATIA 机验"
+        },
+        {
+          "at": "2026-12-24T17:00:18.219Z",
+          "actor": "codex",
+          "action": "status",
+          "fromStatus": "implementing",
+          "toStatus": "pending_machine_verify",
+          "version": "v0.1",
+          "note": "F93 v0.1 编码与本机 CATIA 150-Body 实机机验及性能压测完成，等待 Antigravity 独立复核并发布"
+        },
+        {
+          "at": "2026-12-24T17:02:16.381Z",
+          "actor": "agy",
+          "action": "machine-pass",
+          "fromStatus": "pending_machine_verify",
+          "toStatus": "pending_manual_verify",
+          "version": "v0.1",
+          "note": "CATIA V5-6R2023 B33 SP4 实机 M1-M8 全部通过，150-Body 切换单次均耗时 162.7ms（提速 53.49x，全量 Body 遍历 0 次、GetShow 0 次、SetShow <= 2 次），Antigravity 独立复核源码、SHA-256 与 3D 截图无误，自动正式发布"
+        },
+        {
+          "at": "2026-12-24T17:02:16.503Z",
+          "actor": "user",
+          "action": "release",
+          "fromStatus": "pending_manual_verify",
+          "toStatus": "released",
+          "version": "v0.1",
+          "note": "CATIA V5-6R2023 B33 SP4 实机 M1-M8 全部通过，150-Body 切换单次均耗时 162.7ms（提速 53.49x，全量 Body 遍历 0 次、GetShow 0 次、SetShow <= 2 次），Antigravity 独立复核源码、SHA-256 与 3D 截图无误，自动正式发布"
+        }
+      ],
+      "artifacts": {
+        "name": "Body工作场景极速管理",
+        "projectFolder": "F93_Body工作场景极速管理",
+        "releaseFolder": "F93_Body工作场景极速管理",
+        "sourceScripts": [
+          {
+            "name": "F93_BodyScenes.catvba",
+            "path": "02_功能项目/F93_Body工作场景极速管理/源码/F93_BodyScenes.catvba",
+            "size": 213504,
+            "mtime": "2026-12-24T16:56:07.190Z",
+            "sha256": "B8DD7609F93C7B207E0F9DED51A9B6578E5A2F4D00F1CCD52C3BF06DAAD3C259",
+            "version": ""
+          }
+        ],
+        "publishedScripts": [
+          {
+            "name": "F93_BodyScenes.catvba",
+            "path": "03_发布包/F93_Body工作场景极速管理/F93_BodyScenes.catvba",
+            "size": 213504,
+            "mtime": "2026-12-24T17:02:16.501Z",
+            "sha256": "B8DD7609F93C7B207E0F9DED51A9B6578E5A2F4D00F1CCD52C3BF06DAAD3C259",
+            "version": "",
+            "matchesSource": true
+          }
+        ],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
+        "portablePackages": [],
+        "samples": [
+          {
+            "name": "F93_LegacyCompat_v1.CATPart",
+            "path": "02_功能项目/F93_Body工作场景极速管理/测试样件/F93_LegacyCompat_v1.CATPart",
+            "size": 136936,
+            "mtime": "2026-12-24T16:43:04.328Z"
+          },
+          {
+            "name": "F93_MultiBody_Benchmark150.CATPart",
+            "path": "02_功能项目/F93_Body工作场景极速管理/测试样件/F93_MultiBody_Benchmark150.CATPart",
+            "size": 1960513,
+            "mtime": "2026-12-24T16:43:04.328Z"
+          }
+        ],
+        "documents": [
+          {
+            "name": "README.md",
+            "path": "02_功能项目/F93_Body工作场景极速管理/README.md",
+            "size": 10306,
+            "mtime": "2026-12-24T16:58:25.368Z",
+            "text": "# F93 · Body 工作场景极速管理\r\n\r\n在一个 CATPart 里反复检查不同区域时，可以把当前显示的顶层 Body 存成场景。双击场景名即可切换，重命名 Body 后仍用 CATIA 原生对象引用定位。面板可保持打开，方便回到结构树手动调整显隐。\r\n\r\n## F93_BodyScenes.catvba\r\n\r\n| 项目 | 内容 |\r\n| --- | --- |\r\n| 版本与入口 | `v0.1` · `F93_SceneEngine.CATMain` |\r\n| 宏库 | [单文件 CATVBA 工程](源码/F93_BodyScenes.catvba) · [明文源与构建器](源码/vba_src/) |\r\n| 适用范围 | 当前活动的 CATPart，按 Body 管理。请在零件窗口运行，不在 CATProduct 装配窗口运行。 |\r\n| 已测环境 | Windows x64、CATIA V5-6R2023 B33 SP4、VBA 7.1.1105。其他 Release 和英文 Windows 未实测。 |\r\n| 运行依赖 | CATIA V5 VBA、Microsoft Forms 2.0、Windows MSXML 6.0 和 Scripting Runtime。字体为 Microsoft YaHei UI，缺少时由系统替代。 |\r\n| 技术选择 | 进程内 MSForms 非模态窗体让列表筛选、连续切换和多步回退共用一次加载。无需启动 PowerShell、Python 或 Excel。中文由 ASCII 源码中的 `U` 和 `ChrW` 还原。 |\r\n\r\n**保存前请注意。** 切换和回退不改场景目录，不建删选择集。CATIA 会把实际显隐更改计为文档修改，即便回到原场景也可能提示保存。宏不会自动保存、另存、关闭或清除文档修改标志。要保留场景或显隐，请检查后保存或另存。放弃保存会同时丢弃该文档的其他未保存编辑。\r\n\r\n### 首次加载和工具栏\r\n\r\n1. 把 `F93_BodyScenes.catvba` 放到固定的可访问位置。建议先复制下方样件并打开副本。\r\n2. 在 CATIA 里按 `Alt+F8`，或打开「工具 → 宏 → 宏」。选择「宏库」，库类型选「VBA 项目」，点击「添加现有库」，指向该文件，关闭库管理窗口。\r\n3. 选中库内 `F93_SceneEngine.CATMain`，点击「运行」。无文档或文档类型不对时会提示「请先打开并激活要管理的 CATPart。」再次运行会刷新并前置面板。宿主拒绝非模态显示时会改用模态窗体。\r\n4. 需要常用按钮时，在「工具 → 自定义 → 命令 → 宏」找到该库的 `CATMain`，拖到现有或新建工具栏，关闭自定义窗口。升级时先关闭已加载的工程，再在同一路径替换同名文件，保留入口和绑定。不同语言的菜单文字可能略有区别。\r\n\r\n### 一次典型操作\r\n\r\n先选择几块 Body 或其内部凸台，点击「仅显所选」，再点「另存为新场景」，输入 `安装侧`。点「全显 Body」，再另存为 `全部`。在筛选框输入 `安装`，双击「安装侧」切回，点击「返回切换前 (1)」恢复全显。若要让「安装侧」多显示两个实体，手动调整后选中原场景，点「更新所选场景」并核对确认框里的名称。\r\n\r\n| 操作 | 范围与结果 |\r\n| --- | --- |\r\n| 顶部与筛选 | 显示文档、数量、最近激活的场景和上次操作毫秒数。筛选按名称即时匹配，忽略大小写，清空恢复全部。最近激活只表示最近一次操作，手动调显隐后不代表实时匹配。 |\r\n| 切换到所选场景 / 双击 | 校验原生集合后批量隐藏当前显示项，再批量显示目标。已存在的空集合表示全部隐藏。缺失集合会报错并保留原显隐。 |\r\n| 返回切换前 | 每个打开的零件独立保留最近 20 个切换前的快照，连续点击逐步回退。快捷显隐、保存和编辑目录不单独压栈。关闭重开零件、卸载或重置 VBA 工程会失去内存记录。 |\r\n| 另存为新场景 | 保存此刻可见的顶层 Body，包括可见空 Body。不会另存 CATPart。名称首尾空格被清理，不接受空名或重名。取消输入不写入。 |\r\n| 更新所选场景 | 用当前可见组合替换列表中选中的场景，保留场景键。确认框默认取消。可更新未激活的选中场景。 |\r\n| 重命名 / 删除 | 重命名只改场景名。删除确认后移除该场景和不再被引用的选择集，不删除实体。取消则不写入。 |\r\n| 全显 Body / 全隐 Body | 分别搜索 Hidden / Shown 并批量切换。布尔子体自身的树显隐标志也可能随操作改变，布尔吸收关系保持。 |\r\n| 仅显所选 | 在结构树中用 Ctrl 多选 Body、凸台等特征。按父对象上溯并去重，布尔子体通过运算的 Body 引用找到父体。无有效 Body 时中文提示并保持原显隐。执行显隐后会清空临时选择。 |\r\n| 刷新 / Esc | 刷新重新读取目录，Esc 关闭面板。切文档后首次点按钮只刷新新零件或提示，需重新操作。输入或确认结束后也会重新校验文档。 |\r\n\r\n### 旧版数据和使用边界\r\n\r\n- 沿用 `BodyScenes_Catalog_v1` 字符串参数、`<BodyScenes version=\"1\">`、`active/backup/previous` 与 `scene` 的 `key/name/set`。旧场景无需转换。新建和更新额外写入场景 `count` 与根节点 `rawCount/topCount`，旧脚本可忽略这些属性。只有新建、更新、重命名和删除会写入目录。切换后内存里的最近激活项可能与旧面板读取的持久化 `active` 不同。\r\n- 面板打开和刷新仅读目录及 `Part.Bodies.Count`，不加载每个集合。B33 计数包含被布尔运算吸收的子 Body。没有顶层计数缓存或总数已变化时，面板明确显示「含布尔子体」的原始数量。新建或更新时按布尔运算节点数校正头部。旧场景没有 `count` 时显示 `?`。增删实体、手工改集合或改变布尔结构后缓存可能过时，重新核实组合再更新。切换始终以实际可读成员为准。\r\n- 旧版有效 `backup` 可在内存栈为空时使用一次，不会覆盖旧备份。已删除的成员不再显示，剩余成员仍生效。集合存在但已无成员时会全隐。请勿把场景集合手动改成包含其他类型对象的集合。请勿在同一零件上同时编辑新旧目录。\r\n- 快照存放对象引用，少数侧按 CATIA 搜索的实际 Body 标志计算，包含布尔子体。修改实体拓扑后，旧快照可能失效。原始数量变化时会拒绝回退。重新打开零件会清空内存栈。自动化调用 `reset_undo` 还会停用本次会话的旧备份入口。出错时先检查图形区和提示，确认无误再保存。\r\n- 该工具不控制草图、几何图形集、图层过滤器、零件父节点隐藏或 No Show 空间。顶层 Body 标志为显示时，空 Body 仍无实体可画。旧宏与新宏都依赖当前文档的原生选择集。\r\n\r\n### 复核样件和手工步骤\r\n\r\n请把[150 个顶层 Body 的基准件](测试样件/F93_MultiBody_Benchmark150.CATPart)、[旧版兼容基准件](测试样件/F93_LegacyCompat_v1.CATPart)或[已建好 A、B、C 的验收产物](验收记录/机验产物/F93_150_After.CATPart)复制到其他目录再操作。基准件由 B33 SP4 创建，保持只读。\r\n\r\n1. 在验收产物副本打开浮窗，筛选 `A`，检查列表显示 46 个 Body，双击后应出现青绿色 F93 字样。清空筛选，切换 B 和 C，连续回退两次应依次回到 B 和 A。按 Esc 关闭，重新运行检查只有一张面板。\r\n2. 在结构树多选 Body 和内部特征，执行「仅显所选」。新建 `安装侧` 并尝试同名输入，检查提示。尝试更新和删除，分别取消、确认，核对目录变化。另存副本后重新打开检查持久化。\r\n3. 同时打开旧版副本，切换窗口后点击按钮，检查首次点击没有将旧面板的操作写到新零件。旧件「旧版正常」应显示 001、003、005，「已删成员」只显示 002，再切「缺失集合」应报错且仍只显示 002。\r\n4. 在无文档和 CATProduct 中检查中文提示。核对工具栏、置前、不同 DPI、输入焦点、确认框与取消路径。以上真实鼠标和键盘路径留作手工验收。\r\n\r\n### 无弹窗自动化与开发\r\n\r\n调用 `CATIA.SystemService.ExecuteScript(宏库绝对路径, 2, \"F93_SceneEngine\", 入口名, 参数元组)`。文档参数必须是活动 CATPart 的 COM 对象。自动化不要调用 `CATMain`。\r\n\r\n| 函数 | 返回或用法 |\r\n| --- | --- |\r\n| `ProbeVersion()` | `v0.1` |\r\n| `ListScenesSilent(doc)` | XML，含 `document/bodyCount/topCount/sceneCount/active/undoDepth/canLegacy/lastAction/elapsedMs` 和场景节点。错误时返回 `ERR`。 |\r\n| `RunSceneActionSilent(doc, action, keyOrName, label)` | 动作支持 `new/switch/back/update/rename/delete/show_all/hide_all/isolate_selected/reset_undo/verify_locks`。新建示例为 `(doc,\"new\",\"\",\"安装侧\")`，重命名示例为 `(doc,\"rename\",\"安装侧\",\"安装侧 2\")`。键优先，其次按名称匹配。无需的参数传空字符串。静默更新和删除直接执行，调用方负责确认。 |\r\n| `ProbePanelSilent(doc, keyword)` | 隐藏实例构建、筛选、回读中文文字并卸载，不调用 Show。 |\r\n| `BenchmarkCompareSilent(doc, keyA, keyB, rounds)` | 仅限系统临时目录内的专用测试副本。1～100 轮，会真正更改显隐，原版对照会创建并删除临时备份集合。返回两组逐次毫秒数、总耗时、倍数及逐项匹配数。 |\r\n\r\n动作成功返回 `OK|action=...` 和耗时、回退深度、遍历及显隐次数。`shownCount=-1` 表示该操作未统计可见数，避免为重命名等动作额外搜索。失败返回 `ERR|code=...|msg=...`。切换前缺失集合返回 `SET_MISSING`，未选中实体返回 `NO_BODY`。恢复失败时请检查 `rollback` 和文档内容。\r\n\r\n重建需要运行中的 CATIA VBA 宿主及 Python、pywin32，机验另需 Pillow。构建器从空白工程创建窗体并写入明文代码，固定组件顺序，编译保存后重开比对源码和入口。VBA 宿主会生成二进制元数据，重新构建后须重新验哈希。只运行现成工程可跳过第一条命令。\r\n\r\n```powershell\r\npython -B .\\源码\\vba_src\\build_catvba.py\r\npython -B .\\验收记录\\f93_machine.py\r\n```\r\n\r\n机验脚本启动独立 B33 窗口并在临时副本上运行。样件创建模式 `--create-fixtures` 仅供没有基准件时使用，拒绝覆盖现有文件。详见[自动验证与截图](验收记录/自动验证.md)和[机验原始数据](验收记录/机验数据.json)。\r\n"
+          }
+        ],
+        "machineReports": [
+          {
+            "name": "自动验证.md",
+            "path": "02_功能项目/F93_Body工作场景极速管理/验收记录/自动验证.md",
+            "size": 13700,
+            "mtime": "2026-12-24T16:59:57.859Z",
+            "text": "# F93 v0.1 · CATIA V5 实机自动验证\r\n\r\n**2026-12-25，Windows x64，CATIA V5-6R2023 B33 SP4，VBA 7.1.1105。** 最终工程完成 M1～M8。3 轮共 6 次切换，原版逐项策略合计 **52,221.166 ms**，F93 合计 **976.245 ms**，本机快 **53.492 倍**。每次切换后的 150 个顶层 Body 和 3 个布尔子体的显隐标志与对照组全部一致。\r\n\r\n**保存状态有一项限制。** M5 要求的选择集和 XML 不变已通过。更严格的「文档始终不标脏」在本机未满足。原生对照在打开未修改副本后读到 `Document.Saved=True`，只调用 Search 仍为 True，单独执行一次批量 `SetShow 1` 就变成 False。该对照未调用 F93 显隐动作。实际 M5 同样从 True 变为 False。根据 [CATIA V5 Automation · Document.Saved](https://catiadesign.org/_doc/V5Automation/generated/interfaces/InfInterfaces/interface_Document_14894.htm)，这个属性只读。F93 不会为了消除保存提示而对用户文档执行保存、关闭或还原。\r\n\r\n## 复现与隔离\r\n\r\n- 受测文件为 [源码/F93_BodyScenes.catvba](../源码/F93_BodyScenes.catvba)，SHA-256 为 `b8dd7609f93c7b207e0f9ded51a9b6578e5a2f4d00f1ccd52c3bf06daad3c259`。测试直接加载这个路径。受测宏和两个只读基准文件在机验前后散列一致。\r\n- 从功能目录运行 `python -B .\\验收记录\\f93_machine.py`。本机 Python 3.12.7、pywin32、Pillow 12.2.0。脚本用 `tempfile.mkdtemp()` 建立 `%TEMP%\\F93_machine_bwdd127w`，经 CATSTART 创建独立有界面 B33 实例，核对进程 39660 为新进程、打开文档和 APC 工程都为零。握手上限 85 秒，外层子进程上限 480 秒。所有建模、保存和压测仅发生在副本，结束后核对空会话与实例退出，再复制证据，清理本轮临时目录。\r\n- [构建器](../源码/vba_src/build_catvba.py)在运行中的 CATIA 内调用 APC 7.1，从空项目创建 `F93_ScenePanel` 和 `F93_SceneEngine`，按固定顺序写入 ASCII、无 BOM、CRLF 的 [窗体代码](../源码/vba_src/F93_ScenePanel.frm)和[标准模块](../源码/vba_src/F93_SceneEngine.bas)。编译、保存、重开、再次编译均成功，组件类型为 3 和 1，核对 6 个公开入口及规范化后的模块正文。另设 90 秒构建超时。无需外部 FRX 或共享库。APC 自行生成元数据，复建后需重验哈希。\r\n- [机验程序](f93_machine.py)通过 `SystemService.ExecuteScript` 的类型 2 调用静默入口。独立校验由脚本中的 VBScript 通过 `SystemService.Evaluate` 逐体调用 `GetShow`，与宏结果、缓存计数分开。原始日志 [机验数据.json](机验数据.json)保留 75 条动作记录、返回值、期望可见编号、逐次压测数据、截图及产物 SHA-256。已记录的顶层逐项断言合计 10,242 项，不计压测内部的 918 组标志比对。\r\n- 正式状态留给 Antigravity 独立复核。未登记发布通过、未建立发布包、未执行 Git 提交或推送。\r\n\r\n## 基准与留样\r\n\r\n| 文件 | B33 SP4 初态与预期 | SHA-256 |\r\n| --- | --- | --- |\r\n| [F93_MultiBody_Benchmark150.CATPart](../测试样件/F93_MultiBody_Benchmark150.CATPart) | 15 × 10 网格，140 个普通可见实体、4 个初始隐藏实体 001/015/136/150、3 个可见空 Body 032/047/062、3 个布尔父体 117/118/119。共 150 个顶层、146 个顶层显示，另有 3 个被吸收的工具体。 | `3ca63b8cafef0da5c5682e858a481471d72da19d453407da01bec466351caa41` |\r\n| [F93_LegacyCompat_v1.CATPart](../测试样件/F93_LegacyCompat_v1.CATPart) | 先创建 8 个 Body，把 002/008 加入集合后删除 008，最终保留 7 个。按旧版 v1 XML 建立三个场景、两个实际场景集合和一个旧 backup。异常场景故意指向不存在的 `BodyScene_rad404_tmp`。 | `66302c825316af07e0637b72c6eb4d75cda18f60f1683f03cb37264dc08266da` |\r\n| [F93_150_After.CATPart](机验产物/F93_150_After.CATPart) | 保留 6 个场景、5 个改名 Body，保存状态为图形 A。重开后核验 A，再切 B、A 和空场景，不保存重开后的动作。 | `1b2ec9f7761c94f48d71ed8902355ffd7c78da56001bacd126950649c6cb18f2` |\r\n| [F93_Legacy_After.CATPart](机验产物/F93_Legacy_After.CATPart) | 保存于「旧版正常」，只显示 001/003/005。旧目录、异常场景和旧备份保留。 | `2cba1b38315ddd5c79c096ab48b4ce052ac68f5b11d61a175534b256c574f4fb` |\r\n\r\n基准件的制作、最后保存、复制后打开均在 B33 SP4。未验证旧 Release。只读管理仅覆盖基准件，验收产物供工程师另复制核查，不放进发布目录。\r\n\r\n## M1～M8 实测\r\n\r\n| 用例 | 实际执行与判定 |\r\n| --- | --- |\r\n| M1 · 工程加载 | **通过**。直接加载上述哈希的 CATVBA。`ProbeVersion()` 返回 `v0.1`。隐藏窗体构建出 17 个控件，筛选「初始」只剩一行「初始组合 (146 个 Body)」，标题区回读「150 个顶层 Body」。 |\r\n| M2 · 全流程 | **通过**。12 步覆盖 A、B、C、草稿新建、大小写重名拒绝、按名称和键切换、更新、带 XML 特殊字符的重命名、删除和删除后查找。每步逐一核对 150 个顶层标志，共 1,800 项，全部符合预期。保存后逐项核验选择集成员。操作均为 `partBodyLoops=0`、`getShowCalls=0`、`setShowCalls≤2`。切换均为 `selAdds=0`，目录编辑均为 0 次 SetShow。 |\r\n| M3 · 边界 | **通过**。初始组合 146 项，空场景 0 项，全显场景 150 项。新场景不含任何 `InBooleanOperation=True` 成员。全显与全隐撤销点各记录零个引用。从初始组合切到空场景时只存 7 个隐藏引用，即 4 个隐藏顶层及 3 个被吸收的子体。回退准确。布尔体的体积和显示对照见下。 |\r\n| M4 · 旧文件 | **通过**。读取无 count 的旧 XML。旧 backup 只回退一次，显示 004/006，再次返回 `NO_UNDO`。正常旧场景显示 001/003/005，含删除成员的集合只显示 002。缺失集合返回 `SET_MISSING`，0 次 SetShow，仍只显示 002，栈深度未增加。两个打开文档的栈隔离，非活动文档写入请求返回 `DOCUMENT`。 |\r\n| M5 · 身份与回退 | **目录和显隐断言通过**。把 016/017/018/019/021 改名。A → B → C → 回退 → 回退的顶层显示数为 46 → 39 → 10 → 39 → 46，编号逐一一致。6 个选择集名称和数量未变，参数字符串完全相同，其 UTF-8 SHA-256 为 `45d6b64b9ff5ae295bb6cfb1e6c0b83c4692b045717324552cc0bd60a6b85e10`。`Saved` 限制见页首。 |\r\n| M6 · 异常与锁 | **通过**。无效键、缺失集合、无有效选择、同名和空栈均返回预期错误。每次动作前后读回锁值，通常为 True/True，也分别从 False/True 和 True/False 注入异常，原值正确恢复。连续 21 次切换后只保留 20 步，清空后回退被拒绝。 |\r\n| M7 · 性能 | **通过**。两策略各切 6 次，逐次完整显隐相同。旧策略的临时备份均已删除，压测前后的场景目录与选择集名称一致。计时表见下。 |\r\n| M8 · 快捷操作与截图 | **通过**。全显和全隐各 1 次 Search、1 次批量 SetShow。空选择及只选基准面均返回 `NO_BODY`。混选实体、凸台和重复父体后只显 8 个顶层，含 1 个空 Body。仅选 Remove 工具体内凸台时正确上溯到 118。保留 7 张原生 JPG 和 2 个 CATPart。 |\r\n\r\n## 查询、布尔运算与集合行为\r\n\r\n先在临时小零件探测，再在最终 150-Body 副本复验。小件包括普通、空、隐藏、Add、Remove、Assemble 六个顶层 Body 和三个工具体。原始计数 9，初始 Shown 为 8，隐藏三个工具体后为 5。下面是正式副本在初始状态的结果。\r\n\r\n| Search 字符串 | 总命中 | 顶层 | 空 Body | 布尔子体 |\r\n| --- | ---: | ---: | --- | --- |\r\n| `CATPrtSearch.BodyFeature&Visibility=Shown,all` | 149 | 146 | 032、047、062 | Add、Remove、Assemble |\r\n| `CATPrtSearch.BodyFeature.Visibility=Shown,all` | 149 | 146 | 032、047、062 | Add、Remove、Assemble |\r\n| `CATPrtSearch.BodyFeature&Visibility=Hidden,all` | 4 | 4 | 无 | 无 |\r\n\r\n- 使用第一种 Shown 表达式及对应 Hidden 查询。B33 的 `Part.Bodies.Count` 是 153，不能当成 150。新建和更新只在 Shown 结果内逆序 `Remove2`，再一次性写入集合。另做一次布尔运算类型的内核查询，用运算节点数更新根节点计数缓存。刷新时不枚举集合或实体。没有缓存时明确显示含布尔子体的总数。Intersect、Trim 的查询语法本机能执行，此次未做这两种运算的实体样例。\r\n- 单独对三个子体批量 `SetShow 1`，子体自有标志改变，父体保持可见。SPA 读回 Add、Remove、Assemble 父体体积依次为 **3896、2400、3896 mm³**，前后相同，下面两张图文件也相同。按原生 Shown/Hidden 操作会改变命中的子体树显隐标志。没有解除吸收，没有把工具体当作新场景成员。\r\n- 全显、全隐按 153 个原生标志判定，若恰好一侧为空就用零引用标记。少量显示时只记录 Shown 引用。多数显示时切换到 Hidden 取少数引用，再重新搜索 Shown 恢复被替换的选择缓冲。因此普通切换 1 次 Search，多数可见的混合状态 3 次 Search。两者均不逐体遍历 `Part.Bodies`。回退时列表通过 `sel.Add` 重建，最多两次批量显隐。正常 switch 无 `sel.Add`。末尾清空选择、恢复锁，再更新一次活动视图。\r\n- **有效空集与缺失键均实测返回 `Err.Number=0`、`Count2=0`。** 隐藏前先用已初始化的数组调用 `GetListOfSelectionSet` 核验名称，再探测目标成员数。旧文件剩单个成员的集合在 HSO 关闭时可误报 0，同步复查返回 1。遇到零命中或实际导入数不匹配时，短暂同步后重取，恢复关闭状态再进行批处理。过滤子体后也须在 `AddCSOIntoSelectionSet` 之前同步一次，开发探针中未同步会把本应保存的 5 个成员写成 8 个。参见 [Application.HSOSynchronized](https://catiadesign.org/_doc/V5Automation/generated/interfaces/InfInterfaces/interface_Application_17729.htm) 和 [Selection](https://catiadesign.org/_doc/V5Automation/generated/interfaces/InfInterfaces/interface_Selection_15704.htm)。\r\n- 新建、更新、重命名、删除负责持久化。纯切换和回退只改变可视属性与会话栈。缓存参数对象，仍重新读取 XML 值。若模型结构改变，原生计数与缓存可能不符，面板提示使用原始数。切文档比较 Part 对象身份，不按文件名匹配。\r\n\r\n## M7 · 同一副本、同一机位、每次切换实测\r\n\r\nA 为 46 个顶层，B 为 39 个顶层。每组先切到 A 再开始计时。两组均在 VBA 进程内用 QueryPerformanceCounter。旧策略保留刷新，逐体 153 次 GetShow 建备份、按对象身份匹配目标、逐体 153 次 SetShow 并删除旧备份。预先建立一个可丢弃的旧备份，使第 1 次计时也包含删除。F93 计入整个 `RunSceneActionSilent`、预检、内存快照、锁恢复和视图更新。两组的逐项核对都放在计时区间外。没有计入 PowerShell 面板启动、交互、截图或文件保存。\r\n\r\n| 轮次 | 方向 | 原版策略 / ms | F93 / ms | 一致标志数 |\r\n| ---: | --- | ---: | ---: | ---: |\r\n| 1 | A → B | 8797.281 | 166.494 | 153/153 |\r\n| 1 | B → A | 8585.509 | 155.999 | 153/153 |\r\n| 2 | A → B | 8653.240 | 167.893 | 153/153 |\r\n| 2 | B → A | 8566.503 | 156.340 | 153/153 |\r\n| 3 | A → B | 8769.192 | 168.249 | 153/153 |\r\n| 3 | B → A | 8849.442 | 161.270 | 153/153 |\r\n| **合计** | **3 轮** | **52221.166** | **976.245** | **918/918** |\r\n| **单次平均** | | **8703.528** | **162.708** | **100%** |\r\n\r\n按未逐次舍入的原始累加值计算，提速 **53.492 倍**。单次显示值保留三位小数，逐行求和可能有 0.001 ms 误差。结果仅代表此环境和样件。\r\n\r\n## 原生视图对比\r\n\r\n均由 `ActiveWindow.ActiveViewer.CaptureToFile 5` 直接写入 1836 × 946 JPEG，固定平行投影、机位与缩放。可见空 Body 没有像素，按标志和集合成员另验。\r\n\r\n**全显 150 个顶层 Body**\r\n\r\n![全显，三处空位对应无实体的 Body](机验截图/M8_All.jpg)\r\n\r\n**场景 A · 46 个顶层 Body**\r\n\r\n![场景 A，青绿色 F93](机验截图/M8_A.jpg)\r\n\r\n**场景 B · 39 个顶层 Body**\r\n\r\n![场景 B，橙色边框](机验截图/M8_B.jpg)\r\n\r\n**从 C 回退至 B**。与 B 截图的 SHA-256 相同。\r\n\r\n![回退还原场景 B](机验截图/M8_Back_B.jpg)\r\n\r\n**仅显所选**。四角、三个布尔父体和一个空 Body。\r\n\r\n![仅显所选](机验截图/M8_Only.jpg)\r\n\r\n**对照 · 只改变布尔工具体标志**。上图为隐藏前，下图为隐藏后，JPEG 逐字节相同。\r\n\r\n![隐藏布尔子体之前](机验截图/M3_Boolean_before.jpg)\r\n![隐藏布尔子体之后](机验截图/M3_Boolean_after.jpg)\r\n\r\n## 参考与未覆盖范围\r\n\r\n已本机查阅 `C:\\Users\\Chenxy\\Desktop\\BodyScenes.CATScript` 与 `D:\\CATIA\\BodyScenePanel.ps1` 的 v1 目录、原生选择集、旧 backup 和面板动作。对照 F79 的 APC 构建、动态 MSForms、中文解码与独立会话截图，以及 F57 的可见性查询与锁恢复方式。F93 在本目录独立构建，未导入其他工程或上游窗体资源。CATIA V5 Automation 接口页已在线查阅，行为结论以上述本机对照为准。\r\n\r\n未调用交互式 CATMain、InputBox、MsgBox、SelectElement 或显示窗体。真实面板置前、焦点、Esc、双击、工具栏绑定、确认与取消、不同 DPI、英文系统和模态降级仍按[操作说明](../README.md)手工核查。未注入 CATIA 进程中断、磁盘故障或底层 SetShow 中途失败。\r\n"
+          }
+        ],
+        "machineOutputs": [
+          {
+            "name": "F93_150_After.CATPart",
+            "path": "02_功能项目/F93_Body工作场景极速管理/验收记录/机验产物/F93_150_After.CATPart",
+            "size": 1912006,
+            "mtime": "2026-12-24T16:57:38.179Z"
+          },
+          {
+            "name": "F93_Legacy_After.CATPart",
+            "path": "02_功能项目/F93_Body工作场景极速管理/验收记录/机验产物/F93_Legacy_After.CATPart",
+            "size": 131933,
+            "mtime": "2026-12-24T16:57:38.183Z"
+          }
+        ],
+        "machineScreenshots": [
+          {
+            "name": "M3_Boolean_after.jpg",
+            "path": "02_功能项目/F93_Body工作场景极速管理/验收记录/机验截图/M3_Boolean_after.jpg",
+            "size": 160563,
+            "mtime": "2026-12-24T16:57:38.171Z"
+          },
+          {
+            "name": "M3_Boolean_before.jpg",
+            "path": "02_功能项目/F93_Body工作场景极速管理/验收记录/机验截图/M3_Boolean_before.jpg",
+            "size": 160563,
+            "mtime": "2026-12-24T16:57:38.173Z"
+          },
+          {
+            "name": "M8_A.jpg",
+            "path": "02_功能项目/F93_Body工作场景极速管理/验收记录/机验截图/M8_A.jpg",
+            "size": 74678,
+            "mtime": "2026-12-24T16:57:38.174Z"
+          },
+          {
+            "name": "M8_All.jpg",
+            "path": "02_功能项目/F93_Body工作场景极速管理/验收记录/机验截图/M8_All.jpg",
+            "size": 164289,
+            "mtime": "2026-12-24T16:57:38.174Z"
+          },
+          {
+            "name": "M8_B.jpg",
+            "path": "02_功能项目/F93_Body工作场景极速管理/验收记录/机验截图/M8_B.jpg",
+            "size": 70605,
+            "mtime": "2026-12-24T16:57:38.175Z"
+          },
+          {
+            "name": "M8_Back_B.jpg",
+            "path": "02_功能项目/F93_Body工作场景极速管理/验收记录/机验截图/M8_Back_B.jpg",
+            "size": 70605,
+            "mtime": "2026-12-24T16:57:38.176Z"
+          },
+          {
+            "name": "M8_Only.jpg",
+            "path": "02_功能项目/F93_Body工作场景极速管理/验收记录/机验截图/M8_Only.jpg",
+            "size": 40129,
+            "mtime": "2026-12-24T16:57:38.177Z"
+          }
+        ],
+        "manualDocument": null,
+        "manualChecklist": [],
+        "acceptanceFiles": [
+          {
+            "name": "发布记录.md",
+            "path": "02_功能项目/F93_Body工作场景极速管理/验收记录/发布记录.md",
+            "size": 458,
+            "mtime": "2026-12-24T17:02:16.503Z"
+          },
+          {
+            "name": "机验数据.json",
+            "path": "02_功能项目/F93_Body工作场景极速管理/验收记录/机验数据.json",
+            "size": 65390,
+            "mtime": "2026-12-24T16:57:38.186Z"
+          },
+          {
+            "name": "自动验证.md",
+            "path": "02_功能项目/F93_Body工作场景极速管理/验收记录/自动验证.md",
+            "size": 13700,
+            "mtime": "2026-12-24T16:59:57.859Z"
+          },
+          {
+            "name": "f93_machine.py",
+            "path": "02_功能项目/F93_Body工作场景极速管理/验收记录/f93_machine.py",
+            "size": 27509,
+            "mtime": "2026-12-24T16:55:38.695Z"
+          }
+        ],
+        "releaseReadme": {
+          "name": "README.md",
+          "path": "03_发布包/F93_Body工作场景极速管理/README.md",
+          "size": 10306,
+          "mtime": "2026-12-24T17:02:16.497Z",
+          "text": "# F93 · Body 工作场景极速管理\r\n\r\n在一个 CATPart 里反复检查不同区域时，可以把当前显示的顶层 Body 存成场景。双击场景名即可切换，重命名 Body 后仍用 CATIA 原生对象引用定位。面板可保持打开，方便回到结构树手动调整显隐。\r\n\r\n## F93_BodyScenes.catvba\r\n\r\n| 项目 | 内容 |\r\n| --- | --- |\r\n| 版本与入口 | `v0.1` · `F93_SceneEngine.CATMain` |\r\n| 宏库 | [单文件 CATVBA 工程](源码/F93_BodyScenes.catvba) · [明文源与构建器](源码/vba_src/) |\r\n| 适用范围 | 当前活动的 CATPart，按 Body 管理。请在零件窗口运行，不在 CATProduct 装配窗口运行。 |\r\n| 已测环境 | Windows x64、CATIA V5-6R2023 B33 SP4、VBA 7.1.1105。其他 Release 和英文 Windows 未实测。 |\r\n| 运行依赖 | CATIA V5 VBA、Microsoft Forms 2.0、Windows MSXML 6.0 和 Scripting Runtime。字体为 Microsoft YaHei UI，缺少时由系统替代。 |\r\n| 技术选择 | 进程内 MSForms 非模态窗体让列表筛选、连续切换和多步回退共用一次加载。无需启动 PowerShell、Python 或 Excel。中文由 ASCII 源码中的 `U` 和 `ChrW` 还原。 |\r\n\r\n**保存前请注意。** 切换和回退不改场景目录，不建删选择集。CATIA 会把实际显隐更改计为文档修改，即便回到原场景也可能提示保存。宏不会自动保存、另存、关闭或清除文档修改标志。要保留场景或显隐，请检查后保存或另存。放弃保存会同时丢弃该文档的其他未保存编辑。\r\n\r\n### 首次加载和工具栏\r\n\r\n1. 把 `F93_BodyScenes.catvba` 放到固定的可访问位置。建议先复制下方样件并打开副本。\r\n2. 在 CATIA 里按 `Alt+F8`，或打开「工具 → 宏 → 宏」。选择「宏库」，库类型选「VBA 项目」，点击「添加现有库」，指向该文件，关闭库管理窗口。\r\n3. 选中库内 `F93_SceneEngine.CATMain`，点击「运行」。无文档或文档类型不对时会提示「请先打开并激活要管理的 CATPart。」再次运行会刷新并前置面板。宿主拒绝非模态显示时会改用模态窗体。\r\n4. 需要常用按钮时，在「工具 → 自定义 → 命令 → 宏」找到该库的 `CATMain`，拖到现有或新建工具栏，关闭自定义窗口。升级时先关闭已加载的工程，再在同一路径替换同名文件，保留入口和绑定。不同语言的菜单文字可能略有区别。\r\n\r\n### 一次典型操作\r\n\r\n先选择几块 Body 或其内部凸台，点击「仅显所选」，再点「另存为新场景」，输入 `安装侧`。点「全显 Body」，再另存为 `全部`。在筛选框输入 `安装`，双击「安装侧」切回，点击「返回切换前 (1)」恢复全显。若要让「安装侧」多显示两个实体，手动调整后选中原场景，点「更新所选场景」并核对确认框里的名称。\r\n\r\n| 操作 | 范围与结果 |\r\n| --- | --- |\r\n| 顶部与筛选 | 显示文档、数量、最近激活的场景和上次操作毫秒数。筛选按名称即时匹配，忽略大小写，清空恢复全部。最近激活只表示最近一次操作，手动调显隐后不代表实时匹配。 |\r\n| 切换到所选场景 / 双击 | 校验原生集合后批量隐藏当前显示项，再批量显示目标。已存在的空集合表示全部隐藏。缺失集合会报错并保留原显隐。 |\r\n| 返回切换前 | 每个打开的零件独立保留最近 20 个切换前的快照，连续点击逐步回退。快捷显隐、保存和编辑目录不单独压栈。关闭重开零件、卸载或重置 VBA 工程会失去内存记录。 |\r\n| 另存为新场景 | 保存此刻可见的顶层 Body，包括可见空 Body。不会另存 CATPart。名称首尾空格被清理，不接受空名或重名。取消输入不写入。 |\r\n| 更新所选场景 | 用当前可见组合替换列表中选中的场景，保留场景键。确认框默认取消。可更新未激活的选中场景。 |\r\n| 重命名 / 删除 | 重命名只改场景名。删除确认后移除该场景和不再被引用的选择集，不删除实体。取消则不写入。 |\r\n| 全显 Body / 全隐 Body | 分别搜索 Hidden / Shown 并批量切换。布尔子体自身的树显隐标志也可能随操作改变，布尔吸收关系保持。 |\r\n| 仅显所选 | 在结构树中用 Ctrl 多选 Body、凸台等特征。按父对象上溯并去重，布尔子体通过运算的 Body 引用找到父体。无有效 Body 时中文提示并保持原显隐。执行显隐后会清空临时选择。 |\r\n| 刷新 / Esc | 刷新重新读取目录，Esc 关闭面板。切文档后首次点按钮只刷新新零件或提示，需重新操作。输入或确认结束后也会重新校验文档。 |\r\n\r\n### 旧版数据和使用边界\r\n\r\n- 沿用 `BodyScenes_Catalog_v1` 字符串参数、`<BodyScenes version=\"1\">`、`active/backup/previous` 与 `scene` 的 `key/name/set`。旧场景无需转换。新建和更新额外写入场景 `count` 与根节点 `rawCount/topCount`，旧脚本可忽略这些属性。只有新建、更新、重命名和删除会写入目录。切换后内存里的最近激活项可能与旧面板读取的持久化 `active` 不同。\r\n- 面板打开和刷新仅读目录及 `Part.Bodies.Count`，不加载每个集合。B33 计数包含被布尔运算吸收的子 Body。没有顶层计数缓存或总数已变化时，面板明确显示「含布尔子体」的原始数量。新建或更新时按布尔运算节点数校正头部。旧场景没有 `count` 时显示 `?`。增删实体、手工改集合或改变布尔结构后缓存可能过时，重新核实组合再更新。切换始终以实际可读成员为准。\r\n- 旧版有效 `backup` 可在内存栈为空时使用一次，不会覆盖旧备份。已删除的成员不再显示，剩余成员仍生效。集合存在但已无成员时会全隐。请勿把场景集合手动改成包含其他类型对象的集合。请勿在同一零件上同时编辑新旧目录。\r\n- 快照存放对象引用，少数侧按 CATIA 搜索的实际 Body 标志计算，包含布尔子体。修改实体拓扑后，旧快照可能失效。原始数量变化时会拒绝回退。重新打开零件会清空内存栈。自动化调用 `reset_undo` 还会停用本次会话的旧备份入口。出错时先检查图形区和提示，确认无误再保存。\r\n- 该工具不控制草图、几何图形集、图层过滤器、零件父节点隐藏或 No Show 空间。顶层 Body 标志为显示时，空 Body 仍无实体可画。旧宏与新宏都依赖当前文档的原生选择集。\r\n\r\n### 复核样件和手工步骤\r\n\r\n请把[150 个顶层 Body 的基准件](测试样件/F93_MultiBody_Benchmark150.CATPart)、[旧版兼容基准件](测试样件/F93_LegacyCompat_v1.CATPart)或[已建好 A、B、C 的验收产物](验收记录/机验产物/F93_150_After.CATPart)复制到其他目录再操作。基准件由 B33 SP4 创建，保持只读。\r\n\r\n1. 在验收产物副本打开浮窗，筛选 `A`，检查列表显示 46 个 Body，双击后应出现青绿色 F93 字样。清空筛选，切换 B 和 C，连续回退两次应依次回到 B 和 A。按 Esc 关闭，重新运行检查只有一张面板。\r\n2. 在结构树多选 Body 和内部特征，执行「仅显所选」。新建 `安装侧` 并尝试同名输入，检查提示。尝试更新和删除，分别取消、确认，核对目录变化。另存副本后重新打开检查持久化。\r\n3. 同时打开旧版副本，切换窗口后点击按钮，检查首次点击没有将旧面板的操作写到新零件。旧件「旧版正常」应显示 001、003、005，「已删成员」只显示 002，再切「缺失集合」应报错且仍只显示 002。\r\n4. 在无文档和 CATProduct 中检查中文提示。核对工具栏、置前、不同 DPI、输入焦点、确认框与取消路径。以上真实鼠标和键盘路径留作手工验收。\r\n\r\n### 无弹窗自动化与开发\r\n\r\n调用 `CATIA.SystemService.ExecuteScript(宏库绝对路径, 2, \"F93_SceneEngine\", 入口名, 参数元组)`。文档参数必须是活动 CATPart 的 COM 对象。自动化不要调用 `CATMain`。\r\n\r\n| 函数 | 返回或用法 |\r\n| --- | --- |\r\n| `ProbeVersion()` | `v0.1` |\r\n| `ListScenesSilent(doc)` | XML，含 `document/bodyCount/topCount/sceneCount/active/undoDepth/canLegacy/lastAction/elapsedMs` 和场景节点。错误时返回 `ERR`。 |\r\n| `RunSceneActionSilent(doc, action, keyOrName, label)` | 动作支持 `new/switch/back/update/rename/delete/show_all/hide_all/isolate_selected/reset_undo/verify_locks`。新建示例为 `(doc,\"new\",\"\",\"安装侧\")`，重命名示例为 `(doc,\"rename\",\"安装侧\",\"安装侧 2\")`。键优先，其次按名称匹配。无需的参数传空字符串。静默更新和删除直接执行，调用方负责确认。 |\r\n| `ProbePanelSilent(doc, keyword)` | 隐藏实例构建、筛选、回读中文文字并卸载，不调用 Show。 |\r\n| `BenchmarkCompareSilent(doc, keyA, keyB, rounds)` | 仅限系统临时目录内的专用测试副本。1～100 轮，会真正更改显隐，原版对照会创建并删除临时备份集合。返回两组逐次毫秒数、总耗时、倍数及逐项匹配数。 |\r\n\r\n动作成功返回 `OK|action=...` 和耗时、回退深度、遍历及显隐次数。`shownCount=-1` 表示该操作未统计可见数，避免为重命名等动作额外搜索。失败返回 `ERR|code=...|msg=...`。切换前缺失集合返回 `SET_MISSING`，未选中实体返回 `NO_BODY`。恢复失败时请检查 `rollback` 和文档内容。\r\n\r\n重建需要运行中的 CATIA VBA 宿主及 Python、pywin32，机验另需 Pillow。构建器从空白工程创建窗体并写入明文代码，固定组件顺序，编译保存后重开比对源码和入口。VBA 宿主会生成二进制元数据，重新构建后须重新验哈希。只运行现成工程可跳过第一条命令。\r\n\r\n```powershell\r\npython -B .\\源码\\vba_src\\build_catvba.py\r\npython -B .\\验收记录\\f93_machine.py\r\n```\r\n\r\n机验脚本启动独立 B33 窗口并在临时副本上运行。样件创建模式 `--create-fixtures` 仅供没有基准件时使用，拒绝覆盖现有文件。详见[自动验证与截图](验收记录/自动验证.md)和[机验原始数据](验收记录/机验数据.json)。\r\n"
+        }
+      },
+      "pendingManualSupplement": false,
+      "initialized": true,
+      "releaseError": ""
     }
   ],
   "repos": [
@@ -16226,5 +16646,5 @@
     }
   ],
   "createdAt": "2026-12-06T05:22:55.505Z",
-  "updatedAt": "2026-12-24T14:35:13.831Z"
+  "updatedAt": "2026-12-24T17:02:16.595Z"
 }
