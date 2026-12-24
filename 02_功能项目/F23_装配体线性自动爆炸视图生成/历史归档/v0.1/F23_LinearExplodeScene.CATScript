@@ -1,0 +1,636 @@
+Language="VBSCRIPT"
+Const SCRIPT_VERSION = "v0.1"
+' Workflow reference: Vectia_SceneExploder.catvbs (MIT) - https://github.com/Scibourne23/Vectia-CATIA-Macros
+
+Sub CATMain()
+    Dim doc, products, paths, keys, parents, targets, scenes, axis, stepMm
+    Dim sceneName, mode, result, preview, count, i, offset, title, inputValue
+    title = "F23 " & SCRIPT_VERSION
+    If CATIA.Documents.Count = 0 Then
+        ShowFailure Failure("DOCUMENT", "Open a CATProduct document."), title
+        Exit Sub
+    End If
+    Set doc = CATIA.ActiveDocument
+    result = LoadInputs(doc, False, "", products, paths, keys, parents, scenes)
+    If result <> "" Then
+        ShowFailure result, title
+        Exit Sub
+    End If
+
+    mode = "PARTIAL"
+    axis = "X"
+    Do
+        inputValue = Trim(InputBox(W("8f935165683988c5914d8f7465b95411ff0800583001002b00583001002d0058300100593001002b00593001002d00593001005a3001002b005a3001002d005aff093002"), title, axis))
+        If inputValue = "" Then Exit Sub
+        inputValue = NormalizeAxis(inputValue)
+        If inputValue <> "" Then Exit Do
+        ShowFailure Failure("AXIS", "Invalid axis."), title
+    Loop
+    axis = inputValue
+
+    stepMm = "50"
+    Do
+        inputValue = Trim(InputBox(W("8f93516576f890bb6b658dddff086beb7c73ff0c59274e8e00200030ff093002"), title, stepMm))
+        If inputValue = "" Then Exit Sub
+        If ParseStep(inputValue, UBound(products)) Then Exit Do
+        ShowFailure Failure("STEP", "Enter a finite positive step."), title
+    Loop
+    stepMm = inputValue
+
+    sceneName = SuggestName(scenes, axis, stepMm)
+    Do
+        inputValue = Trim(InputBox(W("8f935165589e5f3a573a666f540d79f03002"), title, sceneName))
+        If inputValue = "" Then Exit Sub
+        result = CheckSceneName(scenes, inputValue)
+        If result = "" Then Exit Do
+        ShowFailure result, title
+        If InStr(result, "ERR|code=READ|") = 1 Then Exit Sub
+    Loop
+    sceneName = inputValue
+
+    result = Prepare(scenes, products, parents, axis, stepMm, sceneName, mode, targets)
+    If result <> "" Then
+        ShowFailure result, title
+        Exit Sub
+    End If
+
+    count = UBound(products) + 1
+    preview = W("88c5914dff1a") & doc.Product.Name & vbCrLf & _
+        W("65b05efa589e5f3a573a666fff1a") & sceneName & " (Partial)" & vbCrLf & _
+        W("8f745411ff1a") & axis & W("ff0c6b658dddff1a") & stepMm & " mm" & vbCrLf & vbCrLf
+    For i = 0 To count - 1
+        If i < 12 Or i = count - 1 Then
+            offset = FormatOffset(axis, stepMm, i)
+            preview = preview & (i + 1) & ". " & paths(i) & "  " & offset & vbCrLf
+        End If
+        If i = 11 And count > 13 Then preview = preview & "... " & W("517190094e2d0020") & count & W("00204ef6ff0c672b4ef659824e0b3002") & vbCrLf
+    Next
+    preview = preview & vbCrLf & W("4ec5572865b05efa589e5f3a573a666f518579fb52a8ff0c4e0d4fee65394e3b88c5914d4f53540d4e49575068073002")
+    If MsgBox(preview, vbOKCancel + vbQuestion, title) <> vbOK Then Exit Sub
+
+    result = WriteScene(doc, scenes, products, paths, targets, sceneName, mode, stepMm)
+    If Left(result, 3) = "OK|" Then
+        MsgBox W("5df2521b5efa589e5f3a573a666fff1a") & sceneName & vbCrLf & _
+            W("6210529f4ef66570ff1a") & count & W("ff0c67005927504f79fb91cfff1a") & FormatOffset(axis, stepMm, count - 1) & vbCrLf & _
+            W("8f745411ff1a") & axis & vbCrLf & _
+            W("53cc51fb7ed3678468110020004100700070006c00690063006100740069006f006e00730020002d003e0020005300630065006e0065007300204e0b76848be5573a666f53ef988489c8ff0c75284e8e51fa56fe30028bf768c067e5540e81ea884c51b35b9a662f54264fdd5b5888c5914d4f533002"), vbInformation, title
+    Else
+        ShowFailure result, title
+    End If
+End Sub
+
+Function ProbeVersion()
+    ProbeVersion = SCRIPT_VERSION
+End Function
+
+Function RunLinearExplodeSilent(doc, axisSpec, stepMm, sceneName, sceneMode)
+    RunLinearExplodeSilent = RunSilent(doc, False, "", axisSpec, stepMm, sceneName, sceneMode)
+End Function
+
+Function RunLinearExplodeByNamesSilent(doc, itemPathsCsv, axisSpec, stepMm, sceneName, sceneMode)
+    RunLinearExplodeByNamesSilent = RunSilent(doc, True, itemPathsCsv, axisSpec, stepMm, sceneName, sceneMode)
+End Function
+
+Function RunSilent(doc, byNames, requested, axis, stepMm, sceneName, mode)
+    Dim products, paths, keys, parents, scenes, targets, result
+    result = LoadInputs(doc, byNames, requested, products, paths, keys, parents, scenes)
+    If result = "" Then result = Prepare(scenes, products, parents, axis, stepMm, sceneName, mode, targets)
+    If result = "" Then result = WriteScene(doc, scenes, products, paths, targets, sceneName, mode, stepMm)
+    RunSilent = result
+End Function
+
+Function LoadInputs(doc, byNames, requested, products, paths, keys, parents, scenes)
+    Dim result
+    On Error Resume Next
+    result = CollectInputs(doc, byNames, requested, products, paths, keys, parents, scenes)
+    If Err.Number <> 0 Then result = Failure("READ", Err.Description)
+    LoadInputs = result
+End Function
+
+Function CollectInputs(doc, byNames, requested, products, paths, keys, parents, scenes)
+    Dim root, items, count, i, j, prod, path, sel, selected, kind
+    Dim buckets, direct, nested, groupByPath, refCounts, refsByNumber, issue
+    CollectInputs = Failure("DOCUMENT", "Open a CATProduct document.")
+    If TypeName(doc) <> "ProductDocument" Then Exit Function
+    Set root = doc.Product
+    If byNames Then
+        items = Split(Trim(CStr(requested)), ";")
+        count = UBound(items) + 1
+    Else
+        Set sel = doc.Selection
+        count = sel.Count2
+    End If
+    CollectInputs = Failure("COUNT", "Select at least two product instances.")
+    If count < 2 Then Exit Function
+
+    ReDim products(count - 1)
+    ReDim paths(count - 1)
+    ReDim keys(count - 1)
+    ReDim parents(count - 1)
+    Set buckets = CreateObject("Scripting.Dictionary")
+    For i = 0 To count - 1
+        If byNames Then
+            path = Trim(items(i))
+            CollectInputs = Failure("ROOT", path)
+            If StrComp(path, root.Name, vbTextCompare) = 0 Then Exit Function
+            CollectInputs = Failure("PATH", path)
+            If Not ResolvePath(root, path, prod, keys(i)) Then Exit Function
+            paths(i) = path
+            If InStr(2, keys(i), "/") > 0 Then nested = True
+        Else
+            Set selected = sel.Item2(i + 1)
+            kind = TypeName(selected.Value)
+            Set prod = SelectedProduct(selected, kind)
+            CollectInputs = Failure("OBJECT", "#" & (i + 1) & " " & kind)
+            If prod Is Nothing Then Exit Function
+            CollectInputs = Failure("ROOT", root.Name)
+            If prod Is root Then
+                If kind <> "Product" Then CollectInputs = Failure("OBJECT", "#" & (i + 1) & " " & kind)
+                Exit Function
+            End If
+            AddSelectionIndex buckets, prod.Name, i
+        End If
+        Set products(i) = prod
+    Next
+
+    If Not byNames Then
+        ' Cache the direct children. Do not ask any of them for Products unless needed.
+        direct = DirectMatches(root, buckets, products, keys, paths)
+        For i = 0 To count - 1
+            If IsEmpty(keys(i)) Then nested = True
+        Next
+    End If
+    If nested Then
+        Set groupByPath = CreateObject("Scripting.Dictionary")
+        Set refCounts = CreateObject("Scripting.Dictionary")
+        Set refsByNumber = CreateObject("Scripting.Dictionary")
+        If byNames Then direct = DirectMatches(root, buckets, products, keys, paths)
+        For i = 1 To UBound(direct)
+            ScanBranch direct(i), "/" & i, direct(i).Name, buckets, products, keys, paths, groupByPath, refCounts, refsByNumber
+        Next
+    End If
+
+    For i = 0 To count - 1
+        If IsEmpty(keys(i)) Then
+            CollectInputs = Failure("PATH", products(i).Name)
+            Exit Function
+        End If
+        If nested Then
+            issue = SharedAncestor(keys(i), groupByPath, refCounts)
+            If issue Then
+                CollectInputs = Failure("MULTI_INSTANCE_ANCESTOR", paths(i))
+                Exit Function
+            End If
+        End If
+        For j = 0 To i - 1
+            If keys(i) = keys(j) Then
+                CollectInputs = Failure("DUPLICATE", paths(i))
+                Exit Function
+            End If
+            If IsAncestor(keys(i), keys(j)) Or IsAncestor(keys(j), keys(i)) Then
+                CollectInputs = Failure("ANCESTOR", paths(j) & " / " & paths(i))
+                Exit Function
+            End If
+        Next
+        parents(i) = ParentRotation(root, keys(i))
+    Next
+
+    Set scenes = AvailableScenes(root)
+    CollectInputs = Failure("SCENES_UNAVAILABLE", W("5f53524d002000430041005400490041002073af588353ef80fd4e0d652f6301589e5f3a573a666fff0c62167f3a5c1176f85e948bb853ef3002"))
+    If Not scenes Is Nothing Then CollectInputs = ""
+End Function
+
+Function SelectedProduct(selected, kind)
+    Dim leaf
+    Set SelectedProduct = Nothing
+    If kind = "Product" Then
+        Set SelectedProduct = selected.Value
+    ElseIf kind = "Boundary" Or Right(kind, 4) = "Face" Or Right(kind, 4) = "Edge" Or Right(kind, 6) = "Vertex" Then
+        On Error Resume Next
+        Set leaf = selected.LeafProduct
+        If Err.Number = 0 And TypeName(leaf) = "Product" Then Set SelectedProduct = leaf
+        Err.Clear
+    End If
+End Function
+
+Function AvailableScenes(root)
+    Dim scenes, count
+    On Error Resume Next
+    Set AvailableScenes = Nothing
+    Set scenes = root.GetTechnologicalObject("ScenesCollection")
+    If Err.Number <> 0 Then
+        Err.Clear
+        Exit Function
+    End If
+    If TypeName(scenes) = "Nothing" Then Exit Function
+    count = scenes.Count
+    If Err.Number = 0 Then Set AvailableScenes = scenes
+    Err.Clear
+End Function
+
+Sub AddSelectionIndex(buckets, name, index)
+    Dim matches
+    If Not buckets.Exists(name) Then
+        Set matches = CreateObject("Scripting.Dictionary")
+        buckets.Add name, matches
+    End If
+    Set matches = buckets(name)
+    matches.Add index, Empty
+End Sub
+
+Function DirectMatches(root, buckets, products, keys, paths)
+    Dim children, direct, i, name
+    Set children = root.Products
+    ReDim direct(children.Count)
+    For i = 1 To UBound(direct)
+        Set direct(i) = children.Item(i)
+        name = direct(i).Name
+        MatchSelection direct(i), "/" & i, name, name, buckets, products, keys, paths
+    Next
+    DirectMatches = direct
+End Function
+
+Sub MatchSelection(child, key, path, name, buckets, products, keys, paths)
+    Dim matches, index, target
+    If Not buckets.Exists(name) Then Exit Sub
+    Set matches = buckets(name)
+    For Each index In matches.Keys
+        Set target = products(index)
+        If child Is target Then
+            keys(index) = key
+            paths(index) = path
+            matches.Remove index
+        End If
+    Next
+End Sub
+
+Sub ScanBranch(node, key, path, buckets, products, keys, paths, groupByPath, refCounts, refsByNumber)
+    Dim children, count, i, child, childKey, name, childPath
+    Set children = node.Products
+    count = children.Count
+    If count = 0 Then Exit Sub
+    CountAssemblyReference node.ReferenceProduct, key, groupByPath, refCounts, refsByNumber
+    For i = 1 To count
+        Set child = children.Item(i)
+        name = child.Name
+        childKey = key & "/" & i
+        childPath = path & "/" & name
+        MatchSelection child, childKey, childPath, name, buckets, products, keys, paths
+        ScanBranch child, childKey, childPath, buckets, products, keys, paths, groupByPath, refCounts, refsByNumber
+    Next
+End Sub
+
+Sub CountAssemblyReference(reference, key, groupByPath, refCounts, refsByNumber)
+    Dim representatives, number, group, candidate
+    ' PartNumber only narrows the lookup. CATIA reference identity decides equality.
+    number = reference.PartNumber
+    If Not refsByNumber.Exists(number) Then
+        Set representatives = CreateObject("Scripting.Dictionary")
+        refsByNumber.Add number, representatives
+    End If
+    Set representatives = refsByNumber(number)
+    For Each group In representatives
+        Set candidate = representatives(group)
+        If reference Is candidate Then
+            groupByPath.Add key, group
+            refCounts(group) = refCounts(group) + 1
+            Exit Sub
+        End If
+    Next
+    representatives.Add key, reference
+    groupByPath.Add key, key
+    refCounts.Add key, 1
+End Sub
+
+Function SharedAncestor(key, groupByPath, refCounts)
+    Dim parentKey, delimiter
+    SharedAncestor = False
+    delimiter = InStrRev(key, "/")
+    Do While delimiter > 1
+        parentKey = Left(key, delimiter - 1)
+        If refCounts(groupByPath(parentKey)) > 1 Then
+            SharedAncestor = True
+            Exit Function
+        End If
+        delimiter = InStrRev(parentKey, "/")
+    Loop
+End Function
+
+Function ParentRotation(root, key)
+    Dim nodes, current, rotation, i
+    Set current = root
+    nodes = Split(Mid(key, 2), "/")
+    rotation = Array(1,0,0,0,1,0,0,0,1)
+    For i = 0 To UBound(nodes) - 1
+        Set current = current.Products.Item(CLng(nodes(i)))
+        rotation = ComposeRotation(rotation, ReadPose(current.Position))
+    Next
+    ParentRotation = rotation
+End Function
+
+Function ResolvePath(root, requested, prod, key)
+    Dim nodes, current, child, i, j, matches, selectedIndex, wanted
+    ResolvePath = False
+    If Len(requested) = 0 Then Exit Function
+    nodes = Split(requested, "/")
+    Set current = root
+    key = ""
+    For i = 0 To UBound(nodes)
+        wanted = Trim(nodes(i))
+        matches = 0
+        For j = 1 To current.Products.Count
+            Set child = current.Products.Item(j)
+            If StrComp(child.Name, wanted, vbTextCompare) = 0 Then
+                matches = matches + 1
+                selectedIndex = j
+                Set prod = child
+            End If
+        Next
+        If matches <> 1 Then Exit Function
+        key = key & "/" & CStr(selectedIndex)
+        Set current = prod
+    Next
+    ResolvePath = True
+End Function
+
+Function IsAncestor(ancestor, descendant)
+    IsAncestor = (Left(descendant, Len(ancestor) + 1) = ancestor & "/")
+End Function
+
+Function ReadPose(position)
+    Dim matrix(11)
+    position.GetComponents matrix
+    ReadPose = matrix
+End Function
+
+Function ComposeRotation(leftMatrix, rightMatrix)
+    Dim output(8), col, row, idx
+    For col = 0 To 2
+        idx = 3 * col
+        For row = 0 To 2
+            output(idx + row) = leftMatrix(row) * rightMatrix(idx) + _
+                leftMatrix(row + 3) * rightMatrix(idx + 1) + leftMatrix(row + 6) * rightMatrix(idx + 2)
+        Next
+    Next
+    ComposeRotation = output
+End Function
+
+Function NormalizeAxis(value)
+    NormalizeAxis = ""
+    If IsNull(value) Or IsObject(value) Or IsArray(value) Then Exit Function
+    value = UCase(Trim(CStr(value)))
+    If Len(value) = 1 Then value = "+" & value
+    Select Case value
+        Case "+X", "-X", "+Y", "-Y", "+Z", "-Z"
+            NormalizeAxis = value
+    End Select
+End Function
+
+Function ParsePositive(value)
+    Dim number, check, decimalMark, textValue
+    ParsePositive = False
+    On Error Resume Next
+    If IsNull(value) Or IsObject(value) Or IsArray(value) Or VarType(value) = vbBoolean Then Exit Function
+    If VarType(value) = vbString Then
+        Set check = New RegExp
+        check.Pattern = "^\+?([0-9]+([.,][0-9]*)?|[.,][0-9]+)([Ee][+-]?[0-9]+)?$"
+        textValue = Trim(value)
+        If Not check.Test(textValue) Then Exit Function
+        decimalMark = Mid(CStr(0.5), 2, 1)
+        value = Replace(Replace(textValue, ",", decimalMark), ".", decimalMark)
+    End If
+    number = CDbl(value)
+    If Err.Number <> 0 Then Exit Function
+    If number <= 0 Then Exit Function
+    If number - number <> 0 Or Err.Number <> 0 Then Exit Function
+    value = number
+    ParsePositive = True
+End Function
+
+Function FindScene(scenes, sceneName)
+    Dim i
+    FindScene = False
+    For i = 1 To scenes.Count
+        If StrComp(scenes.Item(i).Name, sceneName, vbTextCompare) = 0 Then
+            FindScene = True
+            Exit Function
+        End If
+    Next
+End Function
+
+Function SuggestName(scenes, axis, stepMm)
+    Dim prefix, i, candidate
+    prefix = "Explode_" & Replace(Replace(axis, "+", ""), "-", "Neg") & "_" & Replace(CStr(stepMm), ",", ".") & "mm_"
+    i = 1
+    Do
+        candidate = prefix & Right("0" & i, 2)
+        If i >= 100 Then candidate = prefix & i
+        If Not FindScene(scenes, candidate) Then Exit Do
+        i = i + 1
+    Loop
+    SuggestName = candidate
+End Function
+
+Function ParseStep(value, lastIndex)
+    Dim maxOffset
+    ParseStep = False
+    On Error Resume Next
+    If Not ParsePositive(value) Then Exit Function
+    maxOffset = value * lastIndex
+    If Err.Number = 0 Then ParseStep = True
+End Function
+
+Function FormatOffset(axis, stepMm, index)
+    If index = 0 Then
+        FormatOffset = "0 mm (" & W("57fa51c656fa5b9a") & ")"
+    Else
+        FormatOffset = Left(NormalizeAxis(axis), 1) & Replace(CStr(index * stepMm), ",", ".") & " mm"
+    End If
+End Function
+
+Function CheckSceneName(scenes, sceneName)
+    Dim invalidName
+    On Error Resume Next
+    CheckSceneName = Failure("NAME", "Enter a nonempty scene name without vertical bars or control characters.")
+    sceneName = Trim(CStr(sceneName))
+    If Len(sceneName) = 0 Or InStr(sceneName, "|") > 0 Or Err.Number <> 0 Then Exit Function
+    Set invalidName = New RegExp
+    invalidName.Pattern = "[\x00-\x1F\x7F]"
+    If invalidName.Test(sceneName) Or Err.Number <> 0 Then Exit Function
+    CheckSceneName = ""
+    If FindScene(scenes, sceneName) Then CheckSceneName = Failure("DUPLICATE_SCENE", sceneName)
+    If Err.Number <> 0 Then CheckSceneName = Failure("READ", Err.Description)
+End Function
+
+Function IsOrthonormal(rotation)
+    Dim col, other, a, b, length
+    IsOrthonormal = False
+    For col = 0 To 2
+        a = 3 * col
+        length = Sqr(ColumnDot(rotation, a, a))
+        If Abs(length - 1) > 0.001 Then Exit Function
+        For other = col + 1 To 2
+            b = 3 * other
+            If Abs(ColumnDot(rotation, a, b)) > 0.001 Then Exit Function
+        Next
+    Next
+    IsOrthonormal = True
+End Function
+
+Function ColumnDot(rotation, a, b)
+    ColumnDot = rotation(a) * rotation(b) + rotation(a + 1) * rotation(b + 1) + rotation(a + 2) * rotation(b + 2)
+End Function
+
+Function Prepare(scenes, products, parents, axis, stepMm, sceneName, mode, targets)
+    Dim i, j, component, distance, matrix, parentRotation
+    On Error Resume Next
+    axis = NormalizeAxis(axis)
+    Prepare = Failure("AXIS", "Invalid axis.")
+    If Len(axis) = 0 Or Err.Number <> 0 Then Exit Function
+    Prepare = Failure("STEP", "Enter a finite positive step.")
+    If Not ParseStep(stepMm, UBound(products)) Then Exit Function
+    Prepare = Failure("MODE", "Use PARTIAL or FULL.")
+    mode = UCase(Trim(CStr(mode)))
+    If mode <> "PARTIAL" And mode <> "FULL" Then Exit Function
+    Prepare = CheckSceneName(scenes, sceneName)
+    If Prepare <> "" Then Exit Function
+
+    component = InStr("XYZ", Right(axis, 1)) - 1
+    ReDim targets(UBound(products))
+    For i = 0 To UBound(products)
+        matrix = ReadPose(products(i).Position)
+        parentRotation = parents(i)
+        If Not IsOrthonormal(parentRotation) Then
+            Prepare = Failure("ROTATION", products(i).Name)
+            Exit Function
+        End If
+        distance = i * stepMm
+        If Left(axis, 1) = "-" Then distance = -distance
+        ' Project the root-axis translation into the immediate parent basis (R_parent transpose).
+        For j = 0 To 2
+            matrix(9 + j) = matrix(9 + j) + parentRotation(3 * j + component) * distance
+        Next
+        If Err.Number <> 0 Then
+            Prepare = Failure("POSITION", Err.Description)
+            Exit Function
+        End If
+        targets(i) = matrix
+    Next
+    Prepare = ""
+End Function
+
+Function WriteScene(doc, scenes, products, paths, targets, sceneName, mode, stepMm)
+    Dim roots(0), scene, i, result, reason, rollback, pending
+    On Error Resume Next
+    If FindScene(scenes, sceneName) Then
+        WriteScene = Failure("DUPLICATE_SCENE", sceneName)
+        Exit Function
+    End If
+    If Err.Number <> 0 Then
+        WriteScene = Failure("READ", Err.Description)
+        Exit Function
+    End If
+    Set roots(0) = doc.Product
+    If mode = "FULL" Then
+        Set scene = scenes.AddProductSceneFull(sceneName, roots)
+    Else
+        Set scene = scenes.AddProductScenePartial(sceneName, roots)
+    End If
+    If Err.Number <> 0 Or Not IsObject(scene) Then
+        WriteScene = Failure("CREATE", Err.Description)
+        Exit Function
+    End If
+
+    For i = 0 To UBound(products)
+        Err.Clear
+        result = SetScenePose(scene, products(i), targets(i))
+        If Err.Number <> 0 Or Len(result) > 0 Then
+            reason = Err.Description
+            If Len(result) > 0 Then reason = result
+            Err.Clear
+            scenes.Remove scene
+            rollback = "removed"
+            If Err.Number <> 0 Then
+                rollback = "failed (" & Err.Description & ")"
+            ElseIf FindScene(scenes, sceneName) Then
+                rollback = "failed (scene remains)"
+            End If
+            pending = PathRange(paths, i + 1, UBound(paths))
+            WriteScene = Failure("WRITE", reason & " / " & W("5df259047406ff1a") & PathRange(paths, 0, i - 1) & _
+                " / " & W("59318d25ff1a") & paths(i) & " / " & W("672a59047406ff1a") & pending & " / " & W("56de6edaff1a") & rollback & " / rollback=" & rollback)
+            Exit Function
+        End If
+    Next
+    WriteScene = "OK|scene=" & sceneName & "|mode=" & mode & "|count=" & (UBound(products) + 1) & _
+        "|maxOffset=" & Replace(CStr(UBound(products) * stepMm), ",", ".")
+End Function
+
+Function SetScenePose(scene, prod, target)
+    Dim pos, actual, i
+    Set pos = scene.GetSceneProductData(prod).Position
+    ' A fresh Partial scene has no readable position until an override is stored.
+    pos.SetComponents target
+    actual = ReadPose(pos)
+    For i = 0 To 8
+        If Abs(actual(i) - target(i)) >= 0.000001 Then
+            SetScenePose = "Scene rotation read-back mismatch at index " & i
+            Exit Function
+        End If
+    Next
+    For i = 9 To 11
+        If Abs(actual(i) - target(i)) >= 0.0001 Then
+            SetScenePose = "Scene translation read-back mismatch at index " & i
+            Exit Function
+        End If
+    Next
+    SetScenePose = ""
+End Function
+
+Function PathRange(paths, first, last)
+    Dim i, output
+    output = ""
+    For i = first To last
+        If Len(output) > 0 Then output = output & "; "
+        output = output & paths(i)
+    Next
+    If Len(output) = 0 Then output = "-"
+    PathRange = output
+End Function
+
+Function Failure(code, detail)
+    Failure = "ERR|code=" & code & "|msg=" & Replace(Replace(Replace(detail, "|", "/"), vbCr, " "), vbLf, " ")
+End Function
+
+Sub ShowFailure(result, title)
+    Dim code, message, fields
+    fields = Split(result, "|")
+    code = Mid(fields(1), 6)
+    Select Case code
+        Case "DOCUMENT": message = W("8bf7514862535f005e766fc06d3b002000430041005400500072006f0064007500630074002088c5914d4f533002")
+        Case "COUNT": message = W("8bf757287ed3678468116309987a5e8f9884900981f35c114e244e2a96f690e84ef65b9e4f8bff0c518d8fd0884c5b8f3002")
+        Case "OBJECT": message = W("8bf7900962e97ed3678468114e2d768496f690e84ef65b9e4f8bff0c621657284e097ef489c653e3900962e996f690e84ef67684976230018fb96216987670b93002")
+        Case "SCENES_UNAVAILABLE": message = W("65e06cd58bbf95ee589e5f3a573a666f96c654083002")
+        Case "MULTI_INSTANCE_ANCESTOR": message = W("4e0d652f630176f463a5720670b8591a5b9e4f8b53165b5088c5914d7684518590e85b504ef630028bf765394e3a90094e2d8be55b5088c5914d65744f53ff0c4ee5514d65b9541195194e7162165f7154cd51764ed6590d75285b9e4f8b3002")
+        Case "ROTATION": message = W("723688c5914d768465cb8f6c77e996354e0d662f6b634ea477e99635ff0c65e06cd553ef976063627b97720670b865b954113002")
+        Case "ROOT": message = W("8bf7900962e988c5914d4e0b768496f690e84ef63002683988c5914d4e0d80fd53c24e0e720670b83002")
+        Case "PATH": message = W("65e06cd5552f4e005b9a4f4d88c5914d4e2d76845b9e4f8b30028bf768c067e57ed367846811900962e93002")
+        Case "DUPLICATE": message = W("540c4e0096f690e84ef65b9e4f8b88ab91cd590d900962e93002")
+        Case "ANCESTOR": message = W("5b5088c5914d53ca5176540e4ee34e0d80fd540c65f6900962e930028bf753d66d8851764e2d4e009879540e91cd8bd53002")
+        Case "AXIS": message = W("8f74541165e0654830028bf78f9351650020005830010059002062160020005aff0c53ef5e266b638d1f53f73002")
+        Case "STEP": message = W("6b658ddd65e0654830028bf78f935165670996504e1459274e8e00200030002076846beb7c736570503c3002")
+        Case "NAME": message = W("8bf78f935165670965487684589e5f3a573a666f540d79f03002")
+        Case "DUPLICATE_SCENE": message = W("589e5f3a573a666f540d79f05df25b58572830028bf7900962e965b0540d79f03002")
+        Case "WRITE": message = W("51995165573a666f4f4d59ff59318d25ff0c5df2505c6b62540e7eed5904740630028bf768c067e54e0b9762768456de6eda7ed3679c3002")
+        Case Else: message = W("65e06cd5751f6210589e5f3a573a666f30028bf768c067e588c5914d72b66001548c4e0b52178be660c53002")
+    End Select
+    MsgBox message & vbCrLf & Mid(fields(2), 5), vbExclamation, title
+End Sub
+
+Function W(hexText)
+    Dim i, output
+    output = ""
+    For i = 1 To Len(hexText) Step 4
+        output = output & ChrW(CLng("&H" & Mid(hexText, i, 4)))
+    Next
+    W = output
+End Function

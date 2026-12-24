@@ -1,0 +1,1437 @@
+Language="VBSCRIPT"
+Const SCRIPT_VERSION = "v0.2"
+' Workflow reference: Vectia_SceneExploder.catvbs (MIT) - https://github.com/Scibourne23/Vectia-CATIA-Macros
+
+Sub CATMain()
+    Dim doc, products, paths, keys, scenes, scene, plan, inputValue, result, title
+    Dim axis, spacing, value, order, tolerance, name, suggested, mode, action, direction, label, preview, answer
+    title = "F23 " & SCRIPT_VERSION
+    If CATIA.Documents.Count = 0 Then
+        ShowFailure Failure("DOCUMENT", "Open a CATProduct document."), title
+        Exit Sub
+    End If
+    Set doc = CATIA.ActiveDocument
+    result = LoadInputs(doc, False, "", products, paths, keys, scenes)
+    If result <> "" Then
+        ShowFailure result, title
+        Exit Sub
+    End If
+    Do
+        axis = Trim(InputBox(W("0031002e00208f93516565b95411ff1a51685c408f7400200058002f0059002f005a300157fa51c64ef65c4090e88f740020004c0058002f004c0059002f004c005aff08574753ef52a06b638d1f53f7ff09ff0c62164e097ef4541191cfff0c598200200031002c0031002c00303002"), title, "X"))
+        If axis = "" Then Exit Sub
+        If DirectionSpec(axis, direction, label) Then Exit Do
+        ShowFailure Failure("AXIS", "Invalid direction."), title
+    Loop
+    Do
+        inputValue = Trim(InputBox(W("0032002e00208f93516556fa5b9a6b658dddff085982002000350030ff0962165c4295f451c095f49699ff08598200200047003a00320030002062160020004700410050003a00320030ff09ff0c53554f4d4e3a6beb7c733002"), title, "50"))
+        If inputValue = "" Then Exit Sub
+        spacing = "FIXED"
+        value = inputValue
+        If Left(UCase(inputValue), 2) = "G:" Then
+            spacing = "GAP"
+            value = Trim(Mid(inputValue, 3))
+        ElseIf Left(UCase(inputValue), 4) = "GAP:" Then
+            spacing = "GAP"
+            value = Trim(Mid(inputValue, 5))
+        End If
+        If ParseStep(value, UBound(products)) Then Exit Do
+        ShowFailure Failure("STEP", "Enter a finite positive spacing."), title
+    Loop
+    Do
+        inputValue = Trim(InputBox(W("0033002e00208f9351650020003100204fdd6301900962e9987a5e8fff0c003200206cbf65b9541181ea52a863925e8fff0c6216002000330020805a7c7b540c5c4230028f93516500200033003a0032002e0035002053ef63075b9a540c5c425bb95deeff086beb7c73ff09ff0c9ed88ba40020003100206beb7c733002"), title, "1"))
+        If inputValue = "" Then Exit Sub
+        If ParseSort(inputValue, order, tolerance) Then Exit Do
+        ShowFailure Failure("TOLERANCE", "Use 1, 2, 3 or 3:<nonnegative tolerance>."), title
+    Loop
+    suggested = SuggestName(scenes, label, value)
+    Do
+        name = Trim(InputBox(W("0034002e00208f93516576ee6807589e5f3a573a666f540d79f03002"), title, suggested))
+        If name = "" Then Exit Sub
+        result = CheckSceneName(scenes, name, scene)
+        action = "NEW"
+        If result = "" Then
+            If scene Is Nothing Then Exit Do
+            answer = MsgBox(W("8be5573a666f5df25b5857283002900962e9201c662f201d8ffd52a0504f79fbff0c900962e9201c5426201d8fd456de6539540dff0c900962e9201c53d66d88201d900051fa3002"), vbYesNoCancel + vbQuestion, title)
+            If answer = vbCancel Then Exit Sub
+            If answer = vbYes Then
+                action = "APPEND"
+                Exit Do
+            End If
+        Else
+            ShowFailure result, title
+            If InStr(result, "ERR|code=READ|") = 1 Then Exit Sub
+        End If
+    Loop
+
+    mode = "PARTIAL"
+    result = BuildPlan(doc.Product, scenes, products, keys, axis, spacing, value, order, tolerance, name, mode, action, scene, plan)
+    If result <> "" Then
+        ShowFailure result, title
+        Exit Sub
+    End If
+    preview = PreviewPlan(doc.Product.Name, name, action, mode, spacing, value, order, tolerance, paths, plan)
+    If MsgBox(preview, vbOKCancel + vbQuestion, title) <> vbOK Then Exit Sub
+    result = WriteScene(doc, scenes, scene, products, paths, plan, name, mode, action, spacing, False)
+    If Left(result, 3) = "OK|" Then
+        MsgBox W("589e5f3a573a666fff1a") & name & W("ff0c52a84f5cff1a") & ActionLabel(action, mode) & vbCrLf & _
+            W("6210529f4ef66570ff1a") & (UBound(products) + 1) & W("ff0c65b95411ff1a") & plan("label") & vbCrLf & _
+            W("67005927504f79fb91cfff1a") & FormatDistance(plan("label"), plan("maxOffset"), False) & vbCrLf & _
+            W("53cc51fb7ed3678468110020004100700070006c00690063006100740069006f006e00730020002d003e0020005300630065006e0065007300204e0b76848be5573a666f53ef988489c830028bf768c067e5540e81ea884c51b35b9a662f54264fdd5b5888c5914d4f533002"), vbInformation, title
+    Else
+        ShowFailure result, title
+    End If
+End Sub
+
+Function ParseSort(spec, order, tolerance)
+    tolerance = 1
+    ParseSort = True
+    Select Case spec
+        Case "1": order = "SELECTION"
+        Case "2": order = "AUTO_SORT"
+        Case "3": order = "AUTO_CLUSTER"
+        Case Else
+            ParseSort = False
+            If Left(spec, 2) <> "3:" Then Exit Function
+            tolerance = Trim(Mid(spec, 3))
+            If Not ParseNumber(tolerance, True) Then Exit Function
+            If tolerance < 0 Then Exit Function
+            order = "AUTO_CLUSTER"
+            ParseSort = True
+    End Select
+End Function
+
+Function PreviewPlan(assemblyName, name, action, mode, spacing, value, order, tolerance, paths, plan)
+    Dim text, i, row, indices, layers, offsets, vector
+    indices = plan("indices")
+    layers = plan("layers")
+    offsets = plan("offsets")
+    vector = plan("direction")
+    text = W("88c5914dff1a") & assemblyName & vbCrLf & W("76ee6807573a666fff1a") & name & " (" & ActionLabel(action, mode) & ")" & vbCrLf & _
+        W("65b95411ff1a") & plan("label") & " [" & DecimalText(Round(vector(0), 8)) & ", " & DecimalText(Round(vector(1), 8)) & ", " & DecimalText(Round(vector(2), 8)) & "]" & vbCrLf
+    If spacing = "GAP" Then
+        text = text & W("5c4295f451c095f49699ff1a")
+    Else
+        text = text & W("56fa5b9a6b658dddff1a")
+    End If
+    text = text & DecimalText(value) & " mm" & vbCrLf & W("52065c42ff1a")
+    Select Case order
+        Case "SELECTION": text = text & W("4fdd6301900962e9987a5e8f")
+        Case "AUTO_SORT": text = text & W("6cbf65b9541181ea52a863925e8f")
+        Case "AUTO_CLUSTER": text = text & W("540c5c42805a7c7bff0c5bb95dee0020") & DecimalText(tolerance) & " mm"
+    End Select
+    text = text & " (" & plan("layerCount") & W("00205c42") & ")" & vbCrLf
+    For row = 0 To UBound(indices)
+        If row < 12 Or row = UBound(indices) Then
+            i = indices(row)
+            text = text & W("7b2c0020") & layers(i) & W("00205c4200200020") & paths(i) & "  " & FormatDistance(plan("label"), offsets(i), layers(i) = 0) & vbCrLf
+        End If
+        If row = 11 And UBound(indices) > 12 Then text = text & "... " & W("51710020") & (UBound(indices) + 1) & W("00204ef6ff0c672b4ef659824e0b3002") & vbCrLf
+    Next
+    PreviewPlan = text & vbCrLf & W("4ec55199516576ee6807589e5f3a573a666fff0c4e0d4fee65394e3b88c5914d4f53540d4e49575068073002")
+End Function
+
+Function ActionLabel(action, mode)
+    If action = "APPEND" Then
+        ActionLabel = W("589e91cf53e052a0") & " / " & mode
+    Else
+        ActionLabel = W("65b05efa") & " / " & mode
+    End If
+End Function
+
+Function FormatDistance(label, value, anchor)
+    Dim sign
+    If value = 0 Then
+        FormatDistance = "0 mm"
+        If anchor Then FormatDistance = FormatDistance & " (" & W("57fa51c656fa5b9a") & ")"
+    Else
+        sign = "+"
+        If Left(label, 1) = "-" Then sign = "-"
+        FormatDistance = sign & DecimalText(value) & " mm"
+    End If
+End Function
+
+Function ProbeVersion()
+    ProbeVersion = SCRIPT_VERSION
+End Function
+
+Function RunLinearExplodeSilent(doc, axisSpec, stepMm, sceneName, sceneMode)
+    RunLinearExplodeSilent = RunAdvanced(doc, False, "", axisSpec, "FIXED", stepMm, "SELECTION", 0, sceneName, sceneMode, "NEW", True)
+End Function
+
+Function RunLinearExplodeByNamesSilent(doc, itemPathsCsv, axisSpec, stepMm, sceneName, sceneMode)
+    RunLinearExplodeByNamesSilent = RunAdvanced(doc, True, itemPathsCsv, axisSpec, "FIXED", stepMm, "SELECTION", 0, sceneName, sceneMode, "NEW", True)
+End Function
+
+Function RunLinearExplodeAdvancedSilent(doc, itemPathsCsv, useSelection, axisSpec, spacingMode, valueMm, sortMode, clusterTolMm, sceneName, sceneMode, sceneAction)
+    RunLinearExplodeAdvancedSilent = RunAdvanced(doc, Not CBool(useSelection), itemPathsCsv, axisSpec, spacingMode, valueMm, sortMode, clusterTolMm, sceneName, sceneMode, sceneAction, False)
+End Function
+
+Function RunAdvanced(doc, byNames, requested, axis, spacing, value, order, tolerance, name, mode, action, legacy)
+    Dim products, paths, keys, scenes, scene, plan, result
+    result = LoadInputs(doc, byNames, requested, products, paths, keys, scenes)
+    If result = "" Then result = BuildPlan(doc.Product, scenes, products, keys, axis, spacing, value, order, tolerance, name, mode, action, scene, plan)
+    If result = "" Then result = WriteScene(doc, scenes, scene, products, paths, plan, name, mode, action, spacing, legacy)
+    RunAdvanced = result
+End Function
+
+Function BuildPlan(root, scenes, products, keys, axis, spacing, value, order, tolerance, name, mode, action, scene, plan)
+    Dim result, detail
+    On Error Resume Next
+    Err.Clear
+    result = Prepare(root, scenes, products, keys, axis, spacing, value, order, tolerance, name, mode, action, scene, plan)
+    If Err.Number <> 0 Then
+        detail = Err.Description
+        Err.Clear
+        result = Failure("POSITION", detail)
+    End If
+    If result = "" And Not IsObject(plan) Then result = Failure("POSITION", "Could not compute the explosion plan.")
+    BuildPlan = result
+End Function
+
+Function Prepare(root, scenes, products, keys, axis, spacing, value, order, tolerance, name, mode, action, scene, plan)
+    Dim i, j, n, label, vector, sign, issue, existing, matrix, start, hadPrior, parentRotation, frames(), snapshots(), priors(), poses(), globals()
+    Dim lo(), hi(), center(), indexes, layers(), offsets(), targets(), first, last, layer, d, frontier, anchor, a, b, cache, maximum
+    Set scene = Nothing
+    n = UBound(products)
+    Prepare = Failure("AXIS", "Use a global axis, a local axis, or a nonzero XYZ vector.")
+    If Not DirectionSpec(axis, vector, label) Then Exit Function
+    spacing = NormalizeToken(spacing)
+    Prepare = Failure("SPACING", "Use FIXED or GAP.")
+    If spacing <> "FIXED" And spacing <> "GAP" Then Exit Function
+    Prepare = Failure("STEP", "Enter a finite positive spacing.")
+    If Not ParseStep(value, n) Then Exit Function
+    order = NormalizeToken(order)
+    Prepare = Failure("SORT", "Use SELECTION, AUTO_SORT or AUTO_CLUSTER.")
+    If order <> "SELECTION" And order <> "AUTO_SORT" And order <> "AUTO_CLUSTER" Then Exit Function
+    Prepare = Failure("TOLERANCE", "Enter a finite nonnegative cluster tolerance.")
+    If Not ParseNumber(tolerance, True) Then Exit Function
+    If tolerance < 0 Then Exit Function
+    mode = NormalizeToken(mode)
+    Prepare = Failure("MODE", "Use PARTIAL or FULL.")
+    If mode <> "PARTIAL" And mode <> "FULL" Then Exit Function
+    action = NormalizeToken(action)
+    Prepare = Failure("ACTION", "Use NEW or APPEND.")
+    If action <> "NEW" And action <> "APPEND" Then Exit Function
+    issue = CheckSceneName(scenes, name, existing)
+    If issue <> "" Then
+        Prepare = issue
+        Exit Function
+    End If
+    If action = "NEW" And Not existing Is Nothing Then
+        Prepare = Failure("DUPLICATE_SCENE", name)
+        Exit Function
+    End If
+    If action = "APPEND" Then
+        Prepare = Failure("SCENE_NOT_FOUND", name)
+        If existing Is Nothing Then Exit Function
+        Set scene = existing
+        name = scene.Name
+        mode = "FULL"
+        If scene.Type = 0 Then mode = "PARTIAL"
+    End If
+
+    ReDim frames(n)
+    ReDim globals(n)
+    ReDim snapshots(n)
+    ReDim priors(n)
+    ReDim lo(n)
+    ReDim hi(n)
+    ReDim center(n)
+    ReDim layers(n)
+    ReDim offsets(n)
+    ReDim targets(n)
+    For i = 0 To n
+        parentRotation = EffectiveParent(root, keys(i), scene, mode)
+        If Not IsOrthonormal(parentRotation) Then
+            Prepare = Failure("ROTATION", products(i).Name)
+            Exit Function
+        End If
+        matrix = ReadPose(products(i).Position)
+        start = EffectivePose(products(i), scene, mode, matrix, hadPrior)
+        snapshots(i) = start
+        priors(i) = hadPrior
+        frames(i) = parentRotation
+        globals(i) = ComposePose(parentRotation, start)
+    Next
+    If IsEmpty(vector) Then
+        matrix = globals(0)
+        j = 3 * (InStr("XYZ", Right(label, 1)) - 1)
+        sign = 1
+        If Left(label, 1) = "-" Then sign = -1
+        vector = Array(sign * matrix(j), sign * matrix(j + 1), sign * matrix(j + 2))
+        If Not NormalizeVector(vector) Then
+            Prepare = Failure("ROTATION", products(0).Name)
+            Exit Function
+        End If
+    End If
+
+    If spacing = "GAP" Or order <> "SELECTION" Then
+        Set cache = CreateObject("Scripting.Dictionary")
+        For i = 0 To n
+            issue = ProjectComponent(products(i), globals(i), scene, mode, vector, cache, lo(i), hi(i))
+            If issue <> "" Then
+                Prepare = Failure("GEOMETRY", products(i).Name & " / " & issue)
+                Exit Function
+            End If
+            center(i) = lo(i) / 2 + hi(i) / 2
+        Next
+    End If
+    ReDim indexes(n)
+    For i = 0 To n
+        indexes(i) = i
+    Next
+    If order <> "SELECTION" Then SortByCenter indexes, center, 0, n
+
+    first = 0
+    layer = 0
+    maximum = 0
+    Do While first <= n
+        last = first
+        If order = "AUTO_CLUSTER" Then
+            anchor = center(indexes(first))
+            Do While last < n
+                If center(indexes(last + 1)) - anchor > tolerance Then Exit Do
+                last = last + 1
+            Loop
+        End If
+        d = layer * value
+        If spacing = "GAP" Then
+            a = lo(indexes(first))
+            b = hi(indexes(first))
+            For j = first + 1 To last
+                i = indexes(j)
+                If lo(i) < a Then a = lo(i)
+                If hi(i) > b Then b = hi(i)
+            Next
+            d = 0
+            If layer > 0 Then
+                d = (frontier + value) - a
+                If d < 0 Then d = 0
+            End If
+            If layer = 0 Or b + d > frontier Then frontier = b + d
+        End If
+        If d > maximum Then maximum = d
+        For j = first To last
+            i = indexes(j)
+            matrix = snapshots(i)
+            parentRotation = frames(i)
+            matrix(9) = matrix(9) + d * AxisDot(parentRotation, 0, vector)
+            matrix(10) = matrix(10) + d * AxisDot(parentRotation, 3, vector)
+            matrix(11) = matrix(11) + d * AxisDot(parentRotation, 6, vector)
+            targets(i) = matrix
+            offsets(i) = d
+            layers(i) = layer
+        Next
+        first = last + 1
+        layer = layer + 1
+    Loop
+
+    Set plan = CreateObject("Scripting.Dictionary")
+    plan.Add "targets", targets
+    plan.Add "snapshots", snapshots
+    plan.Add "priors", priors
+    plan.Add "offsets", offsets
+    plan.Add "indices", indexes
+    plan.Add "layers", layers
+    plan.Add "layerCount", layer
+    plan.Add "maxOffset", maximum
+    plan.Add "direction", vector
+    plan.Add "label", label
+    Prepare = ""
+End Function
+
+Sub SortByCenter(indices, centers, first, last)
+    Dim mid, merged(), a, b, i, takeLeft
+    If first >= last Then Exit Sub
+    mid = (first + last) \ 2
+    SortByCenter indices, centers, first, mid
+    SortByCenter indices, centers, mid + 1, last
+    ReDim merged(last - first)
+    a = first
+    b = mid + 1
+    For i = 0 To UBound(merged)
+        If b > last Then
+            takeLeft = True
+        ElseIf a > mid Then
+            takeLeft = False
+        Else
+            takeLeft = centers(indices(a)) <= centers(indices(b))
+        End If
+        If takeLeft Then
+            merged(i) = indices(a)
+            a = a + 1
+        Else
+            merged(i) = indices(b)
+            b = b + 1
+        End If
+    Next
+    For i = 0 To UBound(merged)
+        indices(first + i) = merged(i)
+    Next
+End Sub
+
+Function NormalizeToken(value)
+    NormalizeToken = ""
+    If IsNull(value) Or IsObject(value) Or IsArray(value) Then Exit Function
+    NormalizeToken = UCase(Trim(CStr(value)))
+End Function
+
+Function DirectionSpec(axis, vector, label)
+    Dim parts, i, item
+    DirectionSpec = False
+    label = NormalizeToken(axis)
+    vector = Empty
+    Select Case label
+        Case "X", "Y", "Z", "LX", "LY", "LZ"
+            label = "+" & label
+    End Select
+    Select Case label
+        Case "+X": vector = Array(1,0,0)
+        Case "-X": vector = Array(-1,0,0)
+        Case "+Y": vector = Array(0,1,0)
+        Case "-Y": vector = Array(0,-1,0)
+        Case "+Z": vector = Array(0,0,1)
+        Case "-Z": vector = Array(0,0,-1)
+        Case "+LX", "-LX", "+LY", "-LY", "+LZ", "-LZ"
+        Case Else
+            parts = Split(label, ",")
+            If UBound(parts) <> 2 Then Exit Function
+            For i = 0 To 2
+                item = parts(i)
+                If Not ParseNumber(item, False) Then Exit Function
+                parts(i) = item
+            Next
+            label = "(" & DecimalText(parts(0)) & "," & DecimalText(parts(1)) & "," & DecimalText(parts(2)) & ")"
+            If Not NormalizeVector(parts) Then Exit Function
+            vector = parts
+    End Select
+    DirectionSpec = True
+End Function
+
+Function NormalizeVector(vector)
+    Dim largest, length, i
+    NormalizeVector = False
+    largest = 0
+    For i = 0 To 2
+        If Abs(vector(i)) > largest Then largest = Abs(vector(i))
+    Next
+    If largest = 0 Then Exit Function
+    length = Sqr((vector(0)/largest)^2 + (vector(1)/largest)^2 + (vector(2)/largest)^2)
+    If largest < 0.000000001 / length Then Exit Function
+    For i = 0 To 2
+        vector(i) = (vector(i) / largest) / length
+    Next
+    NormalizeVector = True
+End Function
+
+Function AxisDot(values, col, vector)
+    AxisDot = values(col) * vector(0) + values(col + 1) * vector(1) + values(col + 2) * vector(2)
+End Function
+
+Function DecimalText(value)
+    DecimalText = Replace(CStr(value), ",", ".")
+End Function
+
+Function IdentityPose()
+    IdentityPose = Array(1,0,0,0,1,0,0,0,1,0,0,0)
+End Function
+
+Function ComposePose(parent, local)
+    Dim matrix(11), col, row, k
+    For col = 0 To 3
+        k = 3 * col
+        For row = 0 To 2
+            matrix(k + row) = parent(row) * local(k) + parent(row + 3) * local(k + 1) + parent(row + 6) * local(k + 2)
+            If col = 3 Then matrix(k + row) = matrix(k + row) + parent(9 + row)
+        Next
+    Next
+    ComposePose = matrix
+End Function
+
+Function EffectiveParent(root, key, scene, mode)
+    Dim nodes, current, pose, local, nominal, i, hadPrior
+    Set current = root
+    pose = IdentityPose()
+    nodes = Split(Mid(key, 2), "/")
+    For i = 0 To UBound(nodes) - 1
+        Set current = current.Products.Item(CLng(nodes(i)))
+        nominal = ReadPose(current.Position)
+        local = EffectivePose(current, scene, mode, nominal, hadPrior)
+        pose = ComposePose(pose, local)
+    Next
+    EffectiveParent = pose
+End Function
+
+Function EffectivePose(prod, scene, mode, nominal, hadPrior)
+    Dim values, detail, position
+    hadPrior = False
+    EffectivePose = nominal
+    If scene Is Nothing Then Exit Function
+    ' GetSceneProductData creates an entry and dirties a saved Partial scene if absent.
+    If mode = "PARTIAL" Then
+        If Not scene.ExistsInScene(prod) Then Exit Function
+    End If
+    Set position = scene.GetSceneProductData(prod).Position
+    On Error Resume Next
+    values = ReadPose(position)
+    If Err.Number = 0 Then
+        hadPrior = True
+        EffectivePose = values
+        Exit Function
+    End If
+    detail = Err.Description
+    Err.Clear
+    On Error GoTo 0
+    If mode <> "PARTIAL" Then Err.Raise 7001, "F23", detail
+End Function
+
+Function CheckSceneName(scenes, name, existing)
+    Dim invalidName, i, item
+    On Error Resume Next
+    Set existing = Nothing
+    CheckSceneName = Failure("NAME", "Enter a nonempty scene name without vertical bars or control characters.")
+    If IsObject(name) Or IsArray(name) Or IsNull(name) Then Exit Function
+    name = Trim(CStr(name))
+    If Len(name) = 0 Or InStr(name, "|") > 0 Then Exit Function
+    Set invalidName = New RegExp
+    invalidName.Pattern = "[\x00-\x1F\x7F]"
+    If invalidName.Test(name) Then Exit Function
+    CheckSceneName = ""
+    For i = 1 To scenes.Count
+        Set item = scenes.Item(i)
+        If Err.Number <> 0 Then Exit For
+        If StrComp(item.Name, name, vbTextCompare) = 0 Then
+            Set existing = item
+            Exit For
+        End If
+    Next
+    If Err.Number <> 0 Then
+        CheckSceneName = Failure("READ", Err.Description)
+        Err.Clear
+    End If
+End Function
+
+Function WriteScene(doc, scenes, scene, products, paths, plan, name, mode, action, spacing, legacy)
+    Dim roots(0), existing, issue, reason, rollback, indices, targets, offsets, snapshots, priors, touched(), i, pos, current, hadPrior
+    On Error Resume Next
+    issue = CheckSceneName(scenes, name, existing)
+    If issue <> "" Then
+        WriteScene = issue
+        Exit Function
+    End If
+    indices = plan("indices")
+    targets = plan("targets")
+    offsets = plan("offsets")
+    snapshots = plan("snapshots")
+    priors = plan("priors")
+    ReDim touched(UBound(products))
+    If Err.Number <> 0 Then
+        WriteScene = Failure("POSITION", Err.Description)
+        Err.Clear
+        Exit Function
+    End If
+    If action = "NEW" Then
+        If Not existing Is Nothing Then
+            WriteScene = Failure("DUPLICATE_SCENE", name)
+            Exit Function
+        End If
+        Set roots(0) = doc.Product
+        If mode = "FULL" Then
+            Set scene = scenes.AddProductSceneFull(name, roots)
+        Else
+            Set scene = scenes.AddProductScenePartial(name, roots)
+        End If
+        If Err.Number <> 0 Or scene Is Nothing Then
+            WriteScene = Failure("CREATE", Err.Description)
+            Exit Function
+        End If
+    Else
+        If existing Is Nothing Then
+            WriteScene = Failure("SCENE_NOT_FOUND", name)
+            Exit Function
+        End If
+        If existing.Type <> scene.Type Then
+            WriteScene = Failure("SCENE_CHANGED", name)
+            Exit Function
+        End If
+        Set scene = existing
+        For i = 0 To UBound(products)
+            current = EffectivePose(products(i), scene, mode, ReadPose(products(i).Position), hadPrior)
+            If Err.Number <> 0 Then
+                WriteScene = Failure("POSITION", Err.Description)
+                Exit Function
+            End If
+            If hadPrior <> priors(i) Or Not SamePose(current, snapshots(i)) Then
+                WriteScene = Failure("SCENE_CHANGED", paths(i))
+                Exit Function
+            End If
+        Next
+    End If
+
+    For pos = 0 To UBound(indices)
+        Err.Clear
+        i = indices(pos)
+        If action = "NEW" Or offsets(i) <> 0 Then
+            issue = ""
+            touched(i) = True
+            issue = SetScenePose(scene, products(i), targets(i))
+            If Err.Number <> 0 Or Len(issue) > 0 Then
+                reason = Err.Description
+                If Len(issue) > 0 Then reason = issue
+                Err.Clear
+                If action = "NEW" Then
+                    rollback = RemoveNewScene(scenes, scene, name)
+                Else
+                    rollback = RestoreScene(scene, mode, products, paths, snapshots, priors, touched)
+                End If
+                WriteScene = Failure("WRITE", reason & " / " & W("5df259047406ff1a") & OrderedPaths(paths, indices, 0, pos - 1) & _
+                    " / " & W("59318d25ff1a") & paths(i) & " / " & W("672a59047406ff1a") & OrderedPaths(paths, indices, pos + 1, UBound(indices)) & " / rollback=" & rollback)
+                Exit Function
+            End If
+        End If
+    Next
+    WriteScene = "OK|scene=" & name & "|mode=" & mode & "|count=" & (UBound(products) + 1) & "|maxOffset=" & DecimalText(plan("maxOffset"))
+    If Not legacy Then WriteScene = "OK|scene=" & name & "|action=" & action & "|mode=" & mode & "|spacing=" & spacing & _
+        "|layers=" & plan("layerCount") & "|count=" & (UBound(products) + 1) & "|maxOffset=" & DecimalText(plan("maxOffset"))
+End Function
+
+Function SamePose(a, b)
+    Dim i
+    SamePose = False
+    For i = 0 To 11
+        If a(i) <> b(i) Then Exit Function
+    Next
+    SamePose = True
+End Function
+
+Function RemoveNewScene(scenes, scene, name)
+    Dim existing, issue
+    On Error Resume Next
+    scenes.Remove scene
+    If Err.Number <> 0 Then
+        RemoveNewScene = "failed (" & Err.Description & ")"
+        Err.Clear
+        Exit Function
+    End If
+    issue = CheckSceneName(scenes, name, existing)
+    RemoveNewScene = "removed"
+    If issue <> "" Or Not existing Is Nothing Then RemoveNewScene = "failed (could not verify removal)"
+End Function
+
+Function RestoreScene(scene, mode, products, paths, snapshots, priors, touched)
+    Dim i, actual, issue, failed, inherited, hadPrior, shouldRestore
+    On Error Resume Next
+    For i = 0 To UBound(products)
+        If touched(i) Then
+            Err.Clear
+            actual = EffectivePose(products(i), scene, mode, ReadPose(products(i).Position), hadPrior)
+            shouldRestore = True
+            If Err.Number = 0 Then shouldRestore = Not SamePose(actual, snapshots(i))
+            Err.Clear
+            issue = ""
+            If shouldRestore Then issue = SetScenePose(scene, products(i), snapshots(i))
+            If Err.Number <> 0 Then issue = Err.Description
+            Err.Clear
+            actual = EffectivePose(products(i), scene, mode, ReadPose(products(i).Position), hadPrior)
+            If Err.Number <> 0 Then issue = Err.Description
+            If Err.Number = 0 Then
+                If Not SamePose(actual, snapshots(i)) Then issue = "snapshot read-back differs"
+                If Not priors(i) And hadPrior Then inherited = inherited & " " & paths(i)
+            End If
+            If Len(issue) > 0 Then failed = failed & " " & paths(i) & " (" & issue & ")"
+        End If
+    Next
+    RestoreScene = "restored"
+    If Len(inherited) > 0 Then RestoreScene = RestoreScene & " (explicit nominal pose:" & inherited & ")"
+    If Len(failed) > 0 Then RestoreScene = "failed:" & failed
+    Err.Clear
+End Function
+
+Function OrderedPaths(paths, indices, first, last)
+    Dim i, output
+    output = ""
+    For i = first To last
+        If Len(output) > 0 Then output = output & "; "
+        output = output & paths(indices(i))
+    Next
+    If Len(output) = 0 Then output = "-"
+    OrderedPaths = output
+End Function
+
+
+Function ProjectComponent(prod, pose, scene, mode, vector, cache, low, high)
+    Dim result, hasPoint
+    On Error Resume Next
+    result = ProjectLeaves(prod, pose, scene, mode, vector, cache, low, high, hasPoint)
+    If Err.Number <> 0 Then
+        result = Err.Description
+        Err.Clear
+    End If
+    ProjectComponent = result
+End Function
+
+Function ProjectLeaves(prod, pose, scene, mode, vector, cache, low, high, hasPoint)
+    Dim children, count, i, child, local, hadPrior, origin, points, a, b, c, s
+    Set children = prod.Products
+    count = children.Count
+    If count > 0 Then
+        For i = 1 To count
+            Set child = children.Item(i)
+            local = EffectivePose(child, scene, mode, ReadPose(child.Position), hadPrior)
+            ProjectLeaves = ProjectLeaves(child, ComposePose(pose, local), scene, mode, vector, cache, low, high, hasPoint)
+            If ProjectLeaves <> "" Then Exit Function
+        Next
+    Else
+        ProjectLeaves = MeshPoints(prod.ReferenceProduct, cache, points)
+        If ProjectLeaves <> "" Then Exit Function
+        origin = AxisDot(pose, 9, vector)
+        If UBound(points) < 0 Then
+            IncludeProjection origin, low, high, hasPoint
+        Else
+            a = AxisDot(pose, 0, vector)
+            b = AxisDot(pose, 3, vector)
+            c = AxisDot(pose, 6, vector)
+            For i = 0 To UBound(points) Step 3
+                s = origin + a * points(i) + b * points(i + 1) + c * points(i + 2)
+                IncludeProjection s, low, high, hasPoint
+            Next
+        End If
+    End If
+    ProjectLeaves = ""
+End Function
+
+Sub IncludeProjection(value, low, high, hasPoint)
+    If Not hasPoint Then
+        low = value
+        high = value
+        hasPoint = True
+    Else
+        If value < low Then low = value
+        If value > high Then high = value
+    End If
+End Sub
+
+Function MeshPoints(reference, cache, points)
+    Dim number, bucket, id, entry, previous, doc, result
+    number = reference.PartNumber
+    If Not cache.Exists(number) Then
+        Set bucket = CreateObject("Scripting.Dictionary")
+        cache.Add number, bucket
+    End If
+    Set bucket = cache(number)
+    Set doc = reference.Parent
+    For Each id In bucket
+        Set entry = bucket(id)
+        Set previous = entry("reference")
+        If reference Is previous Then
+            points = entry("points")
+            MeshPoints = ""
+            Exit Function
+        End If
+    Next
+    If TypeName(doc) <> "PartDocument" Then
+        MeshPoints = "Load the linked CATPart in design mode before projecting its geometry."
+        Exit Function
+    End If
+    result = ReadExport(doc, points)
+    If result = "" Then
+        Set entry = CreateObject("Scripting.Dictionary")
+        entry.Add "reference", reference
+        entry.Add "points", points
+        bucket.Add bucket.Count, entry
+    End If
+    MeshPoints = result
+End Function
+
+Function ReadExport(doc, points)
+    Dim fs, folder, path, file, wasSaved, contents, detail, emptyPart, savedAfter
+    On Error Resume Next
+    Set fs = CreateObject("Scripting.FileSystemObject")
+    folder = fs.BuildPath(fs.GetSpecialFolder(2).Path, "F23_" & fs.GetTempName())
+    fs.CreateFolder folder
+    If Err.Number <> 0 Then
+        ReadExport = "Cannot create the temporary VRML folder: " & Err.Description
+        Err.Clear
+        Exit Function
+    End If
+    path = fs.BuildPath(folder, "mesh.wrl")
+    wasSaved = doc.Saved
+    doc.ExportData path, "wrl"
+    detail = ""
+    If Err.Number <> 0 Then detail = Err.Description
+    Err.Clear
+    If fs.FileExists(path) And detail = "" Then
+        Set file = fs.OpenTextFile(path, 1)
+        contents = file.ReadAll
+        file.Close
+        If Err.Number <> 0 Then detail = Err.Description
+    ElseIf detail = "" Then
+        detail = "CATIA did not generate a VRML file."
+    End If
+    Err.Clear
+    If fs.FileExists(path) Then fs.DeleteFile path, True
+    fs.DeleteFolder folder
+    If Err.Number <> 0 Then
+        ReadExport = "Cannot clean up the temporary VRML export: " & folder & " / " & Err.Description
+        Err.Clear
+        Exit Function
+    End If
+    savedAfter = doc.Saved
+    If Err.Number <> 0 Or savedAfter <> wasSaved Then
+        ReadExport = "The part saved state changed during VRML export."
+        Err.Clear
+        Exit Function
+    End If
+    On Error GoTo 0
+    points = Array()
+    If detail <> "" Then
+        If IsEmptyPart(doc.Part) Then
+            ReadExport = ""
+        Else
+            ReadExport = detail
+        End If
+        Exit Function
+    End If
+    points = ParseWrl(contents)
+    ReadExport = ""
+End Function
+
+Function IsEmptyPart(part)
+    Dim i, body
+    IsEmptyPart = False
+    If part.HybridBodies.Count > 0 Or part.OrderedGeometricalSets.Count > 0 Then Exit Function
+    For i = 1 To part.Bodies.Count
+        Set body = part.Bodies.Item(i)
+        If body.Shapes.Count > 0 Or body.HybridShapes.Count > 0 Or body.HybridBodies.Count > 0 Then Exit Function
+    Next
+    IsEmptyPart = True
+End Function
+
+Function ParseWrl(contents)
+    Dim re, matches, tokens(), i, closes(), stack(), depth, token, definitions, points(), filled, metersToMm
+    If Left(contents, 15) <> "#VRML V2.0 utf8" Then Err.Raise 7010, "F23", "Expected a VRML97 text export."
+    Set re = New RegExp
+    re.Global = True
+    re.Pattern = """[^""]*""|#[^\r\n]*|[{}\[\]]|[^\s,{}\[\]""#]+"
+    Set matches = re.Execute(contents)
+    ReDim tokens(matches.Count - 1)
+    ReDim closes(matches.Count - 1)
+    ReDim stack(matches.Count - 1)
+    i = 0
+    depth = 0
+    For Each token In matches
+        If Left(token.Value, 1) <> "#" Then
+            tokens(i) = token.Value
+            Select Case token.Value
+                Case "{", "["
+                    stack(depth) = i
+                    depth = depth + 1
+                Case "}", "]"
+                    If depth = 0 Then Err.Raise 7010, "F23", "Unexpected VRML closing delimiter."
+                    depth = depth - 1
+                    If InStr("{[", tokens(stack(depth))) <> InStr("}]", token.Value) Then Err.Raise 7010, "F23", "Mismatched VRML delimiters."
+                    closes(stack(depth)) = i
+            End Select
+            i = i + 1
+        End If
+    Next
+    If depth <> 0 Then Err.Raise 7010, "F23", "Unterminated VRML node or array."
+    Set definitions = CreateObject("Scripting.Dictionary")
+    metersToMm = Array(1000,0,0,0,1000,0,0,0,1000,0,0,0)
+    ReDim points(1023)
+    filled = 0
+    ReadWrlNodes tokens, closes, 0, i - 1, metersToMm, definitions, points, filled, 0
+    ParseWrl = Array()
+    If filled > 0 Then
+        ReDim Preserve points(filled - 1)
+        ParseWrl = points
+    End If
+End Function
+
+Sub ReadWrlNodes(tokens, closes, first, last, pose, definitions, points, filled, depth)
+    Dim i, finish, name, origin, localPose
+    If depth > 128 Then Err.Raise 7010, "F23", "VRML definition/transform nesting exceeds 128."
+    i = first
+    Do While i <= last
+        Select Case tokens(i)
+            Case "DEF"
+                definitions(tokens(i + 1)) = i + 2
+                i = i + 2
+            Case "USE"
+                name = tokens(i + 1)
+                If definitions.Exists(name) Then
+                    origin = definitions(name)
+                    ReadWrlNodes tokens, closes, origin, closes(origin + 1), pose, definitions, points, filled, depth + 1
+                End If
+                i = i + 2
+            Case "["
+                ReadWrlNodes tokens, closes, i + 1, closes(i) - 1, pose, definitions, points, filled, depth + 1
+                i = closes(i) + 1
+            Case Else
+                If i < last Then
+                    If tokens(i + 1) = "{" Then
+                        finish = closes(i + 1)
+                        Select Case tokens(i)
+                            Case "Transform"
+                                localPose = WrlTransform(tokens, closes, i + 2, finish - 1)
+                                ReadWrlNodes tokens, closes, i + 2, finish - 1, ComposePose(pose, localPose), definitions, points, filled, depth + 1
+                            Case "Group", "Shape", "Separator"
+                                ReadWrlNodes tokens, closes, i + 2, finish - 1, pose, definitions, points, filled, depth + 1
+                            Case "IndexedFaceSet"
+                                ReadWrlFaces tokens, closes, i + 2, finish - 1, pose, definitions, points, filled
+                            Case "Inline", "PROTO", "EXTERNPROTO", "Switch", "LOD", "MatrixTransform"
+                                Err.Raise 7010, "F23", "Unsupported VRML geometry node: " & tokens(i)
+                        End Select
+                        i = finish
+                    End If
+                End If
+                i = i + 1
+        End Select
+    Loop
+End Sub
+
+Function WrlTransform(tokens, closes, first, last)
+    Dim i, translation, center, scale, rotation, orient, inverse, linear, shift, j, v, field
+    translation = Array(0,0,0)
+    center = Array(0,0,0)
+    scale = Array(1,1,1)
+    rotation = Array(0,0,1,0)
+    orient = Array(0,0,1,0)
+    i = first
+    Do While i <= last
+        field = tokens(i)
+        Select Case field
+            Case "translation", "center", "scale"
+                v = ReadWrlTuple(tokens, i + 1, 3)
+                Select Case field
+                    Case "translation": translation = v
+                    Case "center": center = v
+                    Case "scale": scale = v
+                End Select
+                i = i + 3
+            Case "rotation", "scaleOrientation"
+                v = ReadWrlTuple(tokens, i + 1, 4)
+                If field = "rotation" Then
+                    rotation = v
+                Else
+                    orient = v
+                End If
+                i = i + 4
+            Case "{", "["
+                i = closes(i)
+        End Select
+        i = i + 1
+    Loop
+    inverse = orient
+    inverse(3) = -inverse(3)
+    linear = ComposePose(RotationPose(rotation), RotationPose(orient))
+    For j = 0 To 8
+        linear(j) = linear(j) * scale(j \ 3)
+    Next
+    linear = ComposePose(linear, RotationPose(inverse))
+    For j = 0 To 2
+        linear(9 + j) = translation(j) + center(j) - linear(j) * center(0) - linear(j + 3) * center(1) - linear(j + 6) * center(2)
+    Next
+    WrlTransform = linear
+End Function
+
+Function RotationPose(rotation)
+    Dim axis, x, y, z, c, s, t
+    If rotation(3) = 0 Then
+        RotationPose = IdentityPose()
+        Exit Function
+    End If
+    axis = Array(rotation(0), rotation(1), rotation(2))
+    If Not NormalizeVector(axis) Then Err.Raise 7010, "F23", "Invalid VRML rotation axis."
+    x = axis(0)
+    y = axis(1)
+    z = axis(2)
+    c = Cos(rotation(3))
+    s = Sin(rotation(3))
+    t = 1 - c
+    RotationPose = Array(c+x*x*t, y*x*t+z*s, z*x*t-y*s, x*y*t-z*s, c+y*y*t, z*y*t+x*s, x*z*t+y*s, y*z*t-x*s, c+z*z*t, 0,0,0)
+End Function
+
+Function ReadWrlTuple(tokens, first, count)
+    Dim i, values(), decimalMark
+    decimalMark = Mid(CStr(0.5), 2, 1)
+    ReDim values(count - 1)
+    For i = 0 To count - 1
+        values(i) = CDbl(Replace(tokens(first + i), ".", decimalMark))
+    Next
+    ReadWrlTuple = values
+End Function
+
+Sub ReadWrlFaces(tokens, closes, first, last, pose, definitions, points, filled)
+    Dim i, at, coord, indices, begin, finish, xyz, j, vertex, faceCount, faceStart, used, value
+    coord = -1
+    indices = -1
+    i = first
+    Do While i <= last
+        Select Case tokens(i)
+            Case "coord"
+                at = i + 1
+                Select Case tokens(at)
+                    Case "DEF"
+                        definitions(tokens(at + 1)) = at + 2
+                        at = at + 2
+                    Case "USE"
+                        If Not definitions.Exists(tokens(at + 1)) Then Err.Raise 7010, "F23", "Unknown VRML coordinate definition."
+                        at = definitions(tokens(at + 1))
+                        i = i + 2
+                End Select
+                If tokens(at) = "Coordinate" Then coord = at
+            Case "coordIndex"
+                indices = i + 1
+            Case "[", "{"
+                i = closes(i)
+        End Select
+        i = i + 1
+    Loop
+    If coord < 0 Or indices < 0 Then Exit Sub
+    begin = coord + 2
+    If tokens(begin) <> "point" Or tokens(begin + 1) <> "[" Then Err.Raise 7010, "F23", "Missing VRML coordinate points."
+    begin = begin + 2
+    finish = closes(begin - 1) - 1
+    If finish < begin Then Exit Sub
+    If (finish - begin + 1) Mod 3 <> 0 Then Err.Raise 7010, "F23", "Incomplete VRML coordinate triple."
+    xyz = ReadWrlTuple(tokens, begin, finish - begin + 1)
+    Set used = CreateObject("Scripting.Dictionary")
+    faceStart = indices + 1
+    faceCount = 0
+    For i = faceStart To closes(indices)
+        value = -1
+        If i < closes(indices) Then value = CLng(tokens(i))
+        If value >= 0 Then
+            If value > UBound(xyz) \ 3 Then Err.Raise 7010, "F23", "VRML coordinate index out of range."
+            faceCount = faceCount + 1
+        Else
+            If faceCount >= 3 Then
+                For j = faceStart To i - 1
+                    vertex = CLng(tokens(j))
+                    If Not used.Exists(vertex) Then used.Add vertex, Empty
+                Next
+            End If
+            faceCount = 0
+            faceStart = i + 1
+        End If
+    Next
+    For Each vertex In used.Keys
+        i = vertex * 3
+        If filled + 2 > UBound(points) Then ReDim Preserve points(2 * UBound(points) + 1)
+        For j = 0 To 2
+            points(filled + j) = pose(9 + j) + pose(j) * xyz(i) + pose(j + 3) * xyz(i + 1) + pose(j + 6) * xyz(i + 2)
+        Next
+        filled = filled + 3
+    Next
+End Sub
+
+Function LoadInputs(doc, byNames, requested, products, paths, keys, scenes)
+    Dim result
+    On Error Resume Next
+    result = CollectInputs(doc, byNames, requested, products, paths, keys, scenes)
+    If Err.Number <> 0 Then result = Failure("READ", Err.Description)
+    LoadInputs = result
+End Function
+
+Function CollectInputs(doc, byNames, requested, products, paths, keys, scenes)
+    Dim root, items, count, i, j, prod, path, sel, selected, kind
+    Dim buckets, direct, nested, groupByPath, refCounts, refsByNumber, issue
+    CollectInputs = Failure("DOCUMENT", "Open a CATProduct document.")
+    If TypeName(doc) <> "ProductDocument" Then Exit Function
+    Set root = doc.Product
+    If byNames Then
+        items = Split(Trim(CStr(requested)), ";")
+        count = UBound(items) + 1
+    Else
+        Set sel = doc.Selection
+        count = sel.Count2
+    End If
+    CollectInputs = Failure("COUNT", "Select at least two product instances.")
+    If count < 2 Then Exit Function
+
+    ReDim products(count - 1)
+    ReDim paths(count - 1)
+    ReDim keys(count - 1)
+    Set buckets = CreateObject("Scripting.Dictionary")
+    For i = 0 To count - 1
+        If byNames Then
+            path = Trim(items(i))
+            CollectInputs = Failure("ROOT", path)
+            If StrComp(path, root.Name, vbTextCompare) = 0 Then Exit Function
+            CollectInputs = Failure("PATH", path)
+            If Not ResolvePath(root, path, prod, keys(i)) Then Exit Function
+            paths(i) = path
+            If InStr(2, keys(i), "/") > 0 Then nested = True
+        Else
+            Set selected = sel.Item2(i + 1)
+            kind = TypeName(selected.Value)
+            Set prod = SelectedProduct(selected, kind)
+            CollectInputs = Failure("OBJECT", "#" & (i + 1) & " " & kind)
+            If prod Is Nothing Then Exit Function
+            CollectInputs = Failure("ROOT", root.Name)
+            If prod Is root Then
+                If kind <> "Product" Then CollectInputs = Failure("OBJECT", "#" & (i + 1) & " " & kind)
+                Exit Function
+            End If
+            AddSelectionIndex buckets, prod.Name, i
+        End If
+        Set products(i) = prod
+    Next
+
+    If Not byNames Then
+        ' Cache the direct children. Do not ask any of them for Products unless needed.
+        direct = DirectMatches(root, buckets, products, keys, paths)
+        For i = 0 To count - 1
+            If IsEmpty(keys(i)) Then nested = True
+        Next
+    End If
+    If nested Then
+        Set groupByPath = CreateObject("Scripting.Dictionary")
+        Set refCounts = CreateObject("Scripting.Dictionary")
+        Set refsByNumber = CreateObject("Scripting.Dictionary")
+        If byNames Then direct = DirectMatches(root, buckets, products, keys, paths)
+        For i = 1 To UBound(direct)
+            ScanBranch direct(i), "/" & i, direct(i).Name, buckets, products, keys, paths, groupByPath, refCounts, refsByNumber
+        Next
+    End If
+
+    For i = 0 To count - 1
+        If IsEmpty(keys(i)) Then
+            CollectInputs = Failure("PATH", products(i).Name)
+            Exit Function
+        End If
+        If nested Then
+            issue = SharedAncestor(keys(i), groupByPath, refCounts)
+            If issue Then
+                CollectInputs = Failure("MULTI_INSTANCE_ANCESTOR", paths(i))
+                Exit Function
+            End If
+        End If
+        For j = 0 To i - 1
+            If keys(i) = keys(j) Then
+                CollectInputs = Failure("DUPLICATE", paths(i))
+                Exit Function
+            End If
+            If IsAncestor(keys(i), keys(j)) Or IsAncestor(keys(j), keys(i)) Then
+                CollectInputs = Failure("ANCESTOR", paths(j) & " / " & paths(i))
+                Exit Function
+            End If
+        Next
+    Next
+
+    Set scenes = AvailableScenes(root)
+    CollectInputs = Failure("SCENES_UNAVAILABLE", W("5f53524d002000430041005400490041002073af588353ef80fd4e0d652f6301589e5f3a573a666fff0c62167f3a5c1176f85e948bb853ef3002"))
+    If Not scenes Is Nothing Then CollectInputs = ""
+End Function
+
+Function SelectedProduct(selected, kind)
+    Dim leaf
+    Set SelectedProduct = Nothing
+    If kind = "Product" Then
+        Set SelectedProduct = selected.Value
+    ElseIf kind = "Boundary" Or Right(kind, 4) = "Face" Or Right(kind, 4) = "Edge" Or Right(kind, 6) = "Vertex" Then
+        On Error Resume Next
+        Set leaf = selected.LeafProduct
+        If Err.Number = 0 And TypeName(leaf) = "Product" Then Set SelectedProduct = leaf
+        Err.Clear
+    End If
+End Function
+
+Function AvailableScenes(root)
+    Dim scenes, count
+    On Error Resume Next
+    Set AvailableScenes = Nothing
+    Set scenes = root.GetTechnologicalObject("ScenesCollection")
+    If Err.Number <> 0 Then
+        Err.Clear
+        Exit Function
+    End If
+    If TypeName(scenes) = "Nothing" Then Exit Function
+    count = scenes.Count
+    If Err.Number = 0 Then Set AvailableScenes = scenes
+    Err.Clear
+End Function
+
+Sub AddSelectionIndex(buckets, name, index)
+    Dim matches
+    If Not buckets.Exists(name) Then
+        Set matches = CreateObject("Scripting.Dictionary")
+        buckets.Add name, matches
+    End If
+    Set matches = buckets(name)
+    matches.Add index, Empty
+End Sub
+
+Function DirectMatches(root, buckets, products, keys, paths)
+    Dim children, direct, i, name
+    Set children = root.Products
+    ReDim direct(children.Count)
+    For i = 1 To UBound(direct)
+        Set direct(i) = children.Item(i)
+        name = direct(i).Name
+        MatchSelection direct(i), "/" & i, name, name, buckets, products, keys, paths
+    Next
+    DirectMatches = direct
+End Function
+
+Sub MatchSelection(child, key, path, name, buckets, products, keys, paths)
+    Dim matches, index, target
+    If Not buckets.Exists(name) Then Exit Sub
+    Set matches = buckets(name)
+    For Each index In matches.Keys
+        Set target = products(index)
+        If child Is target Then
+            keys(index) = key
+            paths(index) = path
+            matches.Remove index
+        End If
+    Next
+End Sub
+
+Sub ScanBranch(node, key, path, buckets, products, keys, paths, groupByPath, refCounts, refsByNumber)
+    Dim children, count, i, child, childKey, name, childPath
+    Set children = node.Products
+    count = children.Count
+    If count = 0 Then Exit Sub
+    CountAssemblyReference node.ReferenceProduct, key, groupByPath, refCounts, refsByNumber
+    For i = 1 To count
+        Set child = children.Item(i)
+        name = child.Name
+        childKey = key & "/" & i
+        childPath = path & "/" & name
+        MatchSelection child, childKey, childPath, name, buckets, products, keys, paths
+        ScanBranch child, childKey, childPath, buckets, products, keys, paths, groupByPath, refCounts, refsByNumber
+    Next
+End Sub
+
+Sub CountAssemblyReference(reference, key, groupByPath, refCounts, refsByNumber)
+    Dim representatives, number, group, candidate
+    ' PartNumber only narrows the lookup. CATIA reference identity decides equality.
+    number = reference.PartNumber
+    If Not refsByNumber.Exists(number) Then
+        Set representatives = CreateObject("Scripting.Dictionary")
+        refsByNumber.Add number, representatives
+    End If
+    Set representatives = refsByNumber(number)
+    For Each group In representatives
+        Set candidate = representatives(group)
+        If reference Is candidate Then
+            groupByPath.Add key, group
+            refCounts(group) = refCounts(group) + 1
+            Exit Sub
+        End If
+    Next
+    representatives.Add key, reference
+    groupByPath.Add key, key
+    refCounts.Add key, 1
+End Sub
+
+Function SharedAncestor(key, groupByPath, refCounts)
+    Dim parentKey, delimiter
+    SharedAncestor = False
+    delimiter = InStrRev(key, "/")
+    Do While delimiter > 1
+        parentKey = Left(key, delimiter - 1)
+        If refCounts(groupByPath(parentKey)) > 1 Then
+            SharedAncestor = True
+            Exit Function
+        End If
+        delimiter = InStrRev(parentKey, "/")
+    Loop
+End Function
+
+
+
+Function ResolvePath(root, requested, prod, key)
+    Dim nodes, current, child, i, j, matches, selectedIndex, wanted
+    ResolvePath = False
+    If Len(requested) = 0 Then Exit Function
+    nodes = Split(requested, "/")
+    Set current = root
+    key = ""
+    For i = 0 To UBound(nodes)
+        wanted = Trim(nodes(i))
+        matches = 0
+        For j = 1 To current.Products.Count
+            Set child = current.Products.Item(j)
+            If StrComp(child.Name, wanted, vbTextCompare) = 0 Then
+                matches = matches + 1
+                selectedIndex = j
+                Set prod = child
+            End If
+        Next
+        If matches <> 1 Then Exit Function
+        key = key & "/" & CStr(selectedIndex)
+        Set current = prod
+    Next
+    ResolvePath = True
+End Function
+
+Function IsAncestor(ancestor, descendant)
+    IsAncestor = (Left(descendant, Len(ancestor) + 1) = ancestor & "/")
+End Function
+
+Function ReadPose(position)
+    Dim matrix(11)
+    position.GetComponents matrix
+    ReadPose = matrix
+End Function
+
+
+
+
+Function ParseNumber(value, allowDecimalComma)
+    Dim check, decimalMark, number
+    ParseNumber = False
+    On Error Resume Next
+    If IsNull(value) Or IsObject(value) Or IsArray(value) Then Exit Function
+    If VarType(value) = vbBoolean Or VarType(value) = vbDate Then Exit Function
+    If VarType(value) = vbString Then
+        Set check = New RegExp
+        check.Pattern = "^[+-]?([0-9]+(\.[0-9]*)?|\.[0-9]+)([Ee][+-]?[0-9]+)?$"
+        value = Trim(value)
+        If allowDecimalComma Then value = Replace(value, ",", ".")
+        If Not check.Test(value) Then Exit Function
+        decimalMark = Mid(CStr(0.5), 2, 1)
+        value = Replace(value, ".", decimalMark)
+    End If
+    number = CDbl(value)
+    If Err.Number <> 0 Then
+        Err.Clear
+        Exit Function
+    End If
+    If number - number <> 0 Or Err.Number <> 0 Then
+        Err.Clear
+        Exit Function
+    End If
+    value = number
+    ParseNumber = True
+End Function
+
+Function ParseStep(value, lastIndex)
+    Dim maximum
+    ParseStep = False
+    On Error Resume Next
+    If Not ParseNumber(value, True) Then
+        Err.Clear
+        Exit Function
+    End If
+    If value <= 0 Then Exit Function
+    maximum = value * lastIndex
+    ParseStep = (Err.Number = 0)
+    Err.Clear
+End Function
+
+Function FormatOffset(axis, stepMm, index)
+    FormatOffset = FormatDistance(axis, stepMm * index, index = 0)
+End Function
+
+Function FindScene(scenes, sceneName)
+    Dim i
+    FindScene = False
+    For i = 1 To scenes.Count
+        If StrComp(scenes.Item(i).Name, sceneName, vbTextCompare) = 0 Then
+            FindScene = True
+            Exit Function
+        End If
+    Next
+End Function
+
+Function SuggestName(scenes, axis, stepMm)
+    Dim prefix, i, candidate
+    If Left(axis, 1) = "(" Then axis = "Vector"
+    prefix = "Explode_" & Replace(Replace(axis, "+", ""), "-", "Neg") & "_" & DecimalText(stepMm) & "mm_"
+    i = 1
+    Do
+        candidate = prefix & Right("0" & i, 2)
+        If i >= 100 Then candidate = prefix & i
+        If Not FindScene(scenes, candidate) Then Exit Do
+        i = i + 1
+    Loop
+    SuggestName = candidate
+End Function
+
+Function IsOrthonormal(rotation)
+    Dim col, other, a, b, length
+    IsOrthonormal = False
+    For col = 0 To 2
+        a = 3 * col
+        length = Sqr(ColumnDot(rotation, a, a))
+        If Abs(length - 1) > 0.001 Then Exit Function
+        For other = col + 1 To 2
+            b = 3 * other
+            If Abs(ColumnDot(rotation, a, b)) > 0.001 Then Exit Function
+        Next
+    Next
+    IsOrthonormal = True
+End Function
+
+Function ColumnDot(rotation, a, b)
+    ColumnDot = rotation(a) * rotation(b) + rotation(a + 1) * rotation(b + 1) + rotation(a + 2) * rotation(b + 2)
+End Function
+
+Function SetScenePose(scene, prod, target)
+    Dim pos, actual, i
+    Set pos = scene.GetSceneProductData(prod).Position
+    ' A fresh Partial scene has no readable position until an override is stored.
+    pos.SetComponents target
+    actual = ReadPose(pos)
+    For i = 0 To 8
+        If Abs(actual(i) - target(i)) >= 0.000001 Then
+            SetScenePose = "Scene rotation read-back mismatch at index " & i
+            Exit Function
+        End If
+    Next
+    For i = 9 To 11
+        If Abs(actual(i) - target(i)) >= 0.0001 Then
+            SetScenePose = "Scene translation read-back mismatch at index " & i
+            Exit Function
+        End If
+    Next
+    SetScenePose = ""
+End Function
+
+Function Failure(code, detail)
+    Failure = "ERR|code=" & code & "|msg=" & Replace(Replace(Replace(detail, "|", "/"), vbCr, " "), vbLf, " ")
+End Function
+
+Sub ShowFailure(result, title)
+    Dim code, message, fields
+    fields = Split(result, "|")
+    code = Mid(fields(1), 6)
+    Select Case code
+        Case "DOCUMENT": message = W("8bf7514862535f005e766fc06d3b002000430041005400500072006f0064007500630074002088c5914d4f533002")
+        Case "COUNT": message = W("8bf757287ed3678468116309987a5e8f9884900981f35c114e244e2a96f690e84ef65b9e4f8bff0c518d8fd0884c5b8f3002")
+        Case "OBJECT": message = W("8bf7900962e97ed3678468114e2d768496f690e84ef65b9e4f8bff0c621657284e097ef489c653e3900962e996f690e84ef67684976230018fb96216987670b93002")
+        Case "SCENES_UNAVAILABLE": message = W("65e06cd58bbf95ee589e5f3a573a666f96c654083002")
+        Case "MULTI_INSTANCE_ANCESTOR": message = W("4e0d652f630176f463a5720670b8591a5b9e4f8b53165b5088c5914d7684518590e85b504ef630028bf765394e3a90094e2d8be55b5088c5914d65744f53ff0c4ee5514d65b9541195194e7162165f7154cd51764ed6590d75285b9e4f8b3002")
+        Case "ROTATION": message = W("723688c5914d768465cb8f6c77e996354e0d662f6b634ea477e99635ff0c65e06cd553ef976063627b97720670b865b954113002")
+        Case "ROOT": message = W("8bf7900962e988c5914d4e0b768496f690e84ef63002683988c5914d4e0d80fd53c24e0e720670b83002")
+        Case "PATH": message = W("65e06cd5552f4e005b9a4f4d88c5914d4e2d76845b9e4f8b30028bf768c067e57ed367846811900962e93002")
+        Case "DUPLICATE": message = W("540c4e0096f690e84ef65b9e4f8b88ab91cd590d900962e93002")
+        Case "ANCESTOR": message = W("5b5088c5914d53ca5176540e4ee34e0d80fd540c65f6900962e930028bf753d66d8851764e2d4e009879540e91cd8bd53002")
+        Case "AXIS": message = W("65b9541165e06548300253ef8f93516551685c408f74300157fa51c64ef65c4090e88f746216975e96f64e097ef4541191cfff0c4f8b598200200031002c0031002c00303002")
+        Case "STEP": message = W("6b658ddd621651c095f4969965e0654830028bf78f935165670996504e1459274e8e00200030002076846beb7c736570503c3002")
+        Case "NAME": message = W("8bf78f935165670965487684589e5f3a573a666f540d79f03002")
+        Case "DUPLICATE_SCENE": message = W("589e5f3a573a666f540d79f05df25b58572830028bf7900962e965b0540d79f03002")
+        Case "SPACING": message = W("95f48ddd65b95f0f65e0654830028bf7900962e956fa5b9a6b658ddd621651c095f496993002")
+        Case "SORT": message = W("63925e8f65b95f0f65e0654830028bf7900962e94fdd630190095e8f300181ea52a863925e8f6216540c5c42805a7c7b3002")
+        Case "TOLERANCE": message = W("8bf768c067e552065c42900998793002517197625bb95dee987b4e3a670996504e14975e8d1f76846570503c3002")
+        Case "SCENE_NOT_FOUND": message = W("8ffd52a0768476ee6807589e5f3a573a666f4e0d5b5857283002")
+        Case "SCENE_CHANGED": message = W("988489c8540e76ee6807573a666f62164f4d59ff53d1751f53d8531630028bf791cd65b08fd0884c4ee5751f6210988489c83002")
+        Case "GEOMETRY": message = W("65e06cd58bfb53d675284e8e62955f71768496f690e84ef67f51683c30028bf768c067e55173805496f64ef6662f54265df252a08f7d3002")
+        Case "WRITE": message = W("51995165573a666f4f4d59ff59318d25ff0c5df2505c6b62540e7eed5904740630028bf768c067e54e0b9762768456de6eda7ed3679c3002")
+        Case Else: message = W("65e06cd5751f6210589e5f3a573a666f30028bf768c067e588c5914d72b66001548c4e0b52178be660c53002")
+    End Select
+    MsgBox message & vbCrLf & Mid(fields(2), 5), vbExclamation, title
+End Sub
+
+Function W(hexText)
+    Dim i, output
+    output = ""
+    For i = 1 To Len(hexText) Step 4
+        output = output & ChrW(CLng("&H" & Mid(hexText, i, 4)))
+    Next
+    W = output
+End Function

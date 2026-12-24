@@ -3222,7 +3222,12 @@
         "planVersion": "v0.1",
         "machineFingerprint": "[[\"F22_BatchIsoWhitePng.CATScript\",\"2C09235F6E3E5A4EBA05425081EF7E0CF2AF21BAD8FF5CC5A0AFC3247C9B4631\"]]",
         "manualFingerprint": null,
-        "portableRelease": null,
+        "portableRelease": {
+          "ok": true,
+          "skipped": true,
+          "status": "skipped",
+          "reason": "无免安装压缩包"
+        },
         "releaseVersion": "v0.1",
         "releaseFiles": [
           {
@@ -3231,7 +3236,54 @@
             "version": "v0.1",
             "sha256": "2C09235F6E3E5A4EBA05425081EF7E0CF2AF21BAD8FF5CC5A0AFC3247C9B4631"
           }
-        ]
+        ],
+        "gitPush": {
+          "ok": true,
+          "skipped": false,
+          "status": "pushed",
+          "branch": "main",
+          "remote": "origin",
+          "remoteUrl": "https://github.com/Chenxy1999gds/catia-v5-dev.git",
+          "commit": "7a6cdcec3d3fc54c5b11e467a77b5d88055a6e1c",
+          "shortCommit": "7a6cdce",
+          "committedFiles": [
+            "02_功能项目/F22_批量白底等轴测高清模型截图/README.md",
+            "02_功能项目/F22_批量白底等轴测高清模型截图/测试样件/F22_Housing.CATPart",
+            "02_功能项目/F22_批量白底等轴测高清模型截图/测试样件/F22_MiniAsm.CATProduct",
+            "02_功能项目/F22_批量白底等轴测高清模型截图/测试样件/F22_Pin.CATPart",
+            "02_功能项目/F22_批量白底等轴测高清模型截图/测试样件/SubFolder/F22_SubBracket.CATPart",
+            "02_功能项目/F22_批量白底等轴测高清模型截图/测试样件/SubFolder_Dup/F22_DupPN.CATPart",
+            "02_功能项目/F22_批量白底等轴测高清模型截图/源码/F22_BatchIsoWhitePng.CATScript",
+            "02_功能项目/F22_批量白底等轴测高清模型截图/验收记录/f22_machine.py",
+            "02_功能项目/F22_批量白底等轴测高清模型截图/验收记录/人工验收清单.md",
+            "02_功能项目/F22_批量白底等轴测高清模型截图/验收记录/发布记录.md",
+            "02_功能项目/F22_批量白底等轴测高清模型截图/验收记录/机验产物/F22-ASM-001_A.png",
+            "02_功能项目/F22_批量白底等轴测高清模型截图/验收记录/机验产物/F22-BRK-003.png",
+            "02_功能项目/F22_批量白底等轴测高清模型截图/验收记录/机验产物/F22-HSG-001_A.png",
+            "02_功能项目/F22_批量白底等轴测高清模型截图/验收记录/机验产物/F22-HSG-001_A_2.png",
+            "02_功能项目/F22_批量白底等轴测高清模型截图/验收记录/机验产物/F22_Housing.CATPart",
+            "02_功能项目/F22_批量白底等轴测高清模型截图/验收记录/机验产物/F22_MiniAsm.CATProduct",
+            "02_功能项目/F22_批量白底等轴测高清模型截图/验收记录/机验产物/F22_PIN_002__B.png",
+            "02_功能项目/F22_批量白底等轴测高清模型截图/验收记录/机验产物/F22_Pin.CATPart",
+            "02_功能项目/F22_批量白底等轴测高清模型截图/验收记录/机验产物/F22_Screenshot_Manifest.csv",
+            "02_功能项目/F22_批量白底等轴测高清模型截图/验收记录/机验产物/SubFolder/F22_SubBracket.CATPart",
+            "02_功能项目/F22_批量白底等轴测高清模型截图/验收记录/机验产物/SubFolder_Dup/F22_DupPN.CATPart",
+            "02_功能项目/F22_批量白底等轴测高清模型截图/验收记录/机验截图/after_bracket_iso.png",
+            "02_功能项目/F22_批量白底等轴测高清模型截图/验收记录/机验截图/after_housing_hideaux.png",
+            "02_功能项目/F22_批量白底等轴测高清模型截图/验收记录/机验截图/after_housing_keepaux.png",
+            "02_功能项目/F22_批量白底等轴测高清模型截图/验收记录/机验截图/after_miniasm_iso.png",
+            "02_功能项目/F22_批量白底等轴测高清模型截图/验收记录/机验截图/after_pin_iso.png",
+            "02_功能项目/F22_批量白底等轴测高清模型截图/验收记录/机验截图/before_housing_default.png",
+            "02_功能项目/F22_批量白底等轴测高清模型截图/验收记录/机验日志.log",
+            "02_功能项目/F22_批量白底等轴测高清模型截图/验收记录/自动验证.md",
+            "03_发布包/F22_批量白底等轴测高清模型截图/F22_BatchIsoWhitePng.CATScript",
+            "03_发布包/F22_批量白底等轴测高清模型截图/README.md",
+            "03_发布包/README.md",
+            "04_流程管理/data/catalog.json",
+            "README.md"
+          ],
+          "pushedAt": "2026-12-24T14:33:34.040Z"
+        }
       },
       "manualChecks": {},
       "history": [
@@ -3315,6 +3367,15 @@
           "toStatus": "released",
           "version": "v0.1",
           "note": "新流程生效：CATIA 机验已通过，自动正式发布"
+        },
+        {
+          "at": "2026-12-24T14:33:34.050Z",
+          "actor": "user",
+          "action": "git-push",
+          "fromStatus": "released",
+          "toStatus": "released",
+          "version": "v0.1",
+          "note": "origin/main · 7a6cdce"
         }
       ],
       "artifacts": {
@@ -3642,11 +3703,11 @@
       "quarter": "Q2",
       "excelStatus": "待评估",
       "excelNotes": "",
-      "status": "pending_manual_verify",
+      "status": "released",
       "version": "v0.2",
       "userRequirement": "",
       "lastError": "",
-      "reworkNote": "代码复核发现 v0.1 五项代码级隐患（旋转矩阵回读容差、单次树扫描性能优化、多实例化子装配防护、3D视口LeafProduct点选兼容、负轴预览符号与输入重输容错），先在 v0.1 修复并重跑本机机验，随后升级 v0.2",
+      "reworkNote": "",
       "workflow": {
         "agyConversationId": "05c950e7-7266-4557-8ad2-2760718fc62f",
         "agyConversationTitle": "[F23] 装配体线性自动爆炸视图生成",
@@ -3660,11 +3721,20 @@
         "machineVerifySummary": "F23 v0.2 四项算法增强完成并通过本机 CATIA V5-6R2023 SP4 全量机验 M1-M14（SHA-256: F19F04D83EC93093654250F65741DD7CFEB79A896D702F66A5341DC4F049C9A6，报告见 验收记录/自动验证.md），等待人工菜单实测",
         "manualVerifiedAt": null,
         "manualVerifyNote": null,
-        "releasedAt": null,
+        "releasedAt": "2026-12-24T14:33:34.217Z",
         "planVersion": "v0.2",
         "machineFingerprint": "[[\"F23_LinearExplodeScene.CATScript\",\"F19F04D83EC93093654250F65741DD7CFEB79A896D702F66A5341DC4F049C9A6\"]]",
         "manualFingerprint": null,
-        "portableRelease": null
+        "portableRelease": null,
+        "releaseVersion": "v0.2",
+        "releaseFiles": [
+          {
+            "name": "F23_LinearExplodeScene.CATScript",
+            "path": "03_发布包/F23_装配体线性自动爆炸视图生成/F23_LinearExplodeScene.CATScript",
+            "version": "v0.2",
+            "sha256": "F19F04D83EC93093654250F65741DD7CFEB79A896D702F66A5341DC4F049C9A6"
+          }
+        ]
       },
       "manualChecks": {},
       "history": [
@@ -3892,12 +3962,21 @@
           "toStatus": "pending_manual_verify",
           "version": "v0.2",
           "note": "F23 v0.2 四项算法增强完成并通过本机 CATIA V5-6R2023 SP4 全量机验 M1-M14（SHA-256: F19F04D83EC93093654250F65741DD7CFEB79A896D702F66A5341DC4F049C9A6，报告见 验收记录/自动验证.md），等待人工菜单实测"
+        },
+        {
+          "at": "2026-12-24T14:33:34.222Z",
+          "actor": "user",
+          "action": "release",
+          "fromStatus": "pending_manual_verify",
+          "toStatus": "released",
+          "version": "v0.2",
+          "note": "新流程生效：CATIA 机验已通过，自动正式发布"
         }
       ],
       "artifacts": {
         "name": "装配体线性自动爆炸视图生成",
         "projectFolder": "F23_装配体线性自动爆炸视图生成",
-        "releaseFolder": null,
+        "releaseFolder": "F23_装配体线性自动爆炸视图生成",
         "sourceScripts": [
           {
             "name": "F23_LinearExplodeScene.CATScript",
@@ -3908,7 +3987,17 @@
             "version": "v0.2"
           }
         ],
-        "publishedScripts": [],
+        "publishedScripts": [
+          {
+            "name": "F23_LinearExplodeScene.CATScript",
+            "path": "03_发布包/F23_装配体线性自动爆炸视图生成/F23_LinearExplodeScene.CATScript",
+            "size": 57900,
+            "mtime": "2026-12-24T14:33:34.221Z",
+            "sha256": "F19F04D83EC93093654250F65741DD7CFEB79A896D702F66A5341DC4F049C9A6",
+            "version": "v0.2",
+            "matchesSource": true
+          }
+        ],
         "sourceRuntime": {
           "exists": false,
           "path": null,
@@ -4156,6 +4245,12 @@
         ],
         "acceptanceFiles": [
           {
+            "name": "发布记录.md",
+            "path": "02_功能项目/F23_装配体线性自动爆炸视图生成/验收记录/发布记录.md",
+            "size": 285,
+            "mtime": "2026-12-24T14:33:34.223Z"
+          },
+          {
             "name": "人工验收清单.md",
             "path": "02_功能项目/F23_装配体线性自动爆炸视图生成/验收记录/人工验收清单.md",
             "size": 4736,
@@ -4168,10 +4263,17 @@
             "mtime": "2026-12-22T17:39:35.779Z"
           }
         ],
-        "releaseReadme": null
+        "releaseReadme": {
+          "name": "README.md",
+          "path": "03_发布包/F23_装配体线性自动爆炸视图生成/README.md",
+          "size": 5822,
+          "mtime": "2026-12-24T14:33:34.219Z",
+          "text": "# F23 装配体线性自动爆炸视图生成\r\n\r\n## F23_LinearExplodeScene.CATScript v0.2\r\n\r\n入口为 `CATMain`。在活动的 `CATProduct` 中按方向分层移动组件，用于装配指导图和爆炸视图。位姿只写入增强场景，主装配名义坐标保留原值。运行需要 CATIA V5 Enhanced Scene 功能，本机环境为 V5-6R2023 B33 SP4。GAP 与自动排序需要关联 CATPart 已加载至设计模式，使用 CATIA 自带 WRL 导出和 Windows 临时目录，无外部软件依赖。\r\n\r\n[宏源码](源码/F23_LinearExplodeScene.CATScript) · [只读基准装配](测试样件/F23_LinearAssembly.CATProduct) · [自动验证](验收记录/自动验证.md) · [人工验收清单](验收记录/人工验收清单.md) · [v0.1 归档](历史归档/v0.1/ARCHIVE.md)\r\n\r\n### 首次添加宏库与预选\r\n\r\n1. 打开 **工具 → 宏 → 宏**，或按 `Alt+F8`。在 **宏库（Macro libraries）** 中选择 **目录（Directories）**，添加 [源码目录](源码/)。从宏列表运行 `F23_LinearExplodeScene.CATScript`。可在 **工具 → 自定义 → 命令 → 宏** 中将同一文件绑定工具栏。\r\n2. 若使用基准样件，复制 [测试样件目录](测试样件/) 下全部六个文件并清除副本只读属性。关闭同名文档，先打开副本中的 CATPart 和子装配，再打开主装配，并在 **编辑 → 链接** 核对依赖。\r\n3. 在结构树先点第一个实例，再按 `Ctrl` 顺序点其余组件。也可在三维视口选实体面、边或顶点。局部方向始终来自预选第一件。父子节点同选、同一件多次选中、根装配和 Body 等结构节点会被拒绝。多次实例化的子装配可整体选中，其内部零部件须改选所在子装配整体。\r\n\r\n### 四步交互\r\n\r\n| 步骤 | 默认值 | 可用输入 |\r\n| --- | --- | --- |\r\n| 1 方向 | `X` | 输入全局轴 `±X / ±Y / ±Z`、第一预选件的当前局部轴 `±LX / ±LY / ±LZ`，或逗号分隔向量 `1,1,0`。向量自动归一化 |\r\n| 2 间距 | `50` | 正数为固定步距，`G:20` 或 `GAP:20` 为沿方向的层间净间隙 20 mm |\r\n| 3 排序与分层 | `1` | `1` 保持选序，`2` 按几何投影中心稳定排序，`3` 以 1 mm 容差自动聚类，`3:2.5` 指定 2.5 mm 容差 |\r\n| 4 场景名称 | 自动生成 | 新名创建 Partial。已有名弹出确认，**是**为追加、**否**为改名、**取消**为退出 |\r\n\r\n输入错误会回到当前输入框。任一步留空或取消均退出。最后核对预览中的方向向量、动作、层号和带符号偏移，点 **确定** 才写入。全局及局部负轴显示负号，自定义向量的正距离沿显示的单位向量计算。\r\n\r\n| 目的 | 依次选件 | 四步输入示例 | 预期 |\r\n| --- | --- | --- | --- |\r\n| 固定步距 | 底座、垫板、销轴、子装配 | `+X`，`50`，`1`，`Explode_X_50` | 位移 0、+50、+100、+150 mm |\r\n| 净间隙爆炸 | 底座、垫板、销轴、子装配 | `+X`，`G:20`，`1`，`Explode_Gap_X_20` | 相邻层的 X 投影各留 20 mm |\r\n| 多轴追加 | 销轴、子装配 | `+Z`，`40`，`1`，`Explode_X_50`，点 **是** | 销轴保留 +100 mm 的 X 偏移，子装配保留 +150 mm 的 X 偏移并增加 +40 mm 的 Z 偏移 |\r\n| 局部轴爆炸 | 垫板、销轴、子装配 | `LX`，`50`，`1`，`Explode_LocalX_50` | 垫板固定，销轴增加 (43.3013, 25, 0) mm |\r\n| 同层聚类 | 任意顺序预选含共面件的组件 | `X`，`50`，`3:1`，`Explode_Clusters` | 按投影中心升序，两件距该层首件中心不超过 1 mm 时共享层偏移 |\r\n\r\nGAP 使用只读导出的三角网格计算沿目标方向的投影区间。已有足够净间隙的层维持位置，共面同层的组件作为一组。净间隙针对层间网格投影，同层件的相对位置保留。空零件按实例原点计算。网格精度受 CATIA 导出离散精度影响。\r\n\r\n追加以已有场景的有效位姿为起点，Partial 中未覆盖的组件继承名义位姿。追加失败时保留原场景并恢复已尝试写入的位姿。若此前继承名义位姿且已经写入覆盖，CATIA 自动化接口只能显式恢复相同的名义矩阵，结果会列出这类实例。\r\n\r\n在结构树 **Applications → Scenes** 双击场景预览。工程图投影时选择所需增强场景作为参考状态。由工程师核对后保存或另存。若放弃修改并关闭文档，其他未保存编辑也会丢失。\r\n\r\n### 无弹窗入口\r\n\r\n- `ProbeVersion()` 返回 `v0.2`。\r\n- `RunLinearExplodeSilent(doc, axisSpec, stepMm, sceneName, sceneMode)` 从预选取件。\r\n- `RunLinearExplodeByNamesSilent(doc, itemPathsCsv, axisSpec, stepMm, sceneName, sceneMode)` 使用分号分隔的实例路径。两个旧执行入口仍默认 `FIXED / SELECTION / NEW`，成功字段与 v0.1 相同。\r\n- `RunLinearExplodeAdvancedSilent(doc, itemPathsCsv, useSelection, axisSpec, spacingMode, valueMm, sortMode, clusterTolMm, sceneName, sceneMode, sceneAction)` 使用预选时将 `useSelection` 设为 True，否则传入路径字符串，例如 `F23_BaseBlock.1;F23_SubAsm.1/F23_EndCap.1`。成功格式为 `OK|scene=…|action=…|mode=…|spacing=…|layers=…|count=…|maxOffset=…`，失败为 `ERR|code=…|msg=…`。新增场景可选 `PARTIAL` 或 `FULL`，追加使用已有场景类型。两种场景动作分别为 `NEW`、`APPEND`。\r\n\r\n### 常见问题\r\n\r\n- 提示无法访问增强场景时，检查 CATIA 环境和许可。投影读取失败时，检查关联零件是否加载至设计模式。\r\n- 需指定排序后的第一层时，使用模式 1 并按预期顺序点选。模式 2 或 3 会根据有效场景位置重新决定第 0 层。\r\n- 如需回查 v0.1，归档中的脚本与已机验版本逐字节一致。归档目录位于宏发布路径之外。[v0.1 归档记录](历史归档/v0.1/ARCHIVE.md)\r\n"
+        }
       },
       "pendingManualSupplement": false,
-      "initialized": true
+      "initialized": true,
+      "releaseError": ""
     },
     {
       "id": "F24",
@@ -15367,5 +15469,5 @@
     }
   ],
   "createdAt": "2026-12-06T05:22:55.505Z",
-  "updatedAt": "2026-12-24T14:33:28.968Z"
+  "updatedAt": "2026-12-24T14:33:34.301Z"
 }
