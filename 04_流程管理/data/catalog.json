@@ -7020,7 +7020,12 @@
         "planVersion": "v0.1",
         "machineFingerprint": "[[\"F55_AssemblyDiffColor.CATScript\",\"7C7AC880FD97CDEF56B7D8E64A60FC490FE2DD12B73F143831C63AC73638C153\"]]",
         "manualFingerprint": null,
-        "portableRelease": null,
+        "portableRelease": {
+          "ok": true,
+          "skipped": true,
+          "status": "skipped",
+          "reason": "无免安装压缩包"
+        },
         "releaseVersion": "v0.1",
         "releaseFiles": [
           {
@@ -7029,7 +7034,55 @@
             "version": "v0.1",
             "sha256": "7C7AC880FD97CDEF56B7D8E64A60FC490FE2DD12B73F143831C63AC73638C153"
           }
-        ]
+        ],
+        "gitPush": {
+          "ok": true,
+          "skipped": false,
+          "status": "pushed",
+          "branch": "main",
+          "remote": "origin",
+          "remoteUrl": "https://github.com/Chenxy1999gds/catia-v5-dev.git",
+          "commit": "babd7dcae91601ac4a05d616264a2ae7b0991905",
+          "shortCommit": "babd7dc",
+          "committedFiles": [
+            "02_功能项目/F55_装配体双版本BOM与3D几何差异对比着色/README.md",
+            "02_功能项目/F55_装配体双版本BOM与3D几何差异对比着色/源码/F55_AssemblyDiffColor.CATScript",
+            "02_功能项目/F55_装配体双版本BOM与3D几何差异对比着色/验收记录/f55_machine.py",
+            "02_功能项目/F55_装配体双版本BOM与3D几何差异对比着色/验收记录/人工验收清单.md",
+            "02_功能项目/F55_装配体双版本BOM与3D几何差异对比着色/验收记录/发布记录.md",
+            "02_功能项目/F55_装配体双版本BOM与3D几何差异对比着色/验收记录/机验产物/F55_Asm_RevA.CATProduct",
+            "02_功能项目/F55_装配体双版本BOM与3D几何差异对比着色/验收记录/机验产物/F55_Asm_RevB.CATProduct",
+            "02_功能项目/F55_装配体双版本BOM与3D几何差异对比着色/验收记录/机验产物/F55_BaseFrame.CATPart",
+            "02_功能项目/F55_装配体双版本BOM与3D几何差异对比着色/验收记录/机验产物/F55_Bolt_M6.CATPart",
+            "02_功能项目/F55_装配体双版本BOM与3D几何差异对比着色/验收记录/机验产物/F55_Compare_F55_Asm_RevA_vs_F55_Asm_RevB.CATProduct",
+            "02_功能项目/F55_装配体双版本BOM与3D几何差异对比着色/验收记录/机验产物/F55_Housing_RevA.CATPart",
+            "02_功能项目/F55_装配体双版本BOM与3D几何差异对比着色/验收记录/机验产物/F55_Housing_RevB.CATPart",
+            "02_功能项目/F55_装配体双版本BOM与3D几何差异对比着色/验收记录/机验产物/F55_NewModule.CATPart",
+            "02_功能项目/F55_装配体双版本BOM与3D几何差异对比着色/验收记录/机验产物/F55_OldClip.CATPart",
+            "02_功能项目/F55_装配体双版本BOM与3D几何差异对比着色/验收记录/机验产物/F55_SensorBracket.CATPart",
+            "02_功能项目/F55_装配体双版本BOM与3D几何差异对比着色/验收记录/机验产物/F55_SubAsm_Drive_RevA.CATProduct",
+            "02_功能项目/F55_装配体双版本BOM与3D几何差异对比着色/验收记录/机验产物/F55_SubAsm_Drive_RevB.CATProduct",
+            "02_功能项目/F55_装配体双版本BOM与3D几何差异对比着色/验收记录/机验产物/F55_TopCover_RevA.CATPart",
+            "02_功能项目/F55_装配体双版本BOM与3D几何差异对比着色/验收记录/机验产物/F55_TopCover_RevB.CATPart",
+            "02_功能项目/F55_装配体双版本BOM与3D几何差异对比着色/验收记录/机验产物/M2.xlsx",
+            "02_功能项目/F55_装配体双版本BOM与3D几何差异对比着色/验收记录/机验产物/OLD_1_F55_Housing_RevA.CATPart",
+            "02_功能项目/F55_装配体双版本BOM与3D几何差异对比着色/验收记录/机验产物/OLD_2_F55_TopCover_RevA.CATPart",
+            "02_功能项目/F55_装配体双版本BOM与3D几何差异对比着色/验收记录/机验产物/bom_diff_raw.csv",
+            "02_功能项目/F55_装配体双版本BOM与3D几何差异对比着色/验收记录/机验产物/bom_rollup_raw.csv",
+            "02_功能项目/F55_装配体双版本BOM与3D几何差异对比着色/验收记录/机验截图/compare_colored_alt.jpg",
+            "02_功能项目/F55_装配体双版本BOM与3D几何差异对比着色/验收记录/机验截图/compare_colored_iso.jpg",
+            "02_功能项目/F55_装配体双版本BOM与3D几何差异对比着色/验收记录/机验截图/compare_ghost_iso.jpg",
+            "02_功能项目/F55_装配体双版本BOM与3D几何差异对比着色/验收记录/机验截图/new_before.jpg",
+            "02_功能项目/F55_装配体双版本BOM与3D几何差异对比着色/验收记录/机验截图/old_before.jpg",
+            "02_功能项目/F55_装配体双版本BOM与3D几何差异对比着色/验收记录/自动验证.md",
+            "03_发布包/F55_装配体双版本BOM与3D几何差异对比着色/F55_AssemblyDiffColor.CATScript",
+            "03_发布包/F55_装配体双版本BOM与3D几何差异对比着色/README.md",
+            "03_发布包/README.md",
+            "04_流程管理/data/catalog.json",
+            "README.md"
+          ],
+          "pushedAt": "2026-12-24T14:33:57.655Z"
+        }
       },
       "manualChecks": {},
       "history": [
@@ -7104,6 +7157,15 @@
           "toStatus": "released",
           "version": "v0.1",
           "note": "新流程生效：CATIA 机验已通过，自动正式发布"
+        },
+        {
+          "at": "2026-12-24T14:33:57.666Z",
+          "actor": "user",
+          "action": "git-push",
+          "fromStatus": "released",
+          "toStatus": "released",
+          "version": "v0.1",
+          "note": "origin/main · babd7dc"
         }
       ],
       "artifacts": {
@@ -7612,7 +7674,7 @@
       "quarter": "Q1",
       "excelStatus": "待评估",
       "excelNotes": "",
-      "status": "pending_manual_verify",
+      "status": "released",
       "version": "v0.1",
       "userRequirement": "",
       "lastError": "",
@@ -7630,11 +7692,20 @@
         "machineVerifySummary": "独立复核通过：CATIA V5-6R2023 B33 SP4 接口探针与 M1–M8 无弹窗机验全部通过，脚本 SHA-256 116E50F067352853C1A0D58B934FAB4C791F5FE98AE3D510610EB64434038DFE，报告见 02_功能项目/F57_一键隐藏全部辅助几何元素/验收记录/自动验证.md，9 项人工菜单交互待实测。",
         "manualVerifiedAt": null,
         "manualVerifyNote": null,
-        "releasedAt": null,
+        "releasedAt": "2026-12-24T14:33:57.837Z",
         "planVersion": "v0.1",
         "machineFingerprint": "[[\"F57_HideAllAuxGeometry.CATScript\",\"116E50F067352853C1A0D58B934FAB4C791F5FE98AE3D510610EB64434038DFE\"]]",
         "manualFingerprint": null,
-        "portableRelease": null
+        "portableRelease": null,
+        "releaseVersion": "v0.1",
+        "releaseFiles": [
+          {
+            "name": "F57_HideAllAuxGeometry.CATScript",
+            "path": "03_发布包/F57_一键隐藏全部辅助几何元素/F57_HideAllAuxGeometry.CATScript",
+            "version": "v0.1",
+            "sha256": "116E50F067352853C1A0D58B934FAB4C791F5FE98AE3D510610EB64434038DFE"
+          }
+        ]
       },
       "manualChecks": {},
       "history": [
@@ -7709,12 +7780,21 @@
           "toStatus": "pending_manual_verify",
           "version": "v0.1",
           "note": "独立复核通过：CATIA V5-6R2023 B33 SP4 接口探针与 M1–M8 无弹窗机验全部通过，脚本 SHA-256 116E50F067352853C1A0D58B934FAB4C791F5FE98AE3D510610EB64434038DFE，报告见 02_功能项目/F57_一键隐藏全部辅助几何元素/验收记录/自动验证.md，9 项人工菜单交互待实测。"
+        },
+        {
+          "at": "2026-12-24T14:33:57.842Z",
+          "actor": "user",
+          "action": "release",
+          "fromStatus": "pending_manual_verify",
+          "toStatus": "released",
+          "version": "v0.1",
+          "note": "新流程生效：CATIA 机验已通过，自动正式发布"
         }
       ],
       "artifacts": {
         "name": "一键隐藏全部辅助几何元素",
         "projectFolder": "F57_一键隐藏全部辅助几何元素",
-        "releaseFolder": null,
+        "releaseFolder": "F57_一键隐藏全部辅助几何元素",
         "sourceScripts": [
           {
             "name": "F57_HideAllAuxGeometry.CATScript",
@@ -7725,7 +7805,17 @@
             "version": "v0.1"
           }
         ],
-        "publishedScripts": [],
+        "publishedScripts": [
+          {
+            "name": "F57_HideAllAuxGeometry.CATScript",
+            "path": "03_发布包/F57_一键隐藏全部辅助几何元素/F57_HideAllAuxGeometry.CATScript",
+            "size": 20743,
+            "mtime": "2026-12-24T14:33:57.840Z",
+            "sha256": "116E50F067352853C1A0D58B934FAB4C791F5FE98AE3D510610EB64434038DFE",
+            "version": "v0.1",
+            "matchesSource": true
+          }
+        ],
         "sourceRuntime": {
           "exists": false,
           "path": null,
@@ -7957,6 +8047,12 @@
         ],
         "acceptanceFiles": [
           {
+            "name": "发布记录.md",
+            "path": "02_功能项目/F57_一键隐藏全部辅助几何元素/验收记录/发布记录.md",
+            "size": 282,
+            "mtime": "2026-12-24T14:33:57.841Z"
+          },
+          {
             "name": "人工验收清单.md",
             "path": "02_功能项目/F57_一键隐藏全部辅助几何元素/验收记录/人工验收清单.md",
             "size": 2877,
@@ -7975,10 +8071,17 @@
             "mtime": "2026-12-22T14:50:58.637Z"
           }
         ],
-        "releaseReadme": null
+        "releaseReadme": {
+          "name": "README.md",
+          "path": "03_发布包/F57_一键隐藏全部辅助几何元素/README.md",
+          "size": 5329,
+          "mtime": "2026-12-24T14:33:57.839Z",
+          "text": "# F57 一键隐藏全部辅助几何元素\n\n## F57_HideAllAuxGeometry.CATScript\n\n| 项目 | 说明 |\n| --- | --- |\n| 版本和入口 | v0.1，日常运行入口 `CATMain` |\n| 用途 | 评审、截图或交付前，按范围隐藏点、线框、基准平面、草图和轴系。保留实体、三维曲面、体积和图形集容器。 |\n| 文档及环境 | 活动的 CATPart 或 CATProduct。目标为 Windows 上的 CATIA V5-6R2023 B33 SP4，须可运行 VBScript 和 Windows Scripting.Dictionary。日常运行无需 Python、Excel 或外部宏库。 |\n| 文件 | [宏源码](源码/F57_HideAllAuxGeometry.CATScript) · [单件](测试样件/F57_AuxGeoPart.CATPart) · [根装配](测试样件/F57_CleanViewAssembly.CATProduct) · [自动验证](验收记录/自动验证.md) · [人工验收清单](验收记录/人工验收清单.md) |\n\n### 首次添加宏库\n\n在 CATIA 中按 **Alt+F8** 或选择 **工具 → 宏 → 宏**。点击 **宏库**，类型选 **目录（Directories）**，添加 [源码目录](源码/)。选中 `F57_HideAllAuxGeometry.CATScript` 并点击 **运行**。如需工具栏按钮，在 **工具 → 自定义 → 命令 → 宏** 中绑定该文件。单行输入足以完成分类和恢复显示，因此使用可直接绑定的单文件 CATScript。\n\n### 选择范围并输入\n\n1. 清空预选可处理整份文档。按 Ctrl 在树上选择非根零部件、子装配、实体 Body、几何图形集或有序几何图形集可限定范围。混合选择只用有效容器。只选根节点、凸台、面或边时，范围仍为**整文档**，务必核对预览。\n2. 运行后，在“输入要隐藏的类别，直接回车选择全部。”提示中填一行。编号和代号可以混用，忽略大小写，可用逗号、中文逗号、分号或空格分隔。取消或留空退出。\n3. 确认文档名、范围、动作、各类数量及跳过数。预览点 **确定** 才写入。点 **取消** 恢复预选。没有待改项时只提示。成功后整文档清空选择，局部模式保留容器。\n4. 检查模型和完成提示，自行决定保存、另存或放弃。宏不会自动保存。可用 **Ctrl+Z** 逐步撤销。放弃关闭也会丢失文档中其他未保存的编辑。失败时会停止后续类别，并列出恢复情况和需人工核查的对象，请先核查再保存。\n\n| 输入 | 操作 |\n| --- | --- |\n| `ALL` 或直接回车 | 隐藏全部五类当前有效显示的辅助特征 |\n| `1`、`PT` | 三维点 |\n| `2`、`LN`、`CV` | 直线及三维线框曲线，包括样条与圆弧 |\n| `3`、`PL` | 默认三基准面及用户平面，保留平面形填充曲面 |\n| `4`、`SK` | 草图节点，保留内部二维图元属性及依赖特征 |\n| `5`、`AX` | 活动和非活动用户轴系 |\n| `PL,SK` 或 `3，4` | 只隐藏平面和草图 |\n| `ALL,-5`、`ALL,-AX` 或 `1,2,3,4` | 保留轴系，隐藏前四类 |\n| `ALL,-3,-5` | 保留平面和轴系 |\n| `SHOW`、`SHOW:3,5`、`SHOW PL,AX`、`SHOW:ALL,-1` | 依次为显示全部、显示平面与轴系、同前、显示点以外的四类 |\n\n**SHOW 会显示范围内原先就隐藏的同类特征**，包括已消费草图。需要恢复精确原状态时请逐步撤销。隐藏时排除因上级容器隐藏而不可见的元素。恢复显示按局部 NoShow 判断，不打开隐藏容器。被上级遮蔽的局部 Show 项不计入待改或跳过。只处理已加载设计模式下能查询并安全识别的对象，不切换 CGR，不加载缺失件。**同源实例共享零件特征**，选中一个实例也会影响该参考件的其他实例，按唯一对象计数。\n\n### 用样件复核\n\n复制 [测试样件](测试样件/) 到独立目录，清除副本只读属性，先关闭其他同名文件。单件默认预期变更 **19** 项（4 点、5 线、6 平面、2 草图、2 轴系），保留两个实体与四个曲面。选择 `GS_MixedGeo` 只改 10 项。整机按 [底座](测试样件/F57_AsmHousing.CATPart)、[支架](测试样件/F57_AsmBracket.CATPart)、[纯曲面罩壳](测试样件/F57_PureSurfaceCover.CATPart)、[子装配](测试样件/F57_SubAsm.CATProduct)、[根装配](测试样件/F57_CleanViewAssembly.CATProduct) 的顺序打开副本，确认外部链接均位于该目录。两只支架同源，罩壳只含曲面和辅助几何，清屏后仍应显示。\n\n### 无弹窗接口\n\n由 CATIA `SystemService.ExecuteScript` 调用。请先激活目标文档，局部模式先预选容器。\n\n- `ProbeVersion()` 返回 `v0.1`。\n- `RunAuxVisibilitySilent(doc, actionMode, categoriesSpec, scopeMode)` 的动作可用 `PREVIEW_HIDE`、`PREVIEW_SHOW`、`HIDE`、`SHOW`。类别传 `ALL`、`ALL,-AX`、`PL,SK` 等，不加 SHOW 前缀。范围传 `ALL` 或 `SEL`。预览只读，写入动作直接执行。\n- 成功串以 `OK` 开头，含 action、scope、total、pt、ln、pl、sk、ax、skipped 与 verified。预览 verified 为 0，写入成功为已回读数。错误串以 `ERR|code=` 开头，分 DOCUMENT、ACTION、CATEGORY、SCOPE 和 WRITE。写入错误包含已改、回滚、失败批次项数、后续未处理项数及仍需核查项数。\n- [机验驱动](验收记录/f57_machine.py) 另需 Python、pywin32、Pillow 和可独立启动的本机 B33 SP4 环境。复验方法及探针结果见 [自动验证](验收记录/自动验证.md)。\n"
+        }
       },
       "pendingManualSupplement": false,
-      "initialized": true
+      "initialized": true,
+      "releaseError": ""
     },
     {
       "id": "F58",
@@ -15674,5 +15777,5 @@
     }
   ],
   "createdAt": "2026-12-06T05:22:55.505Z",
-  "updatedAt": "2026-12-24T14:33:51.270Z"
+  "updatedAt": "2026-12-24T14:33:57.920Z"
 }

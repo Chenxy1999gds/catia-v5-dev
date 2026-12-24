@@ -1,0 +1,505 @@
+Language="VBSCRIPT"
+Const SCRIPT_VERSION = "v0.1"
+Const CAT_VIS_SHOW = 0
+Const CAT_VIS_NOSHOW = 1
+Const CAT_VIS_DEFINED = 0
+
+Function ProbeVersion()
+    ProbeVersion = SCRIPT_VERSION
+End Function
+
+Function U(codes)
+    Dim code, result
+    For Each code In Split(codes, " ")
+        result = result & ChrW(CLng("&H" & code))
+    Next
+    U = result
+End Function
+
+Function Failure(code, detail)
+    Failure = "ERR|code=" & code & "|msg=" & Replace(detail, "|", "/")
+End Function
+
+Function ValidDoc(doc)
+    ValidDoc = (TypeName(doc) = "PartDocument" Or TypeName(doc) = "ProductDocument")
+End Function
+
+Function GroupName(k)
+    Dim names
+    names = Array("", U("70B9"), U("7EBF 4E0E 66F2 7EBF"), U("5E73 9762 4E0E 57FA 51C6 9762"), U("8349 56FE"), U("8F74 7CFB"))
+    GroupName = names(k)
+End Function
+
+Function CategoryId(t)
+    CategoryId = 0
+    Select Case t
+        Case "1", "PT": CategoryId = 1
+        Case "2", "LN", "CV": CategoryId = 2
+        Case "3", "PL": CategoryId = 3
+        Case "4", "SK": CategoryId = 4
+        Case "5", "AX": CategoryId = 5
+    End Select
+End Function
+
+Function ParseGroups(spec, enabled)
+    Dim s, token, k, firstToken, exclude, sep
+    ParseGroups = False
+    enabled = Array(False, False, False, False, False, False)
+    s = UCase(Trim(CStr(spec)))
+    For Each sep In Array(",", ";", ChrW(&HFF0C), ChrW(&HFF1B), vbTab, ChrW(&H3000))
+        s = Replace(s, sep, " ")
+    Next
+    firstToken = True
+    exclude = False
+    For Each token In Split(s, " ")
+        If token <> "" Then
+            If firstToken And token = "ALL" Then
+                enabled = Array(False, True, True, True, True, True)
+                exclude = True
+            Else
+                If exclude Then
+                    If Left(token, 1) <> "-" Then Exit Function
+                    token = Mid(token, 2)
+                End If
+                k = CategoryId(token)
+                If k = 0 Then Exit Function
+                enabled(k) = Not exclude
+            End If
+            firstToken = False
+        End If
+    Next
+    For k = 1 To 5
+        If enabled(k) Then ParseGroups = True
+    Next
+End Function
+
+Function DecodeInput(answer, action, spec)
+    Dim enabled, s
+    s = UCase(Trim(answer))
+    action = "HIDE"
+    spec = s
+    If s = "SHOW" Then
+        action = "SHOW"
+        spec = "ALL"
+    ElseIf Left(s, 5) = "SHOW:" Or Left(s, 5) = "SHOW " Then
+        action = "SHOW"
+        spec = Trim(Mid(s, 6))
+    End If
+    DecodeInput = ParseGroups(spec, enabled)
+End Function
+
+Function InputHelp()
+    InputHelp = U("8F93 5165 8981 9690 85CF 7684 7C7B 522B FF0C 76F4 63A5 56DE 8F66 9009 62E9 5168 90E8 3002") & vbCrLf & _
+        U("31 2F 50 54 20 70B9 20 20 20 32 2F 4C 4E 2F 43 56 20 7EBF 4E0E 66F2 7EBF 20 20 20 33 2F 50 4C 20 5E73 9762 4E0E 57FA 51C6 9762") & vbCrLf & _
+        U("34 2F 53 4B 20 8349 56FE 20 20 20 35 2F 41 58 20 8F74 7CFB") & vbCrLf & _
+        U("53EF 7528 9017 53F7 3001 5206 53F7 6216 7A7A 683C 5206 9694 3002 793A 4F8B 20 50 4C 2C 53 4B 20 6216 20 31 2C 32 2C 33 2C 34 3002") & vbCrLf & _
+        U("4FDD 7559 8F74 7CFB 7528 20 41 4C 4C 2C 2D 41 58 3002 6062 590D 663E 793A 7528 20 53 48 4F 57 20 6216 20 53 48 4F 57 3A 33 2C 35 3002") & vbCrLf & _
+        U("53D6 6D88 6216 7559 7A7A 9000 51FA 3002")
+End Function
+
+Function Container(doc, ob)
+    Container = False
+    Select Case TypeName(ob)
+        Case "Body", "HybridBody", "OrderedGeometricalSet"
+            Container = True
+        Case "Product"
+            If TypeName(doc) = "ProductDocument" Then
+                If Not (ob Is doc.Product) Then Container = True
+            End If
+    End Select
+End Function
+
+Sub CacheSelection(doc, sel, original, roots)
+    Dim i, ob
+    Set original = CreateObject("Scripting.Dictionary")
+    Set roots = CreateObject("Scripting.Dictionary")
+    For i = 1 To sel.Count2
+        Set ob = sel.Item2(i).Value
+        original.Add original.Count, ob
+        If Container(doc, ob) Then roots.Add roots.Count, ob
+    Next
+End Sub
+
+Sub Rebuild(sel, saved)
+    Dim i
+    sel.Clear
+    For i = 0 To saved.Count - 1
+        sel.Add saved.Item(i)
+    Next
+End Sub
+
+Function ScopeText(scope, roots)
+    Dim i, s
+    If scope = "ALL" Then
+        ScopeText = U("6574 6587 6863 FF08 6CA1 6709 9884 9009 6709 6548 5BB9 5668 FF09")
+        Exit Function
+    End If
+    s = U("9884 9009 5BB9 5668") & " (" & roots.Count & ") "
+    For i = 0 To roots.Count - 1
+        If i > 0 Then s = s & ", "
+        s = s & roots.Item(i).Name
+    Next
+    ScopeText = s
+End Function
+
+' Search returns occurrence paths. Use COM identity for shared references, never feature names.
+Function SafeMatch(ob, k)
+    Dim kind, p, t, depth
+    SafeMatch = False
+    kind = TypeName(ob)
+    Select Case k
+        Case 1, 2
+            If Left(kind, 11) <> "HybridShape" Then Exit Function
+        Case 3
+            If Left(kind, 16) <> "HybridShapePlane" Then Exit Function
+        Case 4
+            SafeMatch = (kind = "Sketch")
+            Exit Function
+        Case 5
+            SafeMatch = (kind = "AxisSystem")
+            Exit Function
+    End Select
+    Set p = ob
+    For depth = 1 To 256
+        Set p = p.Parent
+        If TypeName(p) = "Part" Then Exit For
+        If TypeName(p) = "Application" Then Exit Function
+    Next
+    If TypeName(p) <> "Part" Then Exit Function
+    t = p.HybridShapeFactory.GetGeometricalFeatureType(p.CreateReferenceFromObject(ob))
+    Select Case k
+        Case 1: SafeMatch = (t = 1)
+        Case 2: SafeMatch = (t >= 2 And t <= 4)
+        Case 3: SafeMatch = (t = 6)
+    End Select
+End Function
+
+Function ReadShow(sel, ob)
+    Dim flag, status
+    sel.Clear
+    sel.Add ob
+    flag = CLng(-1)
+    status = sel.VisProperties.GetShow(flag)
+    If status <> CAT_VIS_DEFINED Or (flag <> 0 And flag <> 1) Then
+        Err.Raise 5101, "F57", U("65E0 6CD5 786E 5B9A 663E 793A 72B6 6001 20") & ob.Name
+    End If
+    ReadShow = flag
+End Function
+
+Sub Collect(sel, roots, scope, k, visibility, seen, bucket)
+    Dim types, i, ob, query
+    types = Array("", "Point", "Curve", "Plane", "Sketch", "AxisSystem")
+    query = "CATPrtSearch." & types(k) & " & Visibility=" & visibility & "," & LCase(scope)
+    If scope = "SEL" Then
+        Rebuild sel, roots
+        If sel.Count2 = 0 Then Err.Raise 5102, "F57", U("9884 9009 8303 56F4 5DF2 5931 6548")
+    Else
+        sel.Clear
+    End If
+    sel.Search query
+    For i = 1 To sel.Count2
+        Set ob = sel.Item2(i).Value
+        If Not seen.Exists(ob) Then
+            If SafeMatch(ob, k) Then
+                seen.Add ob, k
+                bucket.Add bucket.Count, ob
+            End If
+        End If
+    Next
+End Sub
+
+Sub Scan(sel, roots, scope, enabled, target, batches, total, skipped)
+    Dim k, i, seen, ignored, pendingFilter, skipFilter, batch
+    Set seen = CreateObject("Scripting.Dictionary")
+    Set ignored = CreateObject("Scripting.Dictionary")
+    pendingFilter = "Shown"
+    skipFilter = "Hidden"
+    If target = CAT_VIS_SHOW Then
+        pendingFilter = "Hidden"
+        skipFilter = "Shown"
+    End If
+    total = CLng(0)
+    For k = 1 To 5
+        Set batch = CreateObject("Scripting.Dictionary")
+        Set batches(k) = batch
+        If enabled(k) Then
+            Collect sel, roots, scope, k, pendingFilter, seen, batch
+            Collect sel, roots, scope, k, skipFilter, seen, ignored
+            For i = 0 To batch.Count - 1
+                If ReadShow(sel, batch.Item(i)) <> (1 - target) Then
+                    Err.Raise 5103, "F57", U("641C 7D22 7ED3 679C 4E0E 5C40 90E8 663E 793A 72B6 6001 4E0D 4E00 81F4 20") & batch.Item(i).Name
+                End If
+            Next
+            total = total + batch.Count
+        End If
+    Next
+    skipped = ignored.Count
+End Sub
+
+Function Summary(doc, scope, roots, target, batches, total, skipped)
+    Dim result, k, verb
+    verb = U("9690 85CF")
+    If target = CAT_VIS_SHOW Then verb = U("6062 590D 663E 793A")
+    result = doc.Name & " (" & TypeName(doc) & ")" & vbCrLf & _
+             U("8303 56F4 20") & ScopeText(scope, roots) & vbCrLf & U("64CD 4F5C 20") & verb & vbCrLf
+    For k = 1 To 5
+        result = result & GroupName(k) & "  " & batches(k).Count & vbCrLf
+    Next
+    Summary = result & U("5408 8BA1 20") & total & U("20 20 20 20 5DF2 5728 76EE 6807 72B6 6001 FF0C 8DF3 8FC7 20") & skipped
+End Function
+
+Function Success(action, scope, batches, total, skipped, verified)
+    Success = "OK|action=" & action & "|scope=" & scope & "|total=" & total & _
+        "|pt=" & batches(1).Count & "|ln=" & batches(2).Count & "|pl=" & batches(3).Count & _
+        "|sk=" & batches(4).Count & "|ax=" & batches(5).Count & "|skipped=" & skipped & _
+        "|verified=" & verified
+End Function
+
+Sub ApplyGroup(sel, batch, k, target, verified)
+    Dim i
+    Rebuild sel, batch
+    If sel.Count2 <> batch.Count Then Err.Raise 5104, "F57", U("5199 5165 9009 62E9 6570 91CF 4E0D 7B26")
+    ' Fault injection point for M7 in the temporary copy only.
+    sel.VisProperties.SetShow target
+    For i = 0 To batch.Count - 1
+        If ReadShow(sel, batch.Item(i)) <> target Then
+            Err.Raise 5105, "F57", U("5199 540E 72B6 6001 4E0D 7B26 20") & batch.Item(i).Name
+        End If
+        verified = verified + 1
+    Next
+End Sub
+
+Function LabelOf(ob, k)
+    On Error Resume Next
+    Dim p, depth, label
+    label = GroupName(k) & "/" & ob.Name
+    Set p = ob
+    For depth = 1 To 256
+        Set p = p.Parent
+        If Err.Number <> 0 Then Exit For
+        Select Case TypeName(p)
+            Case "HybridBody", "OrderedGeometricalSet", "Body", "Part"
+                label = p.Name & "/" & label
+            Case "PartDocument", "Application"
+                Exit For
+        End Select
+    Next
+    LabelOf = Replace(label, "|", "/")
+End Function
+
+Function Rollback(sel, batches, failedGroup, oldFlag, reason, details)
+    On Error Resume Next
+    Dim k, i, ob, before, after, changed, restored, unknown, deferred
+    Dim label, changedList, restoredList, failedList, deferredList, checkList, known, didChange
+    changed = CLng(0)
+    restored = CLng(0)
+    unknown = CLng(0)
+    deferred = CLng(0)
+    For k = 5 To 1 Step -1
+        For i = batches(k).Count - 1 To 0 Step -1
+            Set ob = batches(k).Item(i)
+            label = LabelOf(ob, k) & vbCrLf
+            If k > failedGroup Then
+                deferred = deferred + 1
+                deferredList = deferredList & label
+            Else
+                If k = failedGroup Then failedList = failedList & label
+                Err.Clear
+                before = ReadShow(sel, ob)
+                known = (Err.Number = 0)
+                didChange = False
+                If known Then didChange = (before <> oldFlag)
+                If didChange Then
+                    changed = changed + 1
+                    changedList = changedList & label
+                End If
+                If didChange Or Not known Then
+                    Err.Clear
+                    sel.Clear
+                    If Err.Number = 0 Then sel.Add ob
+                    If Err.Number = 0 Then sel.VisProperties.SetShow oldFlag
+                End If
+                Err.Clear
+                after = ReadShow(sel, ob)
+                If Err.Number <> 0 Or after <> oldFlag Then
+                    unknown = unknown + 1
+                    checkList = checkList & label
+                ElseIf didChange Then
+                    restored = restored + 1
+                    restoredList = restoredList & label
+                End If
+            End If
+        Next
+    Next
+    details = U("539F 72B6 6001 20") & oldFlag & " (0=Show, 1=NoShow)" & vbCrLf & _
+        U("5DF2 6539 20") & changed & vbCrLf & changedList & U("5DF2 56DE 6EDA 20") & restored & vbCrLf & restoredList & _
+        U("5931 8D25 6279 6B21 20") & GroupName(failedGroup) & vbCrLf & failedList & _
+        U("672A 5904 7406 20") & deferred & vbCrLf & deferredList & _
+        U("4ECD 9700 4EBA 5DE5 6838 67E5 20") & unknown & vbCrLf & checkList
+    Rollback = Failure("WRITE", reason) & "|changed=" & changed & "|rolled_back=" & restored & _
+        "|failed=" & batches(failedGroup).Count & "|unprocessed=" & deferred & _
+        "|verify_remaining=" & unknown & "|group=" & failedGroup & "|original=" & oldFlag & _
+        "|details=" & Replace(details, vbCrLf, " / ")
+End Function
+
+Function CommitBatches(sel, batches, target, verified, details)
+    On Error Resume Next
+    Dim k, hso, redraw, hasHso, hasRedraw, reason, result
+    Err.Clear
+    hso = CATIA.HSOSynchronized
+    hasHso = (Err.Number = 0)
+    Err.Clear
+    redraw = CATIA.RefreshDisplay
+    hasRedraw = (Err.Number = 0)
+    If hasHso Then CATIA.HSOSynchronized = False
+    If hasRedraw Then CATIA.RefreshDisplay = False
+    For k = 1 To 5
+        If batches(k).Count > 0 Then
+            Err.Clear
+            ApplyGroup sel, batches(k), k, target, verified
+            If Err.Number <> 0 Then
+                reason = GroupName(k) & " " & Err.Number & " " & Err.Description
+                Err.Clear
+                result = Failure("WRITE", reason)
+                result = Rollback(sel, batches, k, 1 - target, reason, details)
+                Exit For
+            End If
+        End If
+    Next
+    Err.Clear
+    If hasHso Then CATIA.HSOSynchronized = hso
+    If hasRedraw Then CATIA.RefreshDisplay = redraw
+    CATIA.ActiveWindow.ActiveViewer.Update
+    CommitBatches = result
+End Function
+
+Function RunPrepared(doc, action, enabled, scope, original, roots, interactive, title)
+    On Error Resume Next
+    Dim sel, target, batches(5), total, skipped, verified, result, details, reason
+    Dim preview, prompt, answer, summaryText, offset, restoreOriginal
+    Set sel = doc.Selection
+    target = CAT_VIS_NOSHOW
+    If Right(action, 4) = "SHOW" Then target = CAT_VIS_SHOW
+    preview = (Left(action, 8) = "PREVIEW_")
+    verified = CLng(0)
+    restoreOriginal = True
+    Err.Clear
+    Scan sel, roots, scope, enabled, target, batches, total, skipped
+    If Err.Number <> 0 Then
+        reason = U("8BFB 53D6 5931 8D25 FF0C 672A 5199 5165 20") & Err.Number & " " & Err.Description
+        Err.Clear
+        result = Failure("WRITE", reason)
+    Else
+        result = Success(action, scope, batches, total, skipped, verified)
+        answer = vbOK
+        If interactive Then
+            Rebuild sel, original
+            summaryText = Summary(doc, scope, roots, target, batches, total, skipped)
+            If total = 0 Then
+                MsgBox U("5F53 524D 8303 56F4 5185 6CA1 6709 9700 8981 53D8 66F4 7684 8F85 52A9 51E0 4F55 5143 7D20 FF0C 65E0 9700 64CD 4F5C 3002") & vbCrLf & summaryText, vbInformation, title
+            Else
+                prompt = vbCrLf & vbCrLf & U("4FDD 7559 5B9E 4F53 3001 4E09 7EF4 66F2 9762 548C 56FE 5F62 96C6 5BB9 5668 3002 4EC5 5904 7406 5DF2 52A0 8F7D 7684 8BBE 8BA1 6A21 5F0F 7EC4 4EF6 FF0C 4E0D 5207 6362 20 43 47 52 3002") & _
+                    vbCrLf & U("540C 6E90 5B9E 4F8B 540C 6B65 751F 6548 3002 4E0D 4F1A 81EA 52A8 4FDD 5B58 6587 6863 3002") & vbCrLf & U("786E 5B9A 6267 884C 4EE5 4E0A 64CD 4F5C 5417 FF1F")
+                If target = CAT_VIS_SHOW Then prompt = vbCrLf & U("4E5F 4F1A 663E 793A 539F 5148 9690 85CF 7684 540C 7C7B 5143 7D20 3002") & prompt
+                If Len(summaryText) > 620 Then
+                    For offset = 1 To Len(summaryText) Step 600
+                        MsgBox Mid(summaryText, offset, 600), vbInformation, title
+                    Next
+                    summaryText = Left(summaryText, 260) & "..." & vbCrLf & Right(summaryText, 260)
+                End If
+                answer = vbCancel
+                answer = MsgBox(summaryText & prompt, vbOKCancel + vbQuestion, title)
+            End If
+        End If
+        If Not preview And total > 0 And answer = vbOK Then
+            Err.Clear
+            result = CommitBatches(sel, batches, target, verified, details)
+            If Err.Number <> 0 Then result = Failure("WRITE", Err.Description)
+            If result = "" And verified = total Then
+                result = Success(action, scope, batches, total, skipped, verified)
+                restoreOriginal = False
+            ElseIf result = "" Then
+                result = Failure("WRITE", U("56DE 8BFB 6570 91CF 4E0D 7B26 FF0C 8BF7 6838 67E5 6587 6863 3002"))
+            End If
+        End If
+    End If
+    Err.Clear
+    If restoreOriginal Then
+        Rebuild sel, original
+    ElseIf scope = "SEL" Then
+        Rebuild sel, roots
+    Else
+        sel.Clear
+    End If
+    If Not restoreOriginal Then CATIA.ActiveWindow.ActiveViewer.Update
+    RunPrepared = result
+    If interactive Then
+        If Left(result, 3) = "ERR" Then
+            MsgBox U("64CD 4F5C 4E2D 6B62 20") & Split(result, "|")(2), vbExclamation, title
+            For offset = 1 To Len(details) Step 600
+                MsgBox Mid(details, offset, 600), vbExclamation, title
+            Next
+        ElseIf Not restoreOriginal Then
+            MsgBox U("5DF2 5B8C 6210 5E76 56DE 8BFB 6838 5BF9 3002") & vbCrLf & summaryText & vbCrLf & _
+                U("53EF 6309 20 43 74 72 6C 2B 5A 20 9010 6B65 64A4 9500 FF0C 6216 518D 6B21 8FD0 884C 8F93 5165 20 53 48 4F 57 20 663E 793A 5168 90E8 8F85 52A9 5143 7D20 3002") & _
+                vbCrLf & U("672A 81EA 52A8 4FDD 5B58 FF0C 8BF7 68C0 67E5 540E 51B3 5B9A 662F 5426 4FDD 5B58 3002"), vbInformation, title
+        End If
+    End If
+End Function
+
+Function RunAuxVisibilitySilent(doc, actionMode, categoriesSpec, scopeMode)
+    On Error Resume Next
+    Dim action, scope, enabled, sel, original, roots
+    RunAuxVisibilitySilent = Failure("DOCUMENT", U("8BF7 6253 5F00 96F6 4EF6 6216 88C5 914D 6587 6863 3002"))
+    If Not ValidDoc(doc) Then Exit Function
+    RunAuxVisibilitySilent = Failure("ACTION", U("52A8 4F5C 65E0 6548 3002"))
+    action = UCase(Trim(CStr(actionMode)))
+    Select Case action
+        Case "HIDE", "SHOW", "PREVIEW_HIDE", "PREVIEW_SHOW"
+        Case Else: Exit Function
+    End Select
+    RunAuxVisibilitySilent = Failure("CATEGORY", U("7C7B 522B 65E0 6548 6216 6392 9664 540E 4E3A 7A7A 3002"))
+    If Not ParseGroups(categoriesSpec, enabled) Then Exit Function
+    If Err.Number <> 0 Then Exit Function
+    RunAuxVisibilitySilent = Failure("SCOPE", U("8303 56F4 65E0 6548 FF0C 5C40 90E8 6A21 5F0F 9700 8981 9884 9009 5BB9 5668 3002"))
+    scope = UCase(Trim(CStr(scopeMode)))
+    If scope <> "ALL" And scope <> "SEL" Then Exit Function
+    Set sel = doc.Selection
+    CacheSelection doc, sel, original, roots
+    If Err.Number <> 0 Then Exit Function
+    If scope = "SEL" And roots.Count = 0 Then Exit Function
+    RunAuxVisibilitySilent = Failure("WRITE", U("6267 884C 9519 8BEF 3002"))
+    RunAuxVisibilitySilent = RunPrepared(doc, action, enabled, scope, original, roots, False, "")
+End Function
+
+Sub CATMain()
+    Dim doc, title, sel, original, roots, scope, answer, action, spec, enabled, result
+    title = "F57 " & SCRIPT_VERSION & U("20 20 8F85 52A9 51E0 4F55 663E 793A 7BA1 7406")
+    If CATIA.Documents.Count = 0 Then
+        MsgBox U("8BF7 5148 6253 5F00 20 43 41 54 50 61 72 74 20 96F6 4EF6 6216 20 43 41 54 50 72 6F 64 75 63 74 20 88C5 914D 6587 6863 3002"), vbExclamation, title
+        Exit Sub
+    End If
+    Set doc = CATIA.ActiveDocument
+    If Not ValidDoc(doc) Then
+        MsgBox U("4EC5 652F 6301 20 43 41 54 50 61 72 74 20 96F6 4EF6 548C 20 43 41 54 50 72 6F 64 75 63 74 20 88C5 914D 6587 6863 FF0C 5F53 524D 6587 6863 672A 4FEE 6539 3002"), vbExclamation, title
+        Exit Sub
+    End If
+    On Error Resume Next
+    Set sel = doc.Selection
+    CacheSelection doc, sel, original, roots
+    If Err.Number <> 0 Then
+        MsgBox U("65E0 6CD5 8BFB 53D6 9884 9009 5BF9 8C61 FF0C 6587 6863 672A 4FEE 6539 3002"), vbExclamation, title
+        Exit Sub
+    End If
+    On Error GoTo 0
+    scope = "ALL"
+    If roots.Count > 0 Then scope = "SEL"
+    answer = Trim(InputBox(InputHelp(), title, "ALL"))
+    If answer = "" Then Exit Sub
+    If Not DecodeInput(answer, action, spec) Then
+        MsgBox U("7C7B 522B 683C 5F0F 9519 8BEF 6216 6392 9664 540E 4E3A 7A7A 3002") & vbCrLf & InputHelp(), vbExclamation, title
+        Exit Sub
+    End If
+    If Not ParseGroups(spec, enabled) Then Exit Sub
+    result = RunPrepared(doc, action, enabled, scope, original, roots, True, title)
+End Sub
