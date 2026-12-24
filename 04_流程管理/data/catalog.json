@@ -10134,7 +10134,12 @@
         "planVersion": "v0.1",
         "machineFingerprint": "[[\"F79_MacroMenu.catvba\",\"A375A3EBA85CB4CB8ABFE80C7296EDB9EFDCDD45F278AFE60BA56F649B3FE066\"]]",
         "manualFingerprint": null,
-        "portableRelease": null,
+        "portableRelease": {
+          "ok": true,
+          "skipped": true,
+          "status": "skipped",
+          "reason": "无免安装压缩包"
+        },
         "releaseVersion": "v0.1",
         "releaseFiles": [
           {
@@ -10143,7 +10148,46 @@
             "version": "v0.1",
             "sha256": "A375A3EBA85CB4CB8ABFE80C7296EDB9EFDCDD45F278AFE60BA56F649B3FE066"
           }
-        ]
+        ],
+        "gitPush": {
+          "ok": true,
+          "skipped": false,
+          "status": "pushed",
+          "branch": "main",
+          "remote": "origin",
+          "remoteUrl": "https://github.com/Chenxy1999gds/catia-v5-dev.git",
+          "commit": "d5b27ef0cf7530aa8131998202849fea6fd0f217",
+          "shortCommit": "d5b27ef",
+          "committedFiles": [
+            "02_功能项目/F79_轻量级模块化CATVBA宏启动菜单/README.md",
+            "02_功能项目/F79_轻量级模块化CATVBA宏启动菜单/测试样件/F79_DemoAssy.CATProduct",
+            "02_功能项目/F79_轻量级模块化CATVBA宏启动菜单/测试样件/F79_DemoPart.CATPart",
+            "02_功能项目/F79_轻量级模块化CATVBA宏启动菜单/测试样件/demo_macros/Demo_AddMarkerPad.CATScript",
+            "02_功能项目/F79_轻量级模块化CATVBA宏启动菜单/测试样件/demo_macros/Demo_DocProbe.catvbs",
+            "02_功能项目/F79_轻量级模块化CATVBA宏启动菜单/测试样件/demo_macros/F79_DemoMenu.ini",
+            "02_功能项目/F79_轻量级模块化CATVBA宏启动菜单/源码/F79_MacroMenu.catvba",
+            "02_功能项目/F79_轻量级模块化CATVBA宏启动菜单/源码/vba_src/F79_ButtonEvent.cls",
+            "02_功能项目/F79_轻量级模块化CATVBA宏启动菜单/源码/vba_src/F79_MenuModel.bas",
+            "02_功能项目/F79_轻量级模块化CATVBA宏启动菜单/源码/vba_src/F79_MenuView.frm",
+            "02_功能项目/F79_轻量级模块化CATVBA宏启动菜单/源码/vba_src/F79_MenuView.frx",
+            "02_功能项目/F79_轻量级模块化CATVBA宏启动菜单/源码/vba_src/F79_ToolEvent.cls",
+            "02_功能项目/F79_轻量级模块化CATVBA宏启动菜单/源码/vba_src/F79_Tool_DocInfo.bas",
+            "02_功能项目/F79_轻量级模块化CATVBA宏启动菜单/源码/vba_src/build_catvba.py",
+            "02_功能项目/F79_轻量级模块化CATVBA宏启动菜单/验收记录/f79_machine.py",
+            "02_功能项目/F79_轻量级模块化CATVBA宏启动菜单/验收记录/人工验收清单.md",
+            "02_功能项目/F79_轻量级模块化CATVBA宏启动菜单/验收记录/发布记录.md",
+            "02_功能项目/F79_轻量级模块化CATVBA宏启动菜单/验收记录/机验产物/F79_DemoPart_AfterMenuRun.CATPart",
+            "02_功能项目/F79_轻量级模块化CATVBA宏启动菜单/验收记录/机验截图/M4_after.jpg",
+            "02_功能项目/F79_轻量级模块化CATVBA宏启动菜单/验收记录/机验截图/M4_before.jpg",
+            "02_功能项目/F79_轻量级模块化CATVBA宏启动菜单/验收记录/自动验证.md",
+            "03_发布包/F79_轻量级模块化CATVBA宏启动菜单/F79_MacroMenu.catvba",
+            "03_发布包/F79_轻量级模块化CATVBA宏启动菜单/README.md",
+            "03_发布包/README.md",
+            "04_流程管理/data/catalog.json",
+            "README.md"
+          ],
+          "pushedAt": "2026-12-24T14:34:15.427Z"
+        }
       },
       "manualChecks": {},
       "history": [
@@ -10245,6 +10289,15 @@
           "toStatus": "released",
           "version": "v0.1",
           "note": "新流程生效：CATIA 机验已通过，自动正式发布"
+        },
+        {
+          "at": "2026-12-24T14:34:15.438Z",
+          "actor": "user",
+          "action": "git-push",
+          "fromStatus": "released",
+          "toStatus": "released",
+          "version": "v0.1",
+          "note": "origin/main · d5b27ef"
         }
       ],
       "artifacts": {
@@ -13506,7 +13559,7 @@
       "quarter": "Q1",
       "excelStatus": "",
       "excelNotes": "",
-      "status": "pending_manual_verify",
+      "status": "released",
       "version": "v0.1",
       "userRequirement": "",
       "lastError": "",
@@ -13524,11 +13577,20 @@
         "machineVerifySummary": "v0.1 优化版在 CATIA V5-6R2023 B33 SP4 完成 5/5 基准回归与 A/B/C 三项专项机验（寻优提速 7.3x~35.1x，用例 3 消除 0.6° 漂移归零，新增 3 项工程倾角与投影参数），已核验新 SHA-256、30 项参数重开回读及 6 张截图，转人工验收",
         "manualVerifiedAt": null,
         "manualVerifyNote": null,
-        "releasedAt": null,
+        "releasedAt": "2026-12-24T14:34:15.611Z",
         "planVersion": "v0.1",
         "machineFingerprint": "[[\"F90_RecommendDraftDirection.CATScript\",\"0550F3F5CC0CA045636513FB2FCA25B71459258273AFDBE1766658EF8AE28C6B\"]]",
         "manualFingerprint": null,
-        "portableRelease": null
+        "portableRelease": null,
+        "releaseVersion": "v0.1",
+        "releaseFiles": [
+          {
+            "name": "F90_RecommendDraftDirection.CATScript",
+            "path": "03_发布包/F90_根据造型面推荐拔模方向/F90_RecommendDraftDirection.CATScript",
+            "version": "v0.1",
+            "sha256": "0550F3F5CC0CA045636513FB2FCA25B71459258273AFDBE1766658EF8AE28C6B"
+          }
+        ]
       },
       "manualChecks": {},
       "history": [
@@ -13684,12 +13746,21 @@
           "toStatus": "pending_manual_verify",
           "version": "v0.1",
           "note": "v0.1 优化版在 CATIA V5-6R2023 B33 SP4 完成 5/5 基准回归与 A/B/C 三项专项机验（寻优提速 7.3x~35.1x，用例 3 消除 0.6° 漂移归零，新增 3 项工程倾角与投影参数），已核验新 SHA-256、30 项参数重开回读及 6 张截图，转人工验收"
+        },
+        {
+          "at": "2026-12-24T14:34:15.615Z",
+          "actor": "user",
+          "action": "release",
+          "fromStatus": "pending_manual_verify",
+          "toStatus": "released",
+          "version": "v0.1",
+          "note": "新流程生效：CATIA 机验已通过，自动正式发布"
         }
       ],
       "artifacts": {
         "name": "根据造型面推荐拔模方向",
         "projectFolder": "F90_根据造型面推荐拔模方向",
-        "releaseFolder": null,
+        "releaseFolder": "F90_根据造型面推荐拔模方向",
         "sourceScripts": [
           {
             "name": "F90_RecommendDraftDirection.CATScript",
@@ -13700,7 +13771,17 @@
             "version": "v0.1"
           }
         ],
-        "publishedScripts": [],
+        "publishedScripts": [
+          {
+            "name": "F90_RecommendDraftDirection.CATScript",
+            "path": "03_发布包/F90_根据造型面推荐拔模方向/F90_RecommendDraftDirection.CATScript",
+            "size": 46027,
+            "mtime": "2026-12-24T14:34:15.614Z",
+            "sha256": "0550F3F5CC0CA045636513FB2FCA25B71459258273AFDBE1766658EF8AE28C6B",
+            "version": "v0.1",
+            "matchesSource": true
+          }
+        ],
         "sourceRuntime": {
           "exists": false,
           "path": null,
@@ -13918,6 +13999,12 @@
         ],
         "acceptanceFiles": [
           {
+            "name": "发布记录.md",
+            "path": "02_功能项目/F90_根据造型面推荐拔模方向/验收记录/发布记录.md",
+            "size": 284,
+            "mtime": "2026-12-24T14:34:15.615Z"
+          },
+          {
             "name": "人工验收清单.md",
             "path": "02_功能项目/F90_根据造型面推荐拔模方向/验收记录/人工验收清单.md",
             "size": 2876,
@@ -13930,10 +14017,17 @@
             "mtime": "2026-12-23T11:42:10.372Z"
           }
         ],
-        "releaseReadme": null
+        "releaseReadme": {
+          "name": "README.md",
+          "path": "03_发布包/F90_根据造型面推荐拔模方向/README.md",
+          "size": 5240,
+          "mtime": "2026-12-24T14:34:15.613Z",
+          "text": "# F90 根据造型面推荐拔模方向\n\n## F90_RecommendDraftDirection.CATScript · v0.1\n\n在接收整车坐标系下的 CAS/A 面后，使用本宏比较主拔模方向。适用文档为 CATPart。宏使用 CATIA V5 自带的几何、测量和 VRML97 导出，以及 Windows 脚本组件，无外部依赖。机验环境为 CATIA V5-6R2023 B33 SP4。\n\n### 加载并运行\n\n1. 打开 CATPart。按 `Alt+F8`，点击「宏库」，将库类型设为「目录」，添加本项目的 [源码目录](源码/)。\n2. 在宏列表选中 [F90_RecommendDraftDirection.CATScript](源码/F90_RecommendDraftDirection.CATScript) 并运行。入口为 `CATMain`。\n3. 看到「请选择造型面、几何图形集或实体」后点选目标。多张曲面可先按住 `Ctrl` 在模型或结构树预选，再运行宏，直接进入阈值输入。点选支持曲面特征、几何图形集和实体 `Body`。如需分析实体的单个子面，请先用 CATIA 的提取功能建立独立曲面特征，再选取该特征。选择几何图形集时，宏跳过隐藏的整个子集及其中的辅助曲面。纯点线集合没有可分析面积。\n4. 输入目标最小拔模角。默认 `3.0` 度，允许大于 0 且不超过 85。例如光面可输入 `1.5`，皮纹件可从 `3.0` 开始并按工艺要求调整。\n5. 「推荐 1 综合最优」预览列出三角面数、总面积及三个候选方向，并显示推荐 1 的欠拔模面积、平均角、最近整车轴夹角和 XZ、YZ 倾角。核对后，在「是否生成几何、拔模坐标系与参数？」选择确定。选面 Esc、阈值取消或非法输入、预览取消均在写入前退出。\n6. 核对结构树和参数集后，按需使用「保存」或「另存为」。宏保留当前文档，不自动保存。基准样件为只读，试验时先复制。若放弃修改并关闭文档，该文档内其他未保存编辑也会丢失。\n\n### 阅读结果\n\n| 候选 | 含义 | 参考几何 |\n|---|---|---|\n| 推荐 1 综合最优 | 先排除退化掠射，再比较倒扣与欠拔模的复合代价。复合代价差不超过 0.05 时，优先比较最小角和平均角 | 绿色加粗线 `PullDir_1_Optimal` |\n| 推荐 2 面积加权平均法向 | 全面片面积加权后的法向，合力近零时回退到推荐 1 | 青色虚线 `PullDir_2_MeanNormal` |\n| 推荐 3 最优整车轴 | 用相同评分比较六个正负整车轴 | 橙色点划线 `PullDir_3_VehicleAxis` |\n\n- 方向向量采用零件绝对坐标系。倒扣面积对应小于 0° 的面片，欠拔模面积对应 0° 至阈值之间的面片，合格面积对应达到阈值的面片。面积占比加总约等于 100%。\n- `F90_DraftDir_<目标>_<序号>` 包含面积质心 `Ref_Centroid`、三条参考线、垂直综合方向的 `PullPlane_1_Optimal` 和最差三角形中心 `WorstDraft_Point`。最差点红色表示倒扣，橙色表示欠拔模，绿色表示均达标。\n- `F90_DraftAxis_<目标>_<序号>` 的原点位于质心，Z 轴沿综合方向。可将罗盘吸附到该坐标系，再以该方向执行 CATIA GSD *Feature Draft Analysis*。\n- 同名参数集保存脚本版本、目标、阈值、网格统计、候选指标和摘要。其中 `Rec1_AngleXZ_deg` 为 `atan2(dx, dz)`，从 +Z 向 +X 为正。 `Rec1_AngleYZ_deg` 为 `atan2(dy, dz)`，从 +Z 向 +Y 为正。两个倾角范围均为 [−180°, 180°]，投影落在原点时记 0°。 `Rec1_ProjRatioPct` 为有效正向投影百分比。重复执行会按 `_01`、`_02` 递增。\n- 该评分按局部法向计算拔模角。小于约 0.000001° 的负角容差用于排除数值误差。VRML 网格受 CATIA 曲面离散精度影响。宏未实现多层壳体的全局光线自遮挡检测。有效正向投影为各面片面积乘以 `max(0, n·d)` 后求和，再除以总面积。仅在该占比低于 1% 且最大正向拔模角低于 0.5° 时，方向才判为退化掠射。全部输入为 `Body` 时，预览和摘要会提醒按单侧造型面口径解读，背面或型芯侧会出现负拔模，建议优先选外造型 A 面。\n- 多个导出面片块出现明显反向时，`HasMixedOrientationWarning` 提示核查拓扑朝向。对零散面先确认前后面，必要时执行 `Join` 统一法向，再重新分析。\n\n### 无弹窗入口\n\n`ProbeVersion()` 返回 `v0.1`。`AnalyzeDraftDirectionNoUI(doc, targetObj, minDraftDeg, createGeometry)` 接受一个对象或对象数组，最后一项使用布尔值。返回 `OK|` 或 `ERROR|`。成功串以 `|` 分隔字段，候选数据依次为方向 X/Y/Z、最小角、平均角、倒扣百分比、欠拔模百分比、合格百分比，另带固定 `+Z` 对照、结果名称及三个新增的推荐 1 倾角和投影字段。传 `False` 只读计算，传 `True` 写入当前零件。\n\n### 样件和记录\n\n- [三维斜放双曲率面](测试样件/F90_TiltedFreeformHood.CATPart)\n- [非对称翻边槽面](测试样件/F90_AsymmetricFlangeChannel.CATPart)\n- [大包角双侧内扣面](测试样件/F90_WrapAroundBumperUndercut.CATPart)\n- [斜平面、多曲面及负向输入](测试样件/F90_EdgeCasesAndPlanar.CATPart)\n- [自动验证、定量结果和截图](验收记录/自动验证.md) · [人工验收清单](验收记录/人工验收清单.md)\n"
+        }
       },
       "pendingManualSupplement": false,
-      "initialized": true
+      "initialized": true,
+      "releaseError": ""
     },
     {
       "id": "F91",
@@ -15981,5 +16075,5 @@
     }
   ],
   "createdAt": "2026-12-06T05:22:55.505Z",
-  "updatedAt": "2026-12-24T14:34:08.466Z"
+  "updatedAt": "2026-12-24T14:34:15.699Z"
 }

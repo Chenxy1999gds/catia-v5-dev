@@ -1,0 +1,1171 @@
+Language="VBSCRIPT"
+Const SCRIPT_VERSION = "v0.1"
+Const RAD = 0.0174532925199433
+Const NEGATIVE_SINE = -0.0000000174532925199433
+
+Sub CATMain()
+    Dim doc, sel, filters, state, obj, targets(), n, i, inputText, threshold, result, code
+    If CATIA.Documents.Count = 0 Then
+        MsgBox LocalText("noDoc"), vbExclamation, "F90"
+        Exit Sub
+    End If
+    Set doc = CATIA.ActiveDocument
+    If TypeName(doc) <> "PartDocument" Then
+        MsgBox LocalText("noDoc"), vbExclamation, "F90"
+        Exit Sub
+    End If
+    Set sel = doc.Selection
+    ReDim targets(sel.Count2)
+    n = 0
+    For i = 1 To sel.Count2
+        Set obj = sel.Item2(i).Value
+        If IsSelectable(doc,obj) Then
+            Set targets(n) = obj
+            n = n + 1
+        End If
+    Next
+    sel.Clear
+    If n = 0 Then
+        ' Surface alone does not match all GSD feature classes on V5.
+        filters = Array("Surface", "HybridBody", "Body", "HybridShape")
+        state = sel.SelectElement2(filters, LocalText("select"), True)
+        If state <> "Normal" Then Exit Sub
+        Set obj = sel.Item2(1).Value
+        sel.Clear
+        If Not IsSelectable(doc,obj) Then
+            MsgBox LocalText("select"), vbExclamation, "F90"
+            Exit Sub
+        End If
+        Set targets(0) = obj
+        n = 1
+    End If
+    ReDim Preserve targets(n - 1)
+    inputText = InputBox(LocalText("threshold"), "F90 " & SCRIPT_VERSION, "3.0")
+    If Not ReadThreshold(inputText, threshold) Then
+        MsgBox LocalText("badThreshold"), vbExclamation, "F90"
+        Exit Sub
+    End If
+    code = Analyze(doc, targets, threshold, result)
+    If code <> "" Then
+        MsgBox LocalText("failed") & code, vbExclamation, "F90"
+        Exit Sub
+    End If
+    If MsgBox(Preview(result), vbOKCancel + vbInformation, "F90 " & SCRIPT_VERSION) <> vbOK Then Exit Sub
+    code = WriteOutput(doc, result)
+    If code <> "" Then
+        MsgBox LocalText("failed") & code, vbExclamation, "F90"
+    Else
+        MsgBox LocalText("done") & vbCrLf & result(10) & vbCrLf & result(11), vbInformation, "F90"
+    End If
+End Sub
+
+Function ProbeVersion()
+    ProbeVersion = SCRIPT_VERSION
+End Function
+
+Function AnalyzeDraftDirectionNoUI(doc, targetObj, minDraftDeg, createGeometry)
+    Dim result, code
+    AnalyzeDraftDirectionNoUI = "ERROR|INVALID_CREATE_GEOMETRY"
+    If VarType(createGeometry) <> vbBoolean Then Exit Function
+    code = Analyze(doc, targetObj, minDraftDeg, result)
+    If code = "" Then
+        If createGeometry Then code = WriteOutput(doc, result)
+    End If
+    If code = "" Then
+        AnalyzeDraftDirectionNoUI = Serialize(result)
+    Else
+        AnalyzeDraftDirectionNoUI = "ERROR|" & code
+    End If
+End Function
+
+Function ReadThreshold(value, ByRef threshold)
+    Dim re, s
+    On Error Resume Next
+    ReadThreshold = False
+    If IsObject(value) Or IsNull(value) Or IsArray(value) Or VarType(value) = vbBoolean Then Exit Function
+    s = Trim(CStr(value))
+    Set re = Pattern("^\+?([0-9]+([.,][0-9]*)?|[.,][0-9]+)$")
+    If Not re.Test(s) Then Exit Function
+    threshold = MeshNumber(Replace(s, ",", "."))
+    If Err.Number <> 0 Then Exit Function
+    ReadThreshold = (threshold > 0 And threshold <= 85)
+End Function
+
+Function IsTarget(obj)
+    Dim kind
+    kind = TypeName(obj)
+    IsTarget = (Left(kind, 11) = "HybridShape" Or kind = "HybridBody" Or kind = "Body" Or kind = "Surface")
+End Function
+
+Function IsSelectable(doc, obj)
+    If Not IsTarget(obj) Then Exit Function
+    If TypeName(obj) = "HybridBody" Or TypeName(obj) = "Body" Then
+        IsSelectable = True
+    Else
+        IsSelectable = HasArea(doc,obj)
+    End If
+End Function
+
+Function Analyze(doc, target, minDraft, ByRef result)
+    Dim threshold, targets, item, sources, source, i, n, title, data, mesh(), count
+    Dim total, centroid, weighted, low, high, blocks, mixed, closed, msg, axes, axisNames, meanDir
+    Dim fast, optimal, mean, vehicle, nearest, nearAngle, length, plusZ, direction, bodyOnly
+    On Error Resume Next
+    Analyze = "INVALID_DOCUMENT"
+    If TypeName(doc) <> "PartDocument" Then Exit Function
+    Analyze = "INVALID_THRESHOLD"
+    If Not ReadThreshold(minDraft, threshold) Then Exit Function
+    Analyze = "INVALID_TARGET"
+    If IsArray(target) Then
+        targets = target
+    Else
+        If Not IsTarget(target) Then Exit Function
+        targets = Array(target)
+    End If
+    Err.Clear
+    Set sources = CreateObject("Scripting.Dictionary")
+    n = 0
+    closed = True
+    bodyOnly = True
+    For Each item In targets
+        If Not IsTarget(item) Then Exit Function
+        If Not BelongsTo(doc, item) Then Exit Function
+        If TypeName(item) <> "Body" Then bodyOnly = False
+        If n = 0 Then title = item.Name
+        n = n + 1
+        CollectSources doc, item, sources, False
+        If Err.Number <> 0 Then
+            Analyze = "TARGET_READ_FAILED|" & CleanField(Err.Description)
+            Exit Function
+        End If
+    Next
+    If sources.Count = 0 Then
+        Analyze = "NO_SURFACE"
+        Exit Function
+    End If
+    If n > 1 Then title = title & "_Multi" & CStr(n)
+    For Each source In sources.Items
+        If TypeName(source) <> "Body" Then closed = False
+    Next
+    msg = ReadIsolatedMesh(doc, sources, data)
+    If msg <> "" Then
+        Analyze = msg
+        Exit Function
+    End If
+
+    Analyze = "INVALID_MESH"
+    Err.Clear
+    ParseMesh data, mesh, count, blocks, low, high
+    If Err.Number <> 0 Then
+        Analyze = "INVALID_MESH|" & CleanField(Err.Description)
+        Exit Function
+    End If
+    If count = 0 Then
+        Analyze = "NO_SURFACE"
+        Exit Function
+    End If
+    data = Empty
+    Summarize mesh, blocks, total, centroid, weighted, mixed
+    If closed Then mixed = False
+    axes = Array(Array(0,0,1), Array(1,0,0), Array(0,1,0), Array(0,0,-1), Array(-1,0,0), Array(0,-1,0))
+    axisNames = Array("+Z", "+X", "+Y", "-Z", "-X", "-Y")
+    meanDir = Unit(Scale(weighted, 1/total))
+    fast = mesh
+    If count > 800 Then fast = ClusterNormals(mesh)
+    Analyze = "SEARCH_FAILED"
+    FindDirections mesh, fast, threshold, total, axes, meanDir, optimal, mean, vehicle, i, plusZ
+    If Err.Number <> 0 Then
+        Analyze = "SEARCH_FAILED|" & CleanField(Err.Description)
+        Exit Function
+    End If
+    vehicle(13) = axisNames(i)
+    nearest = 0
+    For i = 1 To 5
+        If Dot(optimal(0), axes(i)) > Dot(optimal(0), axes(nearest)) + 1E-12 Then nearest = i
+    Next
+    nearAngle = 90 - ArcSinDeg(Dot(optimal(0), axes(nearest)))
+    length = Clamp(Norm(Minus(high, low)) / 2, 30, 200)
+    direction = optimal(0)
+    result = Array(title, threshold, count, total, mixed, centroid, optimal, mean, vehicle, length, "", "", _
+        axisNames(nearest), nearAngle, plusZ, Bearing(direction(2),direction(0)), _
+        Bearing(direction(2),direction(1)), 100*optimal(15), bodyOnly)
+    Analyze = ""
+End Function
+
+Function BelongsTo(doc, obj)
+    Dim parent, nextParent, i
+    Set parent = obj
+    For i = 1 To 50
+        If parent Is doc Then
+            BelongsTo = True
+            Exit Function
+        End If
+        If parent Is doc.Part Then
+            BelongsTo = True
+            Exit Function
+        End If
+        If TypeName(parent) = "Application" Then Exit Function
+        Set nextParent = parent.Parent
+        If nextParent Is parent Then Exit Function
+        Set parent = nextParent
+    Next
+End Function
+
+Sub CollectSources(doc, obj, sources, fromSet)
+    Dim child
+    If fromSet Then
+        If Not IsVisibleSource(doc, obj) Then Exit Sub
+    End If
+    If TypeName(obj) = "HybridBody" Then
+        CollectChildren doc, obj.HybridShapes, sources
+        CollectChildren doc, obj.HybridBodies, sources
+        CollectChildren doc, obj.Bodies, sources
+        Exit Sub
+    End If
+    If TypeName(obj) <> "Body" Then
+        If Not HasArea(doc, obj) Then Exit Sub
+    End If
+    For Each child In sources.Items
+        If child Is obj Then Exit Sub
+    Next
+    sources.Add sources.Count, obj
+End Sub
+
+Sub CollectChildren(doc, children, sources)
+    Dim i, child
+    On Error Resume Next
+    For i = 1 To children.Count
+        Err.Clear
+        Set child = children.Item(i)
+        If Err.Number = 0 Then CollectSources doc, child, sources, True
+    Next
+    Err.Clear
+End Sub
+
+Function IsVisibleSource(doc, obj)
+    Dim sel, code, status
+    On Error Resume Next
+    Set sel = doc.Selection
+    sel.Clear
+    sel.Add obj
+    If Err.Number = 0 And sel.Count2 = 1 Then
+        status = sel.VisProperties.GetShow(code)
+        If Err.Number = 0 Then IsVisibleSource = (status = 0 And code = 0)
+    End If
+    sel.Clear
+    Err.Clear
+End Function
+
+Function HasArea(doc, obj)
+    Dim ref, measurable
+    On Error Resume Next
+    Set ref = doc.Part.CreateReferenceFromObject(obj)
+    Set measurable = doc.GetWorkbench("SPAWorkbench").GetMeasurable(ref)
+    HasArea = (measurable.Area > 0)
+    Err.Clear
+End Function
+
+Function ReadIsolatedMesh(doc, sources, ByRef content)
+    Dim fso, folder, stem, driver, sel, source, reader, oldAlerts, code, cleanup, i, ownsFolder
+    Set driver = Nothing
+    Set reader = Nothing
+    On Error Resume Next
+    oldAlerts = CATIA.DisplayFileAlerts
+    Set fso = CreateObject("Scripting.FileSystemObject")
+    If Err.Number = 0 Then folder = fso.BuildPath(fso.GetSpecialFolder(2).Path, "F90_" & fso.GetTempName())
+    If Err.Number = 0 Then
+        fso.CreateFolder folder
+        ownsFolder = (Err.Number = 0)
+    End If
+    If Err.Number = 0 Then stem = fso.BuildPath(folder, "surface")
+    If Err.Number = 0 Then CATIA.DisplayFileAlerts = False
+    If Err.Number = 0 Then Set driver = CATIA.Documents.Add("Part")
+    If Err.Number = 0 Then doc.Activate
+    If Err.Number = 0 Then Set sel = doc.Selection
+    If Err.Number = 0 Then sel.Clear
+    If Err.Number = 0 Then
+        For Each source In sources.Items
+            sel.Add source
+            If Err.Number <> 0 Then Exit For
+        Next
+    End If
+    If Err.Number = 0 Then sel.Copy
+    If Err.Number = 0 Then driver.Activate
+    If Err.Number = 0 Then Set sel = driver.Selection
+    If Err.Number = 0 Then sel.Clear
+    If Err.Number = 0 Then sel.Add driver.Part
+    If Err.Number = 0 Then sel.PasteSpecial "CATPrtResultWithOutLink"
+    If Err.Number = 0 Then
+        sel.Clear
+        For i = 1 To driver.Part.HybridBodies.Count
+            If driver.Part.HybridBodies.Item(i).HybridShapes.Count > 0 Then sel.Add driver.Part.HybridBodies.Item(i)
+        Next
+        For i = 1 To driver.Part.Bodies.Count
+            If driver.Part.Bodies.Item(i).Shapes.Count > 0 Then sel.Add driver.Part.Bodies.Item(i)
+        Next
+        If sel.Count2 > 0 Then sel.VisProperties.SetShow 0
+        sel.Clear
+    End If
+    If Err.Number = 0 Then driver.Part.Update
+    If Err.Number = 0 Then driver.ExportData stem, "wrl"
+    If Err.Number <> 0 Then code = "VRML_EXPORT_FAILED|" & CleanField(Err.Description)
+    Err.Clear
+    If Not driver Is Nothing Then driver.Close
+    If Err.Number <> 0 Then cleanup = "TEMP_DOCUMENT"
+    Err.Clear
+    doc.Activate
+    If Err.Number <> 0 Then cleanup = cleanup & "|ACTIVATION"
+    Err.Clear
+    CATIA.DisplayFileAlerts = oldAlerts
+    If Err.Number <> 0 Then cleanup = cleanup & "|FILE_ALERTS"
+    Err.Clear
+    If code = "" Then
+        Set reader = fso.OpenTextFile(stem & ".wrl", 1)
+        If Err.Number = 0 Then content = reader.ReadAll()
+        If Err.Number <> 0 Then code = "VRML_READ_FAILED|" & CleanField(Err.Description)
+    End If
+    Err.Clear
+    If Not reader Is Nothing Then reader.Close
+    If ownsFolder Then
+        If fso.FolderExists(folder) Then fso.DeleteFolder folder, True
+    End If
+    If Err.Number <> 0 Then cleanup = cleanup & "|TEMP_FILES"
+    If cleanup <> "" Then code = "CLEANUP_FAILED|" & cleanup & "|" & code
+    ReadIsolatedMesh = code
+End Function
+
+Function Pattern(expr)
+    Dim re
+    Set re = CreateObject("VBScript.RegExp")
+    re.Global = True
+    re.Pattern = expr
+    Set Pattern = re
+End Function
+
+Function MeshNumber(s)
+    MeshNumber = CDbl(Replace(Replace(s, ",", "."), ".", Mid(CStr(1.5), 2, 1)))
+End Function
+
+Function TransformRanges(data)
+    Dim nodes, headers, header, tail, tokens, token, depth, endChildren, i, ranges()
+    If Pattern("\b[A-Za-z_]\w*Transform\s*\{").Test(data) Then Err.Raise 702, , "Unsupported VRML transform node"
+    Set nodes = Pattern("\bTransform\s*\{").Execute(data)
+    Set headers = Pattern("\bTransform\s*\{\s*scale\s+0[.,]001\s+0[.,]001\s+0[.,]001\s+children\s*\[").Execute(data)
+    If nodes.Count = 0 Or headers.Count <> nodes.Count Then Err.Raise 702, , "VRML scale or transforms"
+    ReDim ranges(nodes.Count-1)
+    For i = 0 To nodes.Count-1
+        Set header = headers(i)
+        tail = Mid(data,header.FirstIndex+header.Length+1)
+        Set tokens = Pattern("[\[\]]").Execute(tail)
+        depth = 1
+        For Each token In tokens
+            If token.Value = "[" Then
+                depth = depth + 1
+            Else
+                depth = depth - 1
+            End If
+            If depth = 0 Then Exit For
+        Next
+        If depth <> 0 Then Err.Raise 702, , "Unclosed VRML transform"
+        endChildren = token.FirstIndex+1
+        If Not Pattern("^\s*\}").Test(Mid(tail,endChildren+1)) Then Err.Raise 702, , "Unsupported VRML transform fields"
+        ranges(i) = Array(header.FirstIndex+header.Length, header.FirstIndex+header.Length+endChildren)
+    Next
+    TransformRanges = ranges
+End Function
+
+Function MeshScale(ranges, position)
+    Dim interval, levels
+    For Each interval In ranges
+        If position >= interval(0) And position < interval(1) Then levels = levels+1
+    Next
+    If levels = 0 Then Err.Raise 702, , "IndexedFaceSet outside VRML scale"
+    MeshScale = 0.001^(levels-1)
+End Function
+
+Sub ParseMesh(data, ByRef mesh, ByRef count, ByRef blockCount, ByRef low, ByRef high)
+    Dim marks, mark, body, i, start, last, points, locations, found, idx
+    Dim number, integerPattern, v(), k, indices, id, a, b, braces, brace, depth, ranges, scaleFactor
+    If Left(data, 15) <> "#VRML V2.0 utf8" Then Err.Raise 701, , "VRML97 header"
+    ranges = TransformRanges(data)
+    Set marks = Pattern("\bIndexedFaceSet\s*\{").Execute(data)
+    blockCount = marks.Count
+    count = 0
+    ReDim mesh(1023)
+    low = Array(1E+99, 1E+99, 1E+99)
+    high = Array(-1E+99, -1E+99, -1E+99)
+    Set number = Pattern("[-+]?([0-9]+([.,][0-9]+)?|[.,][0-9]+)([eE][-+]?[0-9]+)?")
+    Set integerPattern = Pattern("-?[0-9]+")
+    For i = 0 To blockCount - 1
+        Set mark = marks(i)
+        scaleFactor = MeshScale(ranges,mark.FirstIndex)
+        start = mark.FirstIndex + mark.Length + 1
+        last = Len(data) + 1
+        If i + 1 < blockCount Then last = marks(i + 1).FirstIndex + 1
+        body = Mid(data, start, last - start)
+        Set braces = Pattern("[{}]").Execute(body)
+        depth = 1
+        For Each brace In braces
+            If brace.Value = "{" Then
+                depth = depth + 1
+            Else
+                depth = depth - 1
+            End If
+            If depth = 0 Then Exit For
+        Next
+        If depth <> 0 Then Err.Raise 707, , "Unclosed IndexedFaceSet"
+        body = Left(body, brace.FirstIndex)
+        Set locations = Pattern("\bcoord\s+(DEF\s+\w+\s+)?Coordinate\s*\{\s*point\s*\[([^\]]+)\]").Execute(body)
+        Set found = Pattern("\bcoordIndex\s*\[([^\]]+)\]").Execute(body)
+        If locations.Count <> 1 Or found.Count <> 1 Then Err.Raise 703, , "IndexedFaceSet point/coordIndex"
+        Set points = number.Execute(locations(0).SubMatches(1))
+        If points.Count < 9 Or points.Count Mod 3 <> 0 Then Err.Raise 704, , "Coordinate count"
+        ReDim v(points.Count \ 3 - 1)
+        For k = 0 To UBound(v)
+            v(k) = Array(scaleFactor*MeshNumber(points(3*k).Value), _
+                scaleFactor*MeshNumber(points(3*k+1).Value), scaleFactor*MeshNumber(points(3*k+2).Value))
+        Next
+        Set indices = integerPattern.Execute(found(0).SubMatches(0))
+        k = 0
+        For Each idx In indices
+            id = CLng(idx.Value)
+            If id = -1 Then
+                If k = 1 Or k = 2 Then Err.Raise 705, , "Short face"
+                k = 0
+            Else
+                If id < 0 Or id > UBound(v) Then Err.Raise 706, , "Vertex index range"
+                If k = 0 Then a = v(id)
+                If k >= 2 Then AppendTriangle mesh, count, i, a, b, v(id), low, high
+                b = v(id)
+                k = k + 1
+            End If
+        Next
+        If k = 1 Or k = 2 Then Err.Raise 705, , "Short face"
+    Next
+    If count > 0 Then ReDim Preserve mesh(count - 1)
+End Sub
+
+Sub AppendTriangle(ByRef mesh, ByRef count, block, a, b, c, ByRef low, ByRef high)
+    Dim normal, twiceArea, center, vertex, j
+    normal = Cross(Minus(b, a), Minus(c, a))
+    twiceArea = Norm(normal)
+    If twiceArea < 2E-9 Then Exit Sub
+    center = Scale(Plus(Plus(a, b), c), 1/3)
+    If count > UBound(mesh) Then ReDim Preserve mesh(2*UBound(mesh) + 1)
+    mesh(count) = Array(Scale(normal, 1/twiceArea), twiceArea/2, center, block)
+    count = count + 1
+    For Each vertex In Array(a,b,c)
+        For j = 0 To 2
+            If vertex(j) < low(j) Then low(j) = vertex(j)
+            If vertex(j) > high(j) Then high(j) = vertex(j)
+        Next
+    Next
+End Sub
+
+Sub Summarize(mesh, blockCount, ByRef total, ByRef centroid, ByRef weighted, ByRef mixed)
+    Dim areas(), norms(), row, i, largest, v
+    ReDim areas(blockCount - 1)
+    ReDim norms(blockCount - 1)
+    centroid = Array(0,0,0)
+    weighted = Array(0,0,0)
+    total = 0
+    For i = 0 To blockCount - 1
+        norms(i) = Array(0,0,0)
+    Next
+    For Each row In mesh
+        i = row(3)
+        v = Scale(row(0), row(1))
+        weighted = Plus(weighted, v)
+        norms(i) = Plus(norms(i), v)
+        areas(i) = areas(i) + row(1)
+        total = total + row(1)
+        centroid = Plus(centroid, Scale(row(2), row(1)))
+    Next
+    centroid = Scale(centroid, 1/total)
+    largest = 0
+    For i = 1 To blockCount - 1
+        If areas(i) > areas(largest) Then largest = i
+    Next
+    mixed = False
+    For i = 0 To blockCount - 1
+        If Dot(Unit(norms(i)), Unit(norms(largest))) < -0.5 Then mixed = True
+    Next
+End Sub
+
+Function ClusterNormals(mesh)
+    Dim bins, row, n, polar, azimuth, azStep, band, key, entry, keys, i, arr()
+    Set bins = CreateObject("Scripting.Dictionary")
+    For Each row In mesh
+        n = row(0)
+        polar = 90 - ArcSinDeg(n(2))
+        azimuth = Bearing(n(0), n(1))
+        band = Int(polar/3)
+        azStep = 3/Clamp(Sin(polar*RAD),0.15,1)
+        key = CStr(band) & ":" & CStr(Int((azimuth+180)/azStep))
+        If bins.Exists(key) Then
+            entry = bins(key)
+            bins(key) = Array(Plus(entry(0), Scale(n,row(1))), entry(1) + row(1))
+        Else
+            bins.Add key, Array(Scale(n,row(1)), row(1))
+        End If
+    Next
+    keys = bins.Keys
+    ReDim arr(bins.Count - 1)
+    For i = 0 To UBound(arr)
+        entry = bins(keys(i))
+        arr(i) = Array(Unit(entry(0)), entry(1), Empty, Empty)
+    Next
+    ClusterNormals = arr
+End Function
+
+Function EvaluateFast(mesh, d, threshold, sinReq, total)
+    Dim i, last, p, area, minP, maxP, ax, ay, az, average, positive, under, low, below, deficit, angle, ratio
+    Dim lower, components, boundIndex
+    minP = 1
+    maxP = -1
+    ax = d(0)
+    ay = d(1)
+    az = d(2)
+    last = UBound(mesh,2)-3
+    average = mesh(0,last+1)*ax + mesh(1,last+1)*ay + mesh(2,last+1)*az
+    components = d
+    For i = 0 To 2
+        boundIndex = last+2
+        If components(i) < 0 Then boundIndex = last+3
+        lower = lower + mesh(i,boundIndex)*components(i)
+    Next
+    ' The normal bounds certify that every triangle passes this direction.
+    If lower >= sinReq And lower >= 0 Then
+        For i = 0 To last
+            p = mesh(0,i)*ax + mesh(1,i)*ay + mesh(2,i)*az
+            If p < minP Then minP = p
+            If p > maxP Then maxP = p
+        Next
+        ratio = average/total
+        EvaluateFast = Array(d, ArcSinDeg(minP), ArcSinDeg(ratio), Empty, Empty, Empty, Empty, _
+            0, Empty, Empty, Empty, Empty, Empty, "", IsGrazing(ratio,maxP), ratio)
+        Exit Function
+    End If
+    For i = 0 To last
+        p = mesh(0,i)*ax + mesh(1,i)*ay + mesh(2,i)*az
+        area = mesh(3,i)
+        If p < minP Then minP = p
+        If p > maxP Then maxP = p
+        If p > 0 Then positive = positive + area*p
+        If p < sinReq Then
+            angle = ArcSinDeg(p)
+            If p < NEGATIVE_SINE Then
+                under = under + area
+                below = below - area*angle
+            Else
+                low = low + area
+                deficit = deficit + area*(threshold-angle)
+            End If
+        End If
+    Next
+    ratio = positive/total
+    EvaluateFast = Array(d, ArcSinDeg(minP), ArcSinDeg(average/total), Empty, Empty, Empty, Empty, _
+        CompositeCost(under, below, low, deficit, total), Empty, Empty, Empty, Empty, Empty, "", _
+        IsGrazing(ratio, maxP), ratio)
+End Function
+
+Function EvaluateExact(mesh, d, threshold, total)
+    Dim row, n, p, angle, area, minP, maxP, average, under, low, below, deficit, worst, sinReq, positive, ratio
+    minP = 2
+    maxP = -1
+    sinReq = Sin(threshold*RAD) - 1E-12
+    For Each row In mesh
+        n = row(0)
+        p = Dot(n,d)
+        angle = ArcSinDeg(p)
+        area = row(1)
+        If p > 0 Then positive = positive + area*p
+        If p > maxP Then maxP = p
+        average = average + area*angle
+        If p < minP Then
+            minP = p
+            worst = row(2)
+        End If
+        If p < NEGATIVE_SINE Then
+            under = under + area
+            below = below - area*angle
+        ElseIf p < sinReq Then
+            low = low + area
+            deficit = deficit + area*(threshold-angle)
+        End If
+    Next
+    ratio = positive/total
+    EvaluateExact = Array(d, ArcSinDeg(minP), average/total, 100*under/total, 100*low/total, _
+        100*Clamp(1-(under+low)/total,0,1), worst, CompositeCost(under, below, low, deficit, total), _
+        Empty, Empty, Empty, Empty, Empty, "", IsGrazing(ratio, maxP), ratio)
+End Function
+
+Function CompositeCost(under, below, low, deficit, total)
+    CompositeCost = (1000*under + 20*below/90 + 50*low + 5*deficit/90)/total
+End Function
+
+Function IsGrazing(projRatio, maxP)
+    IsGrazing = (projRatio < 0.01 And maxP < Sin(0.5*RAD))
+End Function
+
+Function SearchMesh(mesh)
+    Dim data(), i, j, row, n, last, area
+    last = UBound(mesh)
+    ReDim data(3,last+3)
+    For j = 0 To 2
+        data(j,last+2) = 1
+        data(j,last+3) = -1
+    Next
+    For i = 0 To last
+        row = mesh(i)
+        n = row(0)
+        area = row(1)
+        data(3,i) = area
+        For j = 0 To 2
+            data(j,i) = n(j)
+            data(j,last+1) = data(j,last+1) + n(j)*area
+            If n(j) < data(j,last+2) Then data(j,last+2) = n(j)
+            If n(j) > data(j,last+3) Then data(j,last+3) = n(j)
+        Next
+    Next
+    SearchMesh = data
+End Function
+
+Function Better(a, b)
+    Dim da, db, i
+    Better = False
+    If IsEmpty(b) Then
+        Better = True
+        Exit Function
+    End If
+    If a(14) <> b(14) Then
+        Better = Not a(14)
+        Exit Function
+    End If
+    If Abs(a(7)-b(7)) > 0.05 Then
+        Better = a(7) < b(7)
+        Exit Function
+    End If
+    For i = 1 To 2
+        If Abs(a(i)-b(i)) > 0.0001 Then
+            Better = a(i) > b(i)
+            Exit Function
+        End If
+    Next
+    da = a(0)
+    db = b(0)
+    For Each i In Array(2,0,1)
+        If Abs(da(i)-db(i)) > 1E-9 Then
+            Better = da(i) > db(i)
+            Exit Function
+        End If
+    Next
+End Function
+
+Sub FindDirections(mesh, fast, threshold, total, axes, meanDir, ByRef optimal, ByRef mean, ByRef vehicle, ByRef axisIndex, ByRef plusZ)
+    Dim trials(406), accepted(7), refined(7), finalists(2), search, full, i, j, z, radius, phi, seed, candidate, exact, sinReq, clustered
+    sinReq = Sin(threshold*RAD) - 1E-12
+    clustered = (UBound(mesh) <> UBound(fast))
+    search = SearchMesh(fast)
+    For i = 0 To 5
+        exact = EvaluateExact(mesh, axes(i), threshold, total)
+        If i = 0 Then plusZ = exact
+        If Better(exact, vehicle) Then
+            vehicle = exact
+            axisIndex = i
+        End If
+        trials(i) = EvaluateFast(search, axes(i), threshold, sinReq, total)
+    Next
+    optimal = vehicle
+    If Norm(meanDir) > 0 Then
+        trials(6) = EvaluateFast(search, meanDir, threshold, sinReq, total)
+        mean = EvaluateExact(mesh, meanDir, threshold, total)
+        If Better(mean, optimal) Then optimal = mean
+    End If
+    For i = 0 To 399
+        z = 1 - 2*(i+0.5)/400
+        radius = Sqr(1-z*z)
+        phi = 2.39996322972865*i
+        trials(i+7) = EvaluateFast(search, Array(radius*Cos(phi), radius*Sin(phi), z), threshold, sinReq, total)
+    Next
+    For j = 0 To 7
+        seed = BestSeparated(trials, accepted, j, 0.978147600733806)
+        If IsEmpty(seed) Then Exit For
+        accepted(j) = seed(0)
+        refined(j) = Refine(search, seed, threshold, sinReq, total, Array(8,3,1,0.3,0.1,0.03), 16, 8)
+    Next
+
+    If clustered Then full = SearchMesh(mesh)
+    For j = 0 To 2
+        candidate = BestSeparated(refined, finalists, j, 0.999961923064171)
+        If IsEmpty(candidate) Then Exit For
+        finalists(j) = candidate(0)
+        exact = EvaluateExact(mesh, candidate(0), threshold, total)
+        If Better(exact, optimal) Then optimal = exact
+        If clustered Then
+            seed = EvaluateFast(full, candidate(0), threshold, sinReq, total)
+            candidate = Refine(full, seed, threshold, sinReq, total, Array(0.3,0.1,0.03), 8, 1)
+            exact = EvaluateExact(mesh, candidate(0), threshold, total)
+            If Better(exact, optimal) Then optimal = exact
+        End If
+    Next
+    If Norm(meanDir) = 0 Then mean = optimal
+End Sub
+
+Function BestSeparated(candidates, directions, directionCount, cosineLimit)
+    Dim candidate, separate, j
+    BestSeparated = Empty
+    For Each candidate In candidates
+        If Not IsEmpty(candidate) Then
+            separate = True
+            For j = 0 To directionCount-1
+                If Dot(candidate(0), directions(j)) >= cosineLimit Then
+                    separate = False
+                    Exit For
+                End If
+            Next
+            If separate Then
+                If Better(candidate, BestSeparated) Then BestSeparated = candidate
+            End If
+        End If
+    Next
+End Function
+
+Function Refine(mesh, seed, threshold, sinReq, total, steps, spokes, rounds)
+    Dim best, stepDeg, i, j, basis, x, y, d, test, theta, s, c
+    best = seed
+    For Each stepDeg In steps
+        s = Sin(stepDeg*RAD)
+        c = Cos(stepDeg*RAD)
+        For i = 1 To rounds
+            d = best(0)
+            basis = Frame(d)
+            x = basis(0)
+            y = basis(1)
+            For j = 0 To spokes-1
+                theta = j*(360/spokes)*RAD
+                test = EvaluateFast(mesh, Plus(Scale(d,c), Plus(Scale(x,s*Cos(theta)), Scale(y,s*Sin(theta)))), threshold, sinReq, total)
+                If Better(test, best) Then best = test
+            Next
+            If Dot(best(0), d) > 1 - 1E-13 Then Exit For
+        Next
+    Next
+    Refine = best
+End Function
+
+Function Frame(z)
+    Dim helper, x
+    helper = Array(0,0,1)
+    If Abs(z(2)) > 0.8 Then helper = Array(0,1,0)
+    x = Unit(Cross(helper,z))
+    Frame = Array(x, Unit(Cross(z,x)))
+End Function
+
+Function ArcSinDeg(p)
+    If p >= 1 - 1E-15 Then
+        ArcSinDeg = 90
+    ElseIf p <= -1 + 1E-15 Then
+        ArcSinDeg = -90
+    Else
+        ArcSinDeg = Atn(p/Sqr(1-p*p))/RAD
+    End If
+End Function
+
+Function Bearing(x, y)
+    If x = 0 Then
+        Bearing = 0
+        If y > 0 Then Bearing = 90
+        If y < 0 Then Bearing = -90
+    Else
+        Bearing = Atn(y/x)/RAD
+        If x < 0 And y >= 0 Then Bearing = Bearing + 180
+        If x < 0 And y < 0 Then Bearing = Bearing - 180
+    End If
+End Function
+
+Function Clamp(x, low, high)
+    Clamp = x
+    If x < low Then Clamp = low
+    If x > high Then Clamp = high
+End Function
+
+Function Dot(a, b)
+    Dot = a(0)*b(0) + a(1)*b(1) + a(2)*b(2)
+End Function
+
+Function Norm(a)
+    Norm = Sqr(Dot(a,a))
+End Function
+
+Function Unit(a)
+    Dim length
+    length = Norm(a)
+    Unit = Array(0,0,0)
+    If length > 1E-10 Then Unit = Scale(a,1/length)
+End Function
+
+Function Plus(a, b)
+    Plus = Array(a(0)+b(0),a(1)+b(1),a(2)+b(2))
+End Function
+
+Function Minus(a, b)
+    Minus = Array(a(0)-b(0),a(1)-b(1),a(2)-b(2))
+End Function
+
+Function Scale(a, factor)
+    Scale = Array(a(0)*factor,a(1)*factor,a(2)*factor)
+End Function
+
+Function Cross(a, b)
+    Cross = Array(a(1)*b(2)-a(2)*b(1),a(2)*b(0)-a(0)*b(2),a(0)*b(1)-a(1)*b(0))
+End Function
+
+Function WriteOutput(doc, ByRef res)
+    Dim g, axis, ps, part, oldWork, code, cleanup, oldAlerts, stage
+    Set g = Nothing
+    Set axis = Nothing
+    Set ps = Nothing
+    Set oldWork = Nothing
+    On Error Resume Next
+    Set part = doc.Part
+    Set oldWork = part.InWorkObject
+    oldAlerts = CATIA.DisplayFileAlerts
+    If Err.Number = 0 Then CATIA.DisplayFileAlerts = False
+    If Err.Number = 0 Then BuildOutput doc, part, res, g, axis, ps, stage
+    If Err.Number <> 0 Then code = "WRITE_FAILED|" & stage & "|" & CleanField(Err.Description)
+    Err.Clear
+    If Not oldWork Is Nothing Then part.InWorkObject = oldWork
+    If Err.Number = 0 And code = "" Then part.Update
+    If Err.Number <> 0 And code = "" Then code = "UPDATE_FAILED|" & CleanField(Err.Description)
+    If code <> "" Then
+        cleanup = Rollback(doc, g, axis, ps, part, oldWork)
+        If cleanup <> "" Then code = code & "|ROLLBACK_FAILED|" & cleanup
+    End If
+    Err.Clear
+    CATIA.DisplayFileAlerts = oldAlerts
+    If Err.Number <> 0 Then code = code & "|FILE_ALERT_RESTORE_FAILED"
+    WriteOutput = code
+End Function
+
+Sub BuildOutput(doc, part, ByRef res, ByRef g, ByRef axis, ByRef ps, ByRef stage)
+    Dim sets, suffix, nameToken, gName, axisName, i, factory, centroid, center, rec1, rec2, rec3
+    Dim direction, bestLine, refCenter, plane, worst, worstPos, frame1, x, y, parameters, field, sel
+    stage = "Set sets"
+    Set sets = part.Parameters.RootParameterSet.ParameterSets
+    nameToken = SafeName(res(0))
+    i = 0
+    Do
+        i = i + 1
+        suffix = "_" & CStr(i)
+        If i < 10 Then suffix = "_0" & CStr(i)
+        gName = "F90_DraftDir_" & nameToken & suffix
+        axisName = "F90_DraftAxis_" & nameToken & suffix
+    Loop While NameExists(part.HybridBodies,gName) Or NameExists(part.AxisSystems,axisName) Or NameExists(sets,gName)
+
+    stage = "Set g"
+    Set g = part.HybridBodies.Add
+    stage = "g.Name"
+    g.Name = gName
+    stage = "Set part.InWorkObject"
+    part.InWorkObject = g
+    stage = "Set factory"
+    Set factory = part.HybridShapeFactory
+    stage = "Set sel"
+    Set sel = doc.Selection
+    stage = "center"
+    center = res(5)
+    stage = "Set centroid"
+    Set centroid = factory.AddNewPointCoord(center(0),center(1),center(2))
+    stage = "g.AppendHybridShape centroid"
+    g.AppendHybridShape centroid
+    stage = "centroid.Name"
+    centroid.Name = "Ref_Centroid"
+    stage = "part.UpdateObject centroid"
+    part.UpdateObject centroid
+    stage = "Set refCenter"
+    Set refCenter = part.CreateReferenceFromObject(centroid)
+    rec1 = res(6)
+    rec2 = res(7)
+    rec3 = res(8)
+    direction = rec1(0)
+    stage = "Set bestLine"
+    Set bestLine = PullLine(part, factory, g, refCenter, direction, res(9), "PullDir_1_Optimal")
+    stage = "Style sel, bestLine"
+    Style sel, bestLine, 0,180,0,3,1
+    Style sel, PullLine(part,factory,g,refCenter,rec2(0),res(9),"PullDir_2_MeanNormal"), 0,160,220,2,2
+    Style sel, PullLine(part,factory,g,refCenter,rec3(0),res(9),"PullDir_3_VehicleAxis"), 230,130,0,2,4
+    stage = "Set plane"
+    Set plane = factory.AddNewPlaneNormal(part.CreateReferenceFromObject(bestLine),refCenter)
+    g.AppendHybridShape plane
+    plane.Name = "PullPlane_1_Optimal"
+    part.UpdateObject plane
+    worstPos = rec1(6)
+    stage = "Set worst"
+    Set worst = factory.AddNewPointCoord(worstPos(0),worstPos(1),worstPos(2))
+    g.AppendHybridShape worst
+    worst.Name = "WorstDraft_Point"
+    part.UpdateObject worst
+    If rec1(1) < -0.000001 Then
+        Style sel, worst, 220,0,0,0,0
+    ElseIf rec1(1) < res(1) - 1E-9 Then
+        Style sel, worst, 235,140,0,0,0
+    Else
+        Style sel, worst, 0,180,0,0,0
+    End If
+    sel.Add worst
+    sel.VisProperties.SetSymbolType 4
+    sel.Clear
+
+    stage = "Set axis"
+    Set axis = part.AxisSystems.Add
+    axis.Name = axisName
+    axis.OriginType = 0
+    axis.OriginPoint = refCenter
+    frame1 = Frame(direction)
+    x = frame1(0)
+    y = frame1(1)
+    axis.XAxisType = 0
+    axis.YAxisType = 0
+    axis.ZAxisType = 0
+    stage = "axis.PutVectors"
+    axis.PutVectors x,y
+    part.UpdateObject axis
+
+    stage = "Set ps"
+    Set ps = sets.CreateSet(gName)
+    stage = "Set parameters"
+    Set parameters = ps.DirectParameters
+    stage = "Set field"
+    Set field = parameters.CreateString("ScriptVersion",SCRIPT_VERSION)
+    Set field = parameters.CreateString("TargetName",res(0))
+    Set field = parameters.CreateReal("MinDraftThreshold_deg",res(1))
+    Set field = parameters.CreateInteger("TriangleCount",res(2))
+    Set field = parameters.CreateReal("TotalArea_mm2",res(3))
+    Set field = parameters.CreateBoolean("HasMixedOrientationWarning",res(4))
+    StoreDirection parameters, "Rec1", rec1
+    Set field = parameters.CreateReal("Rec1_MeanDraft_deg",rec1(2))
+    Set field = parameters.CreateReal("Rec1_LowDraftPct",rec1(4))
+    Set field = parameters.CreateString("Rec1_NearestAxis",res(12))
+    Set field = parameters.CreateReal("Rec1_AngleToAxis_deg",res(13))
+    Set field = parameters.CreateReal("Rec1_AngleXZ_deg",res(15))
+    Set field = parameters.CreateReal("Rec1_AngleYZ_deg",res(16))
+    Set field = parameters.CreateReal("Rec1_ProjRatioPct",res(17))
+    StoreDirection parameters, "Rec2", rec2
+    Set field = parameters.CreateString("Rec3_AxisName",rec3(13))
+    StoreMetrics parameters, "Rec3", rec3
+    Set field = parameters.CreateString("Summary", "Rec1 " & MetricText(rec1) & "; Rec2 " & _
+        MetricText(rec2) & "; Rec3 " & rec3(13) & " " & MetricText(rec3) & BodyNotice(res))
+    res(10) = gName
+    res(11) = axisName
+End Sub
+
+Function NameExists(collection, candidate)
+    Dim item, i
+    For i = 1 To collection.Count
+        Set item = collection.Item(i)
+        If StrComp(item.Name, candidate, vbTextCompare) = 0 Then
+            NameExists = True
+            Exit Function
+        End If
+    Next
+End Function
+
+Function SafeName(value)
+    Dim rx
+    Set rx = Pattern("[^A-Za-z0-9_]+")
+    SafeName = Left(rx.Replace(value,"_"),72)
+    If Replace(SafeName,"_","") = "" Then SafeName = "Target"
+End Function
+
+Function PullLine(part, factory, g, refCenter, d, distance, featureName)
+    Dim direction, line
+    Set direction = factory.AddNewDirectionByCoord(d(0),d(1),d(2))
+    Set line = factory.AddNewLinePtDir(refCenter,direction,0,distance,False)
+    g.AppendHybridShape line
+    line.Name = featureName
+    part.UpdateObject line
+    Set PullLine = line
+End Function
+
+Sub Style(sel, obj, r,g,b, width, styleIndex)
+    sel.Clear
+    sel.Add obj
+    sel.VisProperties.SetRealColor r,g,b,0
+    If width > 0 Then sel.VisProperties.SetRealWidth width,0
+    If styleIndex > 0 Then sel.VisProperties.SetRealLineType styleIndex,0
+    sel.Clear
+End Sub
+
+Sub StoreDirection(parameters, label, rec)
+    Dim d, field
+    d = rec(0)
+    Set field = parameters.CreateReal(label & "_DirX",d(0))
+    Set field = parameters.CreateReal(label & "_DirY",d(1))
+    Set field = parameters.CreateReal(label & "_DirZ",d(2))
+    StoreMetrics parameters, label, rec
+End Sub
+
+Sub StoreMetrics(parameters, label, rec)
+    Dim field
+    Set field = parameters.CreateReal(label & "_MinDraft_deg",rec(1))
+    Set field = parameters.CreateReal(label & "_UndercutPct",rec(3))
+    Set field = parameters.CreateReal(label & "_PassPct",rec(5))
+End Sub
+
+Function Rollback(doc, g, axis, ps, part, oldWork)
+    Dim obj, sel, errors
+    On Error Resume Next
+    Set sel = doc.Selection
+    For Each obj In Array(ps,axis,g)
+        If Not obj Is Nothing Then
+            Err.Clear
+            sel.Clear
+            sel.Add obj
+            If Err.Number = 0 Then sel.Delete
+            If Err.Number <> 0 Then errors = errors & "|" & CleanField(Err.Description)
+        End If
+    Next
+    sel.Clear
+    If Not oldWork Is Nothing Then part.InWorkObject = oldWork
+    part.Update
+    Rollback = errors
+End Function
+
+Function CleanField(s)
+    CleanField = Replace(Replace(Replace(s,"|","/"),vbCr," "),vbLf," ")
+End Function
+
+Function WireNumber(value)
+    WireNumber = Replace(CStr(value), Mid(CStr(1.5),2,1), ".")
+End Function
+
+Function WireVector(d)
+    WireVector = WireNumber(d(0)) & "," & WireNumber(d(1)) & "," & WireNumber(d(2))
+End Function
+
+Function WireRec(r)
+    WireRec = WireVector(r(0)) & "," & WireNumber(r(1)) & "," & WireNumber(r(2)) & "," & _
+        WireNumber(r(3)) & "," & WireNumber(r(4)) & "," & WireNumber(r(5))
+End Function
+
+Function Serialize(r)
+    Dim opt, vehicle, parameterName
+    opt = r(6)
+    vehicle = r(8)
+    parameterName = r(10)
+    Serialize = "OK|ScriptVersion=" & SCRIPT_VERSION & "|TargetName=" & CleanField(r(0)) & _
+        "|MinDraftThreshold_deg=" & WireNumber(r(1)) & "|TriangleCount=" & CStr(r(2)) & _
+        "|TotalArea_mm2=" & WireNumber(r(3)) & "|HasMixedOrientationWarning=" & CStr(r(4)) & _
+        "|Rec1_Optimal=" & WireRec(opt) & "|Rec2_MeanNormal=" & WireRec(r(7)) & _
+        "|Rec3_VehicleAxis=" & WireRec(vehicle) & "|Rec3_AxisName=" & vehicle(13) & _
+        "|Rec1_NearestAxis=" & r(12) & "|Rec1_AngleToAxis_deg=" & WireNumber(r(13)) & _
+        "|PlusZ=" & WireRec(r(14)) & "|Ref_Centroid=" & WireVector(r(5)) & "|WorstDraft_Point=" & WireVector(opt(6)) & _
+        "|GeometrySet=" & r(10) & "|AxisSystem=" & r(11) & "|ParameterSet=" & parameterName & _
+        "|Rec1_AngleXZ_deg=" & WireNumber(r(15)) & "|Rec1_AngleYZ_deg=" & WireNumber(r(16)) & _
+        "|Rec1_ProjRatioPct=" & WireNumber(r(17))
+End Function
+
+Function MetricText(r)
+    MetricText = "(" & RoundedVector(r(0)) & ")  " & LocalText("min") & Round(r(1),3) & " deg  " & _
+        LocalText("under") & Round(r(3),3) & "%  " & LocalText("pass") & Round(r(5),3) & "%"
+End Function
+
+Function RoundedVector(d)
+    RoundedVector = CStr(Round(d(0),5)) & ", " & CStr(Round(d(1),5)) & ", " & CStr(Round(d(2),5))
+End Function
+
+Function Preview(r)
+    Dim vehicle, warning, opt
+    vehicle = r(8)
+    opt = r(6)
+    warning = ""
+    If r(4) Then warning = LocalText("mixed") & vbCrLf
+    Preview = LocalText("target") & r(0) & vbCrLf & LocalText("triangles") & r(2) & _
+        "  " & LocalText("area") & Round(r(3),2) & " mm^2" & vbCrLf & vbCrLf & _
+        LocalText("rec1") & vbCrLf & MetricText(opt) & vbCrLf & _
+        LocalText("low") & Round(opt(4),3) & "%  " & LocalText("avg") & Round(opt(2),3) & " deg" & vbCrLf & _
+        LocalText("nearAxis") & r(12) & " / " & Round(r(13),3) & " deg" & vbCrLf & _
+        "XZ " & Round(r(15),3) & " deg  YZ " & Round(r(16),3) & " deg" & vbCrLf & vbCrLf & _
+        LocalText("rec2") & vbCrLf & MetricText(r(7)) & vbCrLf & vbCrLf & _
+        LocalText("rec3") & vehicle(13) & vbCrLf & MetricText(vehicle) & vbCrLf & vbCrLf & _
+        warning & BodyNotice(r) & LocalText("confirm")
+End Function
+
+Function BodyNotice(result)
+    BodyNotice = ""
+    If result(18) Then BodyNotice = vbCrLf & LocalText("bodyNotice") & vbCrLf
+End Function
+
+Function LocalText(key)
+    Select Case key
+        Case "noDoc"
+            LocalText = ChrW(35831) & ChrW(25171) & ChrW(24320) & ChrW(25110) & ChrW(28608) & ChrW(27963) & " " & _
+                "C" & "A" & "T" & "P" & "a" & "r" & "t" & _
+                " " & ChrW(38646) & ChrW(20214) & ChrW(25991) & ChrW(26723) & ChrW(12290)
+        Case "select"
+            LocalText = ChrW(35831) & ChrW(36873) & ChrW(25321) & ChrW(36896) & ChrW(22411) & ChrW(38754) & ChrW(12289) & _
+                ChrW(20960) & ChrW(20309) & ChrW(22270) & ChrW(24418) & ChrW(38598) & ChrW(25110) & ChrW(23454) & _
+                ChrW(20307) & ChrW(12290)
+        Case "threshold"
+            LocalText = ChrW(35831) & ChrW(36755) & ChrW(20837) & ChrW(30446) & ChrW(26631) & ChrW(26368) & ChrW(23567) & _
+                ChrW(25300) & ChrW(27169) & ChrW(35282) & ChrW(65288) & ChrW(24230) & ChrW(65292) & ChrW(22823) & _
+                ChrW(20110) & " " & "0" & " " & ChrW(19988) & ChrW(19981) & ChrW(36229) & _
+                ChrW(36807) & " " & "8" & "5" & ChrW(65289) & ChrW(12290)
+        Case "badThreshold"
+            LocalText = ChrW(36755) & ChrW(20837) & ChrW(20026) & ChrW(31354) & ChrW(25110) & ChrW(26080) & ChrW(25928) & _
+                ChrW(65292) & ChrW(25805) & ChrW(20316) & ChrW(24050) & ChrW(36864) & ChrW(20986) & ChrW(65292) & _
+                ChrW(26410) & ChrW(29983) & ChrW(25104) & ChrW(25300) & ChrW(27169) & ChrW(32467) & ChrW(26524) & _
+                ChrW(12290)
+        Case "failed"
+            LocalText = ChrW(20998) & ChrW(26512) & ChrW(25110) & ChrW(29983) & ChrW(25104) & ChrW(22833) & ChrW(36133) & _
+                ChrW(12290) & ChrW(38169) & ChrW(35823) & ChrW(20449) & ChrW(24687) & ChrW(65306)
+        Case "done"
+            LocalText = ChrW(24050) & ChrW(29983) & ChrW(25104) & ChrW(25300) & ChrW(27169) & ChrW(21442) & ChrW(32771) & _
+                ChrW(20960) & ChrW(20309) & ChrW(12289) & ChrW(22352) & ChrW(26631) & ChrW(31995) & ChrW(21450) & _
+                ChrW(21442) & ChrW(25968) & ChrW(12290) & ChrW(35831) & ChrW(26816) & ChrW(26597) & ChrW(32467) & _
+                ChrW(26524) & ChrW(24182) & ChrW(33258) & ChrW(34892) & ChrW(20445) & ChrW(23384) & ChrW(12290)
+        Case "min"
+            LocalText = ChrW(26368) & ChrW(23567) & ChrW(25300) & ChrW(27169) & ChrW(35282) & " "
+        Case "under"
+            LocalText = ChrW(20498) & ChrW(25187) & ChrW(38754) & ChrW(31215) & " "
+        Case "pass"
+            LocalText = ChrW(21512) & ChrW(26684) & ChrW(38754) & ChrW(31215) & " "
+        Case "mixed"
+            LocalText = ChrW(26816) & ChrW(27979) & ChrW(21040) & ChrW(21453) & ChrW(21521) & ChrW(27861) & ChrW(21521) & _
+                ChrW(12290) & ChrW(35831) & ChrW(26816) & ChrW(26597) & ChrW(38754) & ChrW(29255) & ChrW(26041) & _
+                ChrW(21521) & ChrW(65292) & ChrW(24517) & ChrW(35201) & ChrW(26102) & ChrW(25509) & ChrW(21512) & _
+                ChrW(21518) & ChrW(37325) & ChrW(31639) & ChrW(12290)
+        Case "target"
+            LocalText = ChrW(30446) & ChrW(26631) & ChrW(65306)
+        Case "triangles"
+            LocalText = ChrW(19977) & ChrW(35282) & ChrW(38754) & ChrW(25968) & ChrW(65306)
+        Case "area"
+            LocalText = ChrW(24635) & ChrW(38754) & ChrW(31215) & ChrW(65306)
+        Case "rec1"
+            LocalText = ChrW(25512) & ChrW(33616) & " " & "1" & " " & ChrW(32508) & ChrW(21512) & _
+                ChrW(26368) & ChrW(20248)
+        Case "rec2"
+            LocalText = ChrW(25512) & ChrW(33616) & " " & "2" & " " & ChrW(38754) & ChrW(31215) & _
+                ChrW(21152) & ChrW(26435) & ChrW(24179) & ChrW(22343) & ChrW(27861) & ChrW(21521)
+        Case "rec3"
+            LocalText = ChrW(25512) & ChrW(33616) & " " & "3" & " " & ChrW(26368) & ChrW(20248) & _
+                ChrW(25972) & ChrW(36710) & ChrW(36724) & " "
+        Case "confirm"
+            LocalText = ChrW(26159) & ChrW(21542) & ChrW(29983) & ChrW(25104) & ChrW(20960) & ChrW(20309) & ChrW(12289) & _
+                ChrW(25300) & ChrW(27169) & ChrW(22352) & ChrW(26631) & ChrW(31995) & ChrW(19982) & ChrW(21442) & _
+                ChrW(25968) & ChrW(65311)
+        Case "low"
+            LocalText = ChrW(27424) & ChrW(25300) & ChrW(27169) & ChrW(38754) & ChrW(31215) & " "
+        Case "avg"
+            LocalText = ChrW(24179) & ChrW(22343) & ChrW(25300) & ChrW(27169) & ChrW(35282) & " "
+        Case "nearAxis"
+            LocalText = ChrW(26368) & ChrW(36817) & ChrW(25972) & ChrW(36710) & ChrW(36724) & ChrW(21450) & ChrW(22841) & ChrW(35282) & " "
+        Case "bodyNotice"
+            LocalText = ChrW(24403) & ChrW(21069) & ChrW(25353) & ChrW(21333) & ChrW(20391) & ChrW(36896) & ChrW(22411) & ChrW(38754) & _
+                ChrW(27861) & ChrW(21521) & ChrW(35745) & ChrW(31639) & ChrW(12290) & ChrW(38381) & ChrW(21512) & ChrW(23454) & _
+                ChrW(20307) & ChrW(32972) & ChrW(38754) & ChrW(25110) & ChrW(22411) & ChrW(33455) & ChrW(20391) & ChrW(20250) & _
+                ChrW(20986) & ChrW(29616) & ChrW(36127) & ChrW(25300) & ChrW(27169) & ChrW(65292) & ChrW(24314) & ChrW(35758) & _
+                ChrW(20248) & ChrW(20808) & ChrW(36873) & ChrW(25321) & ChrW(22806) & ChrW(36896) & ChrW(22411) & ChrW(32) & _
+                ChrW(65) & ChrW(32) & ChrW(38754) & ChrW(12290) & " "
+    End Select
+End Function
