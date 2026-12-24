@@ -9,7 +9,7 @@
 仓库中的每一项正式发布功能均配套：
 - 独立可运行的交付脚本（优先零依赖 `.CATScript`，复杂几何计算补充 Python + COM / OpenCASCADE 方案）
 - 可复现的基准测试样件（`.CATPart` / `.stl` 等）
-- CATIA 实机自动验证报告、3D 视图截图、人工交互验收清单与 **SHA-256** 交付校验记录
+- CATIA 实机自动验证报告、3D 视图截图、操作说明与 **SHA-256** 交付校验记录
 
 ---
 
@@ -27,7 +27,7 @@
 | [**F92 曲面展平**](./03_%E5%8F%91%E5%B8%83%E5%8C%85/F92_%E6%9B%B2%E9%9D%A2%E5%B1%95%E5%B9%B3/README.md) | `v0.1` | `CATPart` | CATIA V5 / CATScript | 基于 CATPart 与默认 HD2 许可（零 DL1/Unfold 许可依赖），通过临时隔离导出 VRML97 三角网格与空间哈希焊接，对单曲/折弯/带内孔可展面采用线性时间对偶 BFS 铰链精确展开，对双曲自由面采用闭式 2x2 极分解 + 稀疏 PCG 的 ARAP 局部-全局等距展平，并支持 360° 闭合套筒沿撕裂边/最短母线剖开；结合 2D 最小外接矩形（OBB）自动摆正，利用纯 HD2 原生 GSD Fill + HybridSplit 挖孔重建严格解析平面曲面与模切轮廓，可选 PDG ThickSurface 复原平片泡棉实体并写入畸变率与下料尺寸参数集。 | [源码与报告](./02_%E5%8A%9F%E8%83%BD%E9%A1%B9%E7%9B%AE/F92_%E6%9B%B2%E9%9D%A2%E5%B1%95%E5%B9%B3/) |
 <!-- AUTO-RELEASE-TABLE:END -->
 
-> **持续更新中**：本项目采用自动化发布流程，仅推送已通过实机自动验证与人工验收的稳定功能。塑料件 UDF 批量种植、法规包络（R2.5 圆球滚检）校核、装配自动爆炸视图、DMU 干涉批检、BOM/3D 差异对比、拔模方向推荐与曲面展平等工具正在验收中，通过后将陆续发布至此仓库。
+> **持续更新中** · CATIA 实机自动验证通过即自动发布。我们根据实际使用反馈复现问题、修复并补充回归用例，新版本通过机验后再发布。
 
 ---
 
@@ -51,12 +51,20 @@
 
 ## 快速开始
 
+### 下载免安装引擎（Windows x64）
+
+使用 Python 增强功能时，可从上表的「免安装下载」或 [GitHub Releases](https://github.com/Chenxy1999gds/catia-v5-dev/releases) 选择对应版本，例如 [F88 v0.6](https://github.com/Chenxy1999gds/catia-v5-dev/releases/tag/F88-v0.6) 或 [F89 v0.3](https://github.com/Chenxy1999gds/catia-v5-dev/releases/tag/F89-v0.3)。**无需安装 Python 或 Anaconda**。
+
+1. 下载 `*_Portable_Win64.zip` 和 `SHA256.txt`，核对 ZIP 的 SHA-256。仓库源码压缩包不含运行时。
+2. 完整解压，保留启动宏与 `runtime/` 的相对位置。
+3. 在 CATIA 中打开样件副本，按 `Alt+F8`，在宏库中添加解压后含启动宏的目录，按包内 README 选择宏并运行。
+
 ### 环境要求
 - **操作系统**：Windows 10 / 11
 - **CAD 软件**：CATIA V5（已在 **CATIA V5-6R2023 B33** 中文界面完成实机验证）
 - **脚本依赖**：
   - 纯 `.CATScript` 宏：**零外部依赖**，直接在 CATIA 中挂载运行
-  - Python 增强功能（如 `F88` 方案二、`F89`）：需安装 **Python 3.12**，并在对应功能目录创建独立虚拟环境 `.venv`
+  - Python 增强功能可直接用免安装包。仅从源码运行时需按功能说明配置 **Python 3.12** 和独立虚拟环境 `.venv`
 
 ### 1. 在 CATIA 中加载 `.CATScript` 宏
 1. 克隆或下载本仓库到本地：
@@ -69,7 +77,7 @@
    - 点击 **添加现有库（Add existing library）**，选择 `03_发布包/<对应功能目录>/`
    - 返回宏列表选中对应 `.CATScript`（入口固定为 `CATMain`），点击 **运行（Run）**
 
-### 2. 配置 Python 增强路线（按需）
+### 2. 从源码运行 Python 增强功能（可选）
 以 `F89 轻量化数据参数化` 为例，在对应功能目录下安装固定版本依赖：
 
 ```powershell
