@@ -1,0 +1,161 @@
+{
+  "environment": [
+    5,
+    33,
+    4,
+    0,
+    "2026-12-23T20:03:15.033431"
+  ],
+  "M1": [
+    "v0.1",
+    73085,
+    1972,
+    "D1AF1BCEDA3357580EFF22B758607DA1E42A295982AB8B10C579800EE7A81223"
+  ],
+  "M2-preview": [
+    8.39,
+    "OK|version=v0.1|body=PartBody|nominalThick=2.499994|draftLow=20|draftUndercut=4|minDraftDeg=0|filletSmall=2|minFilletMm=0.3|thickThin=1|minThickMm=0.8|thickThick=1|maxThickMm=6|thickMutation=4|maxStepRatio=3.125|totalWarnings=32|facesColored=0|markersCreated=0|geoSet=|paramSet=|csv="
+  ],
+  "readonly": [
+    [
+      1,
+      130,
+      14
+    ],
+    [
+      1,
+      130,
+      14
+    ],
+    47,
+    true,
+    true,
+    false
+  ],
+  "M2_before": [
+    "JPEG",
+    [
+      1836,
+      946
+    ],
+    "1E1ED7FDFA18DB61DF869F07BA1DA2B1104FD4798F756EB6AAEABCC643BF9734"
+  ],
+  "M2-write": [
+    11.313,
+    "OK|version=v0.1|body=PartBody|nominalThick=2.499994|draftLow=20|draftUndercut=4|minDraftDeg=0|filletSmall=2|minFilletMm=0.3|thickThin=1|minThickMm=0.8|thickThick=1|maxThickMm=6|thickMutation=4|maxStepRatio=3.125|totalWarnings=32|facesColored=30|markersCreated=32|geoSet=F59_DFM_Screening_PartBody_01|paramSet=F59_DFM_Summary_01|csv=E:\\CATIA Developent\\02_功能项目\\F59_3D_DFM工艺性辅助筛查\\验收记录\\机验产物\\M2.csv"
+  ],
+  "window undercuts": [
+    [
+      -90.0,
+      [
+        2.666667,
+        -38.432833,
+        21.0
+      ]
+    ],
+    [
+      0.0,
+      [
+        8.0,
+        -38.665633,
+        14.333333
+      ]
+    ],
+    [
+      0.0,
+      [
+        -8.0,
+        -38.549233,
+        17.666667
+      ]
+    ],
+    [
+      -90.0,
+      [
+        -2.666667,
+        -38.782033,
+        11.0
+      ]
+    ]
+  ],
+  "M2 spatial": {
+    "warnings": 32,
+    "outside": 0,
+    "step": [
+      [
+        24.998697,
+        12.650409,
+        33.5
+      ]
+    ]
+  },
+  "M2-check": {
+    "points": 32,
+    "faces": 30,
+    "parameters": 26,
+    "maxXYZmm": 4.7140452211299763e-07,
+    "maxDistanceMm": 0,
+    "colors": [
+      4,
+      1,
+      2,
+      20,
+      2,
+      1
+    ],
+    "samples": 1802,
+    "triangles": 960,
+    "tree": "Shell=2.5 ConstRadEdgeFillet=2 ConstRadEdgeFillet=0.3 ConstRadEdgeFillet=0.35 ",
+    "axis": "0,0,1"
+  },
+  "M2_after": [
+    "JPEG",
+    [
+      1836,
+      946
+    ],
+    "4216D693AE8C8B496ED9AC7AE20DF04BBCCA2CB53992A692549EDFB184F3FA66"
+  ],
+  "end documents": 0,
+  "second worker environment": [
+    5,
+    33,
+    4,
+    0,
+    "2026-12-23T20:04:05.738567"
+  ],
+  "second worker end documents": 0,
+  "M2-reopen": {
+    "points": 32,
+    "faces": 30,
+    "parameters": 26,
+    "maxXYZmm": 4.7140452211299763e-07,
+    "maxDistanceMm": 0,
+    "colors": [
+      4,
+      1,
+      2,
+      20,
+      2,
+      1
+    ],
+    "samples": 1802,
+    "triangles": 960,
+    "tree": "Shell=2.5 ConstRadEdgeFillet=2 ConstRadEdgeFillet=0.3 ConstRadEdgeFillet=0.35 ",
+    "axis": "0,0,1"
+  },
+  "M2-repeat": [
+    6.125,
+    "OK|version=v0.1|body=PartBody|nominalThick=2.499994|draftLow=20|draftUndercut=4|minDraftDeg=0|filletSmall=2|minFilletMm=0.3|thickThin=1|minThickMm=0.8|thickThick=1|maxThickMm=6|thickMutation=4|maxStepRatio=3.125|totalWarnings=32|facesColored=30|markersCreated=32|geoSet=F59_DFM_Screening_PartBody_02|paramSet=F59_DFM_Summary_02|csv=C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F59qa_8s2ishfq\\repeat.csv"
+  ],
+  "artifact SHA256": {
+    "M2.csv": "59994F717F2909E3C2A5BFEB529D0BEB57BACC1AF09B65CEB0C5255ED046B4E1",
+    "M2_Result.CATPart": "5878E296E58DC656449EF0C2A81AA7EC2BC14526CD23F2EC100C3C84E2F4F54D"
+  },
+  "read-only samples": {
+    "F59_PlasticHousing_Defects.CATPart": "4F2F8E7C8478E7B9E403A4245D464855FB4B44211B0F41B0893EA064FF56C17A",
+    "F59_HealthyMoldPart.CATPart": "5E4FC0828B92CF04DCCD1CFC5898B4235D3FD5A9CB548E8A9103CDDEAED324B7",
+    "F59_DieCastDeadSolid.CATPart": "4FC95A38BFD03500DADCF325E8DFD9CC79C51141997EE69E938F5D534C87AD52",
+    "F59_EdgeCases_MultiBody.CATPart": "7CB932DF3B136A1798D8C463B07310C10AB1A9720215E19B5B1E926DE8212D6E"
+  }
+}

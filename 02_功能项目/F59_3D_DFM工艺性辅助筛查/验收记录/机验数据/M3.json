@@ -1,0 +1,42 @@
+{
+  "environment": [
+    5,
+    33,
+    4,
+    0,
+    "2026-12-23T19:54:56.568411"
+  ],
+  "M1": [
+    "v0.1",
+    73085,
+    1972,
+    "D1AF1BCEDA3357580EFF22B758607DA1E42A295982AB8B10C579800EE7A81223"
+  ],
+  "M3-preview": [
+    11.11,
+    "OK|version=v0.1|body=PartBody|nominalThick=2.500028|draftLow=0|draftUndercut=0|minDraftDeg=2.5|filletSmall=0|minFilletMm=2.5|thickThin=0|minThickMm=2.49847|thickThick=0|maxThickMm=2.509503|thickMutation=0|maxStepRatio=1.004416|totalWarnings=0|facesColored=0|markersCreated=0|geoSet=|paramSet=|csv="
+  ],
+  "readonly": [
+    [
+      1,
+      27,
+      4
+    ],
+    [
+      1,
+      27,
+      4
+    ],
+    15,
+    true,
+    true,
+    false
+  ],
+  "end documents": 0,
+  "read-only samples": {
+    "F59_PlasticHousing_Defects.CATPart": "4F2F8E7C8478E7B9E403A4245D464855FB4B44211B0F41B0893EA064FF56C17A",
+    "F59_HealthyMoldPart.CATPart": "5E4FC0828B92CF04DCCD1CFC5898B4235D3FD5A9CB548E8A9103CDDEAED324B7",
+    "F59_DieCastDeadSolid.CATPart": "4FC95A38BFD03500DADCF325E8DFD9CC79C51141997EE69E938F5D534C87AD52",
+    "F59_EdgeCases_MultiBody.CATPart": "7CB932DF3B136A1798D8C463B07310C10AB1A9720215E19B5B1E926DE8212D6E"
+  }
+}

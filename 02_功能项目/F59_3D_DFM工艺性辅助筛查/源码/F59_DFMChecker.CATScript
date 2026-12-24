@@ -1,0 +1,1972 @@
+Language="VBSCRIPT"
+Const SCRIPT_VERSION = "v0.1"
+Const RAD = 0.0174532925199433
+Const EPS = 0.00015
+Const BIG = 1E+30
+' Per invocation, arrays are indexed by source face (1-based) or triangle (0-based).
+Dim gDoc,gPart,gBody,gDir,gMode,gLim,gStage,gCsv,gGeo,gParam,gNF,gN,gLo,gHi,gMesh()
+Dim gFace(),gMeas(),gKind(),gArea(),gCog(),gAxis(),gOrg(),gRadius(),gCone(),gMain(),gFirst(),gNext()
+Dim gCodes,gRGB,gKeys,gUnits,gLabels,gAdvice,gCount(5),gWorst(5),gWarn,gPlan,gMinD,gMinR,gMinT,gMaxT,gMaxS,gNom
+Dim gShell,gSteps,gFillets,gFeatures,gProbeCount,gPainted,gTargetFaces,gMarkers,gPath,gTitle
+Dim gCell(4095),gUV(575),gLinks(),gItems(),gUsed,gStamp(),gTick,gDelta(2),gBasis,gU0,gV0,gDU,gDV
+Dim gStart(),gE1(),gE2(),gPts(),gWeights(),gOrder(),gHit,gTotalArea,gWriteStage
+Dim gOldColors,gChanged,gGs,gPs,gOldWork,gFileTemp,gFS,gMap
+Function ProbeVersion()
+    ProbeVersion=SCRIPT_VERSION
+End Function
+
+Function Zh(hexList)
+    Dim h,s
+    For Each h In Split(hexList)
+        s=s & ChrW(CLng("&H" & h))
+    Next
+    Zh=s
+End Function
+
+Function Dict()
+    Set Dict=CreateObject("Scripting.Dictionary")
+End Function
+
+Function Num(x)
+    Num=WireNumber(Round(x,6))
+End Function
+
+Function FmtVec(v)
+    FmtVec=Num(v(0)) & "," & Num(v(1)) & "," & Num(v(2))
+End Function
+
+Function Two(i)
+    Two=CStr(i)
+    If i<10 Then Two="0" & Two
+End Function
+
+Function ErrLine(code,msg)
+    ErrLine="ERR|code=" & code & "|msg=" & Pattern("[^ -~]").Replace(CleanField(msg),"?")
+End Function
+
+Function HaveDoc()
+    HaveDoc=False
+    If CATIA.Documents.Count=0 Then Exit Function
+    Set gDoc=CATIA.ActiveDocument
+    If TypeName(gDoc)<>"PartDocument" Then Exit Function
+    Set gPart=gDoc.Part
+    HaveDoc=True
+End Function
+
+Function PickBody()
+    Dim sel,i,obj,b,n,filters,st
+    Set PickBody=Nothing
+    Set sel=gDoc.Selection
+    If sel.Count2>0 Then
+        Set obj=sel.Item2(1).Value
+        For i=1 To 16
+            If TypeName(obj)="Body" Then
+                Set PickBody=obj
+                Exit Function
+            End If
+            If TypeName(obj)="Part" Or TypeName(obj)="Application" Then Exit For
+            Set obj=obj.Parent
+        Next
+    End If
+    n=0
+    For Each b In gPart.Bodies
+        If b.Shapes.Count>0 Then
+            n=n+1
+            Set obj=b
+        End If
+    Next
+    If n<=1 Then
+        If n=0 Then Set obj=gPart.MainBody
+        Set PickBody=obj
+        Exit Function
+    End If
+    sel.Clear
+    filters=Array("Body")
+    st=sel.SelectElement2(filters,Zh("8BF7 9009 62E9 8981 7B5B 67E5 7684 5B9E 4F53 FF0C 6309 0020 0045 0073 0063 0020 53D6 6D88 3002"),False)
+    If st="Normal" Then Set PickBody=sel.Item2(1).Value
+    sel.Clear
+End Function
+
+Function PickAxis()
+    Dim sel,filters,st,obj,m,v(2),pl(8),d
+    PickAxis=""
+    Set sel=gDoc.Selection
+    sel.Clear
+    filters=Array("AxisSystem","RectilinearTriDimFeatEdge","PlanarFace","Line","Plane")
+    st=sel.SelectElement2(filters,Zh("70B9 9009 76F4 7EBF 3001 76F4 8FB9 3001 5E73 9762 6216 5750 6807 7CFB 7684 0020 005A 0020 8F74 FF0C 6309 0020 0045 0073 0063 0020 53D6 6D88 3002"),False)
+    If st<>"Normal" Then Exit Function
+    On Error Resume Next
+    Set obj=sel.Item2(1).Value
+    If TypeName(obj)="AxisSystem" Then
+        obj.GetZAxis v
+        d=Array(v(0),v(1),v(2))
+    Else
+        Set m=gDoc.GetWorkbench("SPAWorkbench").GetMeasurable(sel.Item2(1).Reference)
+        If m.GeometryName=7 Then
+            m.GetPlane pl
+            d=PlaneNormal(pl)
+        Else
+            m.GetDirection v
+            d=Array(v(0),v(1),v(2))
+        End If
+    End If
+    PickAxis=FmtVec(Unit(d))
+    If Err.Number<>0 Then PickAxis="invalid"
+    sel.Clear
+End Function
+
+Sub CATMain()
+    Dim body,spec,mode,inputText,values,rc,folder,msg,fileNo
+    gTitle=Zh("5DE5 827A 6027 8F85 52A9 7B5B 67E5") & " F59 " & SCRIPT_VERSION
+    If Not HaveDoc() Then
+        MsgBox Zh("8BF7 5148 6253 5F00 6216 6FC0 6D3B 0020 0043 0041 0054 0050 0061 0072 0074 0020 96F6 4EF6 6587 6863 3002"),vbExclamation,gTitle
+        Exit Sub
+    End If
+    Set body=PickBody()
+    If body Is Nothing Then Exit Sub
+    spec=Trim(InputBox(Zh("62D4 6A21 65B9 5411 FF1A 00B1 0058 3001 00B1 0059 3001 00B1 005A 3001 5411 91CF 0020 0076 0078 002C 0076 0079 002C 0076 007A 0020 6216 0020 0050 0049 0043 004B 0020 70B9 9009 3002 9ED8 8BA4 53CC 5411 FF0C 672B 5C3E 52A0 0020 003A 0031 0020 4E3A 5355 5411 3002"),gTitle,"+Z"))
+    If spec="" Then Exit Sub
+    mode="BIDIR"
+    If Right(spec,2)=":1" Then
+        spec=Trim(Left(spec,Len(spec)-2))
+        mode="UNIDIR"
+    End If
+    If UCase(spec)="PICK" Then
+        spec=PickAxis()
+        If spec="" Then Exit Sub
+    End If
+    If Not ResolvePull(spec) Then
+        MsgBox Zh("62D4 6A21 65B9 5411 65E0 6548 FF0C 8BF7 4F7F 7528 975E 96F6 5411 91CF 6216 6709 6548 5750 6807 7CFB 3002"),vbExclamation,gTitle
+        Exit Sub
+    End If
+    inputText=UCase(Trim(InputBox(Zh("5DE5 827A 9608 503C FF1A 6700 5C0F 62D4 6A21 89D2 FF08 5EA6 FF09 3001 6700 5C0F 5706 89D2 3001 6700 8584 3001 6700 539A FF08 6BEB 7C73 FF09 3001 7A81 53D8 500D 7387 3002 53EF 8F93 5165 0020 0049 004D 0020 6CE8 5851 6216 0020 0044 0043 0020 538B 94F8 3002"),gTitle,"1.5, 0.5, 1.2, 4.0, 1.5")))
+    If inputText="" Then Exit Sub
+    If inputText="IM" Then inputText="1.5,0.5,1.2,4,1.5"
+    If inputText="DC" Then inputText="2,1,1.8,6,1.5"
+    values=Split(Replace(inputText,";",","),",")
+    If Not Limits(values) Then
+        MsgBox Zh("8BF7 6309 987A 5E8F 8F93 5165 4E94 9879 6B63 6570 FF0C 62D4 6A21 89D2 5C0F 4E8E 0020 0038 0035 0020 5EA6 FF0C 6700 8584 5C0F 4E8E 6700 539A FF0C 500D 7387 5927 4E8E 0020 0031 3002"),vbExclamation,gTitle
+        Exit Sub
+    End If
+    rc=Prepare(body,spec,mode,values)
+    If rc<>"" Then
+        MsgBox Zh("7B5B 67E5 4E2D 6B62 FF0C 8BF7 68C0 67E5 5B9E 4F53 548C 8F93 5165 3002") & vbCrLf & rc,vbExclamation,gTitle
+        Exit Sub
+    End If
+    folder=gDoc.Path
+    If folder="" Then folder=gFS.GetSpecialFolder(2).Path
+    gPath=gFS.BuildPath(folder,gGeo & ".csv")
+    fileNo=1
+    Do While gFS.FileExists(gPath)
+        fileNo=fileNo+1
+        gPath=gFS.BuildPath(folder,gGeo & "_" & Two(fileNo) & ".csv")
+    Loop
+    If MsgBox(Preview(),vbOKCancel+vbInformation,gTitle)<>vbOK Then Exit Sub
+    rc=CommitOutput()
+    If rc<>"" Then
+        MsgBox Zh("5199 5165 5931 8D25 FF0C 8BF7 6838 5BF9 56DE 6EDA 7ED3 679C 548C 539F 9762 8272 3002") & vbCrLf & rc,vbExclamation,gTitle
+    Else
+        msg=Zh("7B5B 67E5 7ED3 679C 5DF2 5199 5165 FF0C 6587 6863 5C1A 672A 4FDD 5B58 3002") & vbCrLf & gGeo & vbCrLf & gCsv
+        MsgBox msg & vbCrLf & Zh("8BF7 6838 67E5 540E 624B 52A8 4FDD 5B58 6216 53E6 5B58 4E3A 3002 653E 5F03 4FEE 6539 5173 95ED 4F1A 540C 65F6 4E22 5931 6B64 6587 6863 4E2D 5176 4ED6 672A 4FDD 5B58 7684 7F16 8F91 3002"),vbInformation,gTitle
+    End If
+End Sub
+
+Function ResolvePull(spec)
+    Dim s,d,v(2),a,i
+    On Error Resume Next
+    ResolvePull=False
+    s=UCase(Trim(spec))
+    Select Case s
+        Case "+X","-X","+Y","-Y","+Z","-Z"
+            d=Array(0,0,0)
+            i=InStr("XYZ",Right(s,1))-1
+            d(i)=1
+            If Left(s,1)="-" Then d(i)=-1
+        Case Else
+            If Left(s,5)="AXIS:" Then
+                Set a=gPart.AxisSystems.Item(Mid(Trim(spec),6))
+                If Err.Number<>0 Then Err.Clear:Exit Function
+                a.GetZAxis v
+                d=Array(v(0),v(1),v(2))
+            Else
+                d=Split(s,",")
+                If UBound(d)<>2 Then Exit Function
+                For i=0 To 2
+                    If Not NumericText(d(i)) Then Exit Function
+                    v(i)=MeshNumber(Trim(d(i)))
+                Next
+                d=Array(v(0),v(1),v(2))
+            End If
+    End Select
+    If Err.Number<>0 Then Err.Clear:Exit Function
+    gDir=Unit(d)
+    If Err.Number=0 Then ResolvePull=(Norm(gDir)>0.99)
+End Function
+
+Function NumericText(v)
+    NumericText=Pattern("^[+-]?([0-9]+(\.[0-9]*)?|\.[0-9]+)([Ee][+-]?[0-9]+)?$").Test(Trim(CStr(v)))
+End Function
+
+Function Limits(values)
+    Dim i,t(4)
+    On Error Resume Next
+    Limits=False
+    If UBound(values)<>4 Then Exit Function
+    For i=0 To 4
+        If Not NumericText(values(i)) Then Exit Function
+        t(i)=MeshNumber(Trim(CStr(values(i))))
+        If t(i)<=0 Or Err.Number<>0 Then Exit Function
+    Next
+    If t(0)>=85 Or t(2)>=t(3) Or t(4)<=1 Then Exit Function
+    gLim=Array(t(0),t(1),t(2),t(3),t(4))
+    Limits=True
+End Function
+
+Function RunDFMScreeningNoUI(bodyName,pullSpec,draftMode,minDraftDeg,minFilletMm,minThickMm,maxThickMm,stepRatio,applyMarking,csvOutputPath)
+    Dim body,rc,writeIt,vals,ob
+    On Error Resume Next
+    RunDFMScreeningNoUI=ErrLine("INVALID_DOC","Active CATPart required")
+    If Not HaveDoc() Then Exit Function
+    Set body=Nothing
+    If bodyName="" Then
+        Set body=gPart.MainBody
+    Else
+        For Each ob In gPart.Bodies
+            If StrComp(ob.Name,bodyName,0)=0 Then
+                Set body=ob
+                Exit For
+            End If
+        Next
+    End If
+    RunDFMScreeningNoUI=ErrLine("BODY_NOT_FOUND","No matching Body")
+    If body Is Nothing Then Exit Function
+    RunDFMScreeningNoUI=ErrLine("INVALID_THRESHOLD","applyMarking must be 0/1 or boolean")
+    If VarType(applyMarking)=vbBoolean Then
+        writeIt=CBool(applyMarking)
+    Else
+        If CStr(applyMarking)<>"0" And CStr(applyMarking)<>"1" Then Exit Function
+        writeIt=(CStr(applyMarking)="1")
+    End If
+    vals=Array(minDraftDeg,minFilletMm,minThickMm,maxThickMm,stepRatio)
+    Err.Clear
+    rc=Prepare(body,pullSpec,draftMode,vals)
+    If Err.Number<>0 And rc="" Then rc=ErrLine("MESH_EXPORT_FAILED",gStage & " " & Err.Number & " " & Err.Description)
+    Err.Clear
+    If rc="" And gStage<>"done" Then rc=ErrLine("MESH_EXPORT_FAILED","Analysis incomplete")
+    If rc="" And writeIt Then
+        gPath=CStr(csvOutputPath)
+        rc=CommitOutput()
+        If Err.Number<>0 Then rc=ErrLine("WRITE_FAILED",gWriteStage & " " & Err.Number)
+    End If
+    If rc="" Then rc=Summary()
+    RunDFMScreeningNoUI=rc
+End Function
+
+Function Prepare(body,spec,mode,vals)
+    Dim rc,i,saved(),n,sel,refresh
+    Prepare=ErrLine("EMPTY_BODY","Body contains no shapes")
+    If body.Shapes.Count=0 Then Exit Function
+    Prepare=ErrLine("INVALID_MODE","Use BIDIR or UNIDIR")
+    gMode=UCase(Trim(mode))
+    If gMode<>"BIDIR" And gMode<>"UNIDIR" Then Exit Function
+    Prepare=ErrLine("INVALID_PULL","Expected signed axis, nonzero vector or AXIS:name")
+    If Not ResolvePull(spec) Then Exit Function
+    Prepare=ErrLine("INVALID_THRESHOLD","Check draft, radius, thickness range and ratio")
+    If Not Limits(vals) Then Exit Function
+    Set gBody=body
+    Set sel=gDoc.Selection
+    n=sel.Count2
+    ReDim saved(n)
+    For i=1 To n
+        Set saved(i)=sel.Item2(i).Value
+    Next
+    On Error Resume Next
+    Err.Clear
+    refresh=CATIA.RefreshDisplay
+    CATIA.RefreshDisplay=False
+    gStage="init"
+    AnalyzeBody
+    If Err.Number<>0 Then rc=ErrLine("MESH_EXPORT_FAILED",gStage & " " & Err.Number & " " & Err.Description)
+    If gStage<>"done" And rc="" Then rc=ErrLine("MESH_EXPORT_FAILED",gStage & " incomplete")
+    Err.Clear
+    sel.Clear
+    For i=1 To n
+        sel.Add saved(i)
+    Next
+    CATIA.RefreshDisplay=refresh
+    Prepare=rc
+End Function
+
+Sub AnalyzeBody()
+    Dim sources,raw,rc,blocks,i
+    Set gFS=CreateObject("Scripting.FileSystemObject")
+    gCodes=Array("DRAFT_UNDERCUT","THICK_THIN","FILLET_SMALL","DRAFT_LOW","THICK_MUTATION","THICK_THICK")
+    gKeys=Array("draftUndercut","thickThin","filletSmall","draftLow","thickMutation","thickThick")
+    gUnits=Array("deg","mm","mm","deg","x","mm")
+    gLabels=Array(Zh("5012 6263"),Zh("8FC7 8584"),Zh("5C0F 5706 89D2"),Zh("6B20 62D4 6A21"),Zh("58C1 539A 7A81 53D8"),Zh("8FC7 539A"))
+    gAdvice=Array(Zh("590D 6838 5206 578B 65B9 5411 6216 8BC4 4F30 4FA7 62BD 82AF"),Zh("589E 52A0 5C40 90E8 58C1 539A 5E76 68C0 67E5 5145 586B"),Zh("589E 5927 5706 89D2 5E76 590D 6838 5200 5177"),Zh("589E 52A0 62D4 6A21 659C 5EA6"),Zh("7528 6E10 53D8 622A 9762 8FC7 6E21 5E76 68C0 67E5 7F29 75D5"),Zh("8003 8651 638F 7A7A 6216 6539 7528 52A0 5F3A 7B4B"))
+    Set gWarn=Dict():Set gPlan=Dict():Set gSteps=Dict():Set gFillets=Dict()
+    gMinD=90:gMinR=BIG:gMinT=BIG:gMaxT=0:gMaxS=1:gShell=0:gCsv="":gFeatures=""
+    gMarkers=0:gPainted=0:gProbeCount=0:gWriteStage=""
+    For i=0 To 5
+        gCount(i)=0:gWorst(i)=0
+    Next
+    gStage="features"
+    ReadFeatures
+    gStage="faces"
+    ReadFaces
+    gStage="isolation"
+    Set sources=Dict():sources.Add 1,gBody
+    rc=ReadIsolatedMesh(gDoc,sources,raw)
+    If rc<>"" Then Err.Raise 710,,rc
+    gStage="VRML"
+    ParseMesh raw,gMesh,gN,blocks,gLo,gHi
+    If gN=0 Then Err.Raise 711,,"Empty VRML"
+    raw=Empty
+    gStage="index"
+    BuildGrid
+    gStage="draft"
+    DraftCheck
+    gStage="fillets"
+    RadiusCheck
+    gStage="thickness"
+    WallCheck
+    gStage="summary"
+    PlanOutput
+    gStage="done"
+End Sub
+
+Function Min2(a,b)
+    Min2=a
+    If b<a Then Min2=b
+End Function
+Function Max2(a,b)
+    Max2=a
+    If b>a Then Max2=b
+End Function
+Function PlaneNormal(pl)
+    PlaneNormal=Unit(Cross(Array(pl(3),pl(4),pl(5)),Array(pl(6),pl(7),pl(8))))
+End Function
+
+Function LengthValues(sh)
+    Dim list,pa,out,i
+    Set out=Dict()
+    Set list=gPart.Parameters.SubList(sh,True)
+    For i=1 To list.Count
+        Set pa=list.Item(i)
+        If TypeName(pa)="Length" Or TypeName(pa)="LengthDimension" Or LCase(Right(pa.ValueAsString,2))="mm" Then out.Add out.Count,CDbl(pa.Value)
+    Next
+    Set LengthValues=out
+End Function
+
+Function ParamLeaf(fullName)
+    Dim leaf
+    leaf=Mid(fullName,InStrRev(fullName,"\")+1)
+    ParamLeaf=LCase(Pattern("\.[0-9]+$").Replace(leaf,""))
+End Function
+
+Sub ReadShell(sh)
+    Dim inside,outside,ls,pa,i,n,groupName,inner,outer,label,key,t
+    Set inside=sh.InternalThickness:Set outside=sh.ExternalThickness
+    ' The most recent active shell is the context for subsequent offsets.
+    ' Each skin is paired with the default of its own shell.
+    gShell=Abs(inside.Value+outside.Value)
+    gFeatures=gFeatures & "Shell=" & Num(gShell) & " "
+    Set inner=Dict():Set outer=Dict()
+    Set ls=gPart.Parameters.SubList(sh,True)
+    For i=1 To ls.Count
+        Set pa=ls.Item(i)
+        If TypeName(pa)="Length" Or TypeName(pa)="LengthDimension" Then
+            n=pa.Name
+            groupName=Left(n,InStrRev(n,"\"))
+            If InStr(1,groupName,"\ShellSkin.",vbTextCompare)>0 Then
+                label=ParamLeaf(n)
+                If label=ParamLeaf(inside.Name) Then inner(groupName)=CDbl(pa.Value)
+                If label=ParamLeaf(outside.Name) Then outer(groupName)=CDbl(pa.Value)
+            End If
+        End If
+    Next
+    For Each key In inner.Keys
+        If outer.Exists(key) Then
+            t=Abs(inner(key)+outer(key))
+            If t>0 Then gSteps.Add gSteps.Count,Array(gShell,t,"ShellSkin")
+            gFeatures=gFeatures & "ShellSkin=" & Num(t) & " "
+        Else
+            gFeatures=gFeatures & "Incomplete ShellSkin "
+        End If
+    Next
+    For Each key In outer.Keys
+        If Not inner.Exists(key) Then gFeatures=gFeatures & "Incomplete ShellSkin "
+    Next
+End Sub
+
+Sub ReadOffsets(sh)
+    Dim base,ls,pa,i,t,offName
+    base=sh.Offset.Value:offName=sh.Offset.Name
+    gFeatures=gFeatures & "Thickness=" & Num(base) & " "
+    ' A stand-alone signed offset is not an absolute wall measurement.
+    If gShell>0 Then
+        gSteps.Add gSteps.Count,Array(gShell,Abs(gShell+base),"Thickness")
+    Else
+        gFeatures=gFeatures & "(offset only) "
+    End If
+    Set ls=gPart.Parameters.SubList(sh,True)
+    For i=1 To ls.Count
+        Set pa=ls.Item(i)
+        If TypeName(pa)="Length" Or TypeName(pa)="LengthDimension" Then
+            If pa.Name<>offName And ParamLeaf(pa.Name)=ParamLeaf(offName) Then
+                t=pa.Value
+                gFeatures=gFeatures & "LocalOffset=" & Num(t) & " "
+                If gShell>0 Then gSteps.Add gSteps.Count,Array(Abs(gShell+base),Abs(gShell+t),"Thickness")
+            End If
+        End If
+    Next
+End Sub
+
+Sub ReadFeatures()
+    Dim i,sh,k,ls,r,t
+    For i=1 To gBody.Shapes.Count
+        Set sh=gBody.Shapes.Item(i)
+        If Not gPart.IsInactive(sh) Then
+            k=TypeName(sh)
+            r=BIG
+            Select Case k
+                Case "ConstRadEdgeFillet","FaceFillet"
+                    r=sh.Radius.Value
+                Case "VarRadEdgeFillet"
+                    Set ls=LengthValues(sh)
+                    For Each t In ls.Items
+                        If t>0 Then r=Min2(r,t)
+                    Next
+                Case "Shell"
+                    ReadShell sh
+                Case "Thickness"
+                    ReadOffsets sh
+            End Select
+            If r>0 And r<BIG Then
+                gFillets.Add gFillets.Count,Array(r,k,sh.Name)
+                gFeatures=gFeatures & k & "=" & Num(r) & " "
+            End If
+        End If
+    Next
+End Sub
+
+Function FaceKey(m)
+    Dim c(2)
+    m.GetCOG c
+    FaceKey=m.GeometryName & ":" & Round(m.Area*1000000,4) & ":" & Round(c(0),4) & ":" & Round(c(1),4) & ":" & Round(c(2),4)
+End Function
+
+Sub ReadFaces()
+    Dim sel,sp,i,m,c(2),pl(8),ax(2),ap(8),k
+    Set sel=gDoc.Selection
+    sel.Clear:sel.Add gBody
+    sel.Search "Topology.CGMFace,sel"
+    gNF=sel.Count2
+    If gNF=0 Then Err.Raise 712,,"No B-Rep faces"
+    ReDim gFace(gNF),gMeas(gNF),gKind(gNF),gArea(gNF),gCog(gNF),gAxis(gNF),gOrg(gNF),gRadius(gNF),gCone(gNF),gMain(gNF),gFirst(gNF)
+    Set sp=gDoc.GetWorkbench("SPAWorkbench")
+    Set gMap=Dict()
+    For i=1 To gNF
+        Set gFace(i)=sel.Item2(i).Value
+        Set m=sp.GetMeasurable(sel.Item2(i).Reference)
+        Set gMeas(i)=m
+        k=FaceKey(m)
+        If gMap.Exists(k) Then k=k & "#" & i
+        gMap.Add k,i
+        gKind(i)=m.GeometryName:gArea(i)=m.Area*1000000
+        m.GetCOG c
+        gCog(i)=Array(c(0),c(1),c(2))
+        gFirst(i)=-1:gMain(i)=-1
+        Select Case gKind(i)
+            Case 7
+                m.GetPlane pl
+                gAxis(i)=PlaneNormal(pl)
+            Case 4,6
+                m.GetAxis ax
+                m.GetPointsOnAxis ap
+                gAxis(i)=Unit(Array(ax(0),ax(1),ax(2)))
+                gOrg(i)=Array(ap(0),ap(1),ap(2))
+                If gKind(i)=4 Then gRadius(i)=m.Radius
+                If gKind(i)=6 Then gCone(i)=m.Angle
+            Case 5
+                gRadius(i)=m.Radius
+                m.GetCenter c
+                gOrg(i)=Array(c(0),c(1),c(2))
+        End Select
+    Next
+    sel.Clear
+End Sub
+
+' Only the isolated As Result copy gets temporary RGB face IDs. Match by analytic
+' type, area and centroid rather than assuming stable Search enumeration.
+Sub TagCopy(driver,ByRef stage)
+    Dim sel,sp,i,j,items(),m,k,id,seen,c(2),v,cost,best,b,solid
+    Dim lower,upper,tol,span,largest
+    ' Mesh bounds are not available yet. Estimate scale from the face COG
+    ' envelope and the linear size of the largest face. Always prefer exact keys.
+    lower=gCog(1):upper=gCog(1):largest=0
+    For i=1 To gNF
+        largest=Max2(largest,gArea(i))
+        For j=0 To 2
+            lower(j)=Min2(lower(j),gCog(i)(j))
+            upper(j)=Max2(upper(j),gCog(i)(j))
+        Next
+    Next
+    span=Max2(Norm(Minus(upper,lower)),Sqr(largest))
+    tol=Max2(0.002,span*0.0000001)
+    Set sel=driver.Selection
+    Set sp=driver.GetWorkbench("SPAWorkbench")
+    stage="TagCopy.body"
+    Set solid=Nothing
+    For Each b In driver.Part.Bodies
+        If b.Shapes.Count>0 Then
+            If Not solid Is Nothing Then Err.Raise 715,,"Multiple pasted bodies"
+            Set solid=b
+        End If
+    Next
+    If solid Is Nothing Then Err.Raise 715,,"No solid after PasteSpecial"
+    stage="TagCopy.search"
+    sel.Clear:sel.Add solid:sel.Search "Topology.CGMFace,sel"
+    If sel.Count2<>gNF Then Err.Raise 713,,"Copy face count " & sel.Count2 & "/" & gNF
+    ReDim items(gNF)
+    Set seen=Dict()
+    For i=1 To gNF
+        stage="TagCopy.match " & i
+        Set m=sp.GetMeasurable(sel.Item2(i).Reference)
+        k=FaceKey(m):id=0
+        If gMap.Exists(k) Then id=gMap(k)
+        If id=0 Or seen.Exists(id) Then
+            best=tol:id=0
+            m.GetCOG c
+            v=Array(c(0),c(1),c(2))
+            For j=1 To gNF
+                If Not seen.Exists(j) And gKind(j)=m.GeometryName Then
+                    cost=Norm(Minus(v,gCog(j)))+Abs(gArea(j)-m.Area*1000000)/Max2(gArea(j),1)
+                    If cost<best Then best=cost:id=j
+                End If
+            Next
+        End If
+        If id=0 Then Err.Raise 714,,"Unmatched isolated face"
+        seen.Add id,True
+        Set items(id)=sel.Item2(i).Value
+    Next
+    sel.Clear
+    For i=1 To gNF
+        stage="TagCopy.face " & i
+        sel.Add items(i)
+        stage="TagCopy.opacity " & i
+        sel.VisProperties.SetRealOpacity 255,1
+        stage="TagCopy.color " & i
+        sel.VisProperties.SetRealColor (i Mod 256),((i\256) Mod 256),(i\65536),1
+        sel.Clear
+    Next
+End Sub
+
+Function AxisRadial(v,f)
+    Dim r
+    r=Minus(v,gOrg(f))
+    AxisRadial=Minus(r,Scale(gAxis(f),Dot(r,gAxis(f))))
+End Function
+
+' On B33 a cone can report 180 for Angle. Validate against the generator
+' slope, measured from the axial extremes of this particular face.
+Function ConeSlope(f)
+    Dim i,v,h,mn,mx,r0,r1,deg
+    mn=BIG:mx=-BIG:i=gFirst(f)
+    Do While i>=0
+        For Each v In Array(gMesh(i)(4),gMesh(i)(5),gMesh(i)(6))
+            h=Dot(v,gAxis(f))
+            If h<mn Then mn=h:r0=Norm(AxisRadial(v,f))
+            If h>mx Then mx=h:r1=Norm(AxisRadial(v,f))
+        Next
+        i=gNext(i)
+    Loop
+    deg=Atn(Abs(r1-r0)/Max2(mx-mn,EPS))/RAD
+    If Abs(gCone(f)/2-deg)<0.002 Then deg=gCone(f)/2
+    ConeSlope=deg
+End Function
+
+' Sum angular coverage as a union of projected triangle arcs. Unlike a
+' largest vertex gap alone this works on coarsely tessellated closed holes.
+Function WrapAngle(f)
+    Dim bins(719),i,basis,j,v,a,u,b,lo,hi,t,covered,deg
+    basis=Frame(gAxis(f))
+    i=gFirst(f)
+    Do While i>=0
+        For j=4 To 6
+            v=AxisRadial(gMesh(i)(j),f)
+            a=Bearing(Dot(v,basis(0)),Dot(v,basis(1)))
+            If j=4 Then lo=a:hi=a:u=a
+            If a-u>180 Then a=a-360
+            If a-u< -180 Then a=a+360
+            lo=Min2(lo,a):hi=Max2(hi,a)
+        Next
+        For t=CLng(lo*2) To CLng(hi*2)-1
+            bins((t+1440) Mod 720)=True
+        Next
+        i=gNext(i)
+    Loop
+    covered=0
+    For i=0 To 719
+        If bins(i) Then covered=covered+1
+    Next
+    WrapAngle=covered/2
+End Function
+
+Function ReadIsolatedMesh(doc, sources, ByRef content)
+    Dim rc,attempt,retry
+    ' Copy / paste uses a shared clipboard even across CATIA processes.
+    ' A temporary paste or automation failure can be retried only after
+    ' cleanup. Never bypass topology validation, even on the last attempt.
+    For attempt=1 To 3
+        retry=False
+        rc=ExportOnce(doc,sources,content,retry)
+        If Not retry Then Exit For
+        If Not CATIA.ActiveDocument Is doc Then Exit For
+    Next
+    ReadIsolatedMesh=rc
+End Function
+
+Function ExportOnce(doc, sources, ByRef content, ByRef retry)
+    Dim fso, folder, stem, driver, sel, source, reader, oldAlerts, code, cleanup, i, ownsFolder, stage, number
+    stage="setup"
+    Set driver = Nothing
+    Set reader = Nothing
+    On Error Resume Next
+    oldAlerts = CATIA.DisplayFileAlerts
+    Set fso = CreateObject("Scripting.FileSystemObject")
+    If Err.Number = 0 Then folder = fso.BuildPath(fso.GetSpecialFolder(2).Path, "F59_" & fso.GetTempName())
+    If Err.Number = 0 Then
+        fso.CreateFolder folder
+        ownsFolder = (Err.Number = 0)
+    End If
+    If Err.Number = 0 Then stem = fso.BuildPath(folder, "surface")
+    If Err.Number = 0 Then CATIA.DisplayFileAlerts = False
+    If Err.Number = 0 Then Set driver = CATIA.Documents.Add("Part")
+    If Err.Number = 0 Then doc.Activate
+    If Err.Number = 0 Then Set sel = doc.Selection
+    If Err.Number = 0 Then sel.Clear
+    If Err.Number = 0 Then
+        For Each source In sources.Items
+            sel.Add source
+            If Err.Number <> 0 Then Exit For
+        Next
+    End If
+    If Err.Number = 0 Then stage="Copy"
+    If Err.Number = 0 Then sel.Copy
+    If Err.Number = 0 Then stage="activate"
+    If Err.Number = 0 Then driver.Activate
+    If Err.Number = 0 Then Set sel = driver.Selection
+    If Err.Number = 0 Then sel.Clear
+    If Err.Number = 0 Then sel.Add driver.Part
+    If Err.Number = 0 Then stage="PasteSpecial"
+    If Err.Number = 0 Then sel.PasteSpecial "CATPrtResultWithOutLink"
+    If Err.Number = 0 Then stage="show"
+    If Err.Number = 0 Then
+        sel.Clear
+        For i = 1 To driver.Part.HybridBodies.Count
+            If driver.Part.HybridBodies.Item(i).HybridShapes.Count > 0 Then sel.Add driver.Part.HybridBodies.Item(i)
+        Next
+        For i = 1 To driver.Part.Bodies.Count
+            If driver.Part.Bodies.Item(i).Shapes.Count > 0 Then sel.Add driver.Part.Bodies.Item(i)
+        Next
+        If sel.Count2 > 0 Then sel.VisProperties.SetShow 0
+        sel.Clear
+    End If
+    If Err.Number = 0 Then driver.Part.Update
+    If Err.Number = 0 Then stage="TagCopy"
+    If Err.Number = 0 Then TagCopy driver,stage
+    If Err.Number = 0 Then stage="ExportData"
+    If Err.Number = 0 Then driver.ExportData stem, "wrl"
+    If Err.Number <> 0 Then
+        number=Err.Number
+        code="VRML_EXPORT_FAILED|" & stage & " " & number & " " & CleanField(Err.Description)
+        retry=(number<0 And (stage="Copy" Or stage="PasteSpecial" Or stage="ExportData"))
+        ' A competing clipboard owner can leave the copy without a solid.
+        ' CATIA can also return a transient type mismatch on copied objects.
+        If Left(stage,7)="TagCopy" Then
+            retry=(number=13 Or number=715)
+        End If
+    End If
+    Err.Clear
+    If Not driver Is Nothing Then driver.Close
+    If Err.Number <> 0 Then cleanup = "TEMP_DOCUMENT"
+    Err.Clear
+    doc.Activate
+    If Err.Number <> 0 Then cleanup = cleanup & "|ACTIVATION"
+    Err.Clear
+    CATIA.DisplayFileAlerts = oldAlerts
+    If Err.Number <> 0 Then cleanup = cleanup & "|FILE_ALERTS"
+    Err.Clear
+    If code = "" Then
+        Set reader = fso.OpenTextFile(stem & ".wrl", 1)
+        If Err.Number = 0 Then content = reader.ReadAll()
+        If Err.Number <> 0 Then code = "VRML_READ_FAILED|" & CleanField(Err.Description)
+    End If
+    Err.Clear
+    If Not reader Is Nothing Then reader.Close
+    If ownsFolder Then
+        If fso.FolderExists(folder) Then fso.DeleteFolder folder, True
+    End If
+    If Err.Number <> 0 Then cleanup = cleanup & "|TEMP_FILES"
+    If cleanup <> "" Then code = "CLEANUP_FAILED|" & cleanup & "|" & code
+    If cleanup<>"" Then retry=False
+    ExportOnce=code
+End Function
+
+Function Pattern(expr)
+    Dim re
+    Set re = CreateObject("VBScript.RegExp")
+    re.Global = True
+    re.Pattern = expr
+    Set Pattern = re
+End Function
+
+Function MeshNumber(s)
+    MeshNumber = CDbl(Replace(Replace(s, ",", "."), ".", Mid(CStr(1.5), 2, 1)))
+End Function
+
+Function MaterialFace(tag,materials)
+    Dim name,fields,rgb,j,component,code,fid
+    name=tag.SubMatches(1)
+    If name="" Then
+        name=tag.SubMatches(3)
+        If Not materials.Exists(name) Then Err.Raise 731,,"Undefined material USE"
+        MaterialFace=materials(name)
+        Exit Function
+    End If
+    If materials.Exists(name) Then Err.Raise 731,,"Duplicate material DEF"
+    fields=tag.SubMatches(2)
+    If Pattern("\bdiffuseColor\b").Execute(fields).Count<>1 Then Err.Raise 731,,"Missing or ambiguous diffuseColor"
+    Set rgb=Pattern("\bdiffuseColor\s+([-+.0-9eE]+)[,\s]+([-+.0-9eE]+)[,\s]+([-+.0-9eE]+)(?=[,\s]|$)").Execute(fields)
+    If rgb.Count<>1 Then Err.Raise 731,,"Invalid diffuseColor"
+    fid=0
+    For j=0 To 2
+        component=MeshNumber(rgb(0).SubMatches(j))*255
+        If component<0 Or component>255 Then Err.Raise 732,,"RGB outside range"
+        code=CLng(component)
+        If Abs(code-component)>0.001 Then Err.Raise 732,,"Not a face ID color"
+        fid=fid+code*(256^j)
+    Next
+    If fid<1 Or fid>gNF Then Err.Raise 732,,"Face tag range"
+    materials.Add name,CLng(fid)
+    MaterialFace=CLng(fid)
+End Function
+
+Sub ParseMesh(data, ByRef mesh, ByRef count, ByRef blockCount, ByRef low, ByRef high)
+    Dim transforms, scaled, marks, mark, body, i, start, last, points, locations, found, idx
+    Dim colors, tag, fid, materials, number, integerPattern, v(), k, indices, id, a, b, braces, brace, depth
+    If Left(data, 15) <> "#VRML V2.0 utf8" Then Err.Raise 701, , "VRML97 header"
+    Set transforms = Pattern("\bTransform\s*\{").Execute(data)
+    Set scaled = Pattern("\bTransform\s*\{\s*scale\s+0[.,]001\s+0[.,]001\s+0[.,]001\s+children\s*\[").Execute(data)
+    If transforms.Count <> 1 Or scaled.Count <> 1 Then Err.Raise 702, , "VRML scale or transforms"
+    Set marks = Pattern("\bIndexedFaceSet\s*\{").Execute(data)
+    ' Bound the match to one Material block and its adjacent IndexedFaceSet.
+    ' A face may have several mesh patches via USE, but each patch has one ID.
+    Set colors = Pattern("\bmaterial\s+(DEF\s+([-\w.]+)\s+Material\s*\{([^{}]*)\}|USE\s+([-\w.]+))\s*\}\s*geometry\s+IndexedFaceSet\s*\{").Execute(data)
+    Set materials=Dict()
+    blockCount = marks.Count
+    If colors.Count <> blockCount Then Err.Raise 731, , "Face material mismatch"
+    count = 0
+    ReDim mesh(1023)
+    low = Array(1E+99, 1E+99, 1E+99)
+    high = Array(-1E+99, -1E+99, -1E+99)
+    Set number = Pattern("[-+]?([0-9]+([.,][0-9]+)?|[.,][0-9]+)([eE][-+]?[0-9]+)?")
+    Set integerPattern = Pattern("-?[0-9]+")
+    For i = 0 To blockCount - 1
+        Set tag = colors(i)
+        Set mark = marks(i)
+        If tag.FirstIndex+tag.Length<>mark.FirstIndex+mark.Length Then Err.Raise 731,,"Material/mesh alignment"
+        fid=MaterialFace(tag,materials)
+        start = mark.FirstIndex + mark.Length + 1
+        last = Len(data) + 1
+        If i + 1 < blockCount Then last = marks(i + 1).FirstIndex + 1
+        body = Mid(data, start, last - start)
+        Set braces = Pattern("[{}]").Execute(body)
+        depth = 1
+        For Each brace In braces
+            If brace.Value = "{" Then
+                depth = depth + 1
+            Else
+                depth = depth - 1
+            End If
+            If depth = 0 Then Exit For
+        Next
+        If depth <> 0 Then Err.Raise 707, , "Unclosed IndexedFaceSet"
+        body = Left(body, brace.FirstIndex)
+        Set locations = Pattern("\bcoord\s+(DEF\s+\w+\s+)?Coordinate\s*\{\s*point\s*\[([^\]]+)\]").Execute(body)
+        Set found = Pattern("\bcoordIndex\s*\[([^\]]+)\]").Execute(body)
+        If locations.Count <> 1 Or found.Count <> 1 Then Err.Raise 703, , "IndexedFaceSet point/coordIndex"
+        Set points = number.Execute(locations(0).SubMatches(1))
+        If points.Count < 9 Or points.Count Mod 3 <> 0 Then Err.Raise 704, , "Coordinate count"
+        ReDim v(points.Count \ 3 - 1)
+        For k = 0 To UBound(v)
+            v(k) = Array(MeshNumber(points(3*k).Value), MeshNumber(points(3*k+1).Value), MeshNumber(points(3*k+2).Value))
+        Next
+        Set indices = integerPattern.Execute(found(0).SubMatches(0))
+        k = 0
+        For Each idx In indices
+            id = CLng(idx.Value)
+            If id = -1 Then
+                If k < 3 Then Err.Raise 705, , "Short face"
+                k = 0
+            Else
+                If id < 0 Or id > UBound(v) Then Err.Raise 706, , "Vertex index range"
+                If k = 0 Then a = v(id)
+                If k >= 2 Then AppendTriangle mesh, count, fid, a, b, v(id), low, high
+                b = v(id)
+                k = k + 1
+            End If
+        Next
+        If k = 1 Or k = 2 Then Err.Raise 705, , "Short face"
+    Next
+    If count > 0 Then ReDim Preserve mesh(count - 1)
+End Sub
+
+Sub AppendTriangle(ByRef mesh, ByRef count, block, a, b, c, ByRef low, ByRef high)
+    Dim normal, twiceArea, center, vertex, j
+    normal = Cross(Minus(b, a), Minus(c, a))
+    twiceArea = Norm(normal)
+    If twiceArea < 2E-9 Then Exit Sub
+    center = Scale(Plus(Plus(a, b), c), 1/3)
+    If count > UBound(mesh) Then ReDim Preserve mesh(2*UBound(mesh) + 1)
+    mesh(count) = Array(Scale(normal, 1/twiceArea), twiceArea/2, center, block, a, b, c)
+    count = count + 1
+    For Each vertex In Array(a,b,c)
+        For j = 0 To 2
+            If vertex(j) < low(j) Then low(j) = vertex(j)
+            If vertex(j) > high(j) Then high(j) = vertex(j)
+        Next
+    Next
+End Sub
+
+
+Function Frame(z)
+    Dim helper, x
+    helper = Array(0,0,1)
+    If Abs(z(2)) > 0.8 Then helper = Array(0,1,0)
+    x = Unit(Cross(helper,z))
+    Frame = Array(x, Unit(Cross(z,x)))
+End Function
+
+Function ArcSinDeg(p)
+    If p >= 1 - 1E-15 Then
+        ArcSinDeg = 90
+    ElseIf p <= -1 + 1E-15 Then
+        ArcSinDeg = -90
+    Else
+        ArcSinDeg = Atn(p/Sqr(1-p*p))/RAD
+    End If
+End Function
+
+Function Bearing(x, y)
+    If x = 0 Then
+        Bearing = 0
+        If y > 0 Then Bearing = 90
+        If y < 0 Then Bearing = -90
+    Else
+        Bearing = Atn(y/x)/RAD
+        If x < 0 And y >= 0 Then Bearing = Bearing + 180
+        If x < 0 And y < 0 Then Bearing = Bearing - 180
+    End If
+End Function
+
+Function Clamp(x, low, high)
+    Clamp = x
+    If x < low Then Clamp = low
+    If x > high Then Clamp = high
+End Function
+
+Function Dot(a, b)
+    Dot = a(0)*b(0) + a(1)*b(1) + a(2)*b(2)
+End Function
+
+Function Norm(a)
+    Norm = Sqr(Dot(a,a))
+End Function
+
+Function Unit(a)
+    Dim length
+    length = Norm(a)
+    Unit = Array(0,0,0)
+    If length > 1E-10 Then Unit = Scale(a,1/length)
+End Function
+
+Function Plus(a, b)
+    Plus = Array(a(0)+b(0),a(1)+b(1),a(2)+b(2))
+End Function
+
+Function Minus(a, b)
+    Minus = Array(a(0)-b(0),a(1)-b(1),a(2)-b(2))
+End Function
+
+Function Scale(a, factor)
+    Scale = Array(a(0)*factor,a(1)*factor,a(2)*factor)
+End Function
+
+Function Cross(a, b)
+    Cross = Array(a(1)*b(2)-a(2)*b(1),a(2)*b(0)-a(0)*b(2),a(0)*b(1)-a(1)*b(0))
+End Function
+
+Function NameExists(collection, candidate)
+    Dim item, i
+    For i = 1 To collection.Count
+        Set item = collection.Item(i)
+        If StrComp(item.Name, candidate, vbTextCompare) = 0 Then
+            NameExists = True
+            Exit Function
+        End If
+    Next
+End Function
+
+Function SafeName(value)
+    Dim rx
+    Set rx = Pattern("[^A-Za-z0-9_]+")
+    SafeName = Left(rx.Replace(value,"_"),72)
+    If Replace(SafeName,"_","") = "" Then SafeName = "Target"
+End Function
+
+Function PullLine(part, factory, g, refCenter, d, distance, featureName)
+    Dim direction, line
+    Set direction = factory.AddNewDirectionByCoord(d(0),d(1),d(2))
+    Set line = factory.AddNewLinePtDir(refCenter,direction,0,distance,False)
+    g.AppendHybridShape line
+    line.Name = featureName
+    part.UpdateObject line
+    Set PullLine = line
+End Function
+
+Sub Style(sel, obj, r,g,b, width, styleIndex)
+    sel.Clear
+    sel.Add obj
+    sel.VisProperties.SetRealColor r,g,b,0
+    If width > 0 Then sel.VisProperties.SetRealWidth width,0
+    If styleIndex > 0 Then sel.VisProperties.SetRealLineType styleIndex,0
+    sel.Clear
+End Sub
+
+Function CleanField(s)
+    CleanField = Replace(Replace(Replace(s,"|","/"),vbCr," "),vbLf," ")
+End Function
+
+Function WireNumber(value)
+    WireNumber = Replace(CStr(value), Mid(CStr(1.5),2,1), ".")
+End Function
+
+Function WireVector(d)
+    WireVector = WireNumber(d(0)) & "," & WireNumber(d(1)) & "," & WireNumber(d(2))
+End Function
+
+
+Sub LinkCell(ByRef head,i)
+    gUsed=gUsed+1
+    If gUsed>UBound(gLinks) Then
+        ReDim Preserve gLinks(gUsed*2),gItems(gUsed*2)
+    End If
+    gLinks(gUsed)=head:gItems(gUsed)=i:head=gUsed
+End Sub
+
+Sub BuildGrid()
+    Dim i,j,x,y,z,k,f,v,a,b,c,lo(4),hi(4),pos(4),tri,ex,ey,t,n,delta
+    ReDim gLinks(32767),gItems(32767),gStamp(gN),gNext(gN),gStart(gN),gE1(gN),gE2(gN)
+    gUsed=0:gTick=0:gTotalArea=0
+    gBasis=Frame(gDir)
+    For j=0 To 2
+        gDelta(j)=Max2((gHi(j)-gLo(j))/16,0.00001)
+    Next
+    gU0=BIG:gV0=BIG:ex=-BIG:ey=-BIG
+    For x=0 To 1
+        For y=0 To 1
+            For z=0 To 1
+                v=Array(gLo(0)+16*x*gDelta(0),gLo(1)+16*y*gDelta(1),gLo(2)+16*z*gDelta(2))
+                a=Dot(v,gBasis(0)):b=Dot(v,gBasis(1))
+                gU0=Min2(gU0,a):gV0=Min2(gV0,b):ex=Max2(ex,a):ey=Max2(ey,b)
+            Next
+        Next
+    Next
+    gDU=Max2((ex-gU0)/24,0.00001):gDV=Max2((ey-gV0)/24,0.00001)
+    For i=0 To 4095
+        gCell(i)=0
+        If i<576 Then gUV(i)=0
+    Next
+    For i=0 To gN-1
+        tri=gMesh(i):f=tri(3)
+        gNext(i)=gFirst(f):gFirst(f)=i
+        If gMain(f)<0 Then gMain(f)=i
+        If tri(1)>gMesh(gMain(f))(1) Then gMain(f)=i
+        If gKind(f)=7 Then
+            If Abs(Dot(gAxis(f),tri(0)))>0.99 Then
+                tri(0)=Scale(gAxis(f),Sgn(Dot(gAxis(f),tri(0))))
+                gMesh(i)=tri
+            End If
+        End If
+        gTotalArea=gTotalArea+tri(1)
+        gStart(i)=tri(4):gE1(i)=Minus(tri(5),tri(4)):gE2(i)=Minus(tri(6),tri(4))
+        For j=0 To 4
+            lo(j)=100:hi(j)=-1
+        Next
+        For k=4 To 6
+            v=tri(k)
+            For j=0 To 2
+                pos(j)=(v(j)-gLo(j))/gDelta(j)
+            Next
+            pos(3)=(Dot(v,gBasis(0))-gU0)/gDU:pos(4)=(Dot(v,gBasis(1))-gV0)/gDV
+            For j=0 To 4
+                t=15
+                If j>2 Then t=23
+                lo(j)=Min2(lo(j),Clamp(Int(pos(j)-0.000001),0,t))
+                hi(j)=Max2(hi(j),Clamp(Int(pos(j)+0.000001),0,t))
+            Next
+        Next
+        For z=lo(2) To hi(2)
+            For y=lo(1) To hi(1)
+                For x=lo(0) To hi(0)
+                    LinkCell gCell(x+16*y+256*z),i
+                Next
+            Next
+        Next
+        For y=lo(4) To hi(4)
+            For x=lo(3) To hi(3)
+                LinkCell gUV(x+24*y),i
+            Next
+        Next
+    Next
+    For f=1 To gNF
+        If gFirst(f)<0 Then Err.Raise 715,,"Unmeshed face " & f
+    Next
+End Sub
+
+' Two-sided Moller-Trumbore with cached edges. Distances are in mm.
+Function Intersection(i,p,d)
+    Dim a,b,c,hx,hy,hz,det,x,y,z,u,qx,qy,qz,v,t
+    Intersection=BIG
+    b=gE1(i):c=gE2(i)
+    hx=d(1)*c(2)-d(2)*c(1):hy=d(2)*c(0)-d(0)*c(2):hz=d(0)*c(1)-d(1)*c(0)
+    det=b(0)*hx+b(1)*hy+b(2)*hz
+    If Abs(det)<1E-11 Then Exit Function
+    a=gStart(i):x=p(0)-a(0):y=p(1)-a(1):z=p(2)-a(2)
+    u=(x*hx+y*hy+z*hz)/det
+    If u< -0.0000001 Or u>1.0000001 Then Exit Function
+    qx=y*b(2)-z*b(1):qy=z*b(0)-x*b(2):qz=x*b(1)-y*b(0)
+    v=(d(0)*qx+d(1)*qy+d(2)*qz)/det
+    If v< -0.0000001 Or u+v>1.0000001 Then Exit Function
+    t=(c(0)*qx+c(1)*qy+c(2)*qz)/det
+    If t>EPS Then Intersection=t
+End Function
+
+Function Blocked(i,d)
+    Dim p,u,v,k,j
+    Blocked=False
+    p=Plus(gMesh(i)(2),Scale(d,EPS))
+    u=Clamp(Int((Dot(p,gBasis(0))-gU0)/gDU),0,23)
+    v=Clamp(Int((Dot(p,gBasis(1))-gV0)/gDV),0,23)
+    k=gUV(u+24*v)
+    Do While k>0
+        j=gItems(k)
+        If j<>i Then
+            ' A grazing inward ray can leave its own wall. Only entry into
+            ' material ahead of the sample constitutes a blocking surface.
+            If Dot(gMesh(j)(0),d)< -1E-10 Then
+                If Intersection(j,p,d)<BIG Then
+                    Blocked=True
+                    Exit Function
+                End If
+            End If
+        End If
+        k=gLinks(k)
+    Loop
+End Function
+
+' Amanatides-Woo. The per-ray stamp skips triangles spanning several voxels.
+Function Ray(p,d,skip)
+    Dim cell(2),inc(2),tMax(2),tDelta(2),i,j,k,best,s,ax,t,q
+    best=BIG:gHit=-1:gTick=gTick+1
+    For i=0 To 2
+        cell(i)=Clamp(Int((p(i)-gLo(i))/gDelta(i)),0,15)
+        inc(i)=Sgn(d(i))
+        If Abs(d(i))<1E-11 Then
+            tMax(i)=BIG:tDelta(i)=BIG
+        Else
+            s=cell(i)
+            If inc(i)>0 Then s=s+1
+            tMax(i)=(gLo(i)+s*gDelta(i)-p(i))/d(i)
+            tDelta(i)=Abs(gDelta(i)/d(i))
+        End If
+    Next
+    Do
+        k=gCell(cell(0)+16*cell(1)+256*cell(2))
+        Do While k>0
+            j=gItems(k)
+            If gStamp(j)<>gTick And j<>skip Then
+                gStamp(j)=gTick
+                t=Intersection(j,p,d)
+                If t<best Then best=t:gHit=j
+            End If
+            k=gLinks(k)
+        Loop
+        ax=0
+        If tMax(1)<tMax(0) Then ax=1
+        If tMax(2)<tMax(ax) Then ax=2
+        If best<=tMax(ax)+0.0000001 Then Exit Do
+        cell(ax)=cell(ax)+inc(ax)
+        If cell(ax)<0 Or cell(ax)>15 Then Exit Do
+        tMax(ax)=tMax(ax)+tDelta(ax)
+    Loop
+    Ray=best
+End Function
+
+Function WarningLimit(cat)
+    WarningLimit=gLim(Array(0,2,1,0,4,3)(cat))
+    If cat=0 Then WarningLimit=0
+End Function
+
+' A warning carries a real surface sample, never the centroid of a hollow region.
+Sub Warn(cat,key,f,p,value,area,why)
+    Dim k,w,replaceIt
+    k=cat & "/" & key
+    If gWarn.Exists(k) Then
+        w=gWarn(k)
+        replaceIt=(value<w(3))
+        If cat>=4 Then replaceIt=(value>w(3))
+        If replaceIt Then
+            w(1)=f:w(2)=p:w(3)=value:w(4)=w(4)+area:w(5)=why
+        Else
+            w(4)=w(4)+area
+        End If
+        gWarn(k)=w
+    Else
+        gWarn.Add k,Array(cat,f,p,value,area,why)
+    End If
+End Sub
+
+Function EdgeKey(a,b)
+    Dim x,y
+    x=FmtVec(a):y=FmtVec(b)
+    If x<y Then
+        EdgeKey=x & "/" & y
+    Else
+        EdgeKey=y & "/" & x
+    End If
+End Function
+
+Function Root(parent,i)
+    Dim j
+    j=i
+    Do While parent(j)<>j
+        j=parent(j)
+    Loop
+    Root=j
+    Do While parent(i)<>i
+        j=parent(i):parent(i)=Root:i=j
+    Loop
+End Function
+
+Sub Unite(ByRef parent,leftID,rightID)
+    Dim a,b
+    a=Root(parent,(leftID)):b=Root(parent,(rightID))
+    If a<>b Then parent(b)=a
+End Sub
+
+Sub DraftCheck()
+    Dim cat(),ang(),parent(),edges,grps,tri,i,j,k,v,f,q,d,deg,side,other,id,src,ar,w,group,signD,slope,span,base,high,low
+    ReDim cat(gN),ang(gN),parent(gN)
+    For f=1 To gNF
+        Set edges=Dict():Set grps=Dict()
+        slope=-1
+        If gKind(f)=6 Then
+            If Abs(Dot(gAxis(f),gDir))>0.9999999 Then slope=ConeSlope(f)
+        End If
+        i=gFirst(f)
+        Do While i>=0
+            tri=gMesh(i):q=Clamp(Dot(tri(0),gDir),-1,1)
+            deg=ArcSinDeg(q)
+            If slope>=0 Then deg=Sgn(q)*slope
+            cat(i)=-1:parent(i)=i
+            If gMode="UNIDIR" Then
+                If deg< -0.05 Then
+                    cat(i)=0
+                ElseIf Blocked(i,gDir) Then
+                    cat(i)=0:deg=-Abs(deg)
+                ElseIf deg<gLim(0)-0.000001 Then
+                    cat(i)=3
+                End If
+            Else
+                deg=Abs(deg)
+                If deg<gLim(0)-0.000001 Then cat(i)=3
+                If Abs(q)>Sin(0.05*RAD) Then
+                    If Blocked(i,Scale(gDir,Sgn(q))) Then cat(i)=0:deg=-deg
+                ElseIf Blocked(i,gDir) Then
+                    If Blocked(i,Scale(gDir,-1)) Then cat(i)=0:deg=-deg
+                End If
+            End If
+            ang(i)=deg
+            If cat(i)<>0 Then gMinD=Min2(gMinD,deg)
+            If cat(i)>=0 Then
+                For j=0 To 2
+                    k=cat(i) & "/" & EdgeKey(tri(4+j),tri(4+((j+1) Mod 3)))
+                    If edges.Exists(k) Then
+                        Unite parent,i,edges(k)
+                    Else
+                        edges.Add k,i
+                    End If
+                Next
+            End If
+            i=gNext(i)
+        Loop
+        i=gFirst(f)
+        Do While i>=0
+            If cat(i)>=0 Then
+                id=Root(parent,(i))
+                tri=gMesh(i)
+                If Not grps.Exists(id) Then grps.Add id,Array(i,0,BIG,-BIG)
+                group=grps(id)
+                If ang(i)<ang(group(0))-0.000001 Or (Abs(ang(i)-ang(group(0)))<0.000001 And tri(1)>gMesh(group(0))(1)) Then group(0)=i
+                group(1)=group(1)+tri(1)
+                For j=4 To 6
+                    d=Dot(tri(j),gDir)
+                    group(2)=Min2(group(2),d):group(3)=Max2(group(3),d)
+                Next
+                grps(id)=group
+            End If
+            i=gNext(i)
+        Loop
+        For Each id In grps.Keys
+            group=grps(id):i=group(0):ar=group(1):span=group(3)-group(2)
+            src="VRML UV24"
+            If gKind(f)=7 Then src="SPA Plane + UV24"
+            If slope>=0 Then src="Cone slope=" & Num(slope) & " SPA Angle=" & Num(gCone(f))
+            If cat(i)=0 Or gKind(f)=7 Or gKind(f)=6 Or (span>=0.18 And ar>=0.02 And ar>=gArea(f)*0.01) Then
+                Warn cat(i),id,f,gMesh(i)(2),ang(i),ar,src
+            End If
+        Next
+    Next
+End Sub
+
+Function SameFeature(f,row)
+    Dim s
+    On Error Resume Next
+    SameFeature=False
+    s=gFace(f).DisplayName
+    If Err.Number=0 Then SameFeature=(InStr(1,s,row(2),1)>0)
+End Function
+
+Function RadialSign(f)
+    Dim i,v,acc,tri
+    i=gFirst(f):acc=0
+    Do While i>=0
+        tri=gMesh(i)
+        If gKind(f)=4 Then
+            v=AxisRadial(tri(2),f)
+        Else
+            v=Minus(tri(2),gOrg(f))
+        End If
+        acc=acc+tri(1)*Sgn(Dot(tri(0),v))
+        i=gNext(i)
+    Loop
+    RadialSign=acc
+End Function
+
+Sub RadiusCheck()
+    Dim f,i,r,cover,source,row,kind,known,nearR,bend
+    For f=1 To gNF
+        kind=gKind(f):i=gMain(f):r=BIG:source="":cover=0
+        If kind=4 Or kind=5 Then
+            If kind=4 Then cover=WrapAngle(f)
+            If cover<350 Then
+                r=gRadius(f):bend=RadialSign(f)
+                source="SPA R"
+                If kind=4 Then source=source & " wrap=" & Num(cover) & "deg"
+            End If
+        ElseIf kind=3 Then
+            bend=0:r=SmoothRadius(f,i,bend)
+            source="Smooth mesh R=" & Num(r)
+        End If
+        If kind=3 Or (kind=4 And cover<350) Or kind=5 Then
+            nearR=BIG:known=""
+            For Each row In gFillets.Items
+                If SameFeature(f,row) Then
+                    If row(0)<nearR Then nearR=row(0):known=row(1)
+                ElseIf r<BIG And nearR=BIG Then
+                    If Abs(row(0)-r)<Max2(0.00001,r*0.035) Then nearR=row(0):known=row(1)
+                End If
+            Next
+            If known<>"" Then
+                If kind=3 And r<BIG Then r=nearR
+                source=source & " + " & known & " R=" & Num(nearR)
+            End If
+            If r>0 And r<BIG Then
+                If bend<0 Then
+                    source=source & " Concave"
+                Else
+                    source=source & " Convex"
+                End If
+                gMinR=Min2(gMinR,r)
+                If r<gLim(1)-0.000001 Then Warn 2,f,f,gMesh(i)(2),r,gArea(f),source
+            End If
+        End If
+    Next
+End Sub
+
+' Radius is estimated across, not along, each shared smooth strip.
+' Require at least two consistent bends joined by smooth or flat adjacency.
+Function SmoothRadius(f,ByRef at,ByRef bend)
+    Dim edges,parent(),candidates,tri,i,j,k,a,b,c,other,prev,cs,h0,h1,edgeLen,r,rootId,record,groups,key,row,bucket,trial,idx
+    SmoothRadius=BIG
+    Set edges=Dict():Set candidates=Dict():Set groups=Dict()
+    ReDim parent(gN)
+    i=gFirst(f)
+    Do While i>=0
+        parent(i)=i:tri=gMesh(i)
+        For j=0 To 2
+            a=tri(4+j):b=tri(4+((j+1) Mod 3))
+            key=EdgeKey(a,b)
+            If edges.Exists(key) Then
+                prev=edges(key)
+                cs=Clamp(Dot(tri(0),gMesh(prev)(0)),-1,1)
+                If cs>Cos(45*RAD) Then
+                    Unite parent,i,prev
+                    If cs<Cos(2*RAD) Then
+                        edgeLen=Norm(Minus(b,a))
+                        h0=2*tri(1)/edgeLen:h1=2*gMesh(prev)(1)/edgeLen
+                        r=(h0+h1)/(4*Sqr((1-cs)/2))
+                        ' Keep curvature orientation within the selected radius band.
+                        trial=Dot(Minus(tri(2),gMesh(prev)(2)),Minus(tri(0),gMesh(prev)(0)))
+                        candidates.Add candidates.Count,Array(i,r,trial)
+                    End If
+                End If
+            Else
+                edges.Add key,i
+            End If
+        Next
+        i=gNext(i)
+    Loop
+    For Each row In candidates.Items
+        key=Root(parent,(row(0))) & "/" & Int(Log(row(1))*6)
+        If Not groups.Exists(key) Then groups.Add key,Array(0,0,row(0),0)
+        record=groups(key)
+        record(0)=record(0)+1:record(1)=record(1)+row(1)
+        record(3)=record(3)+row(2)
+        groups(key)=record
+    Next
+    ' Reject small sliver populations. Retain smaller supported bands for
+    ' variable fillets instead of averaging the two principal curvatures.
+    bucket=0
+    For Each record In groups.Items
+        bucket=Max2(bucket,record(0))
+    Next
+    For Each record In groups.Items
+        If record(0)>=Max2(2,bucket*0.12) Then
+            r=record(1)/record(0)
+            If r<SmoothRadius Then SmoothRadius=r:at=record(2):bend=record(3)
+        End If
+    Next
+End Function
+
+Function SideSpan(p,frameUV)
+    Dim u,v,d,forward,backward,span,pos,neg,n,width,proj
+    u=frameUV(0):v=frameUV(1):span=BIG
+    SideSpan=0
+    For Each d In Array(u,v,Unit(Plus(u,v)),Unit(Minus(u,v)))
+        forward=Ray(p,d,-1):pos=gHit
+        backward=Ray(p,Scale(d,-1),-1)
+        If forward>=BIG Or backward>=BIG Then Exit Function
+        neg=gHit:width=forward+backward
+        ' Project a parallel planar pair onto its normal in the UV plane.
+        ' This removes the sec(22.5 deg) worst-case bias between ray pairs.
+        If gKind(gMesh(pos)(3))=7 And gKind(gMesh(neg)(3))=7 Then
+            n=gMesh(pos)(0)
+            If Dot(n,gMesh(neg)(0))< -0.99999999 Then
+                proj=Sqr(Dot(n,u)^2+Dot(n,v)^2)
+                If proj>EPS Then width=width*Abs(Dot(n,d))/proj
+            End If
+        End If
+        span=Min2(span,width)
+    Next
+    SideSpan=span
+End Function
+
+Function Halton(index,radix)
+    Dim q,s,inv
+    q=index:s=0:inv=1/radix
+    Do While q>0
+        s=s+inv*(q Mod radix)
+        inv=inv/radix:q=q\radix
+    Loop
+    Halton=s
+End Function
+
+Function SampleOn(i,k)
+    Dim a,b
+    If k=0 Then
+        SampleOn=gMesh(i)(2)
+    Else
+        a=Sqr(Halton(k,2)):b=Halton(k,3)
+        SampleOn=Plus(gStart(i),Plus(Scale(gE1(i),a*(1-b)),Scale(gE2(i),a*b)))
+    End If
+End Function
+
+Sub ProbeWall(i,p,weight)
+    Dim n,d,depth,hit,hf,f,mid,basis,w,near,tag,q,t,key,why,j,other,opposite,pt
+    n=gMesh(i)(0):f=gMesh(i)(3):d=Scale(n,-1)
+    depth=Ray(p,d,i)
+    If depth>=BIG Or depth<=EPS Then Exit Sub
+    hit=gHit:hf=gMesh(hit)(3)
+    opposite=Dot(n,gMesh(hit)(0))
+    If opposite> -0.5 Then Exit Sub
+    basis=Frame(n):mid=Plus(p,Scale(d,depth*0.5))
+    w=SideSpan(mid,basis)
+    If depth>gLim(3) Then
+        near=Plus(p,Scale(d,Min2(depth*0.5,gLim(3)*0.6)))
+        w=Min2(w,SideSpan(near,basis))
+    End If
+    If w<0.6*depth Then Exit Sub
+    ' A blend turning into a side wall does not define a pair of sheet faces.
+    If opposite> -0.94 And (gKind(f)<>7 Or gKind(hf)<>7) Then Exit Sub
+    q=Plus(p,Scale(d,depth))
+    tag=f:pt=p
+    If gArea(hf)<gArea(f)-0.0001 Or (Abs(gArea(hf)-gArea(f))<=0.0001 And hf<f) Then tag=hf:pt=q
+    why="DDA16 " & Num(depth) & "mm"
+    If gShell>0 Then why=why & " Shell=" & Num(gShell)
+    gMinT=Min2(gMinT,depth):gMaxT=Max2(gMaxT,depth)
+    If depth<gLim(2)-0.0002 Then Warn 1,tag,tag,pt,depth,weight,why
+    If depth>gLim(3)+0.0002 Then Warn 5,tag,tag,pt,depth,weight,why
+    j=gProbeCount
+    gPts(j)=Array(p,n,depth,f,hf,tag,pt,i)
+    gWeights(j)=weight:gOrder(j)=j:gProbeCount=j+1
+End Sub
+
+Sub SortDepth(l,r)
+    Dim a,b,mid,tmp
+    a=l:b=r:mid=gPts(gOrder((l+r)\2))(2)
+    Do While a<=b
+        Do While gPts(gOrder(a))(2)<mid
+            a=a+1
+        Loop
+        Do While gPts(gOrder(b))(2)>mid
+            b=b-1
+        Loop
+        If a<=b Then
+            tmp=gOrder(a):gOrder(a)=gOrder(b):gOrder(b)=tmp
+            a=a+1:b=b-1
+        End If
+    Loop
+    If l<b Then SortDepth l,b
+    If a<r Then SortDepth a,r
+End Sub
+
+Function CellKey(x,y,z)
+    CellKey=x & "/" & y & "/" & z
+End Function
+
+Function Ratio(a,b)
+    Ratio=Max2(a,b)/Max2(EPS,Min2(a,b))
+End Function
+
+' On a common planar skin, bisect the two probes to put the point on the
+' thin side of the actual step instead of at an arbitrary triangle center.
+Function Transition(a,b,ByRef fid)
+    Dim u,v,j,m,t,d,h,pos,near
+    fid=a(5):Transition=a(6)
+    If a(3)<>b(3) Or gKind(a(3))<>7 Then Exit Function
+    u=a(0):v=b(0):d=Scale(a(1),-1)
+    For j=1 To 9
+        m=Scale(Plus(u,v),0.5)
+        t=Ray(m,d,-1)
+        If t=BIG Then Exit Function
+        If Abs(t-a(2))<0.02 Then
+            u=m
+        ElseIf Abs(t-b(2))<0.02 Then
+            v=m
+        Else
+            Exit Function
+        End If
+    Next
+    If a(5)=a(4) Then
+        Transition=Plus(u,Scale(d,a(2)))
+    Else
+        Transition=u
+    End If
+End Function
+
+' Project both thickness intervals onto the averaged normal. For a step
+' on either skin, trace through the middle of their common solid depth.
+' For separated ribs the intervals need not overlap: inset each probe and
+' check the entire chord for a material/air boundary, including slots.
+Function MaterialPath(a,b)
+    Dim n,offset,ca,cb,lo,hi,level,da,db,pa,pb,seg,length,dir,limit
+    n=Unit(Plus(a(1),b(1)))
+    offset=Dot(Minus(b(0),a(0)),n)
+    ca=Dot(n,a(1)):cb=Dot(n,b(1))
+    lo=Max2(-a(2)*ca,offset-b(2)*cb)
+    hi=Min2(0,offset)
+    If hi-lo>2*EPS Then
+        level=(lo+hi)*0.5
+        da=-level/ca:db=(offset-level)/cb
+    Else
+        da=0.4*Min2(a(2),b(2)):db=da
+    End If
+    pa=Minus(a(0),Scale(a(1),da)):pb=Minus(b(0),Scale(b(1),db))
+    seg=Minus(pb,pa):length=Norm(seg)
+    MaterialPath=True
+    If length<=EPS Then Exit Function
+    dir=Scale(seg,1/length)
+    limit=length-Min2(0.05,0.05*length)
+    If Ray(pa,dir,-1)<limit Then
+        MaterialPath=False
+    ElseIf Ray(pb,Scale(dir,-1),-1)<limit Then
+        MaterialPath=False
+    End If
+End Function
+
+Sub CompareWalls()
+    Dim grid,links(),i,j,a,b,h,k,x,y,z,u,v,w,dist,r,limit,rank,near,pr,fid,loc,pair,row,thin,thick,key,diffs,score,main
+    Set grid=Dict():Set diffs=Dict()
+    ReDim links(gProbeCount)
+    h=Max2(3*gNom,1.9*Sqr(gTotalArea/Max2(1,gProbeCount)))
+    For i=0 To gProbeCount-1
+        a=gPts(i)
+        x=Int(a(0)(0)/h):y=Int(a(0)(1)/h):z=Int(a(0)(2)/h)
+        For u=x-1 To x+1
+            For v=y-1 To y+1
+                For w=z-1 To z+1
+                    k=CellKey(u,v,w)
+                    If grid.Exists(k) Then
+                        j=grid(k)
+                        Do While j>=0
+                            b=gPts(j)
+                            If Dot(a(1),b(1))>0.94 Then
+                                dist=Norm(Minus(a(0),b(0)))
+                                If dist<=h Then
+                                    r=Ratio(a(2),b(2))
+                                    ' Avoid a DDA trace for a pair that cannot
+                                    ' affect either the maximum or a warning.
+                                    If r>gMaxS Or r>gLim(4)+0.0002 Then
+                                        If Not MaterialPath(a,b) Then r=1
+                                        gMaxS=Max2(gMaxS,r)
+                                    End If
+                                    If r>gLim(4)+0.0002 Then
+                                        If a(2)<b(2) Then
+                                            thin=a:thick=b
+                                        Else
+                                            thin=b:thick=a
+                                        End If
+                                        key=thin(5) & "/" & thick(5)
+                                        score=dist
+                                        If thin(3)<>thick(3) Then score=score+h
+                                        If Not diffs.Exists(key) Then diffs.Add key,Array(score,thin,thick,r)
+                                        row=diffs(key)
+                                        If r>row(3)+0.001 Or (Abs(r-row(3))<=0.001 And score<row(0)) Then
+                                            diffs(key)=Array(score,thin,thick,Max2(row(3),r))
+                                        ElseIf r>row(3) Then
+                                            row(3)=r:diffs(key)=row
+                                        End If
+                                    End If
+                                End If
+                            End If
+                            j=links(j)
+                        Loop
+                    End If
+                Next
+            Next
+        Next
+        k=CellKey(x,y,z):links(i)=-1
+        If grid.Exists(k) Then links(i)=grid(k)
+        grid(k)=i
+    Next
+    For Each key In diffs.Keys
+        row=diffs(key):thin=row(1):thick=row(2)
+        loc=Transition(thin,thick,fid)
+        Warn 4,key,fid,loc,row(3),0,"DDA adjacent " & Num(thin(2)) & "/" & Num(thick(2)) & "mm"
+    Next
+End Sub
+
+Sub ParamWalls()
+    Dim rec,i,best,j,delta,f,t,r,why,pt,a,k
+    For Each rec In gSteps.Items
+        t=rec(1)
+        If t>EPS And rec(0)>EPS Then
+            best=BIG:j=-1
+            For i=0 To gProbeCount-1
+                delta=Abs(gPts(i)(2)-t)
+                If delta<best Then best=delta:j=i
+            Next
+            If j>=0 And best<Max2(0.05,0.04*t) Then
+                a=gPts(j):f=a(5):pt=a(6)
+                why=rec(2) & " " & Num(rec(0)) & "->" & Num(t) & "mm"
+                If t<gLim(2) Then Warn 1,f,f,pt,t,0,why
+                If t>gLim(3) Then Warn 5,f,f,pt,t,0,why
+                r=Ratio(rec(0),t):gMaxS=Max2(gMaxS,r)
+                If r>gLim(4) Then
+                    k="param" & f
+                    Warn 4,k,f,pt,r,0,why
+                End If
+            Else
+                gFeatures=gFeatures & "Unlocated " & rec(2) & "=" & Num(t) & " "
+            End If
+        End If
+    Next
+End Sub
+
+Sub WallCheck()
+    Dim budget,i,j,n,f,k,weight,area,acc,used,per,extra,idx,remaining,bucket,quota(),nFaces
+    budget=2000
+    ReDim gPts(budget),gWeights(budget),gOrder(budget),quota(gN)
+    ' Reserve a representative per face. Allocate the remainder by cumulative
+    ' area. Split the face weight among the selected strata without double counting.
+    used=0:nFaces=Min2(gNF,budget)
+    For f=1 To nFaces
+        quota(gMain(f))=1
+    Next
+    remaining=budget-nFaces:acc=0
+    For i=0 To gN-1
+        acc=acc+remaining*gMesh(i)(1)/gTotalArea
+        quota(i)=quota(i)+Int(acc)-used:used=Int(acc)
+    Next
+    For f=1 To gNF
+        i=gFirst(f):area=0
+        Do While i>=0
+            If quota(i)>0 Then area=area+gMesh(i)(1)
+            i=gNext(i)
+        Loop
+        i=gFirst(f)
+        Do While i>=0
+            n=quota(i)
+            If n>0 Then
+                weight=gArea(f)*gMesh(i)(1)/(area*n)
+                For k=0 To n-1
+                    ProbeWall i,SampleOn(i,k),weight
+                Next
+            End If
+            i=gNext(i)
+        Loop
+    Next
+    If gProbeCount=0 Then Err.Raise 718,,"No reliable opposed wall samples"
+    SortDepth 0,gProbeCount-1
+    area=0:acc=0
+    For i=0 To gProbeCount-1
+        area=area+gWeights(i)
+    Next
+    For i=0 To gProbeCount-1
+        acc=acc+gWeights(gOrder(i))
+        If acc>=area*0.5 Then
+            gNom=gPts(gOrder(i))(2)
+            Exit For
+        End If
+    Next
+    CompareWalls
+    ParamWalls
+End Sub
+
+Sub ChooseFace(plan,f,cat)
+    If Not plan.Exists(f) Then plan.Add f,cat
+    If plan(f)>cat Then plan(f)=cat
+End Sub
+
+Sub PlanOutput()
+    Dim key,w,i,cat,seq,s,group,exists,ps,par
+    gRGB=Array(Array(220,0,0),Array(0,110,255),Array(205,0,205),Array(255,128,0),Array(235,195,0),Array(138,43,226))
+    For Each key In gWarn.Keys
+        w=gWarn(key):cat=w(0)
+        gCount(cat)=gCount(cat)+1
+        If gCount(cat)=1 Or (cat<4 And w(3)<gWorst(cat)) Or (cat>=4 And w(3)>gWorst(cat)) Then gWorst(cat)=w(3)
+        ChooseFace gPlan,w(1),cat
+    Next
+    If gMinR>=BIG Then gMinR=0
+    seq=0
+    Do
+        seq=seq+1:s="_" & Two(seq):exists=False
+        gGeo="F59_DFM_Screening_" & SafeName(gBody.Name) & s
+        gParam="F59_DFM_Summary" & s
+        For Each group In gPart.HybridBodies
+            If Left(group.Name,18)="F59_DFM_Screening_" And Right(group.Name,Len(s))=s Then exists=True
+        Next
+        If Not exists Then
+            For Each par In gPart.Parameters
+                If InStr(1,par.Name,"\" & gParam & "\",1)>0 Then exists=True:Exit For
+            Next
+        End If
+    Loop While exists
+End Sub
+
+Function Preview()
+    Dim s,i
+    s=Zh("53EA 8BFB 9884 89C8 FF0C 786E 5B9A 540E 7740 8272 5E76 521B 5EFA 4EE5 4E0B 7ED3 679C 3002") & vbCrLf & gBody.Name & "   " & gMode & "   " & FmtVec(gDir) & vbCrLf
+    s=s & Zh("9608 503C FF08 5EA6 3001 6BEB 7C73 3001 500D 7387 FF09") & " " & Join(gLim,", ") & vbCrLf & Zh("4F30 7B97 516C 79F0 58C1 539A") & " " & Num(gNom) & " mm"
+    If gShell>0 Then s=s & " / Shell " & Num(gShell) & " mm"
+    For i=0 To 5
+        s=s & vbCrLf & gLabels(i) & "  " & gCount(i)
+        If gCount(i)>0 Then s=s & "   " & Zh("6700 5DEE 503C") & " " & Num(gWorst(i)) & " " & gUnits(i)
+    Next
+    Preview=s & vbCrLf & Zh("62DF 7740 8272 9762 6570") & " " & gPlan.Count & vbCrLf & gGeo & vbCrLf & gParam & vbCrLf & gPath
+End Function
+
+Function Summary()
+    Dim s,gn,pn
+    If gWriteStage="complete" Then gn=gGeo:pn=gParam
+    s="OK|version=" & SCRIPT_VERSION & "|body=" & CleanField(gBody.Name) & "|nominalThick=" & Num(gNom)
+    s=s & "|draftLow=" & gCount(3) & "|draftUndercut=" & gCount(0) & "|minDraftDeg=" & Num(gMinD)
+    s=s & "|filletSmall=" & gCount(2) & "|minFilletMm=" & Num(gMinR) & "|thickThin=" & gCount(1) & "|minThickMm=" & Num(gMinT)
+    s=s & "|thickThick=" & gCount(5) & "|maxThickMm=" & Num(gMaxT) & "|thickMutation=" & gCount(4) & "|maxStepRatio=" & Num(gMaxS)
+    s=s & "|totalWarnings=" & gWarn.Count & "|facesColored=" & gPainted & "|markersCreated=" & gMarkers
+    Summary=s & "|geoSet=" & gn & "|paramSet=" & pn & "|csv=" & CleanField(gCsv)
+End Function
+
+Function ColorOf(f)
+    Dim sel,r,g,b,flag,status
+    Set sel=gDoc.Selection
+    sel.Clear:sel.Add gFace(f)
+    If sel.VisProperties.GetRealColor(r,g,b)<>0 Then Err.Raise 740,,"RGB unavailable " & f
+    flag=0
+    status=sel.VisProperties.GetRealInheritance(2,flag)
+    sel.Clear
+    ColorOf=Array(r,g,b,flag,status)
+End Function
+
+Sub Paint(f,rgb,flag)
+    Dim sel
+    Set sel=gDoc.Selection
+    sel.Clear:sel.Add gFace(f)
+    sel.VisProperties.SetRealColor rgb(0),rgb(1),rgb(2),flag
+    sel.Clear
+End Sub
+
+Function EqualColor(a,b)
+    EqualColor=(a(0)=b(0) And a(1)=b(1) And a(2)=b(2))
+End Function
+
+Function LocationFace(w,pt)
+    Dim p,f,best,i,delta,pr,dist,q,coords(8),residual
+    Set pr=gPart.CreateReferenceFromObject(pt)
+    p=w(2):f=w(1)
+    best=gMeas(f).GetMinimumDistance(pr)
+    ' Tagged face first, then analytic lower bounds, then exact trimmed distances.
+    If best>0.0002 Then
+        For i=1 To gNF
+            If i<>w(1) Then
+                delta=0
+                Select Case gKind(i)
+                    Case 7
+                        delta=Abs(Dot(Minus(p,gCog(i)),gAxis(i)))
+                    Case 4
+                        delta=Abs(Norm(AxisRadial(p,i))-gRadius(i))
+                    Case 5
+                        delta=Abs(Norm(Minus(p,gOrg(i)))-gRadius(i))
+                End Select
+                If delta<best Then
+                    dist=gMeas(i).GetMinimumDistance(pr)
+                    If dist<best-0.00001 Then best=dist:f=i
+                End If
+            End If
+        Next
+    End If
+    If best>0.25 Then Err.Raise 741,,"Marker off surface " & Num(best)
+    ' Use the closest point of the trimmed face, not the chordal point,
+    ' for the final marker and the corresponding CSV coordinates.
+    If best>0.000001 Then
+        gMeas(f).GetMinimumDistancePoints pr,coords
+        q=Array(coords(0),coords(1),coords(2))
+        If Abs(Norm(Minus(q,p))-best)>0.00001 Then Err.Raise 745,,"Invalid projection " & f
+        pt.X.Value=q(0):pt.Y.Value=q(1):pt.Z.Value=q(2)
+        gPart.UpdateObject pt
+        residual=gMeas(f).GetMinimumDistance(gPart.CreateReferenceFromObject(pt))
+        If residual>0.00001 Then Err.Raise 746,,"Point projection failed " & f
+        w(2)=q
+    End If
+    LocationFace=f
+End Function
+
+Sub StoreSummary()
+    Dim par,x,i,names
+    Set par=gPs.DirectParameters
+    Set x=par.CreateString("ScriptVersion",SCRIPT_VERSION)
+    Set x=par.CreateString("TargetBody",gBody.Name)
+    Set x=par.CreateString("PullDirection",FmtVec(gDir))
+    Set x=par.CreateString("DraftMode",gMode)
+    names=Array("MinDraftLimit_deg","MinRadiusLimit_mm","WallLower_mm","WallUpper_mm","StepLimit")
+    For i=0 To 4
+        Set x=par.CreateReal(names(i),gLim(i))
+    Next
+    Set x=par.CreateReal("NominalThickness_mm",gNom)
+    Set x=par.CreateReal("ShellThickness_mm",gShell)
+    For i=0 To 5
+        Set x=par.CreateInteger(gKeys(i),gCount(i))
+    Next
+    Set x=par.CreateReal("MinDraft_deg",gMinD)
+    Set x=par.CreateReal("MinFillet_mm",gMinR)
+    Set x=par.CreateReal("MinThickness_mm",gMinT)
+    Set x=par.CreateReal("MaxThickness_mm",gMaxT)
+    Set x=par.CreateReal("MaxStepRatio",gMaxS)
+    Set x=par.CreateInteger("TriangleCount",gN)
+    Set x=par.CreateInteger("WallSamples",gProbeCount)
+    Set x=par.CreateString("TreeReference",Left(gFeatures,950))
+    Set x=par.CreateString("CSV",gPath)
+End Sub
+
+Function Quoted(s)
+    Quoted="""" & Replace(CStr(s),"""","""""") & """"
+End Function
+
+Function CsvText()
+    Dim rows(),k,w,i,code,p,j,src,cat
+    ReDim rows(gWarn.Count)
+    rows(0)="WarningID,Category,SubType,Severity,MeasuredValue,Unit,Threshold,X_mm,Y_mm,Z_mm,SourceInfo,Suggestion"
+    j=0
+    For Each k In gWarn.Keys
+        w=gWarn(k):i=w(0):p=w(2):j=j+1
+        code=gCodes(i):cat=Split(code,"_")(0)
+        src=w(5) & " face=" & w(1) & " area_mm2=" & Num(w(4))
+        rows(j)="W" & Two(j) & "," & cat & "," & code & ",P" & (i+1) & "," & Num(w(3)) & "," & gUnits(i) & "," & Num(WarningLimit(i)) & "," & FmtVec(p) & "," & Quoted(src) & "," & Quoted(gAdvice(i))
+    Next
+    CsvText=Join(rows,vbCrLf) & vbCrLf
+End Function
+
+Sub SaveCSV()
+    Dim stream
+    Set stream=CreateObject("ADODB.Stream")
+    stream.Type=2:stream.Charset="utf-8":stream.Open
+    stream.WriteText CsvText()
+    gFileTemp=gFS.BuildPath(gFS.GetParentFolderName(gPath),gFS.GetTempName())
+    stream.SaveToFile gFileTemp,1
+    stream.Close
+    gFS.MoveFile gFileTemp,gPath
+    gFileTemp="":gCsv=gPath
+End Sub
+
+Sub WriteResult()
+    Dim sets,sel,hf,groups(2),i,j,subNames,w,pt,p,ref0,ln,rgb,counts(5),cat,k,ids,f,faces,old,got,lineLen,center,markerNames
+    Set sel=gDoc.Selection
+    Set hf=gPart.HybridShapeFactory
+    Set sets=gPart.Parameters.RootParameterSet.ParameterSets
+    If NameExists(sets,gParam) Or NameExists(gPart.HybridBodies,gGeo) Then Err.Raise 744,,"Name conflict"
+    gWriteStage="groups"
+    Set gGs=gPart.HybridBodies.Add
+    gGs.Name=gGeo
+    subNames=Array("01_Draft_Warnings","02_Fillet_Warnings","03_Thickness_Warnings")
+    For i=0 To 2
+        Set groups(i)=gGs.HybridBodies.Add
+        groups(i).Name=subNames(i)
+    Next
+    center=Scale(Plus(gLo,gHi),0.5)
+    Set ref0=hf.AddNewPointCoord(center(0),center(1),center(2))
+    groups(0).AppendHybridShape ref0
+    ref0.Name="PullDir_Origin"
+    gPart.UpdateObject ref0
+    sel.Clear:sel.Add ref0:sel.VisProperties.SetShow 1:sel.Clear
+    lineLen=Max2(15,Norm(Minus(gHi,gLo))*0.42)
+    Set ln=PullLine(gPart,hf,groups(0),gPart.CreateReferenceFromObject(ref0),gDir,lineLen,"PullDir_Ref")
+    Style sel,ln,0,180,0,3,1
+    ids=Array(0,2,1,0,2,2)
+    markerNames=Array("Draft_Undercut","Thick_Thin","Fillet_Small","Draft_Low","Thick_Mutation","Thick_Thick")
+    Set faces=Dict()
+    For Each k In gWarn.Keys
+        gWriteStage="marker " & k
+        w=gWarn(k):cat=w(0):p=w(2)
+        Set pt=hf.AddNewPointCoord(p(0),p(1),p(2))
+        groups(ids(cat)).AppendHybridShape pt
+        counts(cat)=counts(cat)+1
+        pt.Name="DFM_" & markerNames(cat) & "_" & Two(counts(cat))
+        gPart.UpdateObject pt
+        rgb=gRGB(cat)
+        Style sel,pt,rgb(0),rgb(1),rgb(2),0,0
+        sel.Add pt:sel.VisProperties.SetSymbolType 4:sel.Clear
+        gMarkers=gMarkers+1
+        gWriteStage="distance " & k
+        f=LocationFace(w,pt)
+        w(1)=f:gWarn(k)=w
+        ChooseFace faces,f,cat
+    Next
+    gTargetFaces=faces.Count
+    gWriteStage="parameters"
+    Set gPs=sets.CreateSet(gParam)
+    StoreSummary
+    For Each f In faces.Keys
+        gWriteStage="snapshot " & f
+        gOldColors.Add f,ColorOf(f)
+    Next
+    For Each f In faces.Keys
+        gWriteStage="painting " & f
+        gChanged.Add f,True
+        Paint f,gRGB(faces(f)),1
+        gPainted=gPainted+1
+    Next
+    If Not gOldWork Is Nothing Then gPart.InWorkObject=gOldWork
+    gWriteStage="update"
+    gPart.Update
+    For Each f In faces.Keys
+        got=ColorOf(f)
+        If Not EqualColor(got,gRGB(faces(f))) Then Err.Raise 742,,"Color mismatch face " & f
+    Next
+    ' INJECT_AFTER_COLOR
+    gWriteStage="csv"
+    If gPath<>"" Then SaveCSV
+    gWriteStage="complete"
+End Sub
+
+Function UndoResult()
+    Dim sel,f,old,got,errors,obj,recovered
+    On Error Resume Next
+    Set sel=gDoc.Selection
+    recovered=0
+    For Each obj In Array(gPs,gGs)
+        If Not obj Is Nothing Then
+            Err.Clear
+            sel.Clear:sel.Add obj
+            If Err.Number=0 Then sel.Delete
+            If Err.Number<>0 Then errors=errors & " delete:" & Err.Number
+        End If
+    Next
+    sel.Clear
+    Err.Clear
+    If Not gOldWork Is Nothing Then gPart.InWorkObject=gOldWork
+    gPart.Update
+    If Err.Number<>0 Then errors=errors & " update:" & Err.Number
+    For Each f In gChanged.Keys
+        Err.Clear
+        old=gOldColors(f)
+        Paint f,old,old(3)
+        got=ColorOf(f)
+        If Err.Number<>0 Or Not EqualColor(old,got) Or got(3)<>old(3) Or got(4)<>old(4) Then
+            errors=errors & " checkFace=" & f & " original=" & Join(old,",")
+        Else
+            recovered=recovered+1
+        End If
+    Next
+    If gFileTemp<>"" Then
+        If gFS.FileExists(gFileTemp) Then gFS.DeleteFile gFileTemp,True
+    End If
+    UndoResult=" painted=" & gPainted & " restored=" & recovered & "/" & gChanged.Count & " unprocessed=" & Max2(0,gTargetFaces-gPainted) & errors
+End Function
+
+Function CommitOutput()
+    Dim alerts,rc,detail,refresh
+    Set gGs=Nothing:Set gPs=Nothing:Set gOldWork=Nothing
+    Set gOldColors=Dict():Set gChanged=Dict()
+    gTargetFaces=0:gFileTemp="":gWriteStage="start"
+    If Not CATIA.ActiveDocument Is gDoc Then
+        CommitOutput=ErrLine("WRITE_FAILED","Active document changed")
+        Exit Function
+    End If
+    If gPath<>"" Then
+        If LCase(gFS.GetExtensionName(gPath))<>"csv" Or gFS.FileExists(gPath) Or Not gFS.FolderExists(gFS.GetParentFolderName(gPath)) Then
+            CommitOutput=ErrLine("WRITE_FAILED","Expected a new CSV in an existing directory")
+            Exit Function
+        End If
+    End If
+    On Error Resume Next
+    alerts=CATIA.DisplayFileAlerts
+    refresh=CATIA.RefreshDisplay
+    CATIA.RefreshDisplay=False
+    Set gOldWork=gPart.InWorkObject
+    If Err.Number=0 Then CATIA.DisplayFileAlerts=False
+    If Err.Number=0 Then WriteResult
+    If Err.Number<>0 Or gWriteStage<>"complete" Then
+        detail=gWriteStage & " " & Err.Number & " " & Err.Description
+        Err.Clear
+        rc=ErrLine("WRITE_FAILED",detail & UndoResult())
+    End If
+    Err.Clear
+    CATIA.DisplayFileAlerts=alerts
+    CATIA.RefreshDisplay=refresh
+    CommitOutput=rc
+End Function

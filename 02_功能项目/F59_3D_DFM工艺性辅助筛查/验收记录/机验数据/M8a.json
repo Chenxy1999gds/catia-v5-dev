@@ -1,0 +1,136 @@
+{
+  "environment": [
+    5,
+    33,
+    4,
+    0,
+    "2026-12-23T19:59:31.878953"
+  ],
+  "M1": [
+    "v0.1",
+    73085,
+    1972,
+    "D1AF1BCEDA3357580EFF22B758607DA1E42A295982AB8B10C579800EE7A81223"
+  ],
+  "M8-1 IsInactive": [
+    [
+      "Pad",
+      false
+    ],
+    [
+      "Draft",
+      false
+    ],
+    [
+      "Shell",
+      false
+    ],
+    [
+      "ConstRadEdgeFillet",
+      false
+    ],
+    [
+      "Pad",
+      false
+    ],
+    [
+      "ConstRadEdgeFillet",
+      false
+    ],
+    [
+      "Pad",
+      false
+    ],
+    [
+      "Draft",
+      false
+    ],
+    [
+      "ConstRadEdgeFillet",
+      false
+    ],
+    [
+      "Pocket",
+      false
+    ],
+    [
+      "Pad",
+      false
+    ],
+    [
+      "Pocket",
+      false
+    ],
+    [
+      "Pad",
+      false
+    ],
+    [
+      "Pocket",
+      false
+    ]
+  ],
+  "M8-1 opaque": [
+    6.641,
+    "OK|version=v0.1|body=PartBody|nominalThick=2.499994|draftLow=20|draftUndercut=4|minDraftDeg=0|filletSmall=2|minFilletMm=0.3|thickThin=1|minThickMm=0.8|thickThick=1|maxThickMm=6|thickMutation=4|maxStepRatio=3.125|totalWarnings=32|facesColored=0|markersCreated=0|geoSet=|paramSet=|csv="
+  ],
+  "M8-1 opacity 128": [
+    47,
+    [
+      128
+    ],
+    1,
+    [
+      "0.5"
+    ]
+  ],
+  "M8-1 transparent": [
+    7.109,
+    "OK|version=v0.1|body=PartBody|nominalThick=2.499994|draftLow=20|draftUndercut=4|minDraftDeg=0|filletSmall=2|minFilletMm=0.3|thickThin=1|minThickMm=0.8|thickThick=1|maxThickMm=6|thickMutation=4|maxStepRatio=3.125|totalWarnings=32|facesColored=0|markersCreated=0|geoSet=|paramSet=|csv="
+  ],
+  "M8-1 rich material": [
+    9.25,
+    "OK|version=v0.1|body=PartBody|nominalThick=2.499994|draftLow=20|draftUndercut=4|minDraftDeg=0|filletSmall=2|minFilletMm=0.3|thickThin=1|minThickMm=0.8|thickThick=1|maxThickMm=6|thickMutation=4|maxStepRatio=3.125|totalWarnings=32|facesColored=0|markersCreated=0|geoSet=|paramSet=|csv="
+  ],
+  "M8-1 opacity 255": [
+    47,
+    [
+      255
+    ],
+    0,
+    []
+  ],
+  "end documents": 0,
+  "second worker environment": [
+    5,
+    33,
+    4,
+    0,
+    "2026-12-23T20:00:24.928813"
+  ],
+  "second worker end documents": 0,
+  "M8-1 ambiguous": [
+    15.609,
+    "ERR|code=MESH_EXPORT_FAILED|msg=VRML 731 Missing or ambiguous diffuseColor"
+  ],
+  "M8-3-window": [
+    21.36,
+    "OK|version=v0.1|body=PartBody|nominalThick=2.499994|draftLow=0|draftUndercut=38|minDraftDeg=2|filletSmall=2|minFilletMm=0.3|thickThin=1|minThickMm=0.8|thickThick=1|maxThickMm=6|thickMutation=4|maxStepRatio=3.125|totalWarnings=46|facesColored=38|markersCreated=46|geoSet=F59_DFM_Screening_PartBody_01|paramSet=F59_DFM_Summary_01|csv=C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F59qa_52kxgy4d\\case_M8-3-window.csv"
+  ],
+  "M8-3 window floor": [
+    [
+      -90.0,
+      [
+        -2.666667,
+        -38.782033,
+        11.0
+      ]
+    ]
+  ],
+  "read-only samples": {
+    "F59_PlasticHousing_Defects.CATPart": "4F2F8E7C8478E7B9E403A4245D464855FB4B44211B0F41B0893EA064FF56C17A",
+    "F59_HealthyMoldPart.CATPart": "5E4FC0828B92CF04DCCD1CFC5898B4235D3FD5A9CB548E8A9103CDDEAED324B7",
+    "F59_DieCastDeadSolid.CATPart": "4FC95A38BFD03500DADCF325E8DFD9CC79C51141997EE69E938F5D534C87AD52",
+    "F59_EdgeCases_MultiBody.CATPart": "7CB932DF3B136A1798D8C463B07310C10AB1A9720215E19B5B1E926DE8212D6E"
+  }
+}

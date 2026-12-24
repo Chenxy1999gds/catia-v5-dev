@@ -7696,7 +7696,12 @@
         "planVersion": "v0.1",
         "machineFingerprint": "[[\"F57_HideAllAuxGeometry.CATScript\",\"116E50F067352853C1A0D58B934FAB4C791F5FE98AE3D510610EB64434038DFE\"]]",
         "manualFingerprint": null,
-        "portableRelease": null,
+        "portableRelease": {
+          "ok": true,
+          "skipped": true,
+          "status": "skipped",
+          "reason": "无免安装压缩包"
+        },
         "releaseVersion": "v0.1",
         "releaseFiles": [
           {
@@ -7705,7 +7710,49 @@
             "version": "v0.1",
             "sha256": "116E50F067352853C1A0D58B934FAB4C791F5FE98AE3D510610EB64434038DFE"
           }
-        ]
+        ],
+        "gitPush": {
+          "ok": true,
+          "skipped": false,
+          "status": "pushed",
+          "branch": "main",
+          "remote": "origin",
+          "remoteUrl": "https://github.com/Chenxy1999gds/catia-v5-dev.git",
+          "commit": "432765ecdca65a1603d36c6c686d26fa406003ad",
+          "shortCommit": "432765e",
+          "committedFiles": [
+            "02_功能项目/F57_一键隐藏全部辅助几何元素/README.md",
+            "02_功能项目/F57_一键隐藏全部辅助几何元素/测试样件/F57_AsmBracket.CATPart",
+            "02_功能项目/F57_一键隐藏全部辅助几何元素/测试样件/F57_AsmHousing.CATPart",
+            "02_功能项目/F57_一键隐藏全部辅助几何元素/测试样件/F57_AuxGeoPart.CATPart",
+            "02_功能项目/F57_一键隐藏全部辅助几何元素/测试样件/F57_CleanViewAssembly.CATProduct",
+            "02_功能项目/F57_一键隐藏全部辅助几何元素/测试样件/F57_PureSurfaceCover.CATPart",
+            "02_功能项目/F57_一键隐藏全部辅助几何元素/测试样件/F57_SubAsm.CATProduct",
+            "02_功能项目/F57_一键隐藏全部辅助几何元素/源码/F57_HideAllAuxGeometry.CATScript",
+            "02_功能项目/F57_一键隐藏全部辅助几何元素/验收记录/f57_machine.py",
+            "02_功能项目/F57_一键隐藏全部辅助几何元素/验收记录/人工验收清单.md",
+            "02_功能项目/F57_一键隐藏全部辅助几何元素/验收记录/发布记录.md",
+            "02_功能项目/F57_一键隐藏全部辅助几何元素/验收记录/机验产物/F57_AsmBracket.CATPart",
+            "02_功能项目/F57_一键隐藏全部辅助几何元素/验收记录/机验产物/F57_AsmHousing.CATPart",
+            "02_功能项目/F57_一键隐藏全部辅助几何元素/验收记录/机验产物/F57_CleanViewAssembly.CATProduct",
+            "02_功能项目/F57_一键隐藏全部辅助几何元素/验收记录/机验产物/F57_HideAll.CATPart",
+            "02_功能项目/F57_一键隐藏全部辅助几何元素/验收记录/机验产物/F57_KeepAxis.CATPart",
+            "02_功能项目/F57_一键隐藏全部辅助几何元素/验收记录/机验产物/F57_PureSurfaceCover.CATPart",
+            "02_功能项目/F57_一键隐藏全部辅助几何元素/验收记录/机验产物/F57_SubAsm.CATProduct",
+            "02_功能项目/F57_一键隐藏全部辅助几何元素/验收记录/机验截图/asm_after_hide_all.png",
+            "02_功能项目/F57_一键隐藏全部辅助几何元素/验收记录/机验截图/asm_before.png",
+            "02_功能项目/F57_一键隐藏全部辅助几何元素/验收记录/机验截图/part_after_hide_all.png",
+            "02_功能项目/F57_一键隐藏全部辅助几何元素/验收记录/机验截图/part_after_keep_axis.png",
+            "02_功能项目/F57_一键隐藏全部辅助几何元素/验收记录/机验截图/part_before.png",
+            "02_功能项目/F57_一键隐藏全部辅助几何元素/验收记录/自动验证.md",
+            "03_发布包/F57_一键隐藏全部辅助几何元素/F57_HideAllAuxGeometry.CATScript",
+            "03_发布包/F57_一键隐藏全部辅助几何元素/README.md",
+            "03_发布包/README.md",
+            "04_流程管理/data/catalog.json",
+            "README.md"
+          ],
+          "pushedAt": "2026-12-24T14:34:02.387Z"
+        }
       },
       "manualChecks": {},
       "history": [
@@ -7789,6 +7836,15 @@
           "toStatus": "released",
           "version": "v0.1",
           "note": "新流程生效：CATIA 机验已通过，自动正式发布"
+        },
+        {
+          "at": "2026-12-24T14:34:02.397Z",
+          "actor": "user",
+          "action": "git-push",
+          "fromStatus": "released",
+          "toStatus": "released",
+          "version": "v0.1",
+          "note": "origin/main · 432765e"
         }
       ],
       "artifacts": {
@@ -8168,7 +8224,7 @@
       "quarter": "Q4",
       "excelStatus": "待评估",
       "excelNotes": "",
-      "status": "pending_manual_verify",
+      "status": "released",
       "version": "v0.1",
       "userRequirement": "",
       "lastError": "",
@@ -8186,11 +8242,20 @@
         "machineVerifySummary": "方案 A（4 项 P0 + 3 项 P1）修复完成，本机 CATIA V5-6R2023 B33 SP4 全量 M0-M8 回归通过，Antigravity 独立复核源码 SHA-256/字节/样件/CSV/3D 截图无误；报告见 02_功能项目/F59_3D_DFM工艺性辅助筛查/验收记录/自动验证.md，人工清单 19 项待实测",
         "manualVerifiedAt": null,
         "manualVerifyNote": null,
-        "releasedAt": null,
+        "releasedAt": "2026-12-24T14:34:02.566Z",
         "planVersion": "v0.1",
         "machineFingerprint": "[[\"F59_DFMChecker.CATScript\",\"D1AF1BCEDA3357580EFF22B758607DA1E42A295982AB8B10C579800EE7A81223\"]]",
         "manualFingerprint": null,
-        "portableRelease": null
+        "portableRelease": null,
+        "releaseVersion": "v0.1",
+        "releaseFiles": [
+          {
+            "name": "F59_DFMChecker.CATScript",
+            "path": "03_发布包/F59_3D_DFM工艺性辅助筛查/F59_DFMChecker.CATScript",
+            "version": "v0.1",
+            "sha256": "D1AF1BCEDA3357580EFF22B758607DA1E42A295982AB8B10C579800EE7A81223"
+          }
+        ]
       },
       "manualChecks": {},
       "history": [
@@ -8283,12 +8348,21 @@
           "toStatus": "pending_manual_verify",
           "version": "v0.1",
           "note": "方案 A（4 项 P0 + 3 项 P1）修复完成，本机 CATIA V5-6R2023 B33 SP4 全量 M0-M8 回归通过，Antigravity 独立复核源码 SHA-256/字节/样件/CSV/3D 截图无误；报告见 02_功能项目/F59_3D_DFM工艺性辅助筛查/验收记录/自动验证.md，人工清单 19 项待实测"
+        },
+        {
+          "at": "2026-12-24T14:34:02.571Z",
+          "actor": "user",
+          "action": "release",
+          "fromStatus": "pending_manual_verify",
+          "toStatus": "released",
+          "version": "v0.1",
+          "note": "新流程生效：CATIA 机验已通过，自动正式发布"
         }
       ],
       "artifacts": {
         "name": "3D_DFM工艺性辅助筛查",
         "projectFolder": "F59_3D_DFM工艺性辅助筛查",
-        "releaseFolder": null,
+        "releaseFolder": "F59_3D_DFM工艺性辅助筛查",
         "sourceScripts": [
           {
             "name": "F59_DFMChecker.CATScript",
@@ -8299,7 +8373,17 @@
             "version": "v0.1"
           }
         ],
-        "publishedScripts": [],
+        "publishedScripts": [
+          {
+            "name": "F59_DFMChecker.CATScript",
+            "path": "03_发布包/F59_3D_DFM工艺性辅助筛查/F59_DFMChecker.CATScript",
+            "size": 73085,
+            "mtime": "2026-12-24T14:34:02.570Z",
+            "sha256": "D1AF1BCEDA3357580EFF22B758607DA1E42A295982AB8B10C579800EE7A81223",
+            "version": "v0.1",
+            "matchesSource": true
+          }
+        ],
         "sourceRuntime": {
           "exists": false,
           "path": null,
@@ -8581,6 +8665,12 @@
         ],
         "acceptanceFiles": [
           {
+            "name": "发布记录.md",
+            "path": "02_功能项目/F59_3D_DFM工艺性辅助筛查/验收记录/发布记录.md",
+            "size": 265,
+            "mtime": "2026-12-24T14:34:02.571Z"
+          },
+          {
             "name": "人工验收清单.md",
             "path": "02_功能项目/F59_3D_DFM工艺性辅助筛查/验收记录/人工验收清单.md",
             "size": 5244,
@@ -8599,10 +8689,17 @@
             "mtime": "2026-12-23T11:54:38.617Z"
           }
         ],
-        "releaseReadme": null
+        "releaseReadme": {
+          "name": "README.md",
+          "path": "03_发布包/F59_3D_DFM工艺性辅助筛查/README.md",
+          "size": 8107,
+          "mtime": "2026-12-24T14:34:02.569Z",
+          "text": "# F59 3D DFM 工艺性辅助筛查\n\n用于注塑、压铸件开模评审前的几何初筛。输入一个实体、出模方向和五项阈值，先看数量和极值，确认后在零件上逐面着色，并生成可定位的标记点、参数汇总和坐标清单。\n\n## F59_DFMChecker.CATScript\n\n**v0.1 · 发布前修订（方案 A） · 入口 `CATMain` · Windows / CATIA V5-6R2023 B33 SP4**\n\n[宏源码](../../02_功能项目/F59_3D_DFM工艺性辅助筛查/源码/F59_DFMChecker.CATScript) · [四个基准件](../../02_功能项目/F59_3D_DFM工艺性辅助筛查/测试样件/) · [机验报告与截图](../../02_功能项目/F59_3D_DFM工艺性辅助筛查/验收记录/自动验证.md) · [人工验收清单](../../02_功能项目/F59_3D_DFM工艺性辅助筛查/验收记录/人工验收清单.md)\n\n适用于当前活动的 `CATPart`，支持带特征树的实体和已导入的无参实体。每次分析一个 Body。先更新零件，确认几何完整，退出草图编辑和其他命令。宏依赖 CATIA Automation、SPA 测量、VRML97 导出、几何图形集及 Windows 自带的 VBScript、Scripting、ADODB.Stream。单文件即可运行，无需外部程序、Python 或 Excel。请确保系统临时目录与输出目录可写。\n\n### 首次运行\n\n1. 从 [注塑综合件](../../02_功能项目/F59_3D_DFM工艺性辅助筛查/测试样件/F59_PlasticHousing_Defects.CATPart) 复制一份到可写目录。仅清除副本的“只读”属性，用 CATIA 打开该副本。\n2. 按 **Alt+F8**，或用“工具 → 宏 → 宏”。进入“宏库”，类型选“目录”，添加含 `F59_DFMChecker.CATScript` 的文件夹。开发验收用本项目的 `源码`，发布后用相应发布子目录。选中脚本，点击“运行”。\n3. 可先选结构树上的实体或所属特征。未预选时自动使用唯一非空实体，多实体时按提示点选 Body。按 Esc 取消选择。\n4. 在“拔模方向”框保留 `+Z`，在“工艺阈值”框保留默认值或填 `IM`。计算期间会短暂切换到临时零件，复制操作会占用剪贴板。请等预览出现再操作。\n5. “只读预览”列出目标、归一化方向、模式、阈值、估算公称壁厚、各类预警数和最差值、拟着色面数、节点名和 CSV 路径。点“取消”退出，无新增节点、着色或 CSV。点“确定”写入。此样件在实测环境生成 **32 个预警点、30 个着色面**，其中欠拔模 20 处，倒扣 4 处。侧窗上下壁及两侧直壁均为亮红色，内筋的竖直侧壁仍为橙红色。不同离散设置可能改变结果。\n\n### 方向与阈值\n\n- 方向支持 `+X`、`-X`、`+Y`、`-Y`、`+Z`、`-Z` 和非零向量，例如 `0,-0.258819,0.965926`。默认 `BIDIR` 按双向分模检查。末尾加 `:1` 切换 `UNIDIR`，如 `+Z:1`、`PICK:1`。请先确认方向正负。双向模式沿面朝向检查遮挡，接近直立的面（绝对角度 ≤0.05°）在两端均受阻时判倒扣。单向模式下，小于 −0.05° 或沿出模方向受阻的区域判倒扣，未受阻的微负角落入欠拔模。\n- 输入 `PICK` 后点选直线、直边、平面或坐标系。使用直线方向、平面参数方向的叉积或坐标系 Z 轴。可直接选 F90 的 `F90_DraftAxis_*`。用 [压铸死实体](../../02_功能项目/F59_3D_DFM工艺性辅助筛查/测试样件/F59_DieCastDeadSolid.CATPart) 试用时，点选 `F59_CustomPullAxis` 并输入 `DC`，预览方向应约为 `0,-0.258819,0.965926`。\n- 五项依次为最小拔模角（°）、最小圆角半径（mm）、壁厚下限（mm）、壁厚上限（mm）和突变倍率。自定义用英文逗号或分号分隔，如 `1.5;0.5;1.2;4.0;1.5`。角度须大于 0 且小于 85，半径须为正，壁厚下限须为正且小于上限，倍率须大于 1。两个输入框均可取消。\n\n| 预设 | 最小拔模角 | 最小 R | 最薄 | 最厚 | 突变倍率 |\n|---|---:|---:|---:|---:|---:|\n| IM 注塑，默认 | 1.5° | 0.5 | 1.2 | 4.0 | 1.5 |\n| DC 压铸 | 2.0° | 1.0 | 1.8 | 6.0 | 1.5 |\n\n### 如何复核和保存\n\n展开 `F59_DFM_Screening_<实体名>_01`。绿色 `PullDir_Ref` 表示出模方向。三个子集 `01_Draft_Warnings`、`02_Fillet_Warnings`、`03_Thickness_Warnings` 分别存放分类标记点。可在树上选中点并居中查看。颜色覆盖整个命中面，局部缺陷以点和 CSV 坐标为准。同一面只显示最高优先级颜色，全部预警都保留点和独立记录。\n\n| 优先级 | CSV 的 SubType | 面色 RGB | 复核重点 |\n|---|---|---|---|\n| P1 | DRAFT_UNDERCUT | 亮红 220,0,0 | 侧窗、卡扣和自身遮挡，评估分型或侧抽芯 |\n| P2 | THICK_THIN | 亮蓝 0,110,255 | 检查局部缺料和充填 |\n| P3 | FILLET_SMALL | 品红 205,0,205 | 测量根部、过渡处的最小圆角 |\n| P4 | DRAFT_LOW | 橙红 255,128,0 | 比对原生拔模分析和方向 |\n| P5 | THICK_MUTATION | 金黄 235,195,0 | 复测台阶两侧，留意两端均合格的突变 |\n| P6 | THICK_THICK | 紫色 138,43,226 | 复核热节、缩痕和掏空方案 |\n\n- 在 `F59_DFM_Summary_01` 查看版本、实体、方向、阈值、统计、特征参考和 CSV 路径。重复执行按 `_02` 等递增，旧标记保留。重复筛查会更新命中面的颜色，删除标记集不会恢复原面色。比较不同方案时建议分别使用干净副本。\n- CSV 使用 UTF-8 BOM，保存在当前零件目录，未保存的零件写入系统临时目录。默认文件名与几何集同名，重名时追加序号。坐标为零件绝对坐标，长度用 mm。按 SubType 判断倒扣，受阻的直壁也可能显示 0°。突变值为大厚度除以小厚度。`SourceInfo` 含证据、当次面序号和面积信息，面序号不作跨会话标识。圆角行的 `Concave` 表示内凹，`Convex` 表示外凸。最小 R 按当前几何统计，无可用圆角时以 0 表示。\n- **宏不保存 CATPart**。核查后自行保存或另存为。放弃修改关闭会同时丢失该文档中其他未保存的编辑，已输出的 CSV 仍在磁盘上。写入异常会尝试删除本轮节点并恢复原色。若出现 `checkFace`、`delete` 或 `update` 诊断，请核查提示中的面和原值，避免覆盖原件。\n\n### 无弹窗入口和边界\n\n`ProbeVersion()` 返回 `v0.1`。从 `SystemService.ExecuteScript` 调用 `RunDFMScreeningNoUI(bodyName, pullSpec, draftMode, minDraftDeg, minFilletMm, minThickMm, maxThickMm, stepRatio, applyMarking, csvOutputPath)`。空实体名取主实体，其他名称精确匹配。方向可用 `AXIS:F59_CustomPullAxis`。模式单独传入。传 0 或 False 只读，传 1 或 True 写入。空路径跳过 CSV，非空路径须为现有目录内尚不存在的 .csv 完整路径。返回单行 `OK|...` 或 `ERR|code=...|msg=...`。\n\n筛查组合使用设计参数、解析面和隔离的 VRML 网格。透明件可直接预览。宏只在临时副本上设置不透明度和面编号。筛查会使用系统剪贴板，期间请避免其他复制或粘贴操作。若遇到隔离导出失败，请确认当前零件已更新且可导出 VRML，再在副本上重试。\n\n`TreeReference` 跳过停用特征，保留仍启用的设计参数。后续切除的圆角可能仍在设计记录中，汇总只计现存圆角。Shell 按特征区分默认与局部厚度，独立 Thickness 以偏移量记录。\n\n圆柱包角达到 350° 时按完整孔柱排除。壁厚按法向穿透距离估算，以八向侧射线排除沿口。公称值取面积加权中位数。突变比较会检查两点间是否有连续材料，减少跨槽或跨空气误报。过渡带、小圆角、锐边附近及极薄结构受网格精度、探测密度和法向影响。用 [合格壳体](../../02_功能项目/F59_3D_DFM工艺性辅助筛查/测试样件/F59_HealthyMoldPart.CATPart) 做负控，用 [多实体件](../../02_功能项目/F59_3D_DFM工艺性辅助筛查/测试样件/F59_EdgeCases_MultiBody.CATPart) 对照 Shell 变壁厚。结果供开模评审定位问题，仍需结合真实分型、滑块、材料和工艺，用原生测量、拔模分析或模流分析复核。\n"
+        }
       },
       "pendingManualSupplement": false,
-      "initialized": true
+      "initialized": true,
+      "releaseError": ""
     },
     {
       "id": "F60",
@@ -15777,5 +15874,5 @@
     }
   ],
   "createdAt": "2026-12-06T05:22:55.505Z",
-  "updatedAt": "2026-12-24T14:33:57.920Z"
+  "updatedAt": "2026-12-24T14:34:02.648Z"
 }

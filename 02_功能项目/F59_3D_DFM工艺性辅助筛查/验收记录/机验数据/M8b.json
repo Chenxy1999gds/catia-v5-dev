@@ -1,0 +1,67 @@
+{
+  "environment": [
+    5,
+    33,
+    4,
+    0,
+    "2026-12-23T19:51:00.855306"
+  ],
+  "M1": [
+    "v0.1",
+    73085,
+    1972,
+    "D1AF1BCEDA3357580EFF22B758607DA1E42A295982AB8B10C579800EE7A81223"
+  ],
+  "profile round": [
+    "XY",
+    [
+      [
+        0,
+        0
+      ],
+      [
+        40,
+        0
+      ],
+      [
+        40,
+        30
+      ],
+      [
+        0,
+        30
+      ]
+    ],
+    8
+  ],
+  "M8-2 before pocket": [
+    13.438,
+    "OK|version=v0.1|body=零件几何体|nominalThick=8|draftLow=6|draftUndercut=0|minDraftDeg=0|filletSmall=1|minFilletMm=0.35|thickThin=0|minThickMm=8|thickThick=1|maxThickMm=8|thickMutation=0|maxStepRatio=1|totalWarnings=8|facesColored=0|markersCreated=0|geoSet=|paramSet=|csv="
+  ],
+  "M8-2 history and final BRep": [
+    [
+      false,
+      false,
+      true
+    ],
+    [
+      1.9999999999999996
+    ]
+  ],
+  "M8-2 after pocket and inactivation": [
+    19.782,
+    "OK|version=v0.1|body=零件几何体|nominalThick=8|draftLow=5|draftUndercut=0|minDraftDeg=0|filletSmall=0|minFilletMm=2|thickThin=0|minThickMm=8|thickThick=1|maxThickMm=8|thickMutation=0|maxStepRatio=1|totalWarnings=6|facesColored=6|markersCreated=6|geoSet=F59_DFM_Screening_Target_01|paramSet=F59_DFM_Summary_01|csv=C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F59qa_60bi4exz\\case_M8-2 after pocket and inactivation.csv"
+  ],
+  "M8-2 TreeReference": "ConstRadEdgeFillet=2 ConstRadEdgeFillet=0.35 ",
+  "M8-2 re-isolation": [
+    62.828,
+    "OK|version=v0.1|body=零件几何体|nominalThick=8|draftLow=5|draftUndercut=0|minDraftDeg=0|filletSmall=0|minFilletMm=2|thickThin=0|minThickMm=8|thickThick=1|maxThickMm=8|thickMutation=0|maxStepRatio=1|totalWarnings=6|facesColored=0|markersCreated=0|geoSet=|paramSet=|csv="
+  ],
+  "end documents": 0,
+  "read-only samples": {
+    "F59_PlasticHousing_Defects.CATPart": "4F2F8E7C8478E7B9E403A4245D464855FB4B44211B0F41B0893EA064FF56C17A",
+    "F59_HealthyMoldPart.CATPart": "5E4FC0828B92CF04DCCD1CFC5898B4235D3FD5A9CB548E8A9103CDDEAED324B7",
+    "F59_DieCastDeadSolid.CATPart": "4FC95A38BFD03500DADCF325E8DFD9CC79C51141997EE69E938F5D534C87AD52",
+    "F59_EdgeCases_MultiBody.CATPart": "7CB932DF3B136A1798D8C463B07310C10AB1A9720215E19B5B1E926DE8212D6E"
+  }
+}

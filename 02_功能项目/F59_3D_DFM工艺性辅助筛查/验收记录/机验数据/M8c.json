@@ -1,0 +1,205 @@
+{
+  "environment": [
+    5,
+    33,
+    4,
+    0,
+    "2026-12-23T19:57:16.455509"
+  ],
+  "M1": [
+    "v0.1",
+    73085,
+    1972,
+    "D1AF1BCEDA3357580EFF22B758607DA1E42A295982AB8B10C579800EE7A81223"
+  ],
+  "profile negative": [
+    "ZX",
+    [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        30
+      ],
+      [
+        10,
+        30
+      ],
+      [
+        10,
+        -0.0034906586457640514
+      ]
+    ],
+    20
+  ],
+  "M8-3-negative": [
+    6.265,
+    "OK|version=v0.1|body=零件几何体|nominalThick=10|draftLow=4|draftUndercut=1|minDraftDeg=-0.02|filletSmall=0|minFilletMm=0|thickThin=0|minThickMm=10|thickThick=1|maxThickMm=10|thickMutation=0|maxStepRatio=1|totalWarnings=6|facesColored=5|markersCreated=6|geoSet=F59_DFM_Screening_Target_01|paramSet=F59_DFM_Summary_01|csv=C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F59qa_3d7ctes9\\case_M8-3-negative.csv"
+  ],
+  "M8-3 micro wall": [
+    [
+      "DRAFT_LOW",
+      -0.02,
+      [
+        -0.001164,
+        13.333333,
+        3.333333
+      ]
+    ]
+  ],
+  "profile overhang": [
+    "ZX",
+    [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        20
+      ],
+      [
+        3,
+        20
+      ],
+      [
+        3,
+        3
+      ],
+      [
+        17,
+        2.877823850929377
+      ],
+      [
+        17,
+        20
+      ],
+      [
+        20,
+        20
+      ],
+      [
+        20,
+        0
+      ]
+    ],
+    20
+  ],
+  "M8-3-covered": [
+    7.593,
+    "OK|version=v0.1|body=零件几何体|nominalThick=3|draftLow=5|draftUndercut=3|minDraftDeg=0|filletSmall=0|minFilletMm=0|thickThin=0|minThickMm=2.877823|thickThick=0|maxThickMm=3|thickMutation=0|maxStepRatio=1.027177|totalWarnings=8|facesColored=8|markersCreated=8|geoSet=F59_DFM_Screening_Target_01|paramSet=F59_DFM_Summary_01|csv=C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F59qa_3d7ctes9\\case_M8-3-covered.csv"
+  ],
+  "M8-3 inclined wall": [
+    [
+      "DRAFT_UNDERCUT",
+      -0.5,
+      [
+        2.918547,
+        13.333333,
+        12.333333
+      ]
+    ]
+  ],
+  "M8-4 rotated planes": [
+    [
+      0.7064337722128924,
+      -0.7064337722128924,
+      -0.04361938736533602
+    ],
+    [
+      0.7064337722128924,
+      0.7064337722128924,
+      -0.04361938736533602
+    ],
+    [
+      -0.7064337722128924,
+      -0.7064337722128924,
+      -0.04361938736533602
+    ],
+    [
+      0.0,
+      -0.0,
+      1.0000000000000002
+    ],
+    [
+      -0.7064337722128924,
+      0.7064337722128924,
+      -0.04361938736533602
+    ],
+    [
+      0.0,
+      -0.0,
+      1.0000000000000002
+    ],
+    [
+      0.7064337722128924,
+      0.7064337722128924,
+      -0.04361938736533602
+    ],
+    [
+      0.7064337722128924,
+      -0.7064337722128924,
+      -0.04361938736533602
+    ],
+    [
+      -0.7064337722128924,
+      -0.7064337722128924,
+      -0.04361938736533602
+    ],
+    [
+      -0.7064337722128924,
+      0.7064337722128924,
+      -0.04361938736533602
+    ],
+    [
+      0.0,
+      -0.0,
+      1.0000000000000002
+    ]
+  ],
+  "M8-4 rotated shell": [
+    7.344,
+    "OK|version=v0.1|body=PartBody|nominalThick=2.49999|draftLow=0|draftUndercut=0|minDraftDeg=2.5|filletSmall=0|minFilletMm=2.5|thickThin=0|minThickMm=2.498332|thickThick=0|maxThickMm=2.509167|thickMutation=0|maxStepRatio=1.004337|totalWarnings=0|facesColored=0|markersCreated=0|geoSet=|paramSet=|csv="
+  ],
+  "profile span": [
+    "XY",
+    [
+      [
+        14.152487878964482,
+        -37.43353559090783
+      ],
+      [
+        16.4621867102427,
+        -36.47682700999511
+      ],
+      [
+        -14.152487878964482,
+        37.43353559090783
+      ],
+      [
+        -16.4621867102427,
+        36.47682700999511
+      ]
+    ],
+    30
+  ],
+  "M8-4 probe 22.5": [
+    4.922,
+    "OK|version=v0.1|body=零件几何体|nominalThick=2.499998|draftLow=4|draftUndercut=0|minDraftDeg=0|filletSmall=0|minFilletMm=0|thickThin=0|minThickMm=2.499998|thickThick=0|maxThickMm=2.499998|thickMutation=0|maxStepRatio=1|totalWarnings=4|facesColored=0|markersCreated=0|span=2.499994|geoSet=|paramSet=|csv="
+  ],
+  "M8-4 span [true, uncorrected, measured, percent error]": [
+    2.5,
+    2.705980500730985,
+    2.499994,
+    0.00023999999999579913
+  ],
+  "end documents": 0,
+  "read-only samples": {
+    "F59_PlasticHousing_Defects.CATPart": "4F2F8E7C8478E7B9E403A4245D464855FB4B44211B0F41B0893EA064FF56C17A",
+    "F59_HealthyMoldPart.CATPart": "5E4FC0828B92CF04DCCD1CFC5898B4235D3FD5A9CB548E8A9103CDDEAED324B7",
+    "F59_DieCastDeadSolid.CATPart": "4FC95A38BFD03500DADCF325E8DFD9CC79C51141997EE69E938F5D534C87AD52",
+    "F59_EdgeCases_MultiBody.CATPart": "7CB932DF3B136A1798D8C463B07310C10AB1A9720215E19B5B1E926DE8212D6E"
+  }
+}

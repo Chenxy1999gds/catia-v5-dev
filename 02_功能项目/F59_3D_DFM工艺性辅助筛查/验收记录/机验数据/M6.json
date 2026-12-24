@@ -1,0 +1,119 @@
+{
+  "environment": [
+    5,
+    33,
+    4,
+    0,
+    "2026-12-23T19:56:34.152703"
+  ],
+  "M1": [
+    "v0.1",
+    73085,
+    1972,
+    "D1AF1BCEDA3357580EFF22B758607DA1E42A295982AB8B10C579800EE7A81223"
+  ],
+  "M6-1": [
+    0.063,
+    "ERR|code=EMPTY_BODY|msg=Body contains no shapes"
+  ],
+  "M6-2": [
+    0.063,
+    "ERR|code=BODY_NOT_FOUND|msg=No matching Body"
+  ],
+  "M6-3": [
+    0.078,
+    "ERR|code=INVALID_PULL|msg=Expected signed axis, nonzero vector or AXIS:name"
+  ],
+  "M6-4": [
+    0.062,
+    "ERR|code=INVALID_PULL|msg=Expected signed axis, nonzero vector or AXIS:name"
+  ],
+  "M6-5": [
+    0.078,
+    "ERR|code=INVALID_PULL|msg=Expected signed axis, nonzero vector or AXIS:name"
+  ],
+  "M6-6": [
+    0.078,
+    "ERR|code=INVALID_MODE|msg=Use BIDIR or UNIDIR"
+  ],
+  "M6-7": [
+    0.047,
+    "ERR|code=INVALID_THRESHOLD|msg=Check draft, radius, thickness range and ratio"
+  ],
+  "M6-8": [
+    0.078,
+    "ERR|code=INVALID_THRESHOLD|msg=Check draft, radius, thickness range and ratio"
+  ],
+  "M6-9": [
+    0.078,
+    "ERR|code=INVALID_THRESHOLD|msg=Check draft, radius, thickness range and ratio"
+  ],
+  "M6-10": [
+    0.079,
+    "ERR|code=INVALID_THRESHOLD|msg=Check draft, radius, thickness range and ratio"
+  ],
+  "M6-11": [
+    0.047,
+    "ERR|code=INVALID_THRESHOLD|msg=Check draft, radius, thickness range and ratio"
+  ],
+  "M6-12": [
+    0.047,
+    "ERR|code=INVALID_THRESHOLD|msg=Check draft, radius, thickness range and ratio"
+  ],
+  "M6-13": [
+    0.063,
+    "ERR|code=INVALID_THRESHOLD|msg=Check draft, radius, thickness range and ratio"
+  ],
+  "M6-14": [
+    0.078,
+    "ERR|code=INVALID_THRESHOLD|msg=Check draft, radius, thickness range and ratio"
+  ],
+  "M6-15": [
+    0.062,
+    "ERR|code=INVALID_THRESHOLD|msg=Check draft, radius, thickness range and ratio"
+  ],
+  "negative baseline": [
+    3,
+    2,
+    0,
+    53,
+    0,
+    "PartBody"
+  ],
+  "M6-product": [
+    0.078,
+    "ERR|code=INVALID_DOC|msg=Active CATPart required"
+  ],
+  "M6-injected": [
+    9.86,
+    "ERR|code=WRITE_FAILED|msg=update 799 F59 injected after color readback painted=30 restored=30/30 unprocessed=0"
+  ],
+  "rollback": [
+    [
+      1,
+      1,
+      0,
+      130,
+      0,
+      "凹槽.3"
+    ],
+    [
+      1,
+      1,
+      0,
+      130,
+      0,
+      "凹槽.3"
+    ],
+    47,
+    47,
+    false
+  ],
+  "end documents": 0,
+  "read-only samples": {
+    "F59_PlasticHousing_Defects.CATPart": "4F2F8E7C8478E7B9E403A4245D464855FB4B44211B0F41B0893EA064FF56C17A",
+    "F59_HealthyMoldPart.CATPart": "5E4FC0828B92CF04DCCD1CFC5898B4235D3FD5A9CB548E8A9103CDDEAED324B7",
+    "F59_DieCastDeadSolid.CATPart": "4FC95A38BFD03500DADCF325E8DFD9CC79C51141997EE69E938F5D534C87AD52",
+    "F59_EdgeCases_MultiBody.CATPart": "7CB932DF3B136A1798D8C463B07310C10AB1A9720215E19B5B1E926DE8212D6E"
+  }
+}

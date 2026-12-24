@@ -1,0 +1,145 @@
+{
+  "environment": [
+    5,
+    33,
+    4,
+    0,
+    "2026-12-23T19:55:28.632485"
+  ],
+  "M1": [
+    "v0.1",
+    73085,
+    1972,
+    "D1AF1BCEDA3357580EFF22B758607DA1E42A295982AB8B10C579800EE7A81223"
+  ],
+  "Topology.Face": "(-2147352567, '发生意外。', (0, 'CATIASelection', '方法 Search 失败', None, 0, -2147467259), None)",
+  "CGMFace counts": {
+    "3": 1,
+    "4": 5,
+    "5": 0,
+    "6": 1,
+    "7": 40
+  },
+  "cone": [
+    180.0,
+    [
+      -0.0,
+      -0.0,
+      4.5001713527358165
+    ],
+    [
+      20.0,
+      -14.0,
+      23.5,
+      20.0,
+      -14.0,
+      28.000171352735816,
+      20.0,
+      -14.0,
+      18.999828647264184
+    ]
+  ],
+  "cylinders": [
+    0.3,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+  ],
+  "plane": [
+    [
+      0.0,
+      0.0,
+      35.0
+    ],
+    [
+      0.0,
+      0.0,
+      35.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0
+    ],
+    0.008378339092181025
+  ],
+  "distance and RGB": [
+    0.0,
+    [
+      210,
+      210,
+      255,
+      1,
+      0
+    ],
+    [
+      220,
+      0,
+      0,
+      1,
+      0
+    ]
+  ],
+  "Shell": [
+    2.5,
+    0.0,
+    [
+      [
+        "F59_EdgeCases_MultiBody\\PartBody\\盒体.1\\内部厚度",
+        "2.5mm"
+      ],
+      [
+        "F59_EdgeCases_MultiBody\\PartBody\\盒体.1\\外部厚度",
+        "0mm"
+      ],
+      [
+        "F59_EdgeCases_MultiBody\\PartBody\\盒体.1\\ShellSkin.1\\内部厚度.1",
+        "1mm"
+      ],
+      [
+        "F59_EdgeCases_MultiBody\\PartBody\\盒体.1\\ShellSkin.1\\外部厚度.1",
+        "0mm"
+      ],
+      [
+        "F59_EdgeCases_MultiBody\\PartBody\\盒体.1\\活动",
+        "true"
+      ]
+    ]
+  ],
+  "body faces": [
+    11,
+    6,
+    0
+  ],
+  "M0 through hole": [
+    0.4,
+    12.0
+  ],
+  "M0 complete cylinders": [
+    19.297,
+    "OK|version=v0.1|body=零件几何体|nominalThick=3|draftLow=2|draftUndercut=0|minDraftDeg=0|filletSmall=0|minFilletMm=0|thickThin=0|minThickMm=3|thickThick=0|maxThickMm=3|thickMutation=0|maxStepRatio=1|totalWarnings=2|facesColored=0|markersCreated=0|geoSet=|paramSet=|csv="
+  ],
+  "M0 cone control": [
+    3.0,
+    180.0,
+    [
+      -0.0,
+      -0.0,
+      -10.01372345997921
+    ]
+  ],
+  "M0 cone slope": [
+    17.063,
+    "OK|version=v0.1|body=零件几何体|nominalThick=22.393239|draftLow=0|draftUndercut=0|minDraftDeg=3.000028|filletSmall=0|minFilletMm=0|thickThin=0|minThickMm=20|thickThick=2|maxThickMm=23.614351|thickMutation=0|maxStepRatio=1.060954|totalWarnings=2|facesColored=0|markersCreated=0|geoSet=|paramSet=|csv="
+  ],
+  "M0 no document": "ERR|code=INVALID_DOC|msg=Active CATPart required",
+  "end documents": 0,
+  "read-only samples": {
+    "F59_PlasticHousing_Defects.CATPart": "4F2F8E7C8478E7B9E403A4245D464855FB4B44211B0F41B0893EA064FF56C17A",
+    "F59_HealthyMoldPart.CATPart": "5E4FC0828B92CF04DCCD1CFC5898B4235D3FD5A9CB548E8A9103CDDEAED324B7",
+    "F59_DieCastDeadSolid.CATPart": "4FC95A38BFD03500DADCF325E8DFD9CC79C51141997EE69E938F5D534C87AD52",
+    "F59_EdgeCases_MultiBody.CATPart": "7CB932DF3B136A1798D8C463B07310C10AB1A9720215E19B5B1E926DE8212D6E"
+  }
+}

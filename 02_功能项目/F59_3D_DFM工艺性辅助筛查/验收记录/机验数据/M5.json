@@ -1,0 +1,88 @@
+{
+  "environment": [
+    5,
+    33,
+    4,
+    0,
+    "2026-12-23T19:53:01.510190"
+  ],
+  "M1": [
+    "v0.1",
+    73085,
+    1972,
+    "D1AF1BCEDA3357580EFF22B758607DA1E42A295982AB8B10C579800EE7A81223"
+  ],
+  "M5-second": [
+    13.125,
+    "OK|version=v0.1|body=Body_Second|nominalThick=3|draftLow=4|draftUndercut=0|minDraftDeg=0|filletSmall=0|minFilletMm=0|thickThin=0|minThickMm=3|thickThick=0|maxThickMm=3|thickMutation=0|maxStepRatio=1|totalWarnings=4|facesColored=0|markersCreated=0|geoSet=|paramSet=|csv="
+  ],
+  "M5_before": [
+    "JPEG",
+    [
+      1836,
+      946
+    ],
+    "D674043929E7275AED387C514D57587ED3BD88C0F6B8FDC2E04F2AD01802022C"
+  ],
+  "M5-write": [
+    11.25,
+    "OK|version=v0.1|body=PartBody|nominalThick=2.499986|draftLow=0|draftUndercut=0|minDraftDeg=3|filletSmall=0|minFilletMm=0|thickThin=1|minThickMm=0.999951|thickThick=0|maxThickMm=2.5|thickMutation=1|maxStepRatio=2.5|totalWarnings=2|facesColored=1|markersCreated=2|geoSet=F59_DFM_Screening_PartBody_01|paramSet=F59_DFM_Summary_01|csv=E:\\CATIA Developent\\02_功能项目\\F59_3D_DFM工艺性辅助筛查\\验收记录\\机验产物\\M5.csv"
+  ],
+  "M5-check": {
+    "points": 2,
+    "faces": 1,
+    "parameters": 26,
+    "maxXYZmm": 6.523672207861042e-07,
+    "maxDistanceMm": 0,
+    "colors": [
+      0,
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "samples": 1775,
+    "triangles": 28,
+    "tree": "Shell=2.5 ShellSkin=1 ",
+    "axis": "0,0,1"
+  },
+  "M5_after": [
+    "JPEG",
+    [
+      1836,
+      946
+    ],
+    "F5AED7439344266CB82FD2989C319B98ADE5873752FC6BA85D709B90B72B5EDD"
+  ],
+  "M5-reopen": {
+    "points": 2,
+    "faces": 1,
+    "parameters": 26,
+    "maxXYZmm": 6.523672207861042e-07,
+    "maxDistanceMm": 0,
+    "colors": [
+      0,
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "samples": 1775,
+    "triangles": 28,
+    "tree": "Shell=2.5 ShellSkin=1 ",
+    "axis": "0,0,1"
+  },
+  "artifact SHA256": {
+    "M5.csv": "A53D543D08D8CA4652B9BAAFA5E57B90FC75F20AD12008BA4A7BCEE8729B3BB8",
+    "M5_Result.CATPart": "8DF04F35257B434CCFE44203067DFED756C0A39E34D44167F22F624C4FFCCAC3"
+  },
+  "end documents": 0,
+  "read-only samples": {
+    "F59_PlasticHousing_Defects.CATPart": "4F2F8E7C8478E7B9E403A4245D464855FB4B44211B0F41B0893EA064FF56C17A",
+    "F59_HealthyMoldPart.CATPart": "5E4FC0828B92CF04DCCD1CFC5898B4235D3FD5A9CB548E8A9103CDDEAED324B7",
+    "F59_DieCastDeadSolid.CATPart": "4FC95A38BFD03500DADCF325E8DFD9CC79C51141997EE69E938F5D534C87AD52",
+    "F59_EdgeCases_MultiBody.CATPart": "7CB932DF3B136A1798D8C463B07310C10AB1A9720215E19B5B1E926DE8212D6E"
+  }
+}

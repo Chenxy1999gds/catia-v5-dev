@@ -1,0 +1,104 @@
+{
+  "environment": [
+    5,
+    33,
+    4,
+    0,
+    "2026-12-23T19:54:00.470056"
+  ],
+  "M1": [
+    "v0.1",
+    73085,
+    1972,
+    "D1AF1BCEDA3357580EFF22B758607DA1E42A295982AB8B10C579800EE7A81223"
+  ],
+  "IsInactive Solid": false,
+  "dead solid": [
+    "实体.1",
+    "Solid",
+    [
+      0.0,
+      -0.25881904510252074,
+      0.9659258262890683
+    ]
+  ],
+  "M4-single": [
+    10.641,
+    "OK|version=v0.1|body=PartBody|nominalThick=3.000014|draftLow=6|draftUndercut=15|minDraftDeg=0|filletSmall=4|minFilletMm=0.6|thickThin=1|minThickMm=1.199978|thickThick=1|maxThickMm=7.500025|thickMutation=2|maxStepRatio=2.500065|totalWarnings=29|facesColored=0|markersCreated=0|geoSet=|paramSet=|csv="
+  ],
+  "M4_before": [
+    "JPEG",
+    [
+      1836,
+      946
+    ],
+    "9C06C8759B36288628C8E40BEA7AF4212B911FF209BE83C9F7BD09C25441B8AA"
+  ],
+  "M4-write": [
+    11.046,
+    "OK|version=v0.1|body=PartBody|nominalThick=3.000014|draftLow=16|draftUndercut=0|minDraftDeg=0|filletSmall=4|minFilletMm=0.6|thickThin=1|minThickMm=1.199978|thickThick=1|maxThickMm=7.500025|thickMutation=2|maxStepRatio=2.500065|totalWarnings=24|facesColored=23|markersCreated=24|geoSet=F59_DFM_Screening_PartBody_01|paramSet=F59_DFM_Summary_01|csv=E:\\CATIA Developent\\02_功能项目\\F59_3D_DFM工艺性辅助筛查\\验收记录\\机验产物\\M4.csv"
+  ],
+  "M4 spatial": {
+    "draftedSides": 8,
+    "smallRadii": 4,
+    "thin": 1,
+    "thick": 1
+  },
+  "M4-check": {
+    "points": 24,
+    "faces": 23,
+    "parameters": 26,
+    "maxXYZmm": 6.354615725465829e-07,
+    "maxDistanceMm": 0,
+    "colors": [
+      0,
+      1,
+      4,
+      16,
+      1,
+      1
+    ],
+    "samples": 1711,
+    "triangles": 164,
+    "tree": "",
+    "axis": "0,-0.258819,0.965926"
+  },
+  "M4_after": [
+    "JPEG",
+    [
+      1836,
+      946
+    ],
+    "0AE24E0E9A84947B60CDAFB4A81F4B859BCA294FEF9860C9DC943F480BA9F0C9"
+  ],
+  "M4-reopen": {
+    "points": 24,
+    "faces": 23,
+    "parameters": 26,
+    "maxXYZmm": 6.354615725465829e-07,
+    "maxDistanceMm": 0,
+    "colors": [
+      0,
+      1,
+      4,
+      16,
+      1,
+      1
+    ],
+    "samples": 1711,
+    "triangles": 164,
+    "tree": "",
+    "axis": "0,-0.258819,0.965926"
+  },
+  "artifact SHA256": {
+    "M4.csv": "92F0233BED0C61E6E6350B92DC932893CA83D1EF7D855AAACE8A76457E44E1AF",
+    "M4_Result.CATPart": "E0A95191CA8BB4E7471F38837DAD5A3FEA69A24C80C0F4F5731DEADDE8D8F5A5"
+  },
+  "end documents": 0,
+  "read-only samples": {
+    "F59_PlasticHousing_Defects.CATPart": "4F2F8E7C8478E7B9E403A4245D464855FB4B44211B0F41B0893EA064FF56C17A",
+    "F59_HealthyMoldPart.CATPart": "5E4FC0828B92CF04DCCD1CFC5898B4235D3FD5A9CB548E8A9103CDDEAED324B7",
+    "F59_DieCastDeadSolid.CATPart": "4FC95A38BFD03500DADCF325E8DFD9CC79C51141997EE69E938F5D534C87AD52",
+    "F59_EdgeCases_MultiBody.CATPart": "7CB932DF3B136A1798D8C463B07310C10AB1A9720215E19B5B1E926DE8212D6E"
+  }
+}

@@ -1,0 +1,146 @@
+{
+  "environment": [
+    5,
+    33,
+    4,
+    0,
+    "2026-12-23T20:01:16.686906"
+  ],
+  "M1": [
+    "v0.1",
+    73085,
+    1972,
+    "D1AF1BCEDA3357580EFF22B758607DA1E42A295982AB8B10C579800EE7A81223"
+  ],
+  "profile ribs": [
+    "ZX",
+    [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        40
+      ],
+      [
+        3,
+        40
+      ],
+      [
+        3,
+        24.5
+      ],
+      [
+        15,
+        24.5
+      ],
+      [
+        15,
+        21.5
+      ],
+      [
+        3,
+        21.5
+      ],
+      [
+        3,
+        16.5
+      ],
+      [
+        15,
+        16.5
+      ],
+      [
+        15,
+        15
+      ],
+      [
+        3,
+        15
+      ],
+      [
+        3,
+        0
+      ]
+    ],
+    40
+  ],
+  "M8-5 no path check": [
+    7.218,
+    "OK|version=v0.1|body=零件几何体|nominalThick=3|draftLow=8|draftUndercut=0|minDraftDeg=0|filletSmall=0|minFilletMm=0|thickThin=0|minThickMm=1.5|thickThick=0|maxThickMm=3|thickMutation=1|maxStepRatio=2|totalWarnings=9|facesColored=0|markersCreated=0|geoSet=|paramSet=|csv="
+  ],
+  "M8-5-ribs": [
+    12.985,
+    "OK|version=v0.1|body=零件几何体|nominalThick=3|draftLow=8|draftUndercut=0|minDraftDeg=0|filletSmall=0|minFilletMm=0|thickThin=0|minThickMm=1.5|thickThick=0|maxThickMm=3|thickMutation=0|maxStepRatio=1|totalWarnings=8|facesColored=8|markersCreated=8|geoSet=F59_DFM_Screening_Target_01|paramSet=F59_DFM_Summary_01|csv=C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F59qa_2l00phsw\\case_M8-5-ribs.csv"
+  ],
+  "M8-5 mutations": [],
+  "end documents": 0,
+  "second worker environment": [
+    5,
+    33,
+    4,
+    0,
+    "2026-12-23T20:01:52.580814"
+  ],
+  "second worker end documents": 0,
+  "profile step": [
+    "ZX",
+    [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        40
+      ],
+      [
+        3.5,
+        40
+      ],
+      [
+        3.5,
+        20
+      ],
+      [
+        1.5,
+        20
+      ],
+      [
+        1.5,
+        0
+      ]
+    ],
+    40
+  ],
+  "M8-5 coplanar": [
+    19.047,
+    "OK|version=v0.1|body=零件几何体|nominalThick=1.5|draftLow=5|draftUndercut=0|minDraftDeg=0|filletSmall=0|minFilletMm=0|thickThin=0|minThickMm=1.5|thickThick=0|maxThickMm=3.5|thickMutation=1|maxStepRatio=2.333333|totalWarnings=6|facesColored=0|markersCreated=0|geoSet=|paramSet=|csv="
+  ],
+  "M8-5 offset": [
+    6.078,
+    "OK|version=v0.1|body=零件几何体|nominalThick=1.5|draftLow=5|draftUndercut=0|minDraftDeg=0|filletSmall=0|minFilletMm=0|thickThin=0|minThickMm=1.5|thickThick=0|maxThickMm=3.5|thickMutation=1|maxStepRatio=2.333333|totalWarnings=6|facesColored=0|markersCreated=0|geoSet=|paramSet=|csv="
+  ],
+  "M8-5-step": [
+    6.89,
+    "OK|version=v0.1|body=零件几何体|nominalThick=1.5|draftLow=5|draftUndercut=0|minDraftDeg=0|filletSmall=0|minFilletMm=0|thickThin=0|minThickMm=1.5|thickThick=0|maxThickMm=3.5|thickMutation=1|maxStepRatio=2.333333|totalWarnings=6|facesColored=6|markersCreated=6|geoSet=F59_DFM_Screening_Target_01|paramSet=F59_DFM_Summary_01|csv=C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F59qa_2l00phsw\\case_M8-5-step.csv"
+  ],
+  "M8-5 connected transitions": [
+    [
+      2.333333,
+      [
+        20.0,
+        26.666667,
+        1.5
+      ],
+      "DDA adjacent 1.5/3.5mm face=7 area_mm2=0"
+    ]
+  ],
+  "read-only samples": {
+    "F59_PlasticHousing_Defects.CATPart": "4F2F8E7C8478E7B9E403A4245D464855FB4B44211B0F41B0893EA064FF56C17A",
+    "F59_HealthyMoldPart.CATPart": "5E4FC0828B92CF04DCCD1CFC5898B4235D3FD5A9CB548E8A9103CDDEAED324B7",
+    "F59_DieCastDeadSolid.CATPart": "4FC95A38BFD03500DADCF325E8DFD9CC79C51141997EE69E938F5D534C87AD52",
+    "F59_EdgeCases_MultiBody.CATPart": "7CB932DF3B136A1798D8C463B07310C10AB1A9720215E19B5B1E926DE8212D6E"
+  }
+}

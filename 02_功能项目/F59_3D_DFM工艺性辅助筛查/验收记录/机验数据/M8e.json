@@ -1,0 +1,78 @@
+{
+  "environment": [
+    5,
+    33,
+    4,
+    0,
+    "2026-12-23T19:58:01.994875"
+  ],
+  "M1": [
+    "v0.1",
+    73085,
+    1972,
+    "D1AF1BCEDA3357580EFF22B758607DA1E42A295982AB8B10C579800EE7A81223"
+  ],
+  "profile offset": [
+    "XY",
+    [
+      [
+        0,
+        0
+      ],
+      [
+        40,
+        0
+      ],
+      [
+        40,
+        30
+      ],
+      [
+        0,
+        30
+      ]
+    ],
+    3
+  ],
+  "M8-2 offset": [
+    "Part1\\零件几何体\\厚度.1\\厚度",
+    0.5
+  ],
+  "M8 temporary PasteSpecial failure": [
+    13.954,
+    "OK|version=v0.1|body=零件几何体|nominalThick=3.5|draftLow=4|draftUndercut=0|minDraftDeg=0|filletSmall=0|minFilletMm=0|thickThin=0|minThickMm=3.5|thickThick=0|maxThickMm=3.5|thickMutation=0|maxStepRatio=1|totalWarnings=4|facesColored=0|markersCreated=0|geoSet=|paramSet=|csv="
+  ],
+  "M8-2-offset": [
+    8.204,
+    "OK|version=v0.1|body=零件几何体|nominalThick=3.5|draftLow=4|draftUndercut=0|minDraftDeg=0|filletSmall=0|minFilletMm=0|thickThin=0|minThickMm=3.5|thickThick=0|maxThickMm=3.5|thickMutation=0|maxStepRatio=1|totalWarnings=4|facesColored=4|markersCreated=4|geoSet=F59_DFM_Screening_Target_01|paramSet=F59_DFM_Summary_01|csv=C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F59qa_3xu2rq60\\case_M8-2-offset.csv"
+  ],
+  "M8-2 standalone tree": "Thickness=0.5 (offset only) ",
+  "end documents": 0,
+  "second worker environment": [
+    5,
+    33,
+    4,
+    0,
+    "2026-12-23T19:58:40.980329"
+  ],
+  "second worker end documents": 0,
+  "M8 persistent PasteSpecial failure": [
+    19.235,
+    "ERR|code=MESH_EXPORT_FAILED|msg=isolation 710 VRML_EXPORT_FAILED/PasteSpecial -2147467259 injected persistent COM failure"
+  ],
+  "M8 partial rollback": [
+    8.343,
+    "ERR|code=WRITE_FAILED|msg=painting 7 799 Partial paint test painted=3 restored=3/3 unprocessed=27"
+  ],
+  "M8 partial readback": [
+    47,
+    47,
+    false
+  ],
+  "read-only samples": {
+    "F59_PlasticHousing_Defects.CATPart": "4F2F8E7C8478E7B9E403A4245D464855FB4B44211B0F41B0893EA064FF56C17A",
+    "F59_HealthyMoldPart.CATPart": "5E4FC0828B92CF04DCCD1CFC5898B4235D3FD5A9CB548E8A9103CDDEAED324B7",
+    "F59_DieCastDeadSolid.CATPart": "4FC95A38BFD03500DADCF325E8DFD9CC79C51141997EE69E938F5D534C87AD52",
+    "F59_EdgeCases_MultiBody.CATPart": "7CB932DF3B136A1798D8C463B07310C10AB1A9720215E19B5B1E926DE8212D6E"
+  }
+}
