@@ -14083,7 +14083,7 @@
       "id": "F91",
       "module": "装配体与BOM",
       "name": "零件装配定位",
-      "mechanism": "## 4. 核心算法规范（惯性主轴 + 极值偏度校验法）\n\n### 4.1 惯性主轴与重心提取\n\n* 针对任意 `Body`，通过当前文档的 `SPAWorkbench.GetInertia(TargetBody)` 获取：\n* 重心坐标 $G = (x_g, y_g, z_g)$（`GetCOGPosition`）。\n* 3 个正交惯性主轴单位向量 $\\vec{v}_1, \\vec{v}_2, \\vec{v}_3$（`GetPrincipalAxes`）。\n* 3 个主惯性矩 $I_1, I_2, I_3$（`GetPrincipalMoments`）。\n\n\n\n### 4.2 消除 180° 符号二义性（极值偏度锁定法）\n\n特征向量求解出的惯性主轴存在 $\\pm 180^\\circ$ 方向随机翻转问题，必须通过以下只读几何校验锁定唯一方向（**严禁修改或污染源 `.CATPart` 特征树**）：\n\n1. **只读提取顶点：** 将单个 `Body` 加入临时 `Selection`，执行 `Selection.Search \"Topology.Vertex,sel\"`，遍历所有拓扑顶点并通过 `SPAWorkbench.GetMeasurable(VertexRef).GetPoint` 获取顶点坐标数组 $P_j$。\n2. **计算主轴正负向极值距离：** 对前两条主轴 $\\vec{v}_k$（$k = 1, 2$），计算所有顶点相对于重心 $G$ 在 $\\vec{v}_k$ 上的投影值 $s_j = (P_j - G) \\cdot \\vec{v}_k$：\n* 正向最大投影 $d_k^+ = \\max(s_j)$，负向最大投影 $d_k^- = \\vert{}\\min(s_j)\\vert{}$。\n* 若 $d_k^- > d_k^+$，则执行翻转 $\\vec{v}_k = -\\vec{v}_k$（强制主轴正方向指向重心偏离更远的一侧）。\n\n\n3. **强制右手定则：** 第 3 条主轴不由特征向量直接读取，而是严格通过叉乘生成：$\\vec{v}_3 = \\vec{v}_1 \\times \\vec{v}_2$（并单位化），确保旋转矩阵行列式 $\\det(R) = +1$，彻底杜绝镜像翻转。\n4. 拼装该 `Body` 在其所属 Part 局部坐标系下的 $4 \\times 4$ 齐次变换矩阵 $M_{\\text{local}}$。\n\n### 4.3 装配体全局坐标系对齐与相对偏移补偿\n\n1. **目标全局位姿 ($T_{\\text{target}, i}$)：** 获取第 $i$ 个 `Body` 所属 `.CATPart` 实例相对于当前激活 `RootProduct` 的累计全局变换矩阵 $T_{\\text{part}, i}$（逐级向上遍历 `Parent` 直到 `RootProduct`，累乘各级 `Position.GetComponents`），计算全局主轴矩阵：\n\n\\(T\\_{\\text{target}, i} = T\\_{\\text{part}, i} \\cdot M\\_{\\text{local}, i}\\)\n\n\n2. **种子零件局部基准 ($M_{\\text{seed}}$)：** 读取种子零件 `ReferenceProduct` 下 `MainBody` 的局部主轴矩阵 $M_{\\text{seed}}$（补偿种子零件自身 Part 原点与重心不重合的偏移）。\n3. **计算最终装配矩阵 ($T_{\\text{final}, i}$)：**\n* 全局目标矩阵为 $T_{\\text{globalFinal}, i} = T_{\\text{target}, i} \\cdot M_{\\text{seed}}^{-1}$。\n* 若种子零件所在的父级装配体不是 `RootProduct`，需左乘该父级装配体全局矩阵的逆 $T_{\\text{targetParent}}^{-1}$，转换为父级局部矩阵 $T_{\\text{final}, i} = T_{\\text{targetParent}}^{-1} \\cdot T_{\\text{globalFinal}, i}$。\n\n\n4. **矩阵写入：** 将 $T_{\\text{final}, i}$ 转换为 CATIA `Position.SetComponents` 要求的 12 元素一维数组（前 9 个为旋转矩阵列主序元素 $R_{11}, R_{21}, R_{31}, R_{12}, R_{22}, R_{32}, R_{13}, R_{23}, R_{33}$，后 3 个为平移分量 $T_x, T_y, T_z$），依次写入原始种子实例及新生成的 $N-1$ 个实例。",
+      "mechanism": "基于 SPAWorkbench 惯性主轴与顶点极值偏度校验法，只读提取目标 Body 全局位姿并补偿种子件局部重心偏移，自动将种子零件批量实例化并精准装配对齐到多个目标位置（无损源 Part 特征树）。",
       "apis": "Selection.SelectElement3, Selection.SelectElement2, Selection.Search(Topology.Vertex,sel), SPAWorkbench.Inertias.Add, Inertia.GetCOGPosition, Inertia.GetPrincipalAxes, Inertia.GetPrincipalMoments, SPAWorkbench.GetMeasurable, Measurable.GetPoint, Product.ReferenceProduct, Products.AddComponent, Position.GetComponents, Position.SetComponents",
       "docTypes": "CATProduct",
       "referenceSource": "自研算法（惯性主轴+极值偏度校验法），已在线核对 CATIA V5 CAA Automation SPAWorkbench/Inertia/Position 接口规范",
@@ -14116,7 +14116,12 @@
         "planVersion": "v0.1",
         "machineFingerprint": "[[\"F91_AssemblyPartPositioning.CATScript\",\"BD2FE9DF08A4ECB91C4A98604610A34BCDD3FBC4FAF4777256703DA6F3A0C28A\"]]",
         "manualFingerprint": null,
-        "portableRelease": null,
+        "portableRelease": {
+          "ok": true,
+          "skipped": true,
+          "status": "skipped",
+          "reason": "无免安装压缩包"
+        },
         "releaseVersion": "v0.1",
         "releaseFiles": [
           {
@@ -14125,7 +14130,44 @@
             "version": "v0.1",
             "sha256": "BD2FE9DF08A4ECB91C4A98604610A34BCDD3FBC4FAF4777256703DA6F3A0C28A"
           }
-        ]
+        ],
+        "gitPush": {
+          "ok": true,
+          "skipped": false,
+          "status": "pushed",
+          "branch": "main",
+          "remote": "origin",
+          "remoteUrl": "https://github.com/Chenxy1999gds/catia-v5-dev.git",
+          "commit": "58a67b5a90118126d87717c6da0ff71422bfd29a",
+          "shortCommit": "58a67b5",
+          "committedFiles": [
+            "02_功能项目/F91_零件装配定位/README.md",
+            "02_功能项目/F91_零件装配定位/测试样件/F91_AssemblyPositioning.CATProduct",
+            "02_功能项目/F91_零件装配定位/测试样件/F91_MultiBodySource.CATPart",
+            "02_功能项目/F91_零件装配定位/测试样件/F91_SeedBracket.CATPart",
+            "02_功能项目/F91_零件装配定位/测试样件/F91_SourceSubAsm.CATProduct",
+            "02_功能项目/F91_零件装配定位/测试样件/F91_TargetSubAsm.CATProduct",
+            "02_功能项目/F91_零件装配定位/源码/F91_AssemblyPartPositioning.CATScript",
+            "02_功能项目/F91_零件装配定位/验收记录/F91_fixture.CATScript",
+            "02_功能项目/F91_零件装配定位/验收记录/f91_machine.py",
+            "02_功能项目/F91_零件装配定位/验收记录/人工验收清单.md",
+            "02_功能项目/F91_零件装配定位/验收记录/发布记录.md",
+            "02_功能项目/F91_零件装配定位/验收记录/机验产物/F91_AssemblyPositioning.CATProduct",
+            "02_功能项目/F91_零件装配定位/验收记录/机验产物/F91_MultiBodySource.CATPart",
+            "02_功能项目/F91_零件装配定位/验收记录/机验产物/F91_SeedBracket.CATPart",
+            "02_功能项目/F91_零件装配定位/验收记录/机验产物/F91_SourceSubAsm.CATProduct",
+            "02_功能项目/F91_零件装配定位/验收记录/机验产物/F91_TargetSubAsm.CATProduct",
+            "02_功能项目/F91_零件装配定位/验收记录/机验截图/M2_after.jpg",
+            "02_功能项目/F91_零件装配定位/验收记录/机验截图/M2_before.jpg",
+            "02_功能项目/F91_零件装配定位/验收记录/自动验证.md",
+            "03_发布包/F91_零件装配定位/F91_AssemblyPartPositioning.CATScript",
+            "03_发布包/F91_零件装配定位/README.md",
+            "03_发布包/README.md",
+            "04_流程管理/data/catalog.json",
+            "README.md"
+          ],
+          "pushedAt": "2026-12-24T14:34:25.802Z"
+        }
       },
       "manualChecks": {},
       "history": [
@@ -14227,6 +14269,24 @@
           "toStatus": "released",
           "version": "v0.1",
           "note": "新流程生效：CATIA 机验已通过，自动正式发布"
+        },
+        {
+          "at": "2026-12-24T14:34:25.813Z",
+          "actor": "user",
+          "action": "git-push",
+          "fromStatus": "released",
+          "toStatus": "released",
+          "version": "v0.1",
+          "note": "origin/main · 58a67b5"
+        },
+        {
+          "at": "2026-12-24T14:35:13.829Z",
+          "actor": "agy",
+          "action": "update-meta",
+          "fromStatus": "released",
+          "toStatus": "released",
+          "version": "v0.1",
+          "note": "精简首页摘要，去除长篇 Markdown 章节"
         }
       ],
       "artifacts": {
@@ -16166,5 +16226,5 @@
     }
   ],
   "createdAt": "2026-12-06T05:22:55.505Z",
-  "updatedAt": "2026-12-24T14:34:21.045Z"
+  "updatedAt": "2026-12-24T14:35:13.831Z"
 }
