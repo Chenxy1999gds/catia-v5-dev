@@ -10168,13 +10168,14 @@
           "branch": "main",
           "remote": "origin",
           "remoteUrl": "https://github.com/Chenxy1999gds/catia-v5-dev.git",
-          "commit": "6695dccb9d0c65fb9de440410bac9e7d110aa76f",
-          "shortCommit": "6695dcc",
+          "commit": "e5aa5b0bb7b2c2fc07ff1b456c4e531b1276b0f6",
+          "shortCommit": "e5aa5b0",
           "committedFiles": [
+            "03_发布包/README.md",
             "04_流程管理/data/catalog.json",
             "README.md"
           ],
-          "pushedAt": "2026-12-24T14:32:11.131Z"
+          "pushedAt": "2026-12-24T14:32:16.639Z"
         },
         "portableRelease": {
           "ok": true,
@@ -10565,6 +10566,15 @@
           "toStatus": "released",
           "version": "v0.6",
           "note": "F88-v0.6 · https://github.com/Chenxy1999gds/catia-v5-dev/releases/tag/F88-v0.6"
+        },
+        {
+          "at": "2026-12-24T14:32:16.647Z",
+          "actor": "user",
+          "action": "git-push",
+          "fromStatus": "released",
+          "toStatus": "released",
+          "version": "v0.6",
+          "note": "origin/main · e5aa5b0"
         }
       ],
       "artifacts": {
@@ -11424,7 +11434,8 @@
             "README.md"
           ],
           "pushedAt": "2026-12-24T13:00:42.913Z"
-        }
+        },
+        "portableRelease": null
       },
       "manualChecks": {
         "1": {
@@ -11907,6 +11918,15 @@
           ],
           "matchesSource": true
         },
+        "portablePackages": [
+          {
+            "name": "F89_v0.3_免安装.zip",
+            "path": "02_功能项目/F89_轻量化数据参数化/打包构建/F89_v0.3_免安装.zip",
+            "size": 98848118,
+            "mtime": "2026-12-24T12:14:19.876Z",
+            "version": "v0.3"
+          }
+        ],
         "samples": [
           {
             "name": "F89_BasePlate.cgr",
@@ -15038,5 +15058,5 @@
     }
   ],
   "createdAt": "2026-12-06T05:22:55.505Z",
-  "updatedAt": "2026-12-24T14:32:12.196Z"
+  "updatedAt": "2026-12-24T14:32:45.857Z"
 }
