@@ -1,10 +1,10 @@
 Language="VBSCRIPT"
-Const SCRIPT_VERSION = "v0.5"
+Const SCRIPT_VERSION = "v0.6"
 Const TITLE = "F88 - Start Python"
 
 Sub CATMain()
-    Dim doc, problem
-    If CATIA.Documents.Count = 0 Then
+    Dim doc, sel, resolved, fields, shell
+    If CATIA.Documents.Count = 0 Or CATIA.Windows.Count = 0 Then
         MsgBox "Open a CATPart and preselect a body or geometrical set.", vbInformation, TITLE
         Exit Sub
     End If
@@ -13,93 +13,204 @@ Sub CATMain()
         MsgBox "Activate a CATPart first.", vbInformation, TITLE
         Exit Sub
     End If
-    If doc.Selection.Count2 < 1 Then
+    Set sel = doc.Selection
+    If sel.Count2 < 1 Then
         MsgBox "Preselect one or more bodies or geometrical sets in the tree.", vbInformation, TITLE
         Exit Sub
     End If
-    problem = LaunchF88("")
-    If problem <> "" Then MsgBox problem, vbExclamation, TITLE & " " & SCRIPT_VERSION
+    resolved = ResolveLaunchCommand("", True)
+    If Left(resolved, 3) <> "OK|" Then
+        If resolved <> "ERROR|Cancelled" Then MsgBox Mid(resolved, 7), vbExclamation, TITLE & " " & SCRIPT_VERSION
+        Exit Sub
+    End If
+    fields = Split(resolved, "|", 3)
+    On Error Resume Next
+    Set shell = CreateObject("WScript.Shell")
+    shell.Run fields(2), 1, False
+    If Err.Number <> 0 Then MsgBox "Could not start F88: " & Err.Description, vbExclamation, TITLE
 End Sub
 
-Function SourceFolderName()
-    SourceFolderName = ChrW(28304) & ChrW(30721)
+' Non-interactive compatibility entry. Return before the engine requests COM.
+Function LaunchF88(project)
+    Dim resolved, fields, shell
+    resolved = ResolveLaunchCommand(project, False)
+    If Left(resolved, 3) <> "OK|" Then
+        LaunchF88 = Mid(resolved, 7)
+        Exit Function
+    End If
+    fields = Split(resolved, "|", 3)
+    LaunchF88 = ""
+    On Error Resume Next
+    Set shell = CreateObject("WScript.Shell")
+    shell.Run fields(2), 1, False
+    If Err.Number <> 0 Then LaunchF88 = "Could not start F88: " & Err.Description
 End Function
 
-Function DefaultProjectFolder()
-    DefaultProjectFolder = "E:\CATIA Developent\02_" & ChrW(21151) & ChrW(33021) & ChrW(39033) & ChrW(30446) & "\" & _
-        "F88_" & ChrW(33258) & ChrW(21160) & ChrW(36817) & ChrW(20284) & ChrW(26368) & ChrW(23567) & ChrW(21253) & ChrW(32476) & ChrW(29983) & ChrW(25104)
+Function Quote(value)
+    Quote = Chr(34) & value & Chr(34)
 End Function
 
-Function ReleaseFolder(fs)
-    Dim root
-    root = fs.GetParentFolderName(fs.GetParentFolderName(DefaultProjectFolder()))
-    ReleaseFolder = root & "\03_" & ChrW(21457) & ChrW(24067) & ChrW(21253) & "\" & fs.GetFileName(DefaultProjectFolder())
+Function Probe(unused)
+    Probe = SCRIPT_VERSION
 End Function
 
-Function PairFolder(fs,folder)
-    Dim dir
+Function MacroFolder(fs, folder)
+    Dim d
+    MacroFolder = ""
     If folder = "" Then Exit Function
-    For Each dir In Array(folder,fs.BuildPath(folder,SourceFolderName()))
-        If fs.FileExists(fs.BuildPath(dir,"F88_AutoBoundingBox.py")) And _
-           fs.FileExists(fs.BuildPath(dir,"F88_AutoBoundingBox.CATScript")) Then
-            PairFolder = dir
+    For Each d In Array(folder, fs.BuildPath(folder, ChrW(28304) & ChrW(30721)))
+        If fs.FileExists(fs.BuildPath(d, "F88_AutoBoundingBox.CATScript")) Then
+            MacroFolder = fs.GetAbsolutePathName(d)
             Exit Function
         End If
     Next
 End Function
 
 Function LibraryFolder(fs)
-    Dim settings,dirs,dir,candidate
+    Dim libs, d, found, ctrl
+    LibraryFolder = ""
     On Error Resume Next
-    Set settings = CATIA.SettingControllers.Item("CATSysMacrosSettingCtrl")
-    dirs = settings.GetDefaultMacroLibraries()
+    Set ctrl = CATIA.SettingControllers.Item("CATSysMacrosSettingCtrl")
+    If Err.Number <> 0 Then
+        Err.Clear
+        Set ctrl = CATIA.SettingControllers.Item("CATScriptMacrosSettingCtrl")
+    End If
+    libs = ctrl.GetDefaultMacroLibraries()
     If Err.Number <> 0 Then Exit Function
-    For Each dir In dirs
-        candidate = PairFolder(fs,CStr(dir))
-        If candidate <> "" Then LibraryFolder = candidate : Exit Function
+    For Each d In libs
+        found = MacroFolder(fs, CStr(d))
+        If found <> "" Then LibraryFolder = found : Exit Function
     Next
 End Function
 
-Function ResolveF88(project)
-    Dim fs,shell,dir,root,python,script,env,location
+Function Launch(fs, exe, folder)
+    Dim script, tail, leaf
+    Launch = ""
+    If exe = "" Then Exit Function
+    If Not fs.FileExists(exe) Then Exit Function
+    leaf = LCase(fs.GetFileName(exe))
+    If leaf = "python.exe" And InStr(1, exe, "\WindowsApps\", 1) > 0 Then Exit Function
+    tail = " --from-catia --bridge-dir " & Quote(folder)
+    If leaf = "f88_engine.exe" Then
+        Launch = "OK|exe|" & Quote(exe) & tail
+    ElseIf leaf = "python.exe" Then
+        script = fs.BuildPath(folder, "F88_AutoBoundingBox.py")
+        If fs.FileExists(script) Then Launch = "OK|python|" & Quote(exe) & " -B -X utf8 " & Quote(script) & tail
+    End If
+End Function
+
+Function ReadMemory(fs, file)
+    Dim stream
+    On Error Resume Next
+    ReadMemory = ""
+    If Not fs.FileExists(file) Then Exit Function
+    Set stream = fs.OpenTextFile(file, 1, False, -1)
+    If Not stream.AtEndOfStream Then ReadMemory = Trim(stream.ReadLine)
+    stream.Close
+    If fs.FileExists(ReadMemory) Then Exit Function
+    Err.Clear
+    Set stream = CreateObject("ADODB.Stream")
+    stream.Type = 2
+    stream.Charset = "utf-8"
+    stream.Open
+    stream.LoadFromFile file
+    ReadMemory = Trim(Replace(Replace(stream.ReadText, vbCr, ""), vbLf, ""))
+    stream.Close
+End Function
+
+Sub Remember(fs, file, value)
+    Dim folder, stream
+    On Error Resume Next
+    folder = fs.GetParentFolderName(file)
+    If Not fs.FolderExists(folder) Then fs.CreateFolder folder
+    Set stream = fs.CreateTextFile(file, True, True)
+    stream.WriteLine value
+    stream.Close
+End Sub
+
+Function ResolveLaunchCommand(overrideDir, allowPrompt)
+    Dim fs, shell, env, d, parent, grand, home, chosen, result, config, candidate, subpath, paths
     Set fs = CreateObject("Scripting.FileSystemObject")
     Set shell = CreateObject("WScript.Shell")
-    env = shell.Environment("PROCESS").Item("F88_PROJECT_DIR")
-    If project = "" Then project = env
-    If project <> "" Then
-        dir = PairFolder(fs,project)
+    Set env = shell.Environment("PROCESS")
+    config = env.Item("LOCALAPPDATA")
+    If config <> "" Then config = fs.BuildPath(config, "CATIA_F88\runtime_path.txt")
+    home = CStr(overrideDir)
+    If home = "" Then home = env.Item("F88_HOME")
+    If home = "" Then home = env.Item("F88_PROJECT_DIR")
+    If home <> "" Then
+        d = MacroFolder(fs, home)
     Else
-        dir = LibraryFolder(fs)
-        If dir = "" Then dir = PairFolder(fs,ReleaseFolder(fs))
-        If dir = "" Then dir = PairFolder(fs,DefaultProjectFolder())
+        d = LibraryFolder(fs)
+        If d = "" Then
+            For Each candidate In Array(env.Item("F88_ENGINE_EXE"), ReadMemory(fs, config))
+                d = FolderFromEngine(fs, CStr(candidate))
+                If d <> "" Then Exit For
+            Next
+        End If
     End If
-    If dir = "" Then
-        ResolveF88 = "Missing F88 Python and CATScript pair. Set F88_PROJECT_DIR before starting CATIA."
+    ResolveLaunchCommand = "ERROR|F88_AutoBoundingBox.CATScript missing. Add the F88 directory to macro libraries or set F88_HOME."
+    If d = "" Then
+        If Not allowPrompt Or home <> "" Then Exit Function
+        chosen = ChooseEngine()
+        If chosen = "" Then ResolveLaunchCommand = "ERROR|Cancelled" : Exit Function
+        d = FolderFromEngine(fs, chosen)
+        If d = "" Then Exit Function
+        result = Launch(fs, chosen, d)
+        If result = "" Then Exit Function
+        If config <> "" Then Remember fs, config, chosen
+        ResolveLaunchCommand = result
         Exit Function
     End If
-    script = fs.BuildPath(dir,"F88_AutoBoundingBox.py")
-    For Each root In Array(dir,fs.GetParentFolderName(dir),DefaultProjectFolder())
-        location = fs.BuildPath(root,".venv\Scripts\python.exe")
-        If fs.FileExists(location) Then python = location : Exit For
+    parent = fs.GetParentFolderName(d)
+    grand = fs.GetParentFolderName(parent)
+    If parent = "" Then parent = d
+    If grand = "" Then grand = parent
+    paths = Array(env.Item("F88_ENGINE_EXE"), fs.BuildPath(d, "runtime\F88_Engine\F88_Engine.exe"), _
+        fs.BuildPath(d, "F88_Engine\F88_Engine.exe"), fs.BuildPath(d, "F88_Engine.exe"), _
+        fs.BuildPath(parent, "runtime\F88_Engine\F88_Engine.exe"), ReadMemory(fs, config), _
+        fs.BuildPath(d, "python\python.exe"), fs.BuildPath(d, "runtime\python\python.exe"), _
+        fs.BuildPath(parent, "python\python.exe"), fs.BuildPath(parent, "runtime\python\python.exe"), _
+        fs.BuildPath(parent, "_runtime\F88_Engine\F88_Engine.exe"), fs.BuildPath(grand, "_runtime\F88_Engine\F88_Engine.exe"), _
+        fs.BuildPath(parent, "_runtime\python\python.exe"), fs.BuildPath(grand, "_runtime\python\python.exe"), _
+        fs.BuildPath(d, ".venv\Scripts\python.exe"), fs.BuildPath(parent, ".venv\Scripts\python.exe"))
+    For Each candidate In paths
+        result = Launch(fs, CStr(candidate), d)
+        If result <> "" Then ResolveLaunchCommand = result : Exit Function
     Next
-    If python = "" Then
-        ResolveF88 = "Project .venv not found. See the Python guide."
-    Else
-        ResolveF88 = Chr(34) & python & Chr(34) & " -B -X utf8 " & Chr(34) & script & Chr(34) & " --from-catia"
+    If fs.FileExists(fs.BuildPath(d, "F88_AutoBoundingBox.py")) Then
+        For Each subpath In Split(env.Item("PATH"), ";")
+            candidate = Trim(Replace(subpath, Chr(34), ""))
+            If candidate <> "" And InStr(1, candidate, "\WindowsApps", 1) = 0 Then
+                If fs.FolderExists(candidate) Then
+                    result = Launch(fs, fs.BuildPath(candidate, "python.exe"), d)
+                    If result <> "" Then ResolveLaunchCommand = result : Exit Function
+                End If
+            End If
+        Next
     End If
+    ResolveLaunchCommand = "ERROR|No compatible F88_Engine.exe or python.exe with a local F88 script."
+    If Not allowPrompt Then Exit Function
+    chosen = ChooseEngine()
+    If chosen = "" Then ResolveLaunchCommand = "ERROR|Cancelled" : Exit Function
+    result = Launch(fs, chosen, d)
+    If result = "" Then Exit Function
+    If config <> "" Then Remember fs, config, chosen
+    ResolveLaunchCommand = result
 End Function
 
-' Return immediately so CATIA can service COM requests from the child.
-Function LaunchF88(project)
-    Dim command,shell
-    command = ResolveF88(project)
-    If Left(command,1) <> Chr(34) Then LaunchF88 = command : Exit Function
-    Set shell = CreateObject("WScript.Shell")
-    On Error Resume Next
-    shell.Run command,1,False
-    If Err.Number <> 0 Then
-        LaunchF88 = "Could not start Python: " & Err.Description
-    Else
-        LaunchF88 = ""
-    End If
+Function ChooseEngine()
+    ChooseEngine = CATIA.FileSelectionBox("F88 - locate F88_Engine.exe or python.exe", "*.exe", 0)
+End Function
+
+Function FolderFromEngine(fs, exe)
+    Dim root, rel, found
+    FolderFromEngine = ""
+    If exe = "" Then Exit Function
+    If Not fs.FileExists(exe) Then Exit Function
+    root = fs.GetParentFolderName(exe)
+    For Each rel In Array(".", "..", "..\..")
+        found = MacroFolder(fs, fs.BuildPath(root, rel))
+        If found <> "" Then FolderFromEngine = found : Exit Function
+    Next
 End Function

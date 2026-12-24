@@ -1,0 +1,312 @@
+[
+  {
+    "return_s": 0.10645399999339134,
+    "pid": 29176,
+    "cmd": [
+      "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F88_verify_261224_130435\\F88 便携独立实测 v0.6\\runtime\\F88_Engine\\F88_Engine.exe",
+      "--from-catia",
+      "--bridge-dir",
+      "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F88_verify_261224_130435\\F88 便携独立实测 v0.6"
+    ],
+    "console": "对 Skew_Block_120x60x35 自动求包络并写入当前零件？[y/N] y Skew_Block_120x60x35_L120_W60_H35_mm · 120.0000000 × 60.0000000 × 35.0000000 mm · 252000.000000 mm³ 采样 0.050 秒，Python 解析 0.001 秒，寻优 0.000 秒，CATIA 写入 0.169 秒，总耗时 0.221 秒。 按 Enter 关闭窗口。\n",
+    "before": [
+      false,
+      true,
+      "凸台.1",
+      [],
+      2,
+      2,
+      0,
+      0
+    ],
+    "after": [
+      false,
+      true,
+      "凸台.1",
+      [],
+      2,
+      3,
+      1,
+      1
+    ],
+    "box": {
+      "name": "Skew_Block_120x60x35_L120_W60_H35_mm",
+      "mm": [
+        120.0,
+        60.0000000000001,
+        35.0000000000001
+      ],
+      "mm3": 252000.00000000114,
+      "points": 8,
+      "edges": 12,
+      "value": 0.00025200000000000103,
+      "display": "2.52e-004m3",
+      "axis_error": 1.1013412404281553e-13,
+      "axis_types": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "current": false,
+      "margins": [
+        9.166001291305293e-14,
+        0.0,
+        4.973799150320701e-14,
+        5.684341886080802e-14,
+        6.394884621840902e-14,
+        7.105427357601002e-15
+      ],
+      "min_margin": 0.0
+    }
+  },
+  {
+    "return_s": 0.1074133000074653,
+    "pid": 14688,
+    "cmd": [
+      "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F88_verify_261224_130435\\F88 便携独立实测 v0.6\\runtime\\F88_Engine\\F88_Engine.exe",
+      "--from-catia",
+      "--bridge-dir",
+      "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F88_verify_261224_130435\\F88 便携独立实测 v0.6"
+    ],
+    "console": "对 Skew_Block_120x60x35 自动求包络并写入当前零件？[y/N] y Skew_Block_120x60x35_L120_W60_H35_mm · 120.0000000 × 60.0000000 × 35.0000000 mm · 252000.000000 mm³ 采样 0.049 秒，Python 解析 0.001 秒，寻优 0.000 秒，CATIA 写入 0.210 秒，总耗时 0.261 秒。 按 Enter 关闭窗口。\n",
+    "before": [
+      false,
+      true,
+      "凸台.1",
+      [],
+      2,
+      2,
+      0,
+      0
+    ],
+    "after": [
+      false,
+      true,
+      "凸台.1",
+      [],
+      2,
+      3,
+      1,
+      1
+    ],
+    "box": {
+      "name": "Skew_Block_120x60x35_L120_W60_H35_mm",
+      "mm": [
+        120.0,
+        60.0000000000001,
+        35.0000000000001
+      ],
+      "mm3": 252000.00000000114,
+      "points": 8,
+      "edges": 12,
+      "value": 0.00025200000000000103,
+      "display": "2.52e-004m3",
+      "axis_error": 1.1013412404281553e-13,
+      "axis_types": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "current": false,
+      "margins": [
+        9.166001291305293e-14,
+        0.0,
+        4.973799150320701e-14,
+        5.684341886080802e-14,
+        6.394884621840902e-14,
+        7.105427357601002e-15
+      ],
+      "min_margin": 0.0
+    }
+  },
+  {
+    "return_s": 0.10875470000610221,
+    "pid": 27476,
+    "cmd": [
+      "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F88_verify_261224_130435\\F88 便携独立实测 v0.6\\runtime\\F88_Engine\\F88_Engine.exe",
+      "--from-catia",
+      "--bridge-dir",
+      "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F88_verify_261224_130435\\F88 便携独立实测 v0.6"
+    ],
+    "console": "对 Skew_Block_120x60x35 自动求包络并写入当前零件？[y/N] y Skew_Block_120x60x35_L120_W60_H35_mm · 120.0000000 × 60.0000000 × 35.0000000 mm · 252000.000000 mm³ 采样 0.073 秒，Python 解析 0.001 秒，寻优 0.000 秒，CATIA 写入 0.199 秒，总耗时 0.274 秒。 按 Enter 关闭窗口。\n",
+    "before": [
+      false,
+      true,
+      "凸台.1",
+      [],
+      2,
+      2,
+      0,
+      0
+    ],
+    "after": [
+      false,
+      true,
+      "凸台.1",
+      [],
+      2,
+      3,
+      1,
+      1
+    ],
+    "box": {
+      "name": "Skew_Block_120x60x35_L120_W60_H35_mm",
+      "mm": [
+        120.0,
+        60.0000000000001,
+        35.0000000000001
+      ],
+      "mm3": 252000.00000000114,
+      "points": 8,
+      "edges": 12,
+      "value": 0.00025200000000000103,
+      "display": "2.52e-004m3",
+      "axis_error": 1.1013412404281553e-13,
+      "axis_types": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "current": false,
+      "margins": [
+        9.166001291305293e-14,
+        0.0,
+        4.973799150320701e-14,
+        5.684341886080802e-14,
+        6.394884621840902e-14,
+        7.105427357601002e-15
+      ],
+      "min_margin": 0.0
+    }
+  },
+  {
+    "return_s": 0.11035479999554809,
+    "pid": 32308,
+    "cmd": [
+      "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F88_verify_261224_130435\\F88 便携独立实测 v0.6\\runtime\\F88_Engine\\F88_Engine.exe",
+      "--from-catia",
+      "--bridge-dir",
+      "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F88_verify_261224_130435\\F88 便携独立实测 v0.6"
+    ],
+    "console": "对 Skew_Block_120x60x35 自动求包络并写入当前零件？[y/N] y Skew_Block_120x60x35_L120_W60_H35_mm · 120.0000000 × 60.0000000 × 35.0000000 mm · 252000.000000 mm³ 采样 0.050 秒，Python 解析 0.001 秒，寻优 0.000 秒，CATIA 写入 0.210 秒，总耗时 0.262 秒。 按 Enter 关闭窗口。\n",
+    "before": [
+      false,
+      true,
+      "凸台.1",
+      [],
+      2,
+      2,
+      0,
+      0
+    ],
+    "after": [
+      false,
+      true,
+      "凸台.1",
+      [],
+      2,
+      3,
+      1,
+      1
+    ],
+    "box": {
+      "name": "Skew_Block_120x60x35_L120_W60_H35_mm",
+      "mm": [
+        120.0,
+        60.0000000000001,
+        35.0000000000001
+      ],
+      "mm3": 252000.00000000114,
+      "points": 8,
+      "edges": 12,
+      "value": 0.00025200000000000103,
+      "display": "2.52e-004m3",
+      "axis_error": 1.1013412404281553e-13,
+      "axis_types": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "current": false,
+      "margins": [
+        9.166001291305293e-14,
+        0.0,
+        4.973799150320701e-14,
+        5.684341886080802e-14,
+        6.394884621840902e-14,
+        7.105427357601002e-15
+      ],
+      "min_margin": 0.0
+    }
+  },
+  {
+    "return_s": 0.10576239999500103,
+    "pid": 42068,
+    "cmd": [
+      "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F88_verify_261224_130435\\F88 便携独立实测 v0.6\\runtime\\F88_Engine\\F88_Engine.exe",
+      "--from-catia",
+      "--bridge-dir",
+      "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F88_verify_261224_130435\\F88 便携独立实测 v0.6"
+    ],
+    "console": "对 Skew_Block_120x60x35 自动求包络并写入当前零件？[y/N] y Skew_Block_120x60x35_L120_W60_H35_mm · 120.0000000 × 60.0000000 × 35.0000000 mm · 252000.000000 mm³ 采样 0.055 秒，Python 解析 0.001 秒，寻优 0.000 秒，CATIA 写入 0.170 秒，总耗时 0.227 秒。 按 Enter 关闭窗口。\n",
+    "before": [
+      false,
+      true,
+      "凸台.1",
+      [],
+      2,
+      2,
+      0,
+      0
+    ],
+    "after": [
+      false,
+      true,
+      "凸台.1",
+      [],
+      2,
+      3,
+      1,
+      1
+    ],
+    "box": {
+      "name": "Skew_Block_120x60x35_L120_W60_H35_mm",
+      "mm": [
+        120.0,
+        60.0000000000001,
+        35.0000000000001
+      ],
+      "mm3": 252000.00000000114,
+      "points": 8,
+      "edges": 12,
+      "value": 0.00025200000000000103,
+      "display": "2.52e-004m3",
+      "axis_error": 1.1013412404281553e-13,
+      "axis_types": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "current": false,
+      "margins": [
+        9.166001291305293e-14,
+        0.0,
+        4.973799150320701e-14,
+        5.684341886080802e-14,
+        6.394884621840902e-14,
+        7.105427357601002e-15
+      ],
+      "min_margin": 0.0
+    }
+  }
+]

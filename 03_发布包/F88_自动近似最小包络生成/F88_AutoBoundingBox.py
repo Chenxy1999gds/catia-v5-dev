@@ -1,8 +1,11 @@
-"""F88 v0.5 · choose a frame from mesh samples, measure the original CATPart."""
+"""F88 v0.6 · choose a frame from mesh samples, measure the original CATPart."""
 from __future__ import annotations
 
 import argparse
+import hashlib
+import json
 import math
+import os
 import re
 import sys
 import warnings
@@ -10,14 +13,21 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import perf_counter
 
-import numpy as np
-import win32com.client
-from pywintypes import com_error
-from scipy.spatial import ConvexHull, QhullError
+_import_error = ""
+try:
+    import numpy as np
+    import pythoncom
+    import win32com.client
+    from pywintypes import com_error
+    from scipy.spatial import ConvexHull, QhullError
+except Exception as exc:
+    if __name__ != "__main__" or "--self-check" not in sys.argv:
+        raise
+    _import_error = f"{type(exc).__name__}: {exc}"
 
-VERSION = "v0.5"
+VERSION = "v0.6"
 SPAN_TOLERANCE_MM = 1e-7
-KERNEL_SOURCE = Path(__file__).with_suffix(".CATScript")
+KERNEL_NAME = "F88_AutoBoundingBox.CATScript"
 BRIDGE_NAME = "F88_PythonBridge.CATScript"
 _SCALE = re.compile(rb"\bTransform\s*\{\s*scale\s+0\.001\s+0\.001\s+0\.001\s+children\s*\[")
 _FACES = re.compile(rb"IndexedFaceSet\s*\{[^{}]*\bcoord\s+Coordinate\s*\{\s*point\s*\[([^\]]+)\]\s*\}")
@@ -26,6 +36,58 @@ _FACES = re.compile(rb"IndexedFaceSet\s*\{[^{}]*\bcoord\s+Coordinate\s*\{\s*poin
 _LEX = re.compile(rb'"(?:\\.|[^"\\])*"|#[^\r\n]*')
 _NAMES = re.compile(rb"\b(?:DEF|USE)\s+[^\s,{}\[\]]+")
 _FIELDS = re.compile(rb"(?<![^\s,{}\[\]])(?:Transform|translation|rotation|scale)(?=[\s,{}\[\]])")
+
+
+def resolve_kernel_dir(bridge_dir=None) -> Path:
+    candidates = [bridge_dir, os.environ.get("F88_BRIDGE_DIR")]
+    if getattr(sys, "frozen", False):
+        exe_dir = Path(sys.executable).resolve().parent
+        root = exe_dir.parent.parent
+        candidates.extend([exe_dir, exe_dir.parent, root, root / "源码",
+                           Path(getattr(sys, "_MEIPASS", exe_dir))])
+    else:
+        here = Path(__file__).resolve().parent
+        candidates.extend([here, here / "源码"])
+    tried = []
+    for candidate in candidates:
+        if candidate:
+            path = Path(candidate).resolve() / KERNEL_NAME
+            if path.is_file():
+                return path.parent
+            tried.append(str(path))
+    raise FileNotFoundError(f"找不到 {KERNEL_NAME}，已检查以下路径\n" + "\n".join(tried))
+
+
+def self_check(bridge_dir=None) -> dict:
+    """Check the engine and external kernel without requesting a CATIA session."""
+    from importlib.metadata import version, PackageNotFoundError
+
+    errors = [_import_error] if _import_error else []
+    libraries = {}
+    for name in ("numpy", "scipy", "pywin32"):
+        try:
+            libraries[name] = version(name)
+        except (PackageNotFoundError, OSError) as exc:
+            libraries[name] = ""
+            errors.append(str(exc))
+    folder = digest = ""
+    try:
+        directory = resolve_kernel_dir(bridge_dir)
+        digest = hashlib.sha256((directory / KERNEL_NAME).read_bytes()).hexdigest().upper()
+        folder = str(directory)
+    except OSError as exc:
+        errors.append(str(exc))
+    result = dict(version=VERSION, frozen=bool(getattr(sys, "frozen", False)),
+                  executable=sys.executable, bridge_dir=folder, bridge_exists=bool(folder),
+                  bridge_sha256=digest, libraries=libraries,
+                  capabilities={"ConvexHull": callable(globals().get("ConvexHull")),
+                                "win32com": bool(sys.modules.get("win32com.client")),
+                                "pythoncom": bool(sys.modules.get("pythoncom"))},
+                  forbidden_loaded=[k for k in ("trimesh", "pycatia", "scipy.optimize")
+                                    if k in sys.modules])
+    if errors:
+        result["error"] = "\n".join(errors)
+    return result
 
 
 def _scene(data):
@@ -318,15 +380,16 @@ def _objects(target):
     return items
 
 
-def create_box(app, document, target, *, combined=True, high_precision=False, work_parent=None):
+def create_box(app, document, target, *, combined=True, high_precision=False, bridge_dir=None, work_parent=None):
     """Accept raw COM or pycatia objects. In each mode stop on the first error."""
     items = _objects(target)
+    kernel = resolve_kernel_dir(bridge_dir) / KERNEL_NAME
     if combined:
-        return _create(app, _raw(document), items, high_precision, work_parent)
+        return _create(app, _raw(document), items, high_precision, kernel, work_parent)
     results = []
     for i, obj in enumerate(items):
         try:
-            results.append(_create(app, _raw(document), [obj], high_precision, work_parent))
+            results.append(_create(app, _raw(document), [obj], high_precision, kernel, work_parent))
         except (RuntimeError, OSError, ValueError, com_error, QhullError) as exc:
             done = "、".join(r["name"] for r in results) or "无"
             left = "、".join(o.Name for o in items[i+1:]) or "无"
@@ -334,13 +397,13 @@ def create_box(app, document, target, *, combined=True, high_precision=False, wo
     return results
 
 
-def _create(app, document, items, high_precision, work_parent):
+def _create(app, document, items, high_precision, kernel, work_parent):
     started = perf_counter()
     target = items[0] if len(items) == 1 else tuple(items)
     with TemporaryDirectory(prefix="F88_Python_", dir=work_parent) as temporary:
         folder = Path(temporary)
         bridge = BRIDGE.strip().replace("\n", "\r\n").encode("ascii")
-        (folder / BRIDGE_NAME).write_bytes(KERNEL_SOURCE.read_bytes() + b"\r\n" + bridge + b"\r\n")
+        (folder / BRIDGE_NAME).write_bytes(kernel.read_bytes() + b"\r\n" + bridge + b"\r\n")
         reply = _invoke(app, folder, "ExportPythonCloud", document, target, temporary)
         sampled = perf_counter()
         sampling, axes, *paths = reply.split("|")
@@ -371,11 +434,22 @@ def _preselection(document):
 
 
 def main() -> int:
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure") and not stream.isatty():
+            stream.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=f"F88 方案二 {VERSION} · 自动近似最小包络")
+    parser.add_argument("--self-check", action="store_true", help="仅检查依赖和桥接宏，不连接 CATIA")
+    parser.add_argument("--bridge-dir", type=Path, help="配套 CATScript 所在目录")
+    parser.add_argument("--yes", action="store_true", help="直接写入预选对象，多选默认联合")
     parser.add_argument("--from-catia", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--mode", choices=("combined", "each"), help="联合总包络或逐项生成")
     parser.add_argument("--precision", choices=("standard", "high"), default="standard")
     args = parser.parse_args()
+    if args.self_check:
+        check = self_check(args.bridge_dir)
+        print(json.dumps(check))
+        return int(bool(check.get("error") or check["forbidden_loaded"])
+                   or not all(check["capabilities"].values()) or not check["bridge_exists"])
     try:
         app = win32com.client.GetActiveObject("CATIA.Application")
         document = app.ActiveDocument
@@ -384,7 +458,9 @@ def main() -> int:
         targets = _preselection(document)
         names = "、".join(x.Name for x in targets)
         combined = args.mode != "each"
-        if len(targets) > 1 and not args.mode:
+        if args.yes:
+            accept = True
+        elif len(targets) > 1 and not args.mode:
             answer = input(f"已选 {len(targets)} 项 {names}\n[c] 联合总包络 / [e] 逐个分别生成 / [N] 取消 ").strip().lower()
             combined = answer == "c"
             accept = answer in ("c", "e")
@@ -394,7 +470,8 @@ def main() -> int:
         if not accept:
             print("已取消。")
             return 0
-        result = create_box(app, document, targets, combined=combined, high_precision=args.precision == "high")
+        result = create_box(app, document, targets, combined=combined,
+                            high_precision=args.precision == "high", bridge_dir=args.bridge_dir)
         for r in [result] if combined else result:
             x, y, z = r["extents_mm"]
             print(f'{r["name"]} · {x:.7f} × {y:.7f} × {z:.7f} mm · {r["volume_mm3"]:.6f} mm³')
@@ -409,7 +486,7 @@ def main() -> int:
         print(f"F88 运行失败 {error}", file=sys.stderr)
         return 1
     finally:
-        if args.from_catia:
+        if args.from_catia and not args.yes:
             try:
                 input("按 Enter 关闭窗口。")
             except (EOFError, KeyboardInterrupt):

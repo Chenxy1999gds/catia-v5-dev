@@ -1,0 +1,15 @@
+Language="VBSCRIPT"
+' In-process stopwatch. Calls the actual unmodified launcher by directory.
+Function TimedLaunch(folder)
+    Dim t0, value, seconds
+    On Error Resume Next
+    t0 = Timer
+    value = CATIA.SystemService.ExecuteScript(CStr(folder), 1, "F88_StartPython.CATScript", "LaunchF88", Array(CStr(folder)))
+    seconds = Timer - t0
+    If seconds < 0 Then seconds = seconds + 86400
+    If Err.Number <> 0 Then
+        TimedLaunch = "ERROR|" & Err.Description
+    Else
+        TimedLaunch = CStr(seconds) & "|" & value
+    End If
+End Function

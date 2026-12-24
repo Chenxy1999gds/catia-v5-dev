@@ -1,0 +1,30 @@
+{
+  "status": "pending_machine_verify",
+  "version": "v0.6",
+  "releaseVersion": "v0.5",
+  "runtime": {
+    "exists": true,
+    "path": "02_功能项目/F88_自动近似最小包络生成/runtime",
+    "fileCount": 187,
+    "totalBytes": 159941974,
+    "executables": [
+      {
+        "name": "F88_Engine.exe",
+        "relPath": "F88_Engine/F88_Engine.exe",
+        "path": "02_功能项目/F88_自动近似最小包络生成/runtime/F88_Engine/F88_Engine.exe",
+        "size": 6945099,
+        "sha256": "817720E8EC5DDDF055A16AC19DCD69C6E4151E68326BE062D58022131906C095"
+      }
+    ]
+  },
+  "pending": 10,
+  "history": {
+    "at": "2026-12-24T13:19:06.910Z",
+    "actor": "codex",
+    "action": "status",
+    "fromStatus": "implementing",
+    "toStatus": "pending_machine_verify",
+    "version": "v0.6",
+    "note": "F88 v0.6 免安装引擎与构建打包完成，开始本机 CATIA V5 脱离工作区纯便携机验"
+  }
+}

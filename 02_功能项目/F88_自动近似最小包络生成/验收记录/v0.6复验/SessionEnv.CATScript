@@ -1,0 +1,20 @@
+Language="VBSCRIPT"
+' QA only. Never persists values outside the disposable CATIA process.
+Function SessionValue(key, action, value)
+    Dim env, shell
+    Set shell = CreateObject("WScript.Shell")
+    Set env = shell.Environment("PROCESS")
+    Select Case key
+        Case "F88_HOME", "F88_PROJECT_DIR", "F88_ENGINE_EXE", "F88_BRIDGE_DIR", "LOCALAPPDATA", "PATH"
+            If action = "set" Then
+                If value = "" Then
+                    env.Remove key
+                Else
+                    env.Item(key) = value
+                End If
+            End If
+            SessionValue = CStr(env.Item(key))
+        Case Else
+            SessionValue = "ERROR"
+    End Select
+End Function

@@ -1,0 +1,243 @@
+{
+  "stats": {
+    "scenarios": 21,
+    "cli_runs": 50,
+    "box_count": 40,
+    "retained": [
+      "F88_v06_SkewBlock.CATPart",
+      "F88_v06_BentTube.CATPart",
+      "F88_v06_High.CATPart",
+      "F88_v06_Tetra.CATPart",
+      "F88_v06_Combined.CATPart",
+      "F88_v06_Each.CATPart",
+      "F88_v06_Tilted_rectangle.CATPart",
+      "F88_v06_Collinear.CATPart",
+      "F88_v06_One_point.CATPart",
+      "F88_v06_Circle_wire.CATPart"
+    ],
+    "max_mode_mm": 0.0,
+    "max_mode_mm3": 0.0,
+    "max_axis_error": 7.351896869067787e-13,
+    "max_volume_difference": 3.026798367500305e-09,
+    "min_margin": -1.8474111129762605e-13,
+    "max_point_residual": 8.881784197001252e-16,
+    "min_tube_support": 5.684341886080801e-13,
+    "async_median": 0.1074133000074653,
+    "async_calls": 12,
+    "async_over_limit": 4,
+    "async_max_s": 0.2971473000070546,
+    "timing_status": "review"
+  },
+  "timing": {
+    "SkewBlock": {
+      "source": {
+        "wall_s": 0.4640004999964731,
+        "internal_s": 0.214
+      },
+      "portable": {
+        "wall_s": 0.4963735000055749,
+        "internal_s": 0.223
+      }
+    },
+    "BentTube": {
+      "source": {
+        "wall_s": 0.6545444000075804,
+        "internal_s": 0.407
+      },
+      "portable": {
+        "wall_s": 0.698229600006016,
+        "internal_s": 0.418
+      }
+    },
+    "High": {
+      "source": {
+        "wall_s": 0.9225286000000779,
+        "internal_s": 0.674
+      },
+      "portable": {
+        "wall_s": 0.9239464999991469,
+        "internal_s": 0.652
+      }
+    },
+    "Tetra": {
+      "source": {
+        "wall_s": 2.2180657999997493,
+        "internal_s": 1.963
+      },
+      "portable": {
+        "wall_s": 1.8459606999967946,
+        "internal_s": 1.577
+      }
+    },
+    "Combined": {
+      "source": {
+        "wall_s": 2.0155932000052417,
+        "internal_s": 1.749
+      },
+      "portable": {
+        "wall_s": 1.9418494999990799,
+        "internal_s": 1.658
+      }
+    },
+    "Each": {
+      "source": {
+        "wall_s": 3.542374499986181,
+        "internal_s": 3.277
+      },
+      "portable": {
+        "wall_s": 3.5213775000011083,
+        "internal_s": 3.233
+      }
+    },
+    "DefaultCombined": {
+      "source": {
+        "wall_s": 2.0982782999926712,
+        "internal_s": 1.837
+      },
+      "portable": {
+        "wall_s": 2.062221900006989,
+        "internal_s": 1.794
+      }
+    },
+    "Cancel": {
+      "source": {
+        "wall_s": 0.24626979998720344,
+        "internal_s": 0
+      },
+      "portable": {
+        "wall_s": 0.2722745999926701,
+        "internal_s": 0
+      }
+    },
+    "CancelMulti": {
+      "source": {
+        "wall_s": 0.2568555000034394,
+        "internal_s": 0
+      },
+      "portable": {
+        "wall_s": 0.2851271999970777,
+        "internal_s": 0
+      }
+    },
+    "Accept": {
+      "source": {
+        "wall_s": 0.4766107000032207,
+        "internal_s": 0.227
+      },
+      "portable": {
+        "wall_s": 0.4682812999963062,
+        "internal_s": 0.207
+      }
+    },
+    "ChooseEach": {
+      "source": {
+        "wall_s": 3.570720799994888,
+        "internal_s": 3.314
+      },
+      "portable": {
+        "wall_s": 3.6065667000075337,
+        "internal_s": 3.325
+      }
+    },
+    "Tilted_rectangle": {
+      "source": {
+        "wall_s": 0.34682880000036675,
+        "internal_s": 0.1
+      },
+      "portable": {
+        "wall_s": 0.3694000999967102,
+        "internal_s": 0.097
+      }
+    },
+    "Collinear": {
+      "source": {
+        "wall_s": 0.33092130000295583,
+        "internal_s": 0.085
+      },
+      "portable": {
+        "wall_s": 0.37512349999451544,
+        "internal_s": 0.092
+      }
+    },
+    "One_point": {
+      "source": {
+        "wall_s": 0.3257268000015756,
+        "internal_s": 0.079
+      },
+      "portable": {
+        "wall_s": 0.36905119998846203,
+        "internal_s": 0.093
+      }
+    },
+    "Circle_wire": {
+      "source": {
+        "wall_s": 0.5669024000089848,
+        "internal_s": 0.313
+      },
+      "portable": {
+        "wall_s": 0.5167912000033539,
+        "internal_s": 0.246
+      }
+    },
+    "Empty": {
+      "source": {
+        "wall_s": 0.27783580000686925,
+        "internal_s": 0
+      },
+      "portable": {
+        "wall_s": 0.3127542000001995,
+        "internal_s": 0
+      }
+    },
+    "emptybody": {
+      "source": {
+        "wall_s": 0.3109181999898283,
+        "internal_s": 0
+      },
+      "portable": {
+        "wall_s": 0.29813529999228194,
+        "internal_s": 0
+      }
+    },
+    "plane": {
+      "source": {
+        "wall_s": 0.28028180000546854,
+        "internal_s": 0
+      },
+      "portable": {
+        "wall_s": 0.3319633000064641,
+        "internal_s": 0
+      }
+    },
+    "line": {
+      "source": {
+        "wall_s": 0.27688500001386274,
+        "internal_s": 0
+      },
+      "portable": {
+        "wall_s": 0.3088867000042228,
+        "internal_s": 0
+      }
+    },
+    "sketch": {
+      "source": {
+        "wall_s": 0.3141944999952102,
+        "internal_s": 0
+      },
+      "portable": {
+        "wall_s": 0.307130800007144,
+        "internal_s": 0
+      }
+    },
+    "partial": {
+      "source": {
+        "wall_s": 0.3759570999973221,
+        "internal_s": 0
+      },
+      "portable": {
+        "wall_s": 0.40166569998837076,
+        "internal_s": 0
+      }
+    }
+  }
+}

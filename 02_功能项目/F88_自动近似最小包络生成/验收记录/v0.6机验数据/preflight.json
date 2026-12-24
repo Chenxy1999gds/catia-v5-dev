@@ -1,0 +1,123 @@
+{
+  "samples": {
+    "F88_DegenerateAndWire.CATPart": "EDAC03DA85C0B2270AE8BD4945C3AEB3A0234A75AF8D046C7731EE07E234817C",
+    "F88_OptBenchmark.CATPart": "64518D5B8C4B06D210CC1531224AB578EF8863D31718CD90B4191F0D15178C00",
+    "F88_SkewBlock.CATPart": "0AB02C26BE05258C75070794B2C474F2A54249F2AC74989B3E930372B0E99FC5",
+    "F01_IrregularBentTube.CATPart": "1744902431D6D54B739A42B899598AF90C70340C13BBCEF25F22ABDD15A5D1B8"
+  },
+  "hashes": {
+    "F88_Engine.exe": "817720E8EC5DDDF055A16AC19DCD69C6E4151E68326BE062D58022131906C095",
+    "F88_v0.6_免安装.zip": "B4FAF3648A58BBE05C73557B5490874C754265B27134462902E5E2AD1B926C32",
+    "F88_AutoBoundingBox.CATScript": "B57A4CE184524F7C1229304B4AFDC3B554633C7D59FB6151FF9FA9E8A05EAE85",
+    "F88_AutoBoundingBox.py": "B39FB25EC4F4A5AA5B924A0AE9A1C3787C144D6F025C7D71123964DE1A931CB1",
+    "F88_StartPython.CATScript": "6484C9D8B0A9979687D949E47A1440603D9CB85D794D821E0CF5FD2EB118AB06",
+    "requirements.txt": "6341F32C525F52CC2E9CE957DA62D510ABD19E9AE66389395C37F8D190173922"
+  },
+  "home": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F88_verify_261224_130435\\F88 便携独立实测 v0.6",
+  "count": 189,
+  "self_check": {
+    "source": {
+      "version": "v0.6",
+      "frozen": false,
+      "executable": "E:\\CATIA Developent\\02_功能项目\\F88_自动近似最小包络生成\\.venv\\Scripts\\python.exe",
+      "bridge_dir": "E:\\CATIA Developent\\02_功能项目\\F88_自动近似最小包络生成\\源码",
+      "bridge_exists": true,
+      "bridge_sha256": "B57A4CE184524F7C1229304B4AFDC3B554633C7D59FB6151FF9FA9E8A05EAE85",
+      "libraries": {
+        "numpy": "1.26.4",
+        "scipy": "1.13.1",
+        "pywin32": "305.1"
+      },
+      "capabilities": {
+        "ConvexHull": true,
+        "win32com": true,
+        "pythoncom": true
+      },
+      "forbidden_loaded": []
+    },
+    "project": {
+      "version": "v0.6",
+      "frozen": true,
+      "executable": "E:\\CATIA Developent\\02_功能项目\\F88_自动近似最小包络生成\\runtime\\F88_Engine\\F88_Engine.exe",
+      "bridge_dir": "E:\\CATIA Developent\\02_功能项目\\F88_自动近似最小包络生成\\源码",
+      "bridge_exists": true,
+      "bridge_sha256": "B57A4CE184524F7C1229304B4AFDC3B554633C7D59FB6151FF9FA9E8A05EAE85",
+      "libraries": {
+        "numpy": "1.26.4",
+        "scipy": "1.13.1",
+        "pywin32": "305.1"
+      },
+      "capabilities": {
+        "ConvexHull": true,
+        "win32com": true,
+        "pythoncom": true
+      },
+      "forbidden_loaded": []
+    },
+    "portable": {
+      "version": "v0.6",
+      "frozen": true,
+      "executable": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F88_verify_261224_130435\\F88 便携独立实测 v0.6\\runtime\\F88_Engine\\F88_Engine.exe",
+      "bridge_dir": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F88_verify_261224_130435\\F88 便携独立实测 v0.6",
+      "bridge_exists": true,
+      "bridge_sha256": "B57A4CE184524F7C1229304B4AFDC3B554633C7D59FB6151FF9FA9E8A05EAE85",
+      "libraries": {
+        "numpy": "1.26.4",
+        "scipy": "1.13.1",
+        "pywin32": "305.1"
+      },
+      "capabilities": {
+        "ConvexHull": true,
+        "win32com": true,
+        "pythoncom": true
+      },
+      "forbidden_loaded": []
+    }
+  },
+  "seconds": {
+    "source": [
+      0.259594900009688,
+      0.25353139999788254,
+      0.24648180000076536,
+      0.2585282000072766,
+      0.2590442000073381,
+      0.25801980000687763,
+      0.2449410999979591
+    ],
+    "portable": [
+      0.437819099999615,
+      0.2674695000023348,
+      0.2645847999956459,
+      0.258287200005725,
+      0.27766279999923427,
+      0.27214030000322964,
+      0.26230020000366494
+    ]
+  },
+  "median": {
+    "source": 0.25801980000687763,
+    "portable": 0.2674695000023348
+  },
+  "missing": {
+    "version": "v0.6",
+    "frozen": true,
+    "executable": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F88_verify_261224_130435\\F88 便携独立实测 v0.6\\runtime\\F88_Engine\\F88_Engine.exe",
+    "bridge_dir": "",
+    "bridge_exists": false,
+    "bridge_sha256": "",
+    "libraries": {
+      "numpy": "1.26.4",
+      "scipy": "1.13.1",
+      "pywin32": "305.1"
+    },
+    "capabilities": {
+      "ConvexHull": true,
+      "win32com": true,
+      "pythoncom": true
+    },
+    "forbidden_loaded": [],
+    "error": "找不到 F88_AutoBoundingBox.CATScript，已检查以下路径\nC:\\Users\\Chenxy\\AppData\\Local\\Temp\\F88_verify_261224_130435\\F88 便携独立实测 v0.6\\absent\\F88_AutoBoundingBox.CATScript\nC:\\Users\\Chenxy\\AppData\\Local\\Temp\\F88_verify_261224_130435\\F88 便携独立实测 v0.6\\runtime\\F88_Engine\\F88_AutoBoundingBox.CATScript\nC:\\Users\\Chenxy\\AppData\\Local\\Temp\\F88_verify_261224_130435\\F88 便携独立实测 v0.6\\runtime\\F88_AutoBoundingBox.CATScript\nC:\\Users\\Chenxy\\AppData\\Local\\Temp\\F88_verify_261224_130435\\F88 便携独立实测 v0.6\\F88_AutoBoundingBox.CATScript\nC:\\Users\\Chenxy\\AppData\\Local\\Temp\\F88_verify_261224_130435\\F88 便携独立实测 v0.6\\源码\\F88_AutoBoundingBox.CATScript\nC:\\Users\\Chenxy\\AppData\\Local\\Temp\\F88_verify_261224_130435\\F88 便携独立实测 v0.6\\runtime\\F88_Engine\\_internal\\F88_AutoBoundingBox.CATScript"
+  },
+  "overrides": "CLI > F88_BRIDGE_DIR > default (both modes)",
+  "portable_path": "System32;Windows"
+}

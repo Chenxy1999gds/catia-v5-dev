@@ -1,0 +1,43 @@
+{
+  "f88_unchanged": {
+    "03_发布包/F88_自动近似最小包络生成/F88_AutoBoundingBox.CATScript": {
+      "bytes": 69138,
+      "mtime_ns": 1798036825873187000,
+      "sha256": "B57A4CE184524F7C1229304B4AFDC3B554633C7D59FB6151FF9FA9E8A05EAE85"
+    },
+    "03_发布包/F88_自动近似最小包络生成/F88_AutoBoundingBox.py": {
+      "bytes": 18551,
+      "mtime_ns": 1798036825874187100,
+      "sha256": "9B9719CF315B13705940AAAD11CB253B0455B9D4BD1BF7093CE2A3780A35C84B"
+    },
+    "03_发布包/F88_自动近似最小包络生成/F88_StartPython.CATScript": {
+      "bytes": 4037,
+      "mtime_ns": 1798036825875179100,
+      "sha256": "88CA0736BECD230A331B1C1CD633E99E20AE7D49D8DB222770E2E5868ACE2179"
+    },
+    "03_发布包/F88_自动近似最小包络生成/README.md": {
+      "bytes": 5278,
+      "mtime_ns": 1798036825869180000,
+      "sha256": "7B0AA9456A46E5B8A63659745DDD869D54D0C470F3BEF3B9788DFE1E796DF84A"
+    },
+    "03_发布包/F88_自动近似最小包络生成/requirements.txt": {
+      "bytes": 44,
+      "mtime_ns": 1798036825871179100,
+      "sha256": "565A826F059DCDCAD30AB7A5CE8171B472114358EF5CAB8BAA7493CD8BC809C4"
+    }
+  },
+  "global_file_counts": [
+    353,
+    355
+  ],
+  "concurrent_change": [
+    "03_发布包/F92_曲面展平/F92_SurfaceUnfold.CATScript",
+    "03_发布包/F92_曲面展平/README.md",
+    "03_发布包/README.md"
+  ],
+  "concurrent_release": "2026-12-24T13:09:10.241Z",
+  "portable_files_after_run": 189,
+  "portable_hashes_unchanged": true,
+  "config_existed_before": false,
+  "config_exists_after": false
+}

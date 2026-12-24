@@ -1,0 +1,19 @@
+{
+  "environment": "WSH mock only",
+  "cancel": {
+    "reply": "ERROR|Cancelled",
+    "mock_calls": 1
+  },
+  "selected": {
+    "reply": "OK|exe|\"C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F88_verify_261224_130435\\F88 便携独立实测 v0.6\\runtime\\F88_Engine\\F88_Engine.exe\" --from-catia --bridge-dir \"C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F88_stub_u5xipbfp\\macro\"",
+    "mock_calls": 1
+  },
+  "reuse": {
+    "reply": "OK|exe|\"C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F88_verify_261224_130435\\F88 便携独立实测 v0.6\\runtime\\F88_Engine\\F88_Engine.exe\" --from-catia --bridge-dir \"C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F88_stub_u5xipbfp\\macro\"",
+    "mock_calls": 0
+  },
+  "reverse": {
+    "reply": "OK|exe|\"C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F88_verify_261224_130435\\F88 便携独立实测 v0.6\\runtime\\F88_Engine\\F88_Engine.exe\" --from-catia --bridge-dir \"C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F88_verify_261224_130435\\F88 便携独立实测 v0.6\"",
+    "mock_calls": 1
+  }
+}
