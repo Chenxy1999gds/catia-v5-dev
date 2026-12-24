@@ -1,0 +1,2 @@
+﻿ID,Mode,EnvelopePath,TargetPath,Category,Severity,DepthOrGapMm,ClearanceMm,Ax,Ay,Az,Bx,By,Bz
+1,ENVELOPE_CLASH,"F13_BumperGrille_Assembly/RegEnvelope.1","F13_BumperGrille_Assembly/SpoilerLip.1",ENVELOPE_INTRUSION,P1,3.980057,0,0,0,126,0,0,122.019943

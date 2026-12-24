@@ -1,0 +1,4106 @@
+{
+  "0": {
+    "script": "88B6DA8FBBF1F7952CC1648550ABBA08D9E262043A2E4E8658D32F5B44A0E785",
+    "time": "2026-12-23T19:41:43",
+    "calls": {
+      "M0": [
+        0.078,
+        "v0.2"
+      ]
+    },
+    "args": {
+      "M0": [
+        "ProbeVersion",
+        []
+      ]
+    },
+    "shots": [],
+    "audit": {
+      "bytes": 85662,
+      "crlf": 2299,
+      "samples": {
+        "F13_AdvancedGeom_Benchmark.CATPart": [
+          "31c76699a892c0307d3f606917813dd0155f308d7ecbd939990d2066847bd6d3",
+          33
+        ],
+        "F13_Asm_InnerGrille.CATPart": [
+          "901b813f2d33f601636768d554e63da77b90ea27f99109be4b71a92fc6a2e5d5",
+          33
+        ],
+        "F13_Asm_OuterBumper.CATPart": [
+          "dd67e7f16b8d71675ca96ea4a812def86f1f2096a77b7aff142658c68fe4cbce",
+          33
+        ],
+        "F13_Asm_RegEnvelope.CATPart": [
+          "de6cf1dadcc467279c7a022a85e99e4a93845e504645001000bdd452a61e1eaf",
+          33
+        ],
+        "F13_Asm_SpoilerLip.CATPart": [
+          "6ea1ad952fbe7cb2b9163d292e95e76a19f18b6c484bb30be13b45466a3c2b1e",
+          33
+        ],
+        "F13_BumperGrille_Assembly.CATProduct": [
+          "c8796c1ca41fc0f5b92b54622850558cf93d4307cb599e0820bc437c7538c327",
+          33
+        ],
+        "F13_ClassA_FreeformSurface.CATPart": [
+          "f3c77dab3f1bb2cceca20d5eddc03c482093af5597e0bd24d44504ebbdedb8bb",
+          33
+        ],
+        "F13_Compliant_ExteriorPart.CATPart": [
+          "fd34d5def3989816cae2f667ded2a1fa2dcd36f1259d2fe9c4e3bafda2ae8640",
+          33
+        ],
+        "F13_ExteriorTrim_Benchmark.CATPart": [
+          "9cef1b0d570b3051ba3257ab68459bf7be62449ef7ba42befcce70bf990056cc",
+          33
+        ]
+      },
+      "signatures": [
+        "Function ProbeVersion()",
+        "Function RunPartExtProjCheckNoUI(targetName,outDirSpec,presetOrParams,applyMarking,csvOutputPath)",
+        "Function RunProductEnvelopeClashNoUI(envelopeSpec,targetSpec,clearanceMm,csvOutputPath)",
+        "Function RunProductExtProjCheckNoUI(targetInstSpec,outDirSpec,presetOrParams,applyMarking,csvOutputPath)"
+      ],
+      "version": [
+        33,
+        4
+      ],
+      "visible": true
+    },
+    "links": {},
+    "outputs": {},
+    "pass": true
+  },
+  "1": {
+    "script": "88B6DA8FBBF1F7952CC1648550ABBA08D9E262043A2E4E8658D32F5B44A0E785",
+    "time": "2026-12-23T19:43:28",
+    "calls": {
+      "M1_dry": [
+        14.381,
+        "OK|mode=PART|target=ExteriorSolid|sharp=108|smallR=20|exemptShadow=8|exemptZone=0|exemptBack=4|spheres=0|kernelVerified=128|minR=1.2|geoSet=|faces=42|triangles=484|csv="
+      ],
+      "M1": [
+        10.904,
+        "OK|mode=PART|target=ExteriorSolid|sharp=108|smallR=20|exemptShadow=8|exemptZone=0|exemptBack=4|spheres=5|kernelVerified=128|minR=1.2|geoSet=F13_ExtProj_Check_ExteriorSolid_01|faces=42|triangles=484|csv=C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_lyv69g50\\M1.csv"
+      ]
+    },
+    "args": {
+      "M1_dry": [
+        "RunPartExtProjCheckNoUI",
+        [
+          "ExteriorSolid",
+          "+Z",
+          "EXT26",
+          0,
+          "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_lyv69g50\\M1_dry.csv"
+        ]
+      ],
+      "M1": [
+        "RunPartExtProjCheckNoUI",
+        [
+          "ExteriorSolid",
+          "+Z",
+          "EXT26",
+          1,
+          "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_lyv69g50\\M1.csv"
+        ]
+      ]
+    },
+    "shots": [
+      "M1_before.jpg",
+      "M1_after.jpg",
+      "M1_ball.jpg"
+    ],
+    "audit": {
+      "dry": [
+        [
+          1,
+          117,
+          1,
+          "Trim_A_B_C_D_E",
+          true
+        ],
+        [
+          1,
+          117,
+          1,
+          "Trim_A_B_C_D_E",
+          true
+        ],
+        48,
+        true
+      ],
+      "M1": {
+        "groups": [
+          108,
+          20,
+          12,
+          10
+        ],
+        "exemptShow": 1,
+        "radii": [
+          50.0,
+          50.0,
+          50.0,
+          50.0,
+          50.0
+        ],
+        "centers": [
+          [
+            113.922955,
+            -30.0,
+            84.845867
+          ],
+          [
+            113.922955,
+            30.0,
+            84.845867
+          ],
+          [
+            -57.077045,
+            -30.0,
+            84.845867
+          ],
+          [
+            -57.077045,
+            30.0,
+            84.845867
+          ],
+          [
+            72.299871,
+            -48.0,
+            84.99756
+          ]
+        ],
+        "dist": [
+          50.0,
+          50.0,
+          50.0,
+          50.0,
+          50.0
+        ],
+        "opacity": [
+          65,
+          65,
+          65,
+          65,
+          65
+        ],
+        "params": {
+          "ScriptVersion": "v0.2",
+          "Target": "ExteriorSolid",
+          "Direction": "+Z",
+          "BallDiameter_mm": 100.0,
+          "MinRadius_mm": 2.5,
+          "SharpEdges": 108,
+          "SmallRadii": 20,
+          "Exempt": 12,
+          "ValidationSpheres": 5,
+          "CSV": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_lyv69g50\\M1.csv"
+        },
+        "colors": {
+          "[220, 0, 0]": 38,
+          "[255, 110, 0]": 4,
+          "[154, 185, 208]": 6
+        },
+        "pointStyles": [
+          [
+            220,
+            0,
+            0
+          ],
+          [
+            255,
+            110,
+            0
+          ],
+          [
+            110,
+            165,
+            120
+          ]
+        ]
+      },
+      "selection": [
+        {
+          "ID": "1",
+          "RadiusMm": "0",
+          "X": "110",
+          "Y": "-30",
+          "Z": "35",
+          "Cx": "113.922955",
+          "Cy": "-30",
+          "Cz": "84.845867"
+        },
+        {
+          "ID": "2",
+          "RadiusMm": "0",
+          "X": "110",
+          "Y": "30",
+          "Z": "35",
+          "Cx": "113.922955",
+          "Cy": "30",
+          "Cz": "84.845867"
+        },
+        {
+          "ID": "3",
+          "RadiusMm": "0",
+          "X": "-61",
+          "Y": "-30",
+          "Z": "35",
+          "Cx": "-57.077045",
+          "Cy": "-30",
+          "Cz": "84.845867"
+        },
+        {
+          "ID": "4",
+          "RadiusMm": "0",
+          "X": "-61",
+          "Y": "30",
+          "Z": "35",
+          "Cx": "-57.077045",
+          "Cy": "30",
+          "Cz": "84.845867"
+        },
+        {
+          "ID": "5",
+          "RadiusMm": "1.2",
+          "X": "71.811716",
+          "Y": "-48",
+          "Z": "34.999943",
+          "Cx": "72.299871",
+          "Cy": "-48",
+          "Cz": "84.99756"
+        }
+      ],
+      "minSpaceC": 45.34869493642905,
+      "minSpace": 42.21782840066392
+    },
+    "links": {},
+    "outputs": {
+      "F13_M1_Benchmark_EXT26.CATPart": "6737C8EC2AE7F255EDC6BA7569D0483E170001047833BB38A92794FE1F01A768"
+    },
+    "pass": true
+  },
+  "1x": {
+    "script": "88B6DA8FBBF1F7952CC1648550ABBA08D9E262043A2E4E8658D32F5B44A0E785",
+    "time": "2026-12-23T19:57:11",
+    "calls": {
+      "M1x": [
+        8.95,
+        "OK|mode=PART|target=ExteriorSolid|sharp=108|smallR=20|exemptShadow=8|exemptZone=0|exemptBack=4|spheres=6|kernelVerified=128|minR=1.2|geoSet=F13_ExtProj_Check_ExteriorSolid_01|faces=42|triangles=484|csv=C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_tmqhf_b9\\M1x.csv"
+      ]
+    },
+    "args": {
+      "M1x": [
+        "RunPartExtProjCheckNoUI",
+        [
+          "ExteriorSolid",
+          "+Z",
+          "100;2.5;NONE;NONE;6",
+          1,
+          "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_tmqhf_b9\\M1x.csv"
+        ]
+      ]
+    },
+    "shots": [],
+    "audit": {
+      "M1x": {
+        "groups": [
+          108,
+          20,
+          12,
+          12
+        ],
+        "exemptShow": 1,
+        "radii": [
+          50.0,
+          50.0,
+          50.0,
+          50.0,
+          50.0,
+          50.0
+        ],
+        "centers": [
+          [
+            113.922955,
+            -30.0,
+            84.845867
+          ],
+          [
+            113.922955,
+            30.0,
+            84.845867
+          ],
+          [
+            -57.077045,
+            -30.0,
+            84.845867
+          ],
+          [
+            -57.077045,
+            30.0,
+            84.845867
+          ],
+          [
+            72.299871,
+            -48.0,
+            84.99756
+          ],
+          [
+            21.492277,
+            48.0,
+            84.997521
+          ]
+        ],
+        "dist": [
+          50.0,
+          50.0,
+          50.0,
+          50.0,
+          50.0,
+          50.0
+        ],
+        "opacity": [
+          65,
+          65,
+          65,
+          65,
+          65,
+          65
+        ],
+        "params": {
+          "ScriptVersion": "v0.2",
+          "Target": "ExteriorSolid",
+          "Direction": "+Z",
+          "BallDiameter_mm": 100.0,
+          "MinRadius_mm": 2.5,
+          "SharpEdges": 108,
+          "SmallRadii": 20,
+          "Exempt": 12,
+          "ValidationSpheres": 6,
+          "CSV": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_tmqhf_b9\\M1x.csv"
+        },
+        "colors": {
+          "[220, 0, 0]": 38,
+          "[255, 110, 0]": 4,
+          "[154, 185, 208]": 6
+        },
+        "pointStyles": [
+          [
+            220,
+            0,
+            0
+          ],
+          [
+            255,
+            110,
+            0
+          ],
+          [
+            110,
+            165,
+            120
+          ]
+        ]
+      },
+      "selection": [
+        {
+          "ID": "1",
+          "RadiusMm": "0",
+          "X": "110",
+          "Y": "-30",
+          "Z": "35",
+          "Cx": "113.922955",
+          "Cy": "-30",
+          "Cz": "84.845867"
+        },
+        {
+          "ID": "2",
+          "RadiusMm": "0",
+          "X": "110",
+          "Y": "30",
+          "Z": "35",
+          "Cx": "113.922955",
+          "Cy": "30",
+          "Cz": "84.845867"
+        },
+        {
+          "ID": "3",
+          "RadiusMm": "0",
+          "X": "-61",
+          "Y": "-30",
+          "Z": "35",
+          "Cx": "-57.077045",
+          "Cy": "-30",
+          "Cz": "84.845867"
+        },
+        {
+          "ID": "4",
+          "RadiusMm": "0",
+          "X": "-61",
+          "Y": "30",
+          "Z": "35",
+          "Cx": "-57.077045",
+          "Cy": "30",
+          "Cz": "84.845867"
+        },
+        {
+          "ID": "5",
+          "RadiusMm": "1.2",
+          "X": "71.811716",
+          "Y": "-48",
+          "Z": "34.999943",
+          "Cx": "72.299871",
+          "Cy": "-48",
+          "Cz": "84.99756"
+        },
+        {
+          "ID": "6",
+          "RadiusMm": "2",
+          "X": "21.980472",
+          "Y": "48",
+          "Z": "34.999905",
+          "Cx": "21.492277",
+          "Cy": "48",
+          "Cz": "84.997521"
+        }
+      ],
+      "minSpaceC": 45.34869493642905,
+      "minSpace": 42.21782840066392
+    },
+    "links": {},
+    "outputs": {},
+    "pass": true
+  },
+  "2": {
+    "script": "88B6DA8FBBF1F7952CC1648550ABBA08D9E262043A2E4E8658D32F5B44A0E785",
+    "time": "2026-12-23T19:53:13",
+    "calls": {
+      "M2_GRILLE": [
+        16.516,
+        "OK|mode=PART|target=ExteriorSolid|sharp=108|smallR=0|exemptShadow=8|exemptZone=0|exemptBack=4|spheres=0|kernelVerified=108|minR=NA|geoSet=|faces=38|triangles=484|csv="
+      ],
+      "M2": [
+        16.447,
+        "OK|mode=PART|target=ExteriorSolid|sharp=82|smallR=40|exemptShadow=32|exemptZone=0|exemptBack=4|spheres=5|kernelVerified=122|minR=1.2|geoSet=F13_ExtProj_Check_ExteriorSolid_01|faces=34|triangles=484|csv=C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_gy3vkzfk\\M2.csv"
+      ]
+    },
+    "args": {
+      "M2_GRILLE": [
+        "RunPartExtProjCheckNoUI",
+        [
+          "ExteriorSolid",
+          "+Z",
+          "GRILLE",
+          0,
+          "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_gy3vkzfk\\M2_GRILLE.csv"
+        ]
+      ],
+      "M2": [
+        "RunPartExtProjCheckNoUI",
+        [
+          "ExteriorSolid",
+          "+Z",
+          "INT21",
+          1,
+          "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_gy3vkzfk\\M2.csv"
+        ]
+      ]
+    },
+    "shots": [],
+    "audit": {
+      "M2": {
+        "groups": [
+          82,
+          40,
+          36,
+          10
+        ],
+        "exemptShow": 1,
+        "radii": [
+          82.5,
+          82.5,
+          82.5,
+          82.5,
+          82.5
+        ],
+        "centers": [
+          [
+            116.472875,
+            30.0,
+            117.24568
+          ],
+          [
+            -54.527125,
+            -30.0,
+            117.24568
+          ],
+          [
+            -89.527125,
+            30.0,
+            117.24568
+          ],
+          [
+            29.5,
+            66.472875,
+            117.24568
+          ],
+          [
+            72.617171,
+            -48.0,
+            117.496011
+          ]
+        ],
+        "dist": [
+          82.5,
+          82.5,
+          82.5,
+          82.5,
+          82.5
+        ],
+        "opacity": [
+          65,
+          65,
+          65,
+          65,
+          65
+        ],
+        "params": {
+          "ScriptVersion": "v0.2",
+          "Target": "ExteriorSolid",
+          "Direction": "+Z",
+          "BallDiameter_mm": 165.0,
+          "MinRadius_mm": 3.2,
+          "SharpEdges": 82,
+          "SmallRadii": 40,
+          "Exempt": 36,
+          "ValidationSpheres": 5,
+          "CSV": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_gy3vkzfk\\M2.csv"
+        },
+        "colors": {
+          "[220, 0, 0]": 26,
+          "[255, 110, 0]": 8,
+          "[154, 185, 208]": 14
+        },
+        "pointStyles": [
+          [
+            220,
+            0,
+            0
+          ],
+          [
+            255,
+            110,
+            0
+          ],
+          [
+            110,
+            165,
+            120
+          ]
+        ]
+      }
+    },
+    "links": {},
+    "outputs": {
+      "F13_M2_Benchmark_INT21.CATPart": "347B2C1D5632EE6D8F3E8D9BE588D765903AF84234D4B2E9B691F4AA669A987B"
+    },
+    "pass": true
+  },
+  "3": {
+    "script": "88B6DA8FBBF1F7952CC1648550ABBA08D9E262043A2E4E8658D32F5B44A0E785",
+    "time": "2026-12-23T19:41:44",
+    "calls": {
+      "M3": [
+        7.034,
+        "OK|mode=PART|target=GS_ClassA_OuterSkin|sharp=2|smallR=3|exemptShadow=0|exemptZone=0|exemptBack=0|spheres=5|kernelVerified=5|minR=1.437526|geoSet=F13_ExtProj_Check_GS_ClassA_OuterSkin_01|faces=3|triangles=302|csv=C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_922ehixp\\M3.csv"
+      ]
+    },
+    "args": {
+      "M3": [
+        "RunPartExtProjCheckNoUI",
+        [
+          "GS_ClassA_OuterSkin",
+          "+Z",
+          "EXT26",
+          1,
+          "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_922ehixp\\M3.csv"
+        ]
+      ]
+    },
+    "shots": [
+      "M3_before.jpg",
+      "M3_after.jpg"
+    ],
+    "audit": {
+      "M3": {
+        "groups": [
+          2,
+          3,
+          0,
+          10
+        ],
+        "exemptShow": 1,
+        "radii": [
+          50.0,
+          50.0,
+          50.0,
+          50.0,
+          50.0
+        ],
+        "centers": [
+          [
+            36.387285,
+            -26.0,
+            79.980751
+          ],
+          [
+            36.387285,
+            26.0,
+            79.980751
+          ],
+          [
+            -56.0,
+            34.666667,
+            80.0
+          ],
+          [
+            -56.0,
+            0.0,
+            80.0
+          ],
+          [
+            -56.0,
+            -34.666667,
+            80.0
+          ]
+        ],
+        "dist": [
+          50.0,
+          50.0,
+          50.0,
+          50.0,
+          50.0
+        ],
+        "opacity": [
+          65,
+          65,
+          65,
+          65,
+          65
+        ],
+        "params": {
+          "ScriptVersion": "v0.2",
+          "Target": "GS_ClassA_OuterSkin",
+          "Direction": "+Z",
+          "BallDiameter_mm": 100.0,
+          "MinRadius_mm": 2.5,
+          "SharpEdges": 2,
+          "SmallRadii": 3,
+          "Exempt": 0,
+          "ValidationSpheres": 5,
+          "CSV": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_922ehixp\\M3.csv"
+        },
+        "colors": {
+          "[220, 0, 0]": 2,
+          "[97, 184, 185]": 1,
+          "[255, 110, 0]": 1
+        },
+        "pointStyles": [
+          [
+            220,
+            0,
+            0
+          ],
+          [
+            255,
+            110,
+            0
+          ]
+        ]
+      }
+    },
+    "links": {},
+    "outputs": {
+      "F13_M3_ClassA_EXT26.CATPart": "A58ED9AB46EA670F3B4BC1A8EFDFE2DF6D6C961943F5EBFADCD3FB99B3E727D6"
+    },
+    "pass": true
+  },
+  "4": {
+    "script": "88B6DA8FBBF1F7952CC1648550ABBA08D9E262043A2E4E8658D32F5B44A0E785",
+    "time": "2026-12-23T19:46:48",
+    "calls": {
+      "M4": [
+        10.963,
+        "OK|mode=PART|target=ExteriorSolid|sharp=0|smallR=0|exemptShadow=0|exemptZone=0|exemptBack=0|spheres=0|kernelVerified=0|minR=NA|geoSet=F13_ExtProj_Check_ExteriorSolid_01|faces=0|triangles=7796|csv=C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_hfjyrew9\\M4.csv"
+      ]
+    },
+    "args": {
+      "M4": [
+        "RunPartExtProjCheckNoUI",
+        [
+          "ExteriorSolid",
+          "+Z",
+          "EXT26",
+          1,
+          "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_hfjyrew9\\M4.csv"
+        ]
+      ]
+    },
+    "shots": [
+      "M4_control.jpg"
+    ],
+    "audit": {
+      "M4": {
+        "groups": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "exemptShow": 1,
+        "radii": [],
+        "centers": [],
+        "dist": [],
+        "opacity": [],
+        "params": {
+          "ScriptVersion": "v0.2",
+          "Target": "ExteriorSolid",
+          "Direction": "+Z",
+          "BallDiameter_mm": 100.0,
+          "MinRadius_mm": 2.5,
+          "SharpEdges": 0,
+          "SmallRadii": 0,
+          "Exempt": 0,
+          "ValidationSpheres": 0,
+          "CSV": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_hfjyrew9\\M4.csv"
+        },
+        "colors": {
+          "[138, 178, 166]": 5
+        },
+        "pointStyles": []
+      }
+    },
+    "links": {},
+    "outputs": {},
+    "pass": true
+  },
+  "5": {
+    "script": "88B6DA8FBBF1F7952CC1648550ABBA08D9E262043A2E4E8658D32F5B44A0E785",
+    "time": "2026-12-23T19:44:16",
+    "calls": {
+      "M5_0": [
+        4.553,
+        "OK|mode=ENVELOPE|clashes=1|intrusions=1|contacts=0|clearances=0|maxPen=3.980057|minGap=NA|csv=C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_6ffj70lx\\M5_0.csv"
+      ],
+      "M5_5": [
+        8.723,
+        "OK|mode=ENVELOPE|clashes=2|intrusions=1|contacts=0|clearances=1|maxPen=3.980057|minGap=2.5|csv=C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_6ffj70lx\\M5_5.csv"
+      ]
+    },
+    "args": {
+      "M5_0": [
+        "RunProductEnvelopeClashNoUI",
+        [
+          "RegEnvelope.1",
+          "REST",
+          0,
+          "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_6ffj70lx\\M5_0.csv"
+        ]
+      ],
+      "M5_5": [
+        "RunProductEnvelopeClashNoUI",
+        [
+          "RegEnvelope.1",
+          "REST",
+          5,
+          "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_6ffj70lx\\M5_5.csv"
+        ]
+      ]
+    },
+    "shots": [
+      "M5_before.jpg",
+      "M5_after.jpg"
+    ],
+    "audit": {
+      "before": [
+        0,
+        0
+      ],
+      "after": [
+        0,
+        0
+      ]
+    },
+    "links": {
+      "OuterBumper.1": [
+        "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_6ffj70lx\\F13_Asm_OuterBumper.CATPart",
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          150.0
+        ]
+      ],
+      "InnerGrille.1": [
+        "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_6ffj70lx\\F13_Asm_InnerGrille.CATPart",
+        [
+          -1.0,
+          0.0,
+          0.0,
+          0.0,
+          -1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          174.0
+        ]
+      ],
+      "SpoilerLip.1": [
+        "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_6ffj70lx\\F13_Asm_SpoilerLip.CATPart",
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          110.0
+        ]
+      ],
+      "RegEnvelope.1": [
+        "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_6ffj70lx\\F13_Asm_RegEnvelope.CATPart",
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          126.0
+        ]
+      ]
+    },
+    "outputs": {},
+    "pass": true
+  },
+  "6p": {
+    "script": "88B6DA8FBBF1F7952CC1648550ABBA08D9E262043A2E4E8658D32F5B44A0E785",
+    "time": "2026-12-23T19:47:09",
+    "calls": {
+      "M6p": [
+        7.931,
+        "OK|mode=PART|target=ExteriorSolid|sharp=26|smallR=8|exemptShadow=2|exemptZone=0|exemptBack=0|spheres=5|kernelVerified=34|minR=1.5|geoSet=F13_ExtProj_Check_ExteriorSolid_01|faces=12|triangles=92|csv=C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_g87c0keq\\M6p.csv"
+      ]
+    },
+    "args": {
+      "M6p": [
+        "RunPartExtProjCheckNoUI",
+        [
+          "ExteriorSolid",
+          "+Z",
+          "EXT26",
+          1,
+          "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_g87c0keq\\M6p.csv"
+        ]
+      ]
+    },
+    "shots": [],
+    "audit": {
+      "M6p": {
+        "groups": [
+          26,
+          8,
+          2,
+          10
+        ],
+        "exemptShow": 1,
+        "radii": [
+          50.0,
+          50.0,
+          50.0,
+          50.0,
+          50.0
+        ],
+        "centers": [
+          [
+            -9.0,
+            -45.922955,
+            105.845867
+          ],
+          [
+            47.355339,
+            -21.0,
+            63.355339
+          ],
+          [
+            47.355339,
+            21.0,
+            63.355339
+          ],
+          [
+            0.5,
+            -91.845867,
+            13.922955
+          ],
+          [
+            -11.128578,
+            31.5,
+            105.996164
+          ]
+        ],
+        "dist": [
+          50.0,
+          50.0,
+          50.0,
+          50.0,
+          50.0
+        ],
+        "opacity": [
+          65,
+          65,
+          65,
+          65,
+          65
+        ],
+        "params": {
+          "ScriptVersion": "v0.2",
+          "Target": "ExteriorSolid",
+          "Direction": "+Z",
+          "BallDiameter_mm": 100.0,
+          "MinRadius_mm": 2.5,
+          "SharpEdges": 26,
+          "SmallRadii": 8,
+          "Exempt": 2,
+          "ValidationSpheres": 5,
+          "CSV": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_g87c0keq\\M6p.csv"
+        },
+        "colors": {
+          "[220, 0, 0]": 10,
+          "[255, 110, 0]": 2
+        },
+        "pointStyles": [
+          [
+            220,
+            0,
+            0
+          ],
+          [
+            255,
+            110,
+            0
+          ],
+          [
+            110,
+            165,
+            120
+          ]
+        ]
+      }
+    },
+    "links": {},
+    "outputs": {},
+    "pass": true
+  },
+  "6": {
+    "script": "88B6DA8FBBF1F7952CC1648550ABBA08D9E262043A2E4E8658D32F5B44A0E785",
+    "time": "2026-12-23T19:44:48",
+    "calls": {
+      "M6": [
+        68.035,
+        "OK|mode=ASM_ROLL|target=InnerGrille.1|sharp=4|smallR=8|exemptSelf=2|exemptAsm=22|exemptZone=0|exemptBack=0|spheres=5|kernelVerified=12|clashVerified=5|minR=1.5|geoSet=F13_ExtProj_AsmCheck_01|faces=5|triangles=8756|csv=C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_8a16dwoe\\M6.csv"
+      ]
+    },
+    "args": {
+      "M6": [
+        "RunProductExtProjCheckNoUI",
+        [
+          "InnerGrille.1",
+          "+Z",
+          "EXT26",
+          1,
+          "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_8a16dwoe\\M6.csv"
+        ]
+      ]
+    },
+    "shots": [
+      "M6_before.jpg",
+      "M6_after.jpg"
+    ],
+    "audit": {
+      "before": [
+        0,
+        0
+      ],
+      "M6": {
+        "groups": [
+          4,
+          8,
+          24,
+          10
+        ],
+        "exemptShow": 1,
+        "radii": [
+          50.0,
+          50.0,
+          50.0,
+          50.0,
+          50.0
+        ],
+        "centers": [
+          [
+            -9.0,
+            -45.922955,
+            105.845867
+          ],
+          [
+            -9.0,
+            45.922955,
+            105.845867
+          ],
+          [
+            -34.701297,
+            -45.922955,
+            99.776406
+          ],
+          [
+            -34.701297,
+            45.922955,
+            99.776406
+          ],
+          [
+            -11.128578,
+            31.5,
+            105.996164
+          ]
+        ],
+        "dist": [
+          50.0,
+          50.0,
+          49.992794,
+          49.992794,
+          50.0
+        ],
+        "opacity": [
+          65,
+          65,
+          65,
+          65,
+          65
+        ],
+        "params": {
+          "ScriptVersion": "v0.2",
+          "Target": "F13_BumperGrille_Assembly/InnerGrille.1",
+          "Direction": "+Z",
+          "BallDiameter_mm": 100.0,
+          "MinRadius_mm": 2.5,
+          "SharpEdges": 4,
+          "SmallRadii": 8,
+          "Exempt": 24,
+          "ValidationSpheres": 5,
+          "CSV": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_8a16dwoe\\M6.csv"
+        },
+        "colors": {
+          "[220, 0, 0]": 3,
+          "[255, 110, 0]": 2,
+          "[235, 183, 84]": 7
+        },
+        "pointStyles": [
+          [
+            220,
+            0,
+            0
+          ],
+          [
+            255,
+            110,
+            0
+          ],
+          [
+            110,
+            165,
+            120
+          ]
+        ]
+      },
+      "after": [
+        0,
+        0
+      ]
+    },
+    "links": {
+      "OuterBumper.1": [
+        "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_8a16dwoe\\F13_Asm_OuterBumper.CATPart",
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          150.0
+        ]
+      ],
+      "InnerGrille.1": [
+        "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_8a16dwoe\\F13_Asm_InnerGrille.CATPart",
+        [
+          -1.0,
+          0.0,
+          0.0,
+          0.0,
+          -1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          174.0
+        ]
+      ],
+      "SpoilerLip.1": [
+        "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_8a16dwoe\\F13_Asm_SpoilerLip.CATPart",
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          110.0
+        ]
+      ],
+      "RegEnvelope.1": [
+        "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_8a16dwoe\\F13_Asm_RegEnvelope.CATPart",
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          126.0
+        ]
+      ]
+    },
+    "outputs": {
+      "F13_M6_Asm_InnerGrille.CATPart": "FF92406F32E498FBC5A200978EB59E742EA9362CFB3A5CD6F74C565479BBE938"
+    },
+    "pass": true
+  },
+  "7r": {
+    "script": "88B6DA8FBBF1F7952CC1648550ABBA08D9E262043A2E4E8658D32F5B44A0E785",
+    "time": "2026-12-23T19:57:51",
+    "calls": {
+      "M7r": [
+        4.642,
+        "OK|mode=PART|target=GS_ClassA_OuterSkin|sharp=2|smallR=3|exemptShadow=0|exemptZone=0|exemptBack=0|spheres=5|kernelVerified=5|minR=1.437526|geoSet=F13_ExtProj_Check_GS_ClassA_OuterSkin_01|faces=3|triangles=302|csv=C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_gob0elc7\\M7r.csv"
+      ],
+      "M7_feature": [
+        5.583,
+        "OK|mode=PART|target=OuterSkin_Freeform_Ridge|sharp=2|smallR=3|exemptShadow=0|exemptZone=0|exemptBack=0|spheres=0|kernelVerified=5|minR=1.437526|geoSet=|faces=3|triangles=302|csv="
+      ],
+      "M7_second": [
+        7.628,
+        "OK|mode=PART|target=GS_ClassA_OuterSkin|sharp=2|smallR=3|exemptShadow=0|exemptZone=0|exemptBack=0|spheres=0|kernelVerified=5|minR=1.437526|geoSet=F13_ExtProj_Check_GS_ClassA_OuterSkin_02|faces=3|triangles=302|csv=C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_gob0elc7\\M7_second.csv"
+      ]
+    },
+    "args": {
+      "M7r": [
+        "RunPartExtProjCheckNoUI",
+        [
+          "GS_ClassA_OuterSkin",
+          "+Z",
+          "EXT26",
+          1,
+          "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_gob0elc7\\M7r.csv"
+        ]
+      ],
+      "M7_feature": [
+        "RunPartExtProjCheckNoUI",
+        [
+          "OuterSkin_Freeform_Ridge",
+          "+Z",
+          "EXT26",
+          0,
+          "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_gob0elc7\\M7_feature.csv"
+        ]
+      ],
+      "M7_second": [
+        "RunPartExtProjCheckNoUI",
+        [
+          "GS_ClassA_OuterSkin",
+          "0,0,1",
+          "100;2.5;NONE;NONE;0;15;0.12",
+          1,
+          "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_gob0elc7\\M7_second.csv"
+        ]
+      ]
+    },
+    "shots": [],
+    "audit": {
+      "M7r": {
+        "groups": [
+          2,
+          3,
+          0,
+          10
+        ],
+        "exemptShow": 1,
+        "radii": [
+          50.0,
+          50.0,
+          50.0,
+          50.0,
+          50.0
+        ],
+        "centers": [
+          [
+            36.387285,
+            -26.0,
+            79.980751
+          ],
+          [
+            36.387285,
+            26.0,
+            79.980751
+          ],
+          [
+            -56.0,
+            34.666667,
+            80.0
+          ],
+          [
+            -56.0,
+            0.0,
+            80.0
+          ],
+          [
+            -56.0,
+            -34.666667,
+            80.0
+          ]
+        ],
+        "dist": [
+          50.0,
+          50.0,
+          50.0,
+          50.0,
+          50.0
+        ],
+        "opacity": [
+          65,
+          65,
+          65,
+          65,
+          65
+        ],
+        "params": {
+          "ScriptVersion": "v0.2",
+          "Target": "GS_ClassA_OuterSkin",
+          "Direction": "+Z",
+          "BallDiameter_mm": 100.0,
+          "MinRadius_mm": 2.5,
+          "SharpEdges": 2,
+          "SmallRadii": 3,
+          "Exempt": 0,
+          "ValidationSpheres": 5,
+          "CSV": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_gob0elc7\\M7r.csv"
+        },
+        "colors": {
+          "[220, 0, 0]": 2,
+          "[97, 184, 185]": 1,
+          "[255, 110, 0]": 1
+        },
+        "pointStyles": [
+          [
+            220,
+            0,
+            0
+          ],
+          [
+            255,
+            110,
+            0
+          ]
+        ]
+      },
+      "M7_second": {
+        "groups": [
+          2,
+          3,
+          0,
+          0
+        ],
+        "exemptShow": 1,
+        "radii": [],
+        "centers": [],
+        "dist": [],
+        "opacity": [],
+        "params": {
+          "ScriptVersion": "v0.2",
+          "Target": "GS_ClassA_OuterSkin",
+          "Direction": "0,0,1",
+          "BallDiameter_mm": 100.0,
+          "MinRadius_mm": 2.5,
+          "SharpEdges": 2,
+          "SmallRadii": 3,
+          "Exempt": 0,
+          "ValidationSpheres": 0,
+          "CSV": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_gob0elc7\\M7_second.csv"
+        },
+        "colors": {
+          "[220, 0, 0]": 2,
+          "[97, 184, 185]": 1,
+          "[255, 110, 0]": 1
+        },
+        "pointStyles": [
+          [
+            220,
+            0,
+            0
+          ],
+          [
+            255,
+            110,
+            0
+          ]
+        ]
+      }
+    },
+    "links": {},
+    "outputs": {},
+    "pass": true
+  },
+  "7z": {
+    "script": "88B6DA8FBBF1F7952CC1648550ABBA08D9E262043A2E4E8658D32F5B44A0E785",
+    "time": "2026-12-23T19:48:54",
+    "calls": {
+      "M7_zone": [
+        34.32,
+        "OK|mode=ASM_ROLL|target=SpoilerLip.1|sharp=0|smallR=0|exemptSelf=0|exemptAsm=0|exemptZone=20|exemptBack=0|spheres=0|kernelVerified=0|clashVerified=0|minR=NA|geoSet=F13_ExtProj_AsmCheck_01|faces=0|triangles=8756|csv=C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_gb94a7_z\\M7_zone.csv"
+      ]
+    },
+    "args": {
+      "M7_zone": [
+        "RunProductExtProjCheckNoUI",
+        [
+          "SpoilerLip.1",
+          "+Z",
+          "GB_ECE",
+          1,
+          "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_gb94a7_z\\M7_zone.csv"
+        ]
+      ]
+    },
+    "shots": [],
+    "audit": {
+      "before": [
+        0,
+        0
+      ],
+      "after": [
+        0,
+        0
+      ]
+    },
+    "links": {
+      "OuterBumper.1": [
+        "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_gb94a7_z\\F13_Asm_OuterBumper.CATPart",
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          150.0
+        ]
+      ],
+      "InnerGrille.1": [
+        "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_gb94a7_z\\F13_Asm_InnerGrille.CATPart",
+        [
+          -1.0,
+          0.0,
+          0.0,
+          0.0,
+          -1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          174.0
+        ]
+      ],
+      "SpoilerLip.1": [
+        "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_gb94a7_z\\F13_Asm_SpoilerLip.CATPart",
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          110.0
+        ]
+      ],
+      "RegEnvelope.1": [
+        "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_gb94a7_z\\F13_Asm_RegEnvelope.CATPart",
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          126.0
+        ]
+      ]
+    },
+    "outputs": {},
+    "pass": true
+  },
+  "7n": {
+    "script": "88B6DA8FBBF1F7952CC1648550ABBA08D9E262043A2E4E8658D32F5B44A0E785",
+    "time": "2026-12-23T19:55:03",
+    "calls": {
+      "M7_neg00": [
+        0.071,
+        "ERR|code=TARGET|msg=缺少对象 (424)"
+      ],
+      "M7_neg01": [
+        0.055,
+        "ERR|code=INVALID_DIRECTION|msg=Zero vector (713)"
+      ],
+      "M7_neg02": [
+        0.061,
+        "ERR|code=INVALID_DIRECTION|msg=方法 Item 失败 (-2147352573)"
+      ],
+      "M7_neg03": [
+        0.066,
+        "ERR|code=INVALID_DIRECTION|msg=Expected ALL, signed axis, AXIS:name or vector (713)"
+      ],
+      "M7_neg04": [
+        0.064,
+        "ERR|code=INVALID_DIRECTION|msg=Expected ALL, signed axis, AXIS:name or vector (713)"
+      ],
+      "M7_neg05": [
+        0.07,
+        "ERR|code=INVALID_APPLY|msg=Expected 0/1 (713)"
+      ],
+      "M7_neg06": [
+        0.065,
+        "ERR|code=INVALID_PRESET|msg=Expected 5 to 7 fields (713)"
+      ],
+      "M7_neg07": [
+        0.06,
+        "ERR|code=INVALID_PRESET|msg=Expected 5 to 7 fields (713)"
+      ],
+      "M7_neg08": [
+        0.064,
+        "ERR|code=INVALID_BOUNDS|msg=Check D, MinR and Z bounds (713)"
+      ],
+      "M7_neg09": [
+        0.052,
+        "ERR|code=INVALID_BOUNDS|msg=Check D, MinR and Z bounds (713)"
+      ],
+      "M7_neg10": [
+        0.066,
+        "ERR|code=INVALID_BOUNDS|msg=Check D, MinR and Z bounds (713)"
+      ],
+      "M7_neg11": [
+        0.055,
+        "ERR|code=INVALID_BOUNDS|msg=Check D, MinR and Z bounds (713)"
+      ],
+      "M7_neg12": [
+        0.053,
+        "ERR|code=INVALID_BOUNDS|msg=Check D, MinR and Z bounds (713)"
+      ],
+      "M7_neg13": [
+        0.062,
+        "ERR|code=INVALID_BOUNDS|msg=Check D, MinR and Z bounds (713)"
+      ],
+      "M7_neg14": [
+        0.064,
+        "ERR|code=INVALID_COUNT|msg=MaxSpheres must be 0..20 (713)"
+      ],
+      "M7_neg15": [
+        0.053,
+        "ERR|code=INVALID_COUNT|msg=MaxSpheres must be 0..20 (713)"
+      ],
+      "M7_neg16": [
+        0.062,
+        "ERR|code=INVALID_COUNT|msg=MaxSpheres must be 0..20 (713)"
+      ],
+      "M7_neg17": [
+        0.07,
+        "ERR|code=INVALID_TOL|msg=Check SharpDeg and TolMm (713)"
+      ],
+      "M7_neg18": [
+        0.073,
+        "ERR|code=INVALID_TOL|msg=Check SharpDeg and TolMm (713)"
+      ],
+      "M7_neg19": [
+        0.08,
+        "ERR|code=INVALID_PRESET|msg=Expected 5 to 7 fields (713)"
+      ],
+      "M7_neg20": [
+        0.069,
+        "ERR|code=INVALID_NUMBER|msg=Numeric value required: ABC (713)"
+      ],
+      "M7_neg21": [
+        0.076,
+        "ERR|code=INVALID_NUMBER|msg=Numeric value required:  (713)"
+      ],
+      "M7_docEnv": [
+        0.062,
+        "ERR|code=INVALID_DOC|msg=Expected CATProduct (713)"
+      ],
+      "M7_docAsm": [
+        0.068,
+        "ERR|code=INVALID_DOC|msg=Expected CATProduct (713)"
+      ],
+      "M7_path": [
+        0.072,
+        "ERR|code=CSV_PATH|msg=Use an existing folder and .csv (713)"
+      ],
+      "M7_existing": [
+        0.066,
+        "ERR|code=CSV_EXISTS|msg=Choose a new file (713)"
+      ],
+      "M7_axis": [
+        11.79,
+        "OK|mode=PART|target=ExteriorSolid|sharp=0|smallR=0|exemptShadow=0|exemptZone=124|exemptBack=0|spheres=0|kernelVerified=0|minR=NA|geoSet=|faces=0|triangles=484|csv="
+      ]
+    },
+    "args": {
+      "M7_neg00": [
+        "RunPartExtProjCheckNoUI",
+        [
+          "Missing",
+          "+Z",
+          "EXT26",
+          1,
+          "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_suxd0rg2\\bad.csv"
+        ]
+      ],
+      "M7_neg01": [
+        "RunPartExtProjCheckNoUI",
+        [
+          "ExteriorSolid",
+          "0,0,0",
+          "EXT26",
+          1,
+          "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_suxd0rg2\\bad.csv"
+        ]
+      ],
+      "M7_neg02": [
+        "RunPartExtProjCheckNoUI",
+        [
+          "ExteriorSolid",
+          "AXIS:Missing",
+          "EXT26",
+          1,
+          "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_suxd0rg2\\bad.csv"
+        ]
+      ],
+      "M7_neg03": [
+        "RunPartExtProjCheckNoUI",
+        [
+          "ExteriorSolid",
+          "PICK",
+          "EXT26",
+          1,
+          "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_suxd0rg2\\bad.csv"
+        ]
+      ],
+      "M7_neg04": [
+        "RunPartExtProjCheckNoUI",
+        [
+          "ExteriorSolid",
+          "XY",
+          "EXT26",
+          1,
+          "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_suxd0rg2\\bad.csv"
+        ]
+      ],
+      "M7_neg05": [
+        "RunPartExtProjCheckNoUI",
+        [
+          "ExteriorSolid",
+          "+Z",
+          "EXT26",
+          2,
+          "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_suxd0rg2\\bad.csv"
+        ]
+      ],
+      "M7_neg06": [
+        "RunPartExtProjCheckNoUI",
+        [
+          "ExteriorSolid",
+          "+Z",
+          "wrong",
+          1,
+          "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_suxd0rg2\\bad.csv"
+        ]
+      ],
+      "M7_neg07": [
+        "RunPartExtProjCheckNoUI",
+        [
+          "ExteriorSolid",
+          "+Z",
+          "1;2;3;4",
+          1,
+          "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_suxd0rg2\\bad.csv"
+        ]
+      ],
+      "M7_neg08": [
+        "RunPartExtProjCheckNoUI",
+        [
+          "ExteriorSolid",
+          "+Z",
+          "0;1;NONE;NONE;5",
+          1,
+          "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_suxd0rg2\\bad.csv"
+        ]
+      ],
+      "M7_neg09": [
+        "RunPartExtProjCheckNoUI",
+        [
+          "ExteriorSolid",
+          "+Z",
+          "-50;1;NONE;NONE;5",
+          1,
+          "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_suxd0rg2\\bad.csv"
+        ]
+      ],
+      "M7_neg10": [
+        "RunPartExtProjCheckNoUI",
+        [
+          "ExteriorSolid",
+          "+Z",
+          "100;0;NONE;NONE;5",
+          1,
+          "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_suxd0rg2\\bad.csv"
+        ]
+      ],
+      "M7_neg11": [
+        "RunPartExtProjCheckNoUI",
+        [
+          "ExteriorSolid",
+          "+Z",
+          "100;50;NONE;NONE;5",
+          1,
+          "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_suxd0rg2\\bad.csv"
+        ]
+      ],
+      "M7_neg12": [
+        "RunPartExtProjCheckNoUI",
+        [
+          "ExteriorSolid",
+          "+Z",
+          "100;1;1;1;0",
+          1,
+          "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_suxd0rg2\\bad.csv"
+        ]
+      ],
+      "M7_neg13": [
+        "RunPartExtProjCheckNoUI",
+        [
+          "ExteriorSolid",
+          "+Z",
+          "100;1;5;1;0",
+          1,
+          "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_suxd0rg2\\bad.csv"
+        ]
+      ],
+      "M7_neg14": [
+        "RunPartExtProjCheckNoUI",
+        [
+          "ExteriorSolid",
+          "+Z",
+          "100;1;NONE;NONE;-1",
+          1,
+          "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_suxd0rg2\\bad.csv"
+        ]
+      ],
+      "M7_neg15": [
+        "RunPartExtProjCheckNoUI",
+        [
+          "ExteriorSolid",
+          "+Z",
+          "100;1;NONE;NONE;21",
+          1,
+          "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_suxd0rg2\\bad.csv"
+        ]
+      ],
+      "M7_neg16": [
+        "RunPartExtProjCheckNoUI",
+        [
+          "ExteriorSolid",
+          "+Z",
+          "100;1;NONE;NONE;1.5",
+          1,
+          "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_suxd0rg2\\bad.csv"
+        ]
+      ],
+      "M7_neg17": [
+        "RunPartExtProjCheckNoUI",
+        [
+          "ExteriorSolid",
+          "+Z",
+          "100;1;NONE;NONE;5;0",
+          1,
+          "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_suxd0rg2\\bad.csv"
+        ]
+      ],
+      "M7_neg18": [
+        "RunPartExtProjCheckNoUI",
+        [
+          "ExteriorSolid",
+          "+Z",
+          "100;1;NONE;NONE;5;15;-1",
+          1,
+          "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_suxd0rg2\\bad.csv"
+        ]
+      ],
+      "M7_neg19": [
+        "RunPartExtProjCheckNoUI",
+        [
+          "ExteriorSolid",
+          "+Z",
+          "100;1;NONE;NONE;5;15;0.2;8",
+          1,
+          "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_suxd0rg2\\bad.csv"
+        ]
+      ],
+      "M7_neg20": [
+        "RunPartExtProjCheckNoUI",
+        [
+          "ExteriorSolid",
+          "+Z",
+          "100;ABC;NONE;NONE;5",
+          1,
+          "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_suxd0rg2\\bad.csv"
+        ]
+      ],
+      "M7_neg21": [
+        "RunPartExtProjCheckNoUI",
+        [
+          "ExteriorSolid",
+          "+Z",
+          "100;;NONE;NONE;5",
+          1,
+          "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_suxd0rg2\\bad.csv"
+        ]
+      ],
+      "M7_docEnv": [
+        "RunProductEnvelopeClashNoUI",
+        [
+          "A",
+          "REST",
+          0,
+          "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_suxd0rg2\\bad.csv"
+        ]
+      ],
+      "M7_docAsm": [
+        "RunProductExtProjCheckNoUI",
+        [
+          "ALL",
+          "+Z",
+          "EXT26",
+          1,
+          "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_suxd0rg2\\bad.csv"
+        ]
+      ],
+      "M7_path": [
+        "RunPartExtProjCheckNoUI",
+        [
+          "ExteriorSolid",
+          "+Z",
+          "EXT26",
+          1,
+          "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_suxd0rg2\\bad.txt"
+        ]
+      ],
+      "M7_existing": [
+        "RunPartExtProjCheckNoUI",
+        [
+          "ExteriorSolid",
+          "+Z",
+          "EXT26",
+          1,
+          "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_suxd0rg2\\bad.csv"
+        ]
+      ],
+      "M7_axis": [
+        "RunPartExtProjCheckNoUI",
+        [
+          "ExteriorSolid",
+          "AXIS:ExteriorZ",
+          "100;2.5;200;2000;0",
+          0,
+          "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_suxd0rg2\\M7_axis.csv"
+        ]
+      ]
+    },
+    "shots": [],
+    "audit": {
+      "negative": [
+        [
+          1,
+          117,
+          1,
+          "Trim_A_B_C_D_E",
+          true
+        ],
+        [
+          1,
+          117,
+          1,
+          "Trim_A_B_C_D_E",
+          true
+        ],
+        48
+      ]
+    },
+    "links": {},
+    "outputs": {},
+    "pass": true
+  },
+  "7e": {
+    "script": "88B6DA8FBBF1F7952CC1648550ABBA08D9E262043A2E4E8658D32F5B44A0E785",
+    "time": "2026-12-23T19:48:39",
+    "calls": {
+      "M7_prod00": [
+        0.06,
+        "ERR|code=INVALID_DOC|msg=Expected CATPart (713)"
+      ],
+      "M7_prod01": [
+        0.335,
+        "ERR|code=EMPTY_GROUP|msg=No visible parts (713)"
+      ],
+      "M7_prod02": [
+        0.345,
+        "ERR|code=OVERLAP|msg=Duplicate or overlapping groups: F13_BumperGrille_Assembly/InnerGrille.1 (713)"
+      ],
+      "M7_prod03": [
+        0.347,
+        "ERR|code=INSTANCE|msg=Missing or ambiguous: Missing (713)"
+      ],
+      "M7_prod04": [
+        0.091,
+        "ERR|code=INVALID_CLEARANCE|msg=Clearance must be nonnegative (713)"
+      ],
+      "M7_prod05": [
+        0.09,
+        "ERR|code=INVALID_NUMBER|msg=Numeric value required: bad (713)"
+      ],
+      "M7_prod06": [
+        0.338,
+        "ERR|code=INSTANCE|msg=Missing or ambiguous: Missing (713)"
+      ],
+      "M7_prod07": [
+        0.271,
+        "ERR|code=INSTANCE|msg=Missing or ambiguous: Missing (713)"
+      ],
+      "M7_prod08": [
+        0.061,
+        "ERR|code=INVALID_DIRECTION|msg=Expected ALL, signed axis, AXIS:name or vector (713)"
+      ],
+      "M7_prod09": [
+        0.109,
+        "ERR|code=INVALID_PRESET|msg=Expected 5 to 7 fields (713)"
+      ]
+    },
+    "args": {
+      "M7_prod00": [
+        "RunPartExtProjCheckNoUI",
+        [
+          "",
+          "+Z",
+          "EXT26",
+          1,
+          "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_u18zh3j4\\bad.csv"
+        ]
+      ],
+      "M7_prod01": [
+        "RunProductEnvelopeClashNoUI",
+        [
+          "ALL",
+          "REST",
+          0,
+          "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_u18zh3j4\\bad.csv"
+        ]
+      ],
+      "M7_prod02": [
+        "RunProductEnvelopeClashNoUI",
+        [
+          "InnerGrille.1",
+          "InnerGrille.1",
+          0,
+          "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_u18zh3j4\\bad.csv"
+        ]
+      ],
+      "M7_prod03": [
+        "RunProductEnvelopeClashNoUI",
+        [
+          "Missing",
+          "REST",
+          0,
+          "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_u18zh3j4\\bad.csv"
+        ]
+      ],
+      "M7_prod04": [
+        "RunProductEnvelopeClashNoUI",
+        [
+          "RegEnvelope.1",
+          "REST",
+          -1,
+          "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_u18zh3j4\\bad.csv"
+        ]
+      ],
+      "M7_prod05": [
+        "RunProductEnvelopeClashNoUI",
+        [
+          "RegEnvelope.1",
+          "REST",
+          "bad",
+          "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_u18zh3j4\\bad.csv"
+        ]
+      ],
+      "M7_prod06": [
+        "RunProductEnvelopeClashNoUI",
+        [
+          "RegEnvelope.1",
+          "Missing",
+          0,
+          "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_u18zh3j4\\bad.csv"
+        ]
+      ],
+      "M7_prod07": [
+        "RunProductExtProjCheckNoUI",
+        [
+          "Missing",
+          "+Z",
+          "EXT26",
+          1,
+          "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_u18zh3j4\\bad.csv"
+        ]
+      ],
+      "M7_prod08": [
+        "RunProductExtProjCheckNoUI",
+        [
+          "ALL",
+          "bad",
+          "EXT26",
+          1,
+          "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_u18zh3j4\\bad.csv"
+        ]
+      ],
+      "M7_prod09": [
+        "RunProductExtProjCheckNoUI",
+        [
+          "ALL",
+          "+Z",
+          "bad",
+          1,
+          "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_u18zh3j4\\bad.csv"
+        ]
+      ]
+    },
+    "shots": [],
+    "audit": {
+      "before": [
+        0,
+        0
+      ],
+      "unchanged": [
+        [
+          1,
+          52,
+          1,
+          "倒圆角.4",
+          true
+        ],
+        [
+          1,
+          32,
+          1,
+          "凸台.1",
+          true
+        ],
+        [
+          1,
+          20,
+          1,
+          "凸台.1",
+          true
+        ],
+        [
+          1,
+          20,
+          1,
+          "凸台.1",
+          true
+        ]
+      ],
+      "after": [
+        0,
+        0
+      ]
+    },
+    "links": {
+      "OuterBumper.1": [
+        "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_u18zh3j4\\F13_Asm_OuterBumper.CATPart",
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          150.0
+        ]
+      ],
+      "InnerGrille.1": [
+        "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_u18zh3j4\\F13_Asm_InnerGrille.CATPart",
+        [
+          -1.0,
+          0.0,
+          0.0,
+          0.0,
+          -1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          174.0
+        ]
+      ],
+      "SpoilerLip.1": [
+        "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_u18zh3j4\\F13_Asm_SpoilerLip.CATPart",
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          110.0
+        ]
+      ],
+      "RegEnvelope.1": [
+        "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_u18zh3j4\\F13_Asm_RegEnvelope.CATPart",
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          126.0
+        ]
+      ]
+    },
+    "outputs": {},
+    "pass": true
+  },
+  "extra": {
+    "script": "88B6DA8FBBF1F7952CC1648550ABBA08D9E262043A2E4E8658D32F5B44A0E785",
+    "time": "2026-12-23T19:56:27",
+    "calls": {
+      "M7_all": [
+        23.638,
+        "OK|mode=ASM_ROLL|target=ALL|sharp=4|smallR=4|exemptSelf=2|exemptAsm=15|exemptZone=60|exemptBack=0|spheres=0|kernelVerified=8|clashVerified=0|minR=1.5|geoSet=|faces=4|triangles=8756|csv="
+      ],
+      "M5_contact": [
+        1.525,
+        "OK|mode=ENVELOPE|clashes=1|intrusions=0|contacts=1|clearances=0|maxPen=0|minGap=0|csv=C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_fgfjbovt\\M5_contact.csv"
+      ]
+    },
+    "args": {
+      "M7_all": [
+        "RunProductExtProjCheckNoUI",
+        [
+          "ALL",
+          "ALL",
+          "100;2.5;200;2000;0",
+          0,
+          "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_fgfjbovt\\M7_all.csv"
+        ]
+      ],
+      "M5_contact": [
+        "RunProductEnvelopeClashNoUI",
+        [
+          "RegEnvelope.1",
+          "SpoilerLip.1",
+          0,
+          "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_fgfjbovt\\M5_contact.csv"
+        ]
+      ]
+    },
+    "shots": [],
+    "audit": {
+      "before": [
+        0,
+        0
+      ],
+      "unchanged": [
+        [
+          1,
+          52,
+          1,
+          "倒圆角.4",
+          true
+        ],
+        [
+          1,
+          32,
+          1,
+          "凸台.1",
+          true
+        ],
+        [
+          1,
+          20,
+          1,
+          "凸台.1",
+          true
+        ],
+        [
+          1,
+          20,
+          1,
+          "凸台.1",
+          true
+        ]
+      ],
+      "after": [
+        0,
+        0
+      ]
+    },
+    "links": {
+      "OuterBumper.1": [
+        "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_fgfjbovt\\F13_Asm_OuterBumper.CATPart",
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          150.0
+        ]
+      ],
+      "InnerGrille.1": [
+        "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_fgfjbovt\\F13_Asm_InnerGrille.CATPart",
+        [
+          -1.0,
+          0.0,
+          0.0,
+          0.0,
+          -1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          174.0
+        ]
+      ],
+      "SpoilerLip.1": [
+        "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_fgfjbovt\\F13_Asm_SpoilerLip.CATPart",
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          110.0
+        ]
+      ],
+      "RegEnvelope.1": [
+        "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_fgfjbovt\\F13_Asm_RegEnvelope.CATPart",
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          126.0
+        ]
+      ]
+    },
+    "outputs": {},
+    "pass": true
+  },
+  "rollback": {
+    "script": "88B6DA8FBBF1F7952CC1648550ABBA08D9E262043A2E4E8658D32F5B44A0E785",
+    "time": "2026-12-23T19:50:27",
+    "calls": {
+      "M7_rollback": [
+        12.087,
+        "ERR|code=WRITE_FAILED|msg=CSV_COMMIT 文件已存在 (58) restored=3/3 unprocessedFaces=0"
+      ]
+    },
+    "args": {
+      "M7_rollback": [
+        "RunPartExtProjCheckNoUI",
+        [
+          "GS_ClassA_OuterSkin",
+          "+Z",
+          "EXT26",
+          1,
+          "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_sm57hjf2\\collision.csv"
+        ]
+      ]
+    },
+    "shots": [],
+    "audit": {
+      "rollback": [
+        [
+          3,
+          155,
+          1,
+          "GS_ClassA_OuterSkin",
+          true
+        ],
+        [
+          3,
+          155,
+          1,
+          "GS_ClassA_OuterSkin",
+          false
+        ],
+        true
+      ]
+    },
+    "links": {},
+    "outputs": {},
+    "pass": true
+  },
+  "8": {
+    "script": "88B6DA8FBBF1F7952CC1648550ABBA08D9E262043A2E4E8658D32F5B44A0E785",
+    "time": "2026-12-23T19:42:54",
+    "calls": {
+      "M8_bridge": [
+        7.274,
+        "OK|mode=PART|target=BridgeFillet|sharp=21|smallR=2|exemptShadow=14|exemptZone=0|exemptBack=2|spheres=5|kernelVerified=23|minR=1.5|geoSet=F13_ExtProj_Check_BridgeFillet_01|faces=13|triangles=76|csv=C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_6hn0_8d3\\M8_bridge.csv"
+      ],
+      "M8_cone": [
+        6.275,
+        "OK|mode=PART|target=ConeBoss|sharp=4|smallR=3|exemptShadow=0|exemptZone=0|exemptBack=0|spheres=5|kernelVerified=7|minR=1.234088|geoSet=F13_ExtProj_Check_ConeBoss_02|faces=3|triangles=172|csv=C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_6hn0_8d3\\M8_cone.csv"
+      ],
+      "M8_twin": [
+        5.588,
+        "OK|mode=PART|target=GS_TwinRidges|sharp=0|smallR=6|exemptShadow=0|exemptZone=0|exemptBack=0|spheres=5|kernelVerified=6|minR=1.431447|geoSet=F13_ExtProj_Check_GS_TwinRidges_03|faces=1|triangles=396|csv=C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_6hn0_8d3\\M8_twin.csv"
+      ]
+    },
+    "args": {
+      "M8_bridge": [
+        "RunPartExtProjCheckNoUI",
+        [
+          "BridgeFillet",
+          "+Z",
+          "EXT26",
+          1,
+          "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_6hn0_8d3\\M8_bridge.csv"
+        ]
+      ],
+      "M8_cone": [
+        "RunPartExtProjCheckNoUI",
+        [
+          "ConeBoss",
+          "+Z",
+          "EXT26",
+          1,
+          "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_6hn0_8d3\\M8_cone.csv"
+        ]
+      ],
+      "M8_twin": [
+        "RunPartExtProjCheckNoUI",
+        [
+          "GS_TwinRidges",
+          "+Z",
+          "EXT26",
+          1,
+          "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_6hn0_8d3\\M8_twin.csv"
+        ]
+      ]
+    },
+    "shots": [
+      "M8_before.jpg",
+      "M8_after.jpg",
+      "M8_detail.jpg"
+    ],
+    "audit": {
+      "cone": [
+        360.0,
+        [
+          -0.0,
+          -0.0,
+          -10.283968105745956
+        ],
+        [
+          -31.0,
+          0.0,
+          20.000000000000004,
+          -31.0,
+          0.0,
+          9.716031894254048,
+          -31.0,
+          0.0,
+          30.28396810574596
+        ]
+      ],
+      "M8_bridge": {
+        "groups": [
+          21,
+          2,
+          16,
+          10
+        ],
+        "exemptShow": 1,
+        "radii": [
+          50.0,
+          50.0,
+          50.0,
+          50.0,
+          50.0
+        ],
+        "centers": [
+          [
+            -104.0,
+            18.922955,
+            77.845867
+          ],
+          [
+            -96.25,
+            -63.922955,
+            64.845867
+          ],
+          [
+            -33.806023,
+            -30.0,
+            34.134172
+          ],
+          [
+            -33.806023,
+            30.0,
+            34.134172
+          ],
+          [
+            -112.506287,
+            59.85,
+            65.0
+          ]
+        ],
+        "dist": [
+          50.0,
+          50.0,
+          50.0,
+          50.0,
+          50.0
+        ],
+        "opacity": [
+          65,
+          65,
+          65,
+          65,
+          65
+        ],
+        "params": {
+          "ScriptVersion": "v0.2",
+          "Target": "BridgeFillet",
+          "Direction": "+Z",
+          "BallDiameter_mm": 100.0,
+          "MinRadius_mm": 2.5,
+          "SharpEdges": 21,
+          "SmallRadii": 2,
+          "Exempt": 16,
+          "ValidationSpheres": 5,
+          "CSV": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_6hn0_8d3\\M8_bridge.csv"
+        },
+        "colors": {
+          "[220, 0, 0]": 12,
+          "[156, 189, 215]": 3,
+          "[255, 110, 0]": 1
+        },
+        "pointStyles": [
+          [
+            220,
+            0,
+            0
+          ],
+          [
+            255,
+            110,
+            0
+          ],
+          [
+            110,
+            165,
+            120
+          ]
+        ]
+      },
+      "M8_cone": {
+        "groups": [
+          4,
+          3,
+          0,
+          10
+        ],
+        "exemptShow": 1,
+        "radii": [
+          50.0,
+          50.0,
+          50.0,
+          50.0,
+          50.0
+        ],
+        "centers": [
+          [
+            -29.304828,
+            4.200719,
+            69.88861
+          ],
+          [
+            -32.695172,
+            -4.200719,
+            69.88861
+          ],
+          [
+            -30.72826,
+            55.463544,
+            7.235897
+          ],
+          [
+            -31.27174,
+            -55.463544,
+            7.235897
+          ],
+          [
+            13.149006,
+            -23.083231,
+            31.668547
+          ]
+        ],
+        "dist": [
+          49.999614,
+          49.999614,
+          49.990661,
+          49.990661,
+          49.999987
+        ],
+        "opacity": [
+          65,
+          65,
+          65,
+          65,
+          65
+        ],
+        "params": {
+          "ScriptVersion": "v0.2",
+          "Target": "ConeBoss",
+          "Direction": "+Z",
+          "BallDiameter_mm": 100.0,
+          "MinRadius_mm": 2.5,
+          "SharpEdges": 4,
+          "SmallRadii": 3,
+          "Exempt": 0,
+          "ValidationSpheres": 5,
+          "CSV": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_6hn0_8d3\\M8_cone.csv"
+        },
+        "colors": {
+          "[220, 0, 0]": 2,
+          "[255, 110, 0]": 1
+        },
+        "pointStyles": [
+          [
+            220,
+            0,
+            0
+          ],
+          [
+            255,
+            110,
+            0
+          ]
+        ]
+      },
+      "M8_twin": {
+        "groups": [
+          0,
+          6,
+          0,
+          10
+        ],
+        "exemptShow": 1,
+        "radii": [
+          50.0,
+          50.0,
+          50.0,
+          50.0,
+          50.0
+        ],
+        "centers": [
+          [
+            155.0,
+            -30.0,
+            80.0
+          ],
+          [
+            155.0,
+            0.0,
+            80.0
+          ],
+          [
+            155.0,
+            30.0,
+            80.0
+          ],
+          [
+            65.0,
+            30.0,
+            80.0
+          ],
+          [
+            65.0,
+            -30.0,
+            80.0
+          ]
+        ],
+        "dist": [
+          50.0,
+          50.0,
+          50.0,
+          50.0,
+          50.0
+        ],
+        "opacity": [
+          65,
+          65,
+          65,
+          65,
+          65
+        ],
+        "params": {
+          "ScriptVersion": "v0.2",
+          "Target": "GS_TwinRidges",
+          "Direction": "+Z",
+          "BallDiameter_mm": 100.0,
+          "MinRadius_mm": 2.5,
+          "SharpEdges": 0,
+          "SmallRadii": 6,
+          "Exempt": 0,
+          "ValidationSpheres": 5,
+          "CSV": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_6hn0_8d3\\M8_twin.csv"
+        },
+        "colors": {
+          "[255, 110, 0]": 1
+        },
+        "pointStyles": [
+          [
+            255,
+            110,
+            0
+          ]
+        ]
+      }
+    },
+    "links": {},
+    "outputs": {
+      "F13_M8_AdvancedGeom_EXT26.CATPart": "A0576FF08C874BB4FE42184BE619A0D36D0E7399B8509B37E3ACAC20DEF46944"
+    },
+    "pass": true
+  },
+  "shared": {
+    "script": "88B6DA8FBBF1F7952CC1648550ABBA08D9E262043A2E4E8658D32F5B44A0E785",
+    "time": "2026-12-23T19:51:14",
+    "calls": {
+      "M6_shared": [
+        82.338,
+        "OK|mode=ASM_ROLL|target=InnerGrille.1;GrilleTwin.2|sharp=30|smallR=16|exemptSelf=4|exemptAsm=22|exemptZone=0|exemptBack=0|spheres=5|kernelVerified=46|clashVerified=5|minR=1.5|geoSet=F13_ExtProj_AsmCheck_01|faces=12|triangles=8848|csv=C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_qeab8o7j\\M6_shared.csv"
+      ]
+    },
+    "args": {
+      "M6_shared": [
+        "RunProductExtProjCheckNoUI",
+        [
+          "InnerGrille.1;GrilleTwin.2",
+          "+Z",
+          "EXT26",
+          1,
+          "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_qeab8o7j\\M6_shared.csv"
+        ]
+      ]
+    },
+    "shots": [],
+    "audit": {
+      "before": [
+        0,
+        0
+      ],
+      "twin": [
+        "GrilleTwin.2",
+        "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_qeab8o7j\\F13_Asm_InnerGrille.CATPart",
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          340.0,
+          0.0,
+          174.0
+        ]
+      ],
+      "M6_shared": {
+        "groups": [
+          30,
+          16,
+          26,
+          10
+        ],
+        "exemptShow": 1,
+        "radii": [
+          50.0,
+          50.0,
+          50.0,
+          50.0,
+          50.0
+        ],
+        "centers": [
+          [
+            -9.0,
+            -45.922955,
+            105.845867
+          ],
+          [
+            -9.0,
+            -45.922955,
+            105.845867
+          ],
+          [
+            -9.0,
+            45.922955,
+            105.845867
+          ],
+          [
+            47.355339,
+            -21.0,
+            63.355339
+          ],
+          [
+            -11.128578,
+            31.5,
+            105.996164
+          ]
+        ],
+        "dist": [
+          50.0,
+          50.0,
+          50.0,
+          50.0,
+          50.0
+        ],
+        "opacity": [
+          65,
+          65,
+          65,
+          65,
+          65
+        ],
+        "params": {
+          "ScriptVersion": "v0.2",
+          "Target": "F13_BumperGrille_Assembly/InnerGrille.1",
+          "Direction": "+Z",
+          "BallDiameter_mm": 100.0,
+          "MinRadius_mm": 2.5,
+          "SharpEdges": 30,
+          "SmallRadii": 16,
+          "Exempt": 26,
+          "ValidationSpheres": 5,
+          "CSV": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_qeab8o7j\\M6_shared.csv"
+        },
+        "colors": {
+          "[220, 0, 0]": 10,
+          "[255, 110, 0]": 2
+        },
+        "pointStyles": [
+          [
+            220,
+            0,
+            0
+          ],
+          [
+            255,
+            110,
+            0
+          ],
+          [
+            110,
+            165,
+            120
+          ]
+        ]
+      },
+      "after": [
+        0,
+        0
+      ]
+    },
+    "links": {
+      "OuterBumper.1": [
+        "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_qeab8o7j\\F13_Asm_OuterBumper.CATPart",
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          150.0
+        ]
+      ],
+      "InnerGrille.1": [
+        "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_qeab8o7j\\F13_Asm_InnerGrille.CATPart",
+        [
+          -1.0,
+          0.0,
+          0.0,
+          0.0,
+          -1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          174.0
+        ]
+      ],
+      "SpoilerLip.1": [
+        "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_qeab8o7j\\F13_Asm_SpoilerLip.CATPart",
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          110.0
+        ]
+      ],
+      "RegEnvelope.1": [
+        "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_qeab8o7j\\F13_Asm_RegEnvelope.CATPart",
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          126.0
+        ]
+      ]
+    },
+    "outputs": {},
+    "pass": true
+  },
+  "reopen": {
+    "script": "88B6DA8FBBF1F7952CC1648550ABBA08D9E262043A2E4E8658D32F5B44A0E785",
+    "time": "2026-12-23T19:58:15",
+    "calls": {},
+    "args": {},
+    "shots": [],
+    "audit": {
+      "M1": {
+        "groups": [
+          108,
+          20,
+          12,
+          10
+        ],
+        "exemptShow": 1,
+        "radii": [
+          50.0,
+          50.0,
+          50.0,
+          50.0,
+          50.0
+        ],
+        "centers": [
+          [
+            113.922955,
+            -30.0,
+            84.845867
+          ],
+          [
+            113.922955,
+            30.0,
+            84.845867
+          ],
+          [
+            -57.077045,
+            -30.0,
+            84.845867
+          ],
+          [
+            -57.077045,
+            30.0,
+            84.845867
+          ],
+          [
+            72.299871,
+            -48.0,
+            84.99756
+          ]
+        ],
+        "dist": [
+          50.0,
+          50.0,
+          50.0,
+          50.0,
+          50.0
+        ],
+        "opacity": [
+          65,
+          65,
+          65,
+          65,
+          65
+        ],
+        "params": {
+          "ScriptVersion": "v0.2",
+          "Target": "ExteriorSolid",
+          "Direction": "+Z",
+          "BallDiameter_mm": 100.0,
+          "MinRadius_mm": 2.5,
+          "SharpEdges": 108,
+          "SmallRadii": 20,
+          "Exempt": 12,
+          "ValidationSpheres": 5,
+          "CSV": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_lyv69g50\\M1.csv"
+        },
+        "colors": {
+          "[220, 0, 0]": 38,
+          "[255, 110, 0]": 4,
+          "[154, 185, 208]": 6
+        },
+        "pointStyles": [
+          [
+            220,
+            0,
+            0
+          ],
+          [
+            255,
+            110,
+            0
+          ],
+          [
+            110,
+            165,
+            120
+          ]
+        ]
+      },
+      "M2": {
+        "groups": [
+          82,
+          40,
+          36,
+          10
+        ],
+        "exemptShow": 1,
+        "radii": [
+          82.5,
+          82.5,
+          82.5,
+          82.5,
+          82.5
+        ],
+        "centers": [
+          [
+            116.472875,
+            30.0,
+            117.24568
+          ],
+          [
+            -54.527125,
+            -30.0,
+            117.24568
+          ],
+          [
+            -89.527125,
+            30.0,
+            117.24568
+          ],
+          [
+            29.5,
+            66.472875,
+            117.24568
+          ],
+          [
+            72.617171,
+            -48.0,
+            117.496011
+          ]
+        ],
+        "dist": [
+          82.5,
+          82.5,
+          82.5,
+          82.5,
+          82.5
+        ],
+        "opacity": [
+          65,
+          65,
+          65,
+          65,
+          65
+        ],
+        "params": {
+          "ScriptVersion": "v0.2",
+          "Target": "ExteriorSolid",
+          "Direction": "+Z",
+          "BallDiameter_mm": 165.0,
+          "MinRadius_mm": 3.2,
+          "SharpEdges": 82,
+          "SmallRadii": 40,
+          "Exempt": 36,
+          "ValidationSpheres": 5,
+          "CSV": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_gy3vkzfk\\M2.csv"
+        },
+        "colors": {
+          "[220, 0, 0]": 26,
+          "[255, 110, 0]": 8,
+          "[154, 185, 208]": 14
+        },
+        "pointStyles": [
+          [
+            220,
+            0,
+            0
+          ],
+          [
+            255,
+            110,
+            0
+          ],
+          [
+            110,
+            165,
+            120
+          ]
+        ]
+      },
+      "M3": {
+        "groups": [
+          2,
+          3,
+          0,
+          10
+        ],
+        "exemptShow": 1,
+        "radii": [
+          50.0,
+          50.0,
+          50.0,
+          50.0,
+          50.0
+        ],
+        "centers": [
+          [
+            36.387285,
+            -26.0,
+            79.980751
+          ],
+          [
+            36.387285,
+            26.0,
+            79.980751
+          ],
+          [
+            -56.0,
+            34.666667,
+            80.0
+          ],
+          [
+            -56.0,
+            0.0,
+            80.0
+          ],
+          [
+            -56.0,
+            -34.666667,
+            80.0
+          ]
+        ],
+        "dist": [
+          50.0,
+          50.0,
+          50.0,
+          50.0,
+          50.0
+        ],
+        "opacity": [
+          65,
+          65,
+          65,
+          65,
+          65
+        ],
+        "params": {
+          "ScriptVersion": "v0.2",
+          "Target": "GS_ClassA_OuterSkin",
+          "Direction": "+Z",
+          "BallDiameter_mm": 100.0,
+          "MinRadius_mm": 2.5,
+          "SharpEdges": 2,
+          "SmallRadii": 3,
+          "Exempt": 0,
+          "ValidationSpheres": 5,
+          "CSV": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_922ehixp\\M3.csv"
+        },
+        "colors": {
+          "[220, 0, 0]": 2,
+          "[97, 184, 185]": 1,
+          "[255, 110, 0]": 1
+        },
+        "pointStyles": [
+          [
+            220,
+            0,
+            0
+          ],
+          [
+            255,
+            110,
+            0
+          ]
+        ]
+      },
+      "M6": {
+        "groups": [
+          4,
+          8,
+          24,
+          10
+        ],
+        "exemptShow": 1,
+        "radii": [
+          50.0,
+          50.0,
+          50.0,
+          50.0,
+          50.0
+        ],
+        "centers": [
+          [
+            -9.0,
+            -45.922955,
+            105.845867
+          ],
+          [
+            -9.0,
+            45.922955,
+            105.845867
+          ],
+          [
+            -34.701297,
+            -45.922955,
+            99.776406
+          ],
+          [
+            -34.701297,
+            45.922955,
+            99.776406
+          ],
+          [
+            -11.128578,
+            31.5,
+            105.996164
+          ]
+        ],
+        "dist": [
+          50.0,
+          50.0,
+          49.992794,
+          49.992794,
+          50.0
+        ],
+        "opacity": [
+          65,
+          65,
+          65,
+          65,
+          65
+        ],
+        "params": {
+          "ScriptVersion": "v0.2",
+          "Target": "F13_BumperGrille_Assembly/InnerGrille.1",
+          "Direction": "+Z",
+          "BallDiameter_mm": 100.0,
+          "MinRadius_mm": 2.5,
+          "SharpEdges": 4,
+          "SmallRadii": 8,
+          "Exempt": 24,
+          "ValidationSpheres": 5,
+          "CSV": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_8a16dwoe\\M6.csv"
+        },
+        "colors": {
+          "[220, 0, 0]": 3,
+          "[255, 110, 0]": 2,
+          "[235, 183, 84]": 7
+        },
+        "pointStyles": [
+          [
+            220,
+            0,
+            0
+          ],
+          [
+            255,
+            110,
+            0
+          ],
+          [
+            110,
+            165,
+            120
+          ]
+        ]
+      },
+      "M8_bridge": {
+        "groups": [
+          21,
+          2,
+          16,
+          10
+        ],
+        "exemptShow": 1,
+        "radii": [
+          50.0,
+          50.0,
+          50.0,
+          50.0,
+          50.0
+        ],
+        "centers": [
+          [
+            -104.0,
+            18.922955,
+            77.845867
+          ],
+          [
+            -96.25,
+            -63.922955,
+            64.845867
+          ],
+          [
+            -33.806023,
+            -30.0,
+            34.134172
+          ],
+          [
+            -33.806023,
+            30.0,
+            34.134172
+          ],
+          [
+            -112.506287,
+            59.85,
+            65.0
+          ]
+        ],
+        "dist": [
+          50.0,
+          50.0,
+          50.0,
+          50.0,
+          50.0
+        ],
+        "opacity": [
+          65,
+          65,
+          65,
+          65,
+          65
+        ],
+        "params": {
+          "ScriptVersion": "v0.2",
+          "Target": "BridgeFillet",
+          "Direction": "+Z",
+          "BallDiameter_mm": 100.0,
+          "MinRadius_mm": 2.5,
+          "SharpEdges": 21,
+          "SmallRadii": 2,
+          "Exempt": 16,
+          "ValidationSpheres": 5,
+          "CSV": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_6hn0_8d3\\M8_bridge.csv"
+        },
+        "colors": {
+          "[255, 110, 0]": 1,
+          "[220, 0, 0]": 12,
+          "[156, 189, 215]": 3
+        },
+        "pointStyles": [
+          [
+            220,
+            0,
+            0
+          ],
+          [
+            255,
+            110,
+            0
+          ],
+          [
+            110,
+            165,
+            120
+          ]
+        ]
+      },
+      "M8_cone": {
+        "groups": [
+          4,
+          3,
+          0,
+          10
+        ],
+        "exemptShow": 1,
+        "radii": [
+          50.0,
+          50.0,
+          50.0,
+          50.0,
+          50.0
+        ],
+        "centers": [
+          [
+            -29.304828,
+            4.200719,
+            69.88861
+          ],
+          [
+            -32.695172,
+            -4.200719,
+            69.88861
+          ],
+          [
+            -30.72826,
+            55.463544,
+            7.235897
+          ],
+          [
+            -31.27174,
+            -55.463544,
+            7.235897
+          ],
+          [
+            13.149006,
+            -23.083231,
+            31.668547
+          ]
+        ],
+        "dist": [
+          49.999614,
+          49.999614,
+          49.990661,
+          49.990661,
+          49.999987
+        ],
+        "opacity": [
+          65,
+          65,
+          65,
+          65,
+          65
+        ],
+        "params": {
+          "ScriptVersion": "v0.2",
+          "Target": "ConeBoss",
+          "Direction": "+Z",
+          "BallDiameter_mm": 100.0,
+          "MinRadius_mm": 2.5,
+          "SharpEdges": 4,
+          "SmallRadii": 3,
+          "Exempt": 0,
+          "ValidationSpheres": 5,
+          "CSV": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_6hn0_8d3\\M8_cone.csv"
+        },
+        "colors": {
+          "[220, 0, 0]": 2,
+          "[255, 110, 0]": 1
+        },
+        "pointStyles": [
+          [
+            220,
+            0,
+            0
+          ],
+          [
+            255,
+            110,
+            0
+          ]
+        ]
+      },
+      "M8_twin": {
+        "groups": [
+          0,
+          6,
+          0,
+          10
+        ],
+        "exemptShow": 1,
+        "radii": [
+          50.0,
+          50.0,
+          50.0,
+          50.0,
+          50.0
+        ],
+        "centers": [
+          [
+            155.0,
+            -30.0,
+            80.0
+          ],
+          [
+            155.0,
+            0.0,
+            80.0
+          ],
+          [
+            155.0,
+            30.0,
+            80.0
+          ],
+          [
+            65.0,
+            30.0,
+            80.0
+          ],
+          [
+            65.0,
+            -30.0,
+            80.0
+          ]
+        ],
+        "dist": [
+          50.0,
+          50.0,
+          50.0,
+          50.0,
+          50.0
+        ],
+        "opacity": [
+          65,
+          65,
+          65,
+          65,
+          65
+        ],
+        "params": {
+          "ScriptVersion": "v0.2",
+          "Target": "GS_TwinRidges",
+          "Direction": "+Z",
+          "BallDiameter_mm": 100.0,
+          "MinRadius_mm": 2.5,
+          "SharpEdges": 0,
+          "SmallRadii": 6,
+          "Exempt": 0,
+          "ValidationSpheres": 5,
+          "CSV": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_6hn0_8d3\\M8_twin.csv"
+        },
+        "colors": {
+          "[255, 110, 0]": 1
+        },
+        "pointStyles": [
+          [
+            255,
+            110,
+            0
+          ]
+        ]
+      }
+    },
+    "links": {},
+    "outputs": {
+      "F13_M1_Benchmark_EXT26.CATPart": "6737C8EC2AE7F255EDC6BA7569D0483E170001047833BB38A92794FE1F01A768",
+      "F13_M2_Benchmark_INT21.CATPart": "347B2C1D5632EE6D8F3E8D9BE588D765903AF84234D4B2E9B691F4AA669A987B",
+      "F13_M3_ClassA_EXT26.CATPart": "A58ED9AB46EA670F3B4BC1A8EFDFE2DF6D6C961943F5EBFADCD3FB99B3E727D6",
+      "F13_M6_Asm_InnerGrille.CATPart": "FF92406F32E498FBC5A200978EB59E742EA9362CFB3A5CD6F74C565479BBE938",
+      "F13_M8_AdvancedGeom_EXT26.CATPart": "A0576FF08C874BB4FE42184BE619A0D36D0E7399B8509B37E3ACAC20DEF46944"
+    },
+    "pass": true
+  },
+  "interrupted": {
+    "1x": [
+      "17.617 ERR|code=NO_FACES|msg=No measurable B-Rep faces (713)"
+    ],
+    "2": [
+      "14.454 ERR|code=NO_FACES|msg=No measurable B-Rep faces (713)"
+    ],
+    "7n": [
+      "18.502 ERR|code=NO_FACES|msg=No measurable B-Rep faces (713)"
+    ],
+    "7r": [
+      "12.59 ERR|code=NO_FACES|msg=No measurable B-Rep faces (713)"
+    ],
+    "7rb": [
+      "11.637 ERR|code=NO_FACES|msg=No measurable B-Rep faces (713)"
+    ],
+    "7rc": [
+      "8.968 ERR|code=NO_FACES|msg=No measurable B-Rep faces (713)"
+    ],
+    "extra": [
+      "20.899 ERR|code=NO_FACES|msg=No measurable B-Rep faces (713)"
+    ],
+    "extrab": [
+      "26.019 ERR|code=NO_FACES|msg=No measurable B-Rep faces (713)"
+    ],
+    "new6extra": [
+      "21.929 ERR|code=NO_FACES|msg=No measurable B-Rep faces (713)"
+    ],
+    "tnew6": [
+      "8.794 ERR|code=NO_FACES|msg=No measurable B-Rep faces (713)"
+    ],
+    "tnew6b": [
+      "16.412 ERR|code=NO_FACES|msg=No measurable B-Rep faces (713)"
+    ],
+    "told1": [
+      "8.479 ERR|code=NO_FACES|msg=No measurable B-Rep faces (713)"
+    ],
+    "told6": [
+      "10.154 ERR|code=NO_FACES|msg=No measurable B-Rep faces (713)"
+    ]
+  },
+  "numeric": {
+    "tool": "Windows Script Host",
+    "results": [
+      "box_rays_distances=401 max_error_mm=0",
+      "sphere_sectors=8 threshold_false_positives=0 concave_false_positives=0",
+      "quota_combinations=630"
+    ],
+    "append": "Sub ValidateNumerics()\nDim aa,bb,i,j,k,x,y,z,lo,hi,t,o,p,q,v,triples,tri,actual,expect,who,f,good,errMax,testCount,d,xyz,cap,idx,row,s,a,r,sz,n1,n2,countP2\n    gN=0:gNF=1:gPitch=0:gPass=0:gBall=50:gSpec=\"+Z\":gDir=Array(0,0,1)\n    Set gPose=Dict():Set gOpen=Dict():Set gBounds=Dict()\n    gPose.Add \"A\",Identity():gOpen.Add \"A\",False\n    ReDim gMesh(32),gFirst(1),gOwner(1),gKind(1),gRadius(1),gOrg(1)\n    gFirst(1)=-1:gOwner(1)=\"A\":gKind(1)=7\n    lo=Array(1E9,1E9,1E9):hi=Array(-1E9,-1E9,-1E9)\n    v=Array(Array(-90,-30,-38),Array(103,-30,-38),Array(103,60,-38),Array(-90,60,-38),Array(-90,-30,83),Array(103,-30,83),Array(103,60,83),Array(-90,60,83))\n    For Each tri In Array(\"012\",\"023\",\"456\",\"467\",\"015\",\"054\",\"237\",\"276\",\"126\",\"165\",\"037\",\"074\")\n        AppendTriangle gMesh,gN,1,v(CInt(Left(tri,1))),v(CInt(Mid(tri,2,1))),v(CInt(Right(tri,1))),lo,hi\n    Next\n    gBounds.Add \"A\",Array(lo,hi,0,gN-1)\n    IndexMesh\n    good=0:errMax=0\n    For i=0 To 400\n        x=((i*71) Mod 301)-147.876\n        y=((i*27) Mod 143)-65.009\n        z=((i*67) Mod 193)-90.941\n        If i Mod 8=0 Then y=25:z=0\n        If i Mod 9=0 Then y=0:z=-25\n        p=Array(x,y,z)\n        expect=(x> -90 And x<103 And y> -30 And y<60 And z> -38 And z<83)\n        If Inside(\"A\",p)<>expect Then Err.Raise 700,,\"Inside mismatch \" & i\n        d=Sqr(Box2(p,gFaceBox(1)))\n        If expect Then d=Min2(Min2(103-x,x+90),Min2(Min2(y+30,60-y),Min2(83-z,z+38)))\n        actual=Nearest(p,who,\"\")\n        errMax=Max2(Abs(actual-d),errMax)\n        If Abs(actual-d)>0.000001 Then Err.Raise 700,,\"Nearest mismatch \" & i & \" \" & FmtVec(p) & \" \" & expect & \" \" & Num(actual) & \"/\" & Num(d)\n        good=good+1\n    Next\n    WScript.Echo \"box_rays_distances=\" & good & \" max_error_mm=\" & errMax\n    gLimit=2.5:gKind(1)=5:gRadius(1)=1.5:gOrg(1)=Array(0,0,0)\n    Set gCandidates=Dict():gN=0:gFirst(1)=-1\n    For Each x In Array(-1,1)\n        For Each y In Array(-1,1)\n            For Each z In Array(-1,1)\n                t=Array(Unit(Array(x,y,z)),0.3,Array(x/2,y/2,z/2),1,Array(x*1.5,0,0),Array(0,y*1.5,0),Array(0,0,z*1.5))\n                gMesh(gN)=t:gNext(gN)=gFirst(1):gFirst(1)=gN:gN=gN+1\n            Next\n        Next\n    Next\n    Analytic 1\n    If gCandidates.Count<>8 Then Err.Raise 700,,\"Sphere sector count\"\n    For Each row In gCandidates.Items\n        If Abs(Norm(row(3))-1.5)>1E-8 Then Err.Raise 700,,\"Sphere correction\"\n    Next\n    Set gCandidates=Dict():gRadius(1)=2.5\n    Analytic 1\n    If gCandidates.Count<>0 Then Err.Raise 700,,\"Sphere threshold\"\n    gRadius(1)=1.5\n    For i=0 To gN-1\n        row=gMesh(i):row(0)=Scale(row(0),-1):gMesh(i)=row\n    Next\n    Analytic 1\n    If gCandidates.Count<>0 Then Err.Raise 700,,\"Concave sphere\"\n    WScript.Echo \"sphere_sectors=8 threshold_false_positives=0 concave_false_positives=0\"\n    Set gDBall=Nothing:gMode=\"PART\":testCount=0\n    For Each n1 In Array(0,1,2,5,10,21)\n        For Each n2 In Array(0,1,3,7,21)\n            For cap=0 To 20\n                gCap=cap:Set gPending=Dict():Set gHits=Dict()\n                For i=0 To n1+n2-1\n                    r=0\n                    If i>=n1 Then r=1+i*0.01\n                    p=Array(i*45,0,0):q=Array(i*45,0,50)\n                    gPending.Add \"N\" & i,Array(\"part\",r,p,q,\"REACHABLE\",\"type\",50,50,\"\",1,0,1,1,1)\n                Next\n                SelectBalls\n                If gHits.Count<>n1+n2 Or gRank<>Min2(cap,n1+n2) Then Err.Raise 700,,\"Rank mismatch\"\n                countP2=0\n                For i=0 To gRank-1\n                    If gHits(i)(1)>0 Then countP2=countP2+1\n                Next\n                expect=Max2(0,gRank-n1)\n                If n1>0 And n2>0 And cap>=2 Then expect=Max2(expect,Min2(n2,Max2(1,cap\\3)))\n                If countP2<>expect Then Err.Raise 700,,\"Quota mismatch\"\n                testCount=testCount+1\n            Next\n        Next\n    Next\n    WScript.Echo \"quota_combinations=\" & testCount\nEnd Sub\nValidateNumerics"
+  },
+  "DMU_boundary": {
+    "script": "88B6DA8FBBF1F7952CC1648550ABBA08D9E262043A2E4E8658D32F5B44A0E785",
+    "time": "2026-12-23T19:57:35.170718",
+    "seconds": 7.609,
+    "result": "rank=1|pass=1|verified=1|asm=1|plan=1|old=False|new=True|err=",
+    "harness_sha": "5A9A122964D59F23F475E478DCDEF14262002012C0E368261DE44EA7807DD315",
+    "append": "\nFunction RunBoundaryNoUI(folder,leafPath,report)\n    Dim d,k,n,why,s,info\n    On Error Resume Next\n    n=CATIA.Documents.Count\n    Set d=CATIA.Documents.Open(leafPath)\n    gMode=\"ASM_ROLL\":gBall=50:gCap=1:gSpec=\"+Z\"\n    Set gFS=CreateObject(\"Scripting.FileSystemObject\")\n    Set gDoc=d:Set gDrivers=Dict():Set gPose=Dict():Set gPending=Dict()\n    Set gPlan=Dict():Set gAlias=Dict():Set gHits=Dict():Set gStats=Dict()\n    Set gTmpProduct=Nothing:Set gDBall=Nothing\n    gTmp=folder:gLimit=2.5:gSmallest=BIG\n    k=\"Spoiler\":gDrivers.Add k,d:gPose.Add k,Identity()\n    ReDim gKind(3):gKind(1)=7:gKind(2)=7:gKind(3)=7\n    gStats.Add \"SHARP_EDGE\",0:gStats.Add \"EXEMPT_ASM_SHADOWED\",0\n    gPending.Add \"N0\",Array(k,0,Array(0,0,20),Array(0,0,45),\"REACHABLE\",\"SHARP_EDGE\",\"\",0,\"Injected after kernel\",1,0,1,1,1)\n    gPending.Add \"N1\",Array(k,0,Array(0,0,20),Array(0,0,70),\"REACHABLE\",\"SHARP_EDGE\",50,50,\"Replacement\",2,0,0.9,1,1)\n    SelectBalls\n    If Err.Number<>0 Then why=Err.Description:Err.Clear\n    Recount\n    s=\"rank=\" & gRank & \"|pass=\" & gClashCount & \"|verified=\" & gVerified & \"|asm=\" & gStats(\"EXEMPT_ASM_SHADOWED\") & \"|plan=\" & gPlan.Count & \"|old=\" & gPlan.Exists(1) & \"|new=\" & gPlan.Exists(2)\n    WriteUtf8 report,RollCSV()\n    If Err.Number<>0 Then why=why & Err.Description:Err.Clear\n    Set gDoc=Nothing\n    info=CleanScratch()\n    RunBoundaryNoUI=s & \"|err=\" & why & info\nEnd Function\n"
+  },
+  "paired": {
+    "old1": {
+      "script": "844767D693F23E3952701F218A6266979730F3B3B013F43833994E0BB3F304C6",
+      "time": "2026-12-23T20:02:08.103272",
+      "seconds": 40.185,
+      "result": "OK|mode=PART|target=ExteriorSolid|sharp=94|smallR=4|exemptShadow=8|exemptZone=0|exemptBack=18|spheres=5|kernelVerified=98|minR=1.2|geoSet=F13_ExtProj_Check_ExteriorSolid_01|faces=39|triangles=484|csv=C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_zpjxt462\\timing.csv",
+      "first5": [
+        {
+          "ID": "1",
+          "Mode": "PART_ROLLING_BALL",
+          "Target": "ExteriorSolid",
+          "Category": "SHARP_EDGE",
+          "Status": "REACHABLE",
+          "Severity": "P1",
+          "RadiusMm": "0",
+          "ThresholdMm": "2.5",
+          "X": "63.5",
+          "Y": "60",
+          "Z": "35",
+          "Cx": "63.5",
+          "Cy": "95.355339",
+          "Cz": "70.355339",
+          "KernelMinDist": "50",
+          "MeshMinDist": "50",
+          "BallDiameterMm": "100",
+          "FaceID": "3",
+          "AdjacentFaceID": "1",
+          "Notes": "Shared convex edge"
+        },
+        {
+          "ID": "2",
+          "Mode": "PART_ROLLING_BALL",
+          "Target": "ExteriorSolid",
+          "Category": "SHARP_EDGE",
+          "Status": "REACHABLE",
+          "Severity": "P1",
+          "RadiusMm": "0",
+          "ThresholdMm": "2.5",
+          "X": "63.5",
+          "Y": "-60",
+          "Z": "35",
+          "Cx": "63.5",
+          "Cy": "-95.355339",
+          "Cz": "70.355339",
+          "KernelMinDist": "50",
+          "MeshMinDist": "50",
+          "BallDiameterMm": "100",
+          "FaceID": "3",
+          "AdjacentFaceID": "2",
+          "Notes": "Shared convex edge"
+        },
+        {
+          "ID": "3",
+          "Mode": "PART_ROLLING_BALL",
+          "Target": "ExteriorSolid",
+          "Category": "SHARP_EDGE",
+          "Status": "REACHABLE",
+          "Severity": "P1",
+          "RadiusMm": "0",
+          "ThresholdMm": "2.5",
+          "X": "54.63705",
+          "Y": "-60",
+          "Z": "34.85325",
+          "Cx": "52.787843",
+          "Cy": "-109.845867",
+          "Cz": "38.31302",
+          "KernelMinDist": "49.99955",
+          "MeshMinDist": "50",
+          "BallDiameterMm": "100",
+          "FaceID": "4",
+          "AdjacentFaceID": "2",
+          "Notes": "Shared convex edge"
+        },
+        {
+          "ID": "4",
+          "Mode": "PART_ROLLING_BALL",
+          "Target": "ExteriorSolid",
+          "Category": "SHARP_EDGE",
+          "Status": "REACHABLE",
+          "Severity": "P1",
+          "RadiusMm": "0",
+          "ThresholdMm": "2.5",
+          "X": "54.63705",
+          "Y": "60",
+          "Z": "34.85325",
+          "Cx": "52.787843",
+          "Cy": "109.845867",
+          "Cz": "38.31302",
+          "KernelMinDist": "49.99955",
+          "MeshMinDist": "50",
+          "BallDiameterMm": "100",
+          "FaceID": "4",
+          "AdjacentFaceID": "1",
+          "Notes": "Shared convex edge"
+        },
+        {
+          "ID": "5",
+          "Mode": "PART_ROLLING_BALL",
+          "Target": "ExteriorSolid",
+          "Category": "SHARP_EDGE",
+          "Status": "REACHABLE",
+          "Severity": "P1",
+          "RadiusMm": "0",
+          "ThresholdMm": "2.5",
+          "X": "54",
+          "Y": "-60",
+          "Z": "28.9",
+          "Cx": "50.077045",
+          "Cy": "-109.845867",
+          "Cz": "28.9",
+          "KernelMinDist": "50",
+          "MeshMinDist": "50",
+          "BallDiameterMm": "100",
+          "FaceID": "5",
+          "AdjacentFaceID": "2",
+          "Notes": "Shared convex edge"
+        }
+      ]
+    },
+    "new1": {
+      "script": "88B6DA8FBBF1F7952CC1648550ABBA08D9E262043A2E4E8658D32F5B44A0E785",
+      "time": "2026-12-23T20:02:22.685349",
+      "seconds": 10.961,
+      "result": "OK|mode=PART|target=ExteriorSolid|sharp=108|smallR=20|exemptShadow=8|exemptZone=0|exemptBack=4|spheres=5|kernelVerified=128|minR=1.2|geoSet=F13_ExtProj_Check_ExteriorSolid_01|faces=42|triangles=484|csv=C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_wq02h54i\\timing.csv",
+      "first5": [
+        {
+          "ID": "1",
+          "Mode": "PART_ROLLING_BALL",
+          "Target": "ExteriorSolid",
+          "Category": "SHARP_EDGE",
+          "Status": "REACHABLE",
+          "Severity": "P1",
+          "RadiusMm": "0",
+          "ThresholdMm": "2.5",
+          "X": "110",
+          "Y": "-30",
+          "Z": "35",
+          "Cx": "113.922955",
+          "Cy": "-30",
+          "Cz": "84.845867",
+          "KernelMinDist": "50",
+          "MeshMinDist": "50",
+          "BallDiameterMm": "100",
+          "FaceID": "44",
+          "AdjacentFaceID": "43",
+          "Notes": "Shared convex edge"
+        },
+        {
+          "ID": "2",
+          "Mode": "PART_ROLLING_BALL",
+          "Target": "ExteriorSolid",
+          "Category": "SHARP_EDGE",
+          "Status": "REACHABLE",
+          "Severity": "P1",
+          "RadiusMm": "0",
+          "ThresholdMm": "2.5",
+          "X": "110",
+          "Y": "30",
+          "Z": "35",
+          "Cx": "113.922955",
+          "Cy": "30",
+          "Cz": "84.845867",
+          "KernelMinDist": "50",
+          "MeshMinDist": "50",
+          "BallDiameterMm": "100",
+          "FaceID": "44",
+          "AdjacentFaceID": "43",
+          "Notes": "Shared convex edge"
+        },
+        {
+          "ID": "3",
+          "Mode": "PART_ROLLING_BALL",
+          "Target": "ExteriorSolid",
+          "Category": "SHARP_EDGE",
+          "Status": "REACHABLE",
+          "Severity": "P1",
+          "RadiusMm": "0",
+          "ThresholdMm": "2.5",
+          "X": "-61",
+          "Y": "-30",
+          "Z": "35",
+          "Cx": "-57.077045",
+          "Cy": "-30",
+          "Cz": "84.845867",
+          "KernelMinDist": "50",
+          "MeshMinDist": "50",
+          "BallDiameterMm": "100",
+          "FaceID": "26",
+          "AdjacentFaceID": "25",
+          "Notes": "Shared convex edge"
+        },
+        {
+          "ID": "4",
+          "Mode": "PART_ROLLING_BALL",
+          "Target": "ExteriorSolid",
+          "Category": "SHARP_EDGE",
+          "Status": "REACHABLE",
+          "Severity": "P1",
+          "RadiusMm": "0",
+          "ThresholdMm": "2.5",
+          "X": "-61",
+          "Y": "30",
+          "Z": "35",
+          "Cx": "-57.077045",
+          "Cy": "30",
+          "Cz": "84.845867",
+          "KernelMinDist": "50",
+          "MeshMinDist": "50",
+          "BallDiameterMm": "100",
+          "FaceID": "26",
+          "AdjacentFaceID": "25",
+          "Notes": "Shared convex edge"
+        },
+        {
+          "ID": "5",
+          "Mode": "PART_ROLLING_BALL",
+          "Target": "ExteriorSolid",
+          "Category": "SMALL_CONVEX_RADIUS",
+          "Status": "REACHABLE",
+          "Severity": "P2",
+          "RadiusMm": "1.2",
+          "ThresholdMm": "2.5",
+          "X": "71.811716",
+          "Y": "-48",
+          "Z": "34.999943",
+          "Cx": "72.299871",
+          "Cy": "-48",
+          "Cz": "84.99756",
+          "KernelMinDist": "50",
+          "MeshMinDist": "50.000059",
+          "BallDiameterMm": "100",
+          "FaceID": "48",
+          "AdjacentFaceID": "0",
+          "Notes": "SPA convex R=1.2"
+        }
+      ]
+    },
+    "old6": {
+      "script": "844767D693F23E3952701F218A6266979730F3B3B013F43833994E0BB3F304C6",
+      "time": "2026-12-23T20:00:21.753532",
+      "seconds": 67.761,
+      "result": "OK|mode=ASM_ROLL|target=InnerGrille.1|sharp=4|smallR=2|exemptSelf=2|exemptAsm=16|exemptZone=0|exemptBack=6|spheres=5|kernelVerified=6|clashVerified=5|minR=1.5|geoSet=F13_ExtProj_AsmCheck_01|faces=5|triangles=8756|csv=C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_q03r_8i9\\timing.csv",
+      "first5": [
+        {
+          "ID": "1",
+          "Mode": "ASM_ROLLING_BALL",
+          "Target": "F13_BumperGrille_Assembly/InnerGrille.1",
+          "Category": "SHARP_EDGE",
+          "Status": "REACHABLE",
+          "Severity": "P1",
+          "RadiusMm": "0",
+          "ThresholdMm": "2.5",
+          "X": "9",
+          "Y": "42",
+          "Z": "230",
+          "Cx": "9",
+          "Cy": "61.134172",
+          "Cz": "276.193977",
+          "KernelMinDist": "50",
+          "MeshMinDist": "50",
+          "BallDiameterMm": "100",
+          "FaceID": "53",
+          "AdjacentFaceID": "52",
+          "Notes": "Shared convex edge | DMU=NoHardClash"
+        },
+        {
+          "ID": "2",
+          "Mode": "ASM_ROLLING_BALL",
+          "Target": "F13_BumperGrille_Assembly/InnerGrille.1",
+          "Category": "SHARP_EDGE",
+          "Status": "REACHABLE",
+          "Severity": "P1",
+          "RadiusMm": "0",
+          "ThresholdMm": "2.5",
+          "X": "9",
+          "Y": "-42",
+          "Z": "230",
+          "Cx": "9",
+          "Cy": "-61.134172",
+          "Cz": "276.193977",
+          "KernelMinDist": "50",
+          "MeshMinDist": "50",
+          "BallDiameterMm": "100",
+          "FaceID": "53",
+          "AdjacentFaceID": "51",
+          "Notes": "Shared convex edge | DMU=NoHardClash"
+        },
+        {
+          "ID": "3",
+          "Mode": "ASM_ROLLING_BALL",
+          "Target": "F13_BumperGrille_Assembly/InnerGrille.1",
+          "Category": "SHARP_EDGE",
+          "Status": "REACHABLE",
+          "Severity": "P1",
+          "RadiusMm": "0",
+          "ThresholdMm": "2.5",
+          "X": "11.2037",
+          "Y": "42",
+          "Z": "229.8165",
+          "Cx": "32.979777",
+          "Cy": "61.134172",
+          "Cz": "270.555743",
+          "KernelMinDist": "49.993322",
+          "MeshMinDist": "49.999999",
+          "BallDiameterMm": "100",
+          "FaceID": "54",
+          "AdjacentFaceID": "52",
+          "Notes": "Shared convex edge | DMU=NoHardClash"
+        },
+        {
+          "ID": "4",
+          "Mode": "ASM_ROLLING_BALL",
+          "Target": "F13_BumperGrille_Assembly/InnerGrille.1",
+          "Category": "SHARP_EDGE",
+          "Status": "REACHABLE",
+          "Severity": "P1",
+          "RadiusMm": "0",
+          "ThresholdMm": "2.5",
+          "X": "11.2037",
+          "Y": "-42",
+          "Z": "229.8165",
+          "Cx": "32.979777",
+          "Cy": "-61.134172",
+          "Cz": "270.555743",
+          "KernelMinDist": "49.993322",
+          "MeshMinDist": "49.999999",
+          "BallDiameterMm": "100",
+          "FaceID": "54",
+          "AdjacentFaceID": "51",
+          "Notes": "Shared convex edge | DMU=NoHardClash"
+        },
+        {
+          "ID": "5",
+          "Mode": "ASM_ROLLING_BALL",
+          "Target": "F13_BumperGrille_Assembly/InnerGrille.1",
+          "Category": "SMALL_CONVEX_RADIUS",
+          "Status": "REACHABLE",
+          "Severity": "P2",
+          "RadiusMm": "1.5",
+          "ThresholdMm": "2.5",
+          "X": "10.646932",
+          "Y": "0",
+          "Z": "229.992786",
+          "Cx": "15.544659",
+          "Cy": "0",
+          "Cz": "279.752331",
+          "KernelMinDist": "50",
+          "MeshMinDist": "50.007214",
+          "BallDiameterMm": "100",
+          "FaceID": "54",
+          "AdjacentFaceID": "0",
+          "Notes": "SPA convex R=1.5 | DMU=NoHardClash"
+        }
+      ]
+    },
+    "new6": {
+      "script": "88B6DA8FBBF1F7952CC1648550ABBA08D9E262043A2E4E8658D32F5B44A0E785",
+      "time": "2026-12-23T20:03:48.944354",
+      "seconds": 37.839,
+      "result": "OK|mode=ASM_ROLL|target=InnerGrille.1|sharp=4|smallR=8|exemptSelf=2|exemptAsm=22|exemptZone=0|exemptBack=0|spheres=5|kernelVerified=12|clashVerified=5|minR=1.5|geoSet=F13_ExtProj_AsmCheck_01|faces=5|triangles=8756|csv=C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F13_MachineVerify_ukpq1e99\\timing.csv",
+      "first5": [
+        {
+          "ID": "1",
+          "Mode": "ASM_ROLLING_BALL",
+          "Target": "F13_BumperGrille_Assembly/InnerGrille.1",
+          "Category": "SHARP_EDGE",
+          "Status": "REACHABLE",
+          "Severity": "P1",
+          "RadiusMm": "0",
+          "ThresholdMm": "2.5",
+          "X": "9",
+          "Y": "42",
+          "Z": "230",
+          "Cx": "9",
+          "Cy": "45.922955",
+          "Cz": "279.845867",
+          "KernelMinDist": "50",
+          "MeshMinDist": "50",
+          "BallDiameterMm": "100",
+          "FaceID": "53",
+          "AdjacentFaceID": "52",
+          "Notes": "Shared convex edge | DMU=NoHardClash"
+        },
+        {
+          "ID": "2",
+          "Mode": "ASM_ROLLING_BALL",
+          "Target": "F13_BumperGrille_Assembly/InnerGrille.1",
+          "Category": "SHARP_EDGE",
+          "Status": "REACHABLE",
+          "Severity": "P1",
+          "RadiusMm": "0",
+          "ThresholdMm": "2.5",
+          "X": "9",
+          "Y": "-42",
+          "Z": "230",
+          "Cx": "9",
+          "Cy": "-45.922955",
+          "Cz": "279.845867",
+          "KernelMinDist": "50",
+          "MeshMinDist": "50",
+          "BallDiameterMm": "100",
+          "FaceID": "53",
+          "AdjacentFaceID": "51",
+          "Notes": "Shared convex edge | DMU=NoHardClash"
+        },
+        {
+          "ID": "3",
+          "Mode": "ASM_ROLLING_BALL",
+          "Target": "F13_BumperGrille_Assembly/InnerGrille.1",
+          "Category": "SHARP_EDGE",
+          "Status": "REACHABLE",
+          "Severity": "P1",
+          "RadiusMm": "0",
+          "ThresholdMm": "2.5",
+          "X": "11.2037",
+          "Y": "42",
+          "Z": "229.8165",
+          "Cx": "34.701297",
+          "Cy": "45.922955",
+          "Cz": "273.776406",
+          "KernelMinDist": "49.992794",
+          "MeshMinDist": "49.999999",
+          "BallDiameterMm": "100",
+          "FaceID": "54",
+          "AdjacentFaceID": "52",
+          "Notes": "Shared convex edge | DMU=NoHardClash"
+        },
+        {
+          "ID": "4",
+          "Mode": "ASM_ROLLING_BALL",
+          "Target": "F13_BumperGrille_Assembly/InnerGrille.1",
+          "Category": "SHARP_EDGE",
+          "Status": "REACHABLE",
+          "Severity": "P1",
+          "RadiusMm": "0",
+          "ThresholdMm": "2.5",
+          "X": "11.2037",
+          "Y": "-42",
+          "Z": "229.8165",
+          "Cx": "34.701297",
+          "Cy": "-45.922955",
+          "Cz": "273.776406",
+          "KernelMinDist": "49.992794",
+          "MeshMinDist": "49.999999",
+          "BallDiameterMm": "100",
+          "FaceID": "54",
+          "AdjacentFaceID": "51",
+          "Notes": "Shared convex edge | DMU=NoHardClash"
+        },
+        {
+          "ID": "5",
+          "Mode": "ASM_ROLLING_BALL",
+          "Target": "F13_BumperGrille_Assembly/InnerGrille.1",
+          "Category": "SMALL_CONVEX_RADIUS",
+          "Status": "REACHABLE",
+          "Severity": "P2",
+          "RadiusMm": "1.5",
+          "ThresholdMm": "2.5",
+          "X": "10.518308",
+          "Y": "-31.5",
+          "Z": "229.999888",
+          "Cx": "11.128578",
+          "Cy": "-31.5",
+          "Cz": "279.996164",
+          "KernelMinDist": "50",
+          "MeshMinDist": "50.000115",
+          "BallDiameterMm": "100",
+          "FaceID": "54",
+          "AdjacentFaceID": "0",
+          "Notes": "SPA convex R=1.5 | DMU=NoHardClash"
+        }
+      ]
+    }
+  },
+  "captures": {
+    "M1_after.jpg": "025D80AD3D90CA838A0A14C4D5D47BD648226CFD02AF1BBBC77A1CE6ADFB352A",
+    "M1_ball.jpg": "942F2C618DFFB1B69CE70DF93B8605B7B453598034FC5CD0C750B4D0D3A6F733",
+    "M1_before.jpg": "1713E66B24934E316D6C26373663CF0AB3198D625FB69B30E07B6DAD5A7B240B",
+    "M1_radius.jpg": "EC408EB77963F6733FA2269B9B0C50DF7EDCB199B00FD20BBD010A83AAC89EB0",
+    "M3_after.jpg": "F435979BB734DF7A9643B7EDE89B2307B6CB567494C10075EAC999C1538B8717",
+    "M3_before.jpg": "69665AB0A2244D116E67402E42654C3390020AC718ABE43029D900E554FB2D6E",
+    "M4_control.jpg": "8F42199020ADBBE88E022CD6731041C7E83E2E36559EEF227947362ABE27A592",
+    "M5_after.jpg": "C94806249CA9501E9E43DF96B9BFACD0527A6AC4C5CC57FC7C81E97B1E904F60",
+    "M5_before.jpg": "7B8AC86C1B2D13C4021418C1EAD20C81050E0281451F299A22FFA951F25ECC62",
+    "M6_after.jpg": "4F7A931FBDD9E4DB995441D1816A44C3DBCF0B145608FA21B53A4547309C2DD3",
+    "M6_before.jpg": "A7A028CF78BFB8849A363244C7D8D30F7895B17F28662390D67CE28C69669CB5",
+    "M8_after.jpg": "298044C50F02637094F0638FA8CF98E631DE280B9D480D5E93FFCD0E531E02C9",
+    "M8_before.jpg": "F9D7B35B1428816440D606175164846CD5C9AA8B4EB7C24D212FEF2F72B0FC59",
+    "M8_bridge.jpg": "121B0785747A31518E7D44E23C6BC16F4FBCC85F1F5C669FA81EE59F9E801572",
+    "M8_cone.jpg": "0F459D9DA6FFBC8B5D9D8FAEE3C35DE31E431518EFE61E07A1648597EAAC89CD",
+    "M8_detail.jpg": "6EF24CAFA8A5C36B87E90D491ED216D1CD60067EDC1E064DF7A5989E679F5CC8",
+    "M8_twin.jpg": "FF14FFB0663D997B45D54E6AE89FE83FB86D4E25F6EE77B53CEB29C362D882D0"
+  }
+}

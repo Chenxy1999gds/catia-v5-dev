@@ -1278,7 +1278,12 @@
         "planVersion": "v0.1",
         "machineFingerprint": "[[\"F12_PlasticFeatureBatchPlant.CATScript\",\"C50ACC2C21A5AE4220AD20A7FDCF4E09ADA6B5CAC95D311A6A5708B75452122F\"]]",
         "manualFingerprint": null,
-        "portableRelease": null,
+        "portableRelease": {
+          "ok": true,
+          "skipped": true,
+          "status": "skipped",
+          "reason": "无免安装压缩包"
+        },
         "releaseVersion": "v0.1",
         "releaseFiles": [
           {
@@ -1287,7 +1292,52 @@
             "version": "v0.1",
             "sha256": "C50ACC2C21A5AE4220AD20A7FDCF4E09ADA6B5CAC95D311A6A5708B75452122F"
           }
-        ]
+        ],
+        "gitPush": {
+          "ok": true,
+          "skipped": false,
+          "status": "pushed",
+          "branch": "main",
+          "remote": "origin",
+          "remoteUrl": "https://github.com/Chenxy1999gds/catia-v5-dev.git",
+          "commit": "01037abd4ff60a8ac6af7d4e50a8443eb11f4453",
+          "shortCommit": "01037ab",
+          "committedFiles": [
+            "02_功能项目/F12_塑料件加强筋卡扣与定位柱UDF特征库批量种植/README.md",
+            "02_功能项目/F12_塑料件加强筋卡扣与定位柱UDF特征库批量种植/测试样件/F12_CurvedTrimShell.CATPart",
+            "02_功能项目/F12_塑料件加强筋卡扣与定位柱UDF特征库批量种植/测试样件/F12_EdgeCasesAndValidation.CATPart",
+            "02_功能项目/F12_塑料件加强筋卡扣与定位柱UDF特征库批量种植/测试样件/F12_MixedFullFeatureDemo.CATPart",
+            "02_功能项目/F12_塑料件加强筋卡扣与定位柱UDF特征库批量种植/测试样件/F12_PlanarPlasticPlate.CATPart",
+            "02_功能项目/F12_塑料件加强筋卡扣与定位柱UDF特征库批量种植/源码/F12_PlasticFeatureBatchPlant.CATScript",
+            "02_功能项目/F12_塑料件加强筋卡扣与定位柱UDF特征库批量种植/验收记录/人工验收清单.md",
+            "02_功能项目/F12_塑料件加强筋卡扣与定位柱UDF特征库批量种植/验收记录/发布记录.md",
+            "02_功能项目/F12_塑料件加强筋卡扣与定位柱UDF特征库批量种植/验收记录/机验产物/F12_Case1_Planar_All.CATPart",
+            "02_功能项目/F12_塑料件加强筋卡扣与定位柱UDF特征库批量种植/验收记录/机验产物/F12_Case2A_Curved_Normal.CATPart",
+            "02_功能项目/F12_塑料件加强筋卡扣与定位柱UDF特征库批量种植/验收记录/机验产物/F12_Case2B_Curved_PullZ.CATPart",
+            "02_功能项目/F12_塑料件加强筋卡扣与定位柱UDF特征库批量种植/验收记录/机验产物/F12_Case3_Mixed_Flange.CATPart",
+            "02_功能项目/F12_塑料件加强筋卡扣与定位柱UDF特征库批量种植/验收记录/机验截图/case1_after.jpg",
+            "02_功能项目/F12_塑料件加强筋卡扣与定位柱UDF特征库批量种植/验收记录/机验截图/case1_before.jpg",
+            "02_功能项目/F12_塑料件加强筋卡扣与定位柱UDF特征库批量种植/验收记录/机验截图/case1_boss_snap.jpg",
+            "02_功能项目/F12_塑料件加强筋卡扣与定位柱UDF特征库批量种植/验收记录/机验截图/case1_hook.jpg",
+            "02_功能项目/F12_塑料件加强筋卡扣与定位柱UDF特征库批量种植/验收记录/机验截图/case2A_after.jpg",
+            "02_功能项目/F12_塑料件加强筋卡扣与定位柱UDF特征库批量种植/验收记录/机验截图/case2A_before.jpg",
+            "02_功能项目/F12_塑料件加强筋卡扣与定位柱UDF特征库批量种植/验收记录/机验截图/case2A_root.jpg",
+            "02_功能项目/F12_塑料件加强筋卡扣与定位柱UDF特征库批量种植/验收记录/机验截图/case2B_after.jpg",
+            "02_功能项目/F12_塑料件加强筋卡扣与定位柱UDF特征库批量种植/验收记录/机验截图/case2B_before.jpg",
+            "02_功能项目/F12_塑料件加强筋卡扣与定位柱UDF特征库批量种植/验收记录/机验截图/case2B_key.jpg",
+            "02_功能项目/F12_塑料件加强筋卡扣与定位柱UDF特征库批量种植/验收记录/机验截图/case3_after.jpg",
+            "02_功能项目/F12_塑料件加强筋卡扣与定位柱UDF特征库批量种植/验收记录/机验截图/case3_before.jpg",
+            "02_功能项目/F12_塑料件加强筋卡扣与定位柱UDF特征库批量种植/验收记录/机验截图/case3_detail.jpg",
+            "02_功能项目/F12_塑料件加强筋卡扣与定位柱UDF特征库批量种植/验收记录/机验数据.json",
+            "02_功能项目/F12_塑料件加强筋卡扣与定位柱UDF特征库批量种植/验收记录/自动验证.md",
+            "03_发布包/F12_塑料件加强筋卡扣与定位柱UDF特征库批量种植/F12_PlasticFeatureBatchPlant.CATScript",
+            "03_发布包/F12_塑料件加强筋卡扣与定位柱UDF特征库批量种植/README.md",
+            "03_发布包/README.md",
+            "04_流程管理/data/catalog.json",
+            "README.md"
+          ],
+          "pushedAt": "2026-12-24T14:33:14.522Z"
+        }
       },
       "manualChecks": {},
       "history": [
@@ -1371,6 +1421,15 @@
           "toStatus": "released",
           "version": "v0.1",
           "note": "新流程生效：CATIA 机验已通过，自动正式发布"
+        },
+        {
+          "at": "2026-12-24T14:33:14.531Z",
+          "actor": "user",
+          "action": "git-push",
+          "fromStatus": "released",
+          "toStatus": "released",
+          "version": "v0.1",
+          "note": "origin/main · 01037ab"
         }
       ],
       "artifacts": {
@@ -1818,7 +1877,7 @@
       "quarter": "Q3",
       "excelStatus": "待评估",
       "excelNotes": "",
-      "status": "pending_manual_verify",
+      "status": "released",
       "version": "v0.2",
       "userRequirement": "",
       "lastError": "",
@@ -1836,11 +1895,20 @@
         "machineVerifySummary": "F13 v0.2 本机 CATIA V5-6R2023 B33 SP4 M0–M8 回归与专项机验全部通过并经 Antigravity 独立复核（SHA-256 88B6DA8FBBF1F7952CC1648550ABBA08D9E262043A2E4E8658D32F5B44A0E785）；同会话配对 M1 提速 72.7%、M6 提速 44.2%，M1 校验球分散覆盖顶翼与 R1.2，M8 桥拱遮挡长圆角/圆锥/同面双棱全部命中；留存 5 份 CATPart 与 17 张 3D 截图，转入 28 项人工交互验收",
         "manualVerifiedAt": null,
         "manualVerifyNote": null,
-        "releasedAt": null,
+        "releasedAt": "2026-12-24T14:33:14.703Z",
         "planVersion": "v0.2",
         "machineFingerprint": "[[\"F13_ExtProjEnvelopeCheck.CATScript\",\"88B6DA8FBBF1F7952CC1648550ABBA08D9E262043A2E4E8658D32F5B44A0E785\"]]",
         "manualFingerprint": null,
-        "portableRelease": null
+        "portableRelease": null,
+        "releaseVersion": "v0.2",
+        "releaseFiles": [
+          {
+            "name": "F13_ExtProjEnvelopeCheck.CATScript",
+            "path": "03_发布包/F13_法规包络与外部突出物自动校核/F13_ExtProjEnvelopeCheck.CATScript",
+            "version": "v0.2",
+            "sha256": "88B6DA8FBBF1F7952CC1648550ABBA08D9E262043A2E4E8658D32F5B44A0E785"
+          }
+        ]
       },
       "manualChecks": {},
       "history": [
@@ -1942,12 +2010,21 @@
           "toStatus": "pending_manual_verify",
           "version": "v0.2",
           "note": "F13 v0.2 本机 CATIA V5-6R2023 B33 SP4 M0–M8 回归与专项机验全部通过并经 Antigravity 独立复核（SHA-256 88B6DA8FBBF1F7952CC1648550ABBA08D9E262043A2E4E8658D32F5B44A0E785）；同会话配对 M1 提速 72.7%、M6 提速 44.2%，M1 校验球分散覆盖顶翼与 R1.2，M8 桥拱遮挡长圆角/圆锥/同面双棱全部命中；留存 5 份 CATPart 与 17 张 3D 截图，转入 28 项人工交互验收"
+        },
+        {
+          "at": "2026-12-24T14:33:14.708Z",
+          "actor": "user",
+          "action": "release",
+          "fromStatus": "pending_manual_verify",
+          "toStatus": "released",
+          "version": "v0.2",
+          "note": "新流程生效：CATIA 机验已通过，自动正式发布"
         }
       ],
       "artifacts": {
         "name": "法规包络与外部突出物自动校核",
         "projectFolder": "F13_法规包络与外部突出物自动校核",
-        "releaseFolder": null,
+        "releaseFolder": "F13_法规包络与外部突出物自动校核",
         "sourceScripts": [
           {
             "name": "F13_ExtProjEnvelopeCheck.CATScript",
@@ -1958,7 +2035,17 @@
             "version": "v0.2"
           }
         ],
-        "publishedScripts": [],
+        "publishedScripts": [
+          {
+            "name": "F13_ExtProjEnvelopeCheck.CATScript",
+            "path": "03_发布包/F13_法规包络与外部突出物自动校核/F13_ExtProjEnvelopeCheck.CATScript",
+            "size": 85662,
+            "mtime": "2026-12-24T14:33:14.707Z",
+            "sha256": "88B6DA8FBBF1F7952CC1648550ABBA08D9E262043A2E4E8658D32F5B44A0E785",
+            "version": "v0.2",
+            "matchesSource": true
+          }
+        ],
         "sourceRuntime": {
           "exists": false,
           "path": null,
@@ -2420,6 +2507,12 @@
         ],
         "acceptanceFiles": [
           {
+            "name": "发布记录.md",
+            "path": "02_功能项目/F13_法规包络与外部突出物自动校核/验收记录/发布记录.md",
+            "size": 290,
+            "mtime": "2026-12-24T14:33:14.708Z"
+          },
+          {
             "name": "人工验收清单.md",
             "path": "02_功能项目/F13_法规包络与外部突出物自动校核/验收记录/人工验收清单.md",
             "size": 6340,
@@ -2432,10 +2525,17 @@
             "mtime": "2026-12-23T12:04:38.503Z"
           }
         ],
-        "releaseReadme": null
+        "releaseReadme": {
+          "name": "README.md",
+          "path": "03_发布包/F13_法规包络与外部突出物自动校核/README.md",
+          "size": 13455,
+          "mtime": "2026-12-24T14:33:14.706Z",
+          "text": "# F13 法规包络与外部突出物自动校核\r\n\r\n## F13_ExtProjEnvelopeCheck.CATScript · v0.2\r\n\r\n[脚本](源码/F13_ExtProjEnvelopeCheck.CATScript) · [基准件](测试样件/) · [机验记录](验收记录/自动验证.md) · [人工清单](验收记录/人工验收清单.md)\r\n\r\n用于外饰设计评审。可对一个实体或开放外皮查找球能触及的凸锐边和小圆角，也可在装配中考虑邻件遮挡，或对法规包络与零件计算干涉、接触及间隙。结果是按输入阈值进行的几何筛查，需由法规工程师确认车型、适用条款、外饰方向、地板线及实际豁免条件，不能代替认证。\r\n\r\n### 首次运行\r\n\r\n在 Windows CATIA V5-6R2023 B33 SP4 中使用零件设计、GSD、SPA 测量、VRML97 导出和 DMU Space Analysis 相应许可。使用系统内置 VBScript、ADODB.Stream 和文件系统对象。无需 Python、Excel 或其他功能的宏。按 Alt+F8，进入“宏库”，类型选“目录”，添加本项目的 `源码` 文件夹，返回并选择上面的固定文件名，点“运行”进入 `CATMain`。工具栏也可绑定同一文件。使用前将基准文件整组复制到可写目录，清除副本只读；装配先开四个副本件再开主装配，核对链接，切换到设计模式并确保已经更新。隔离复制会占用剪贴板。\r\n\r\n### 单件滚检\r\n\r\n打开 [外饰实体](测试样件/F13_ExteriorTrim_Benchmark.CATPart)，在树上预选 ExteriorSolid 或其特征，也可让脚本采用唯一非空实体。对 [开放曲面](测试样件/F13_ClassA_FreeformSurface.CATPart) 预选 GS_ClassA_OuterSkin 或其中的曲面；没有实体且仅有一个非空几何图形集时可自动采用。多候选按提示点选，Esc 退出。实体特征按所在 Body 的最终形状检查。开放面建议明确指定外空气侧。\r\n\r\n1. “外饰朝向”输入 `+Z`，也可用 `ALL`、`+X`、`-X`、`+Y`、`-Y`、`-Z`、向量 `0,0,1`。输入 `PICK` 选直线、直边、平面或坐标系，取线方向、平面法向或坐标系 Z 轴。零件自动化也可填 `AXIS:ExteriorZ`。ALL 保留开放面网格原朝向。指定方向时开放面法向向该侧统一，光滑面按法向与外饰方向的点积判断背面。锐边检查五个切球方向，只在点积不低于 −0.15 的姿态中比较可达性。若外侧全部被自身挡住、折角平分方向背向且只有后侧能放球，标为背面，备注保留外侧遮挡量及 RearOnly。\r\n2. 输入预设，或 `100;2.5;NONE;NONE;5;15;0.12`，依次为球径、最小圆角半径、最低 Z、最高 Z、最多生成球数、锐边转角下限、网格容差。尺寸均为 mm，转角用度。后两项可省，默认 15 和 0.12。球径为正，最小半径大于零且小于球半径，Z 下限小于上限，不限填 NONE，球数为 0 至 20 的整数。角度在 0 到 180 度之间，网格容差非负且小于球半径。\r\n3. 指定尚不存在的 CSV 路径。在“只读预览”核对数量、朝向、节点和路径，点确定才写入。取消退出。示例应命中外露锐边、R1.2 和 R2.0，槽底锐筋被遮挡，底部安装筋背向。可用 [全合规对照](测试样件/F13_Compliant_ExteriorPart.CATPart) 检查零违规。\r\n\r\n| 预设 | 球径 | 最小 R | Z 区间 | 最多球数 | 工程用途 |\r\n|---|---:|---:|---|---:|---|\r\n| EXT26 | 100 | 2.5 | 不限 | 5 | 外饰通用 |\r\n| GB_ECE | 100 | 2.5 | 200 至 2000 | 5 | 已按整车坐标对齐的示例高度带 |\r\n| GRILLE | 100 | 1.0 | 不限 | 5 | 格栅间距条件由工程师预先确认 |\r\n| INT21 | 165 | 3.2 | 不限 | 5 | 内饰头部球几何筛查 |\r\n\r\n### 装配两种模式\r\n\r\n打开 [前保格栅装配](测试样件/F13_BumperGrille_Assembly.CATProduct)，运行前可在树中预选零件或子装配。运行后选择模式，未预选的组可输入 `PICK` 在树或三维窗口点选，Esc 或取消退出。也可按可见实例名或从根节点开始的斜杠路径输入，多个用分号分隔。重名时用完整路径。子装配按可见叶件展开，隐藏组件不参与。\r\n\r\n- 选 `1`。预选一个组件时用作包络组，预选两个时按选择顺序分别作为包络组和待检组。手工输入时，包络组填 `RegEnvelope.1`，待检组填 `REST` 或 `SpoilerLip.1;OuterBumper.1`，两组不可重叠。间隙填 `0` 检查硬侵入和接触，填 `5` 还应检出 2.5 mm 间隙不足。有接触或间隙不足时，预览给出最小间隙。确认后仅写 CSV，记录双方路径、冲突类别、穿透深度或间隙以及双方坐标。\r\n- 选 `2`。有一个预选目标时直接采用。也可填 `InnerGrille.1` 或 `ALL`，朝向用根装配 `+Z`，预设 EXT26。其余可见件均作遮挡物，虚拟包络若不应参与须先隐藏。后缩锐边应记录 ShieldedBy=OuterBumper.1，前端 R1.5 应可触及。CSV 用世界坐标，标记和球心逆变换到目标子件。多个目标实例共用一份 CATPart 时，CSV 按实例分别列出并注明 SharedReference，各实例的接触点按自身逆变换写入同一组标注，面色合并且红色优先。所有实例都会显示参考件的全部标注，可能出现局部坐标相同的重合点。判定某个实例时以报告的完整路径和序号为准。装配标记会修改子件，请单独核查保存。\r\n\r\n### 读图、报告与保存\r\n\r\n结果在 `F13_ExtProj_Check_<目标>_01` 或 `F13_ExtProj_AsmCheck_01`，重跑递增。01 为红色锐边点，02 为橙色小圆角点，03 为默认隐藏的青灰豁免点，04 为球心和半透明参数球。编号关联 CSV。报告前 N 条对应实际生成的 Ball_01 至 Ball_N，球心为 C_01 至 C_N。装配中只有通过实体球复核的入选行标有 DMU=NoHardClash。参数集 `F13_ExtProj_Summary_01` 记录对象、版本、阈值与数量。核对后自行保存或另存。宏不保存原文档。放弃关闭会丢失该文档内其他未保存编辑。写入失败时停止、尝试删除本轮节点并恢复颜色，请根据错误中的阶段和未恢复项复核。\r\n\r\nCSV 为 UTF-8 BOM。REACHABLE 是经真核复核的可触及样点；EXEMPT_SHADOWED、EXEMPT_ASM_SHADOWED、EXEMPT_ZONE 和 EXEMPT_BACKSIDE 分别为自身遮挡、邻件遮挡、超高度区和背面。KernelMinDist 空值表示该行未进入真核复核。半径判据为 R &lt; 最小 R − 0.02 mm；内凹解析面排除。开放面单边裁剪边不参与锐边计数。网格对光滑自由曲面估计局部半径，结果随离散精度、连接容差和代表点位置变化，不能保证检出全部局部极值。测距允许 0.10 mm 侵入误差。装配还用缩小 0.15 mm 的实体球对前若干点做 DMU 复核。\r\n\r\n### 如何选球和读数\r\n\r\n1. P1 先看滚姿与外饰方向的点积，再看折角锐度。P2 先看半径，再看滚姿。两类都有且上限至少为 2 时，P2 预留上限除以 3 后向下取整的球位，至少 1 个且不超过实际 P2 数。某一类不足时另一类回补。\r\n2. 先为 P2 找分散位置，优先覆盖不同半径，再排 P1。优先满足接触点相距至少 25 mm、球心相距至少 0.4 倍球径。位置不足时按排序补足。最后按 P1、P2 顺序统一编号。EXT26 的 5 个球位通常为 4 个 P1 和 1 个 P2。要同时显示两档小圆角，可用 `100;2.5;NONE;NONE;6`。未入选的违规仍保留点标记和 CSV。\r\n3. 解析圆柱以约 25 mm 轴段及 45° 圆周扇区检查，端部另补靠近边界的样点。球面按法向空间分区。局部可达的面会保留遮挡段，整面豁免时保留最接近可达的样点。圆锥取轴向半径斜率 s，局部主曲率半径等于点到轴线的距离乘以 √(1+s²)。圆锥端部与平面相交的独立折角仍按 P1 判断。\r\n4. 自由面只把通过凸向和半径筛选的光滑折边连成带，移除沿边的质心偏移，按相邻弦中点间距估计方向法曲率。长折边约每 35 mm 取一个代表点。半径为局部估值，建议对临界区另作截面复核。\r\n5. 真核逐面测量，确认侵入后提前结束该次测量，豁免行中的距离是发现侵入时的实测值。装配用同一临时实体球逐次移位，遇硬干涉把该行降为 `EXEMPT_ASM_SHADOWED`，备注 `DMU=HardClashDowngraded`，然后补选和重算标色计划。API 失败仍会停止。\r\n\r\n### M8 高级几何样件\r\n\r\n打开 [F13_AdvancedGeom_Benchmark.CATPart](测试样件/F13_AdvancedGeom_Benchmark.CATPart) 的可写副本，按下表顺序预选一个目标并运行一次，三次都选 `+Z` 和 `EXT26`，各用新的 CSV 路径。三组几何为独立试验区，单件模式仅把所选目标作为遮挡上下文。结果树后缀依次为 01、02、03。可隐藏前一次的 04 校验球子集以便观察。\r\n\r\n| 预选对象 | 查看位置 | 预期表现 |\r\n|---|---|---|\r\n| `BridgeFillet` | 长 120 的 R1.5，桥宽 30，桥下净高 8 | 两端可触及，中央及相邻两段为自身遮挡。 |\r\n| `ConeBoss` | 轴线 X=−31、Y=0，高 20，底部半径 6，顶部 1.2 | 按 P2 筛选，只在靠近小端的区域出现。端盖锐边另计。 |\r\n| `GS_TwinRidges` | 单一连续样条拉伸面，X=65 和 155 | 两条小曲率棱分别检出，中间平缓带不连接两个结果。 |\r\n\r\n### 无弹窗入口\r\n\r\n使用 SystemService.ExecuteScript 传目录、库类型 1、固定文件名、入口名和参数数组。返回 `OK|...` 或 `ERR|code=...|msg=...`，版本入口直接返回 v0.2。\r\n\r\n- `ProbeVersion()`\r\n- `RunPartExtProjCheckNoUI(\"ExteriorSolid\",\"+Z\",\"EXT26\",0,\"\")`\r\n- `RunProductEnvelopeClashNoUI(\"RegEnvelope.1\",\"REST\",5,\"D:\\Results\\F13.csv\")`，第二参数空串也按 REST；空路径仅计算。\r\n- `RunProductExtProjCheckNoUI(\"InnerGrille.1\",\"+Z\",\"EXT26\",1,\"D:\\Results\\Grille.csv\")`\r\n\r\n滚检第 4 参数为 0 时不写模型或报告，1 时写标记，第 5 参数空串则省略 CSV。报告目录须已存在。minR 表示可触及的小圆角最小值，锐边另计，缺项用 NA。\r\n\r\n### 样件定位与复核要点\r\n\r\n| 位置 | 在模型中查找 | 如何判断 |\r\n|---|---|---|\r\n| 实体 A | X=88、110，Z=35 的外翼 | 查看红色 P1 接触点，X、Y 和 Z 是接触点坐标。 |\r\n| 实体 B / C | 沿 X 从正向负向依次是 R1.2、R2.0、R2.5、R3.0 圆角 | EXT26 只有前两档进入 P2。INT21 四档均进入 P2。位于 Y=±60 的实体端面是真实切边，端面棱线的 P1 与圆角面的 P2 分开判断。 |\r\n| 实体 D | 槽口 X=−96 至 −68，槽底 Z=13，槽内筋顶 Z=23 | 看 Y=±30 的筋顶锐边。记录遮挡量；槽底内凹 R1.0 不进入 P2。 |\r\n| 实体 E | 底部 X=8 至 14，筋底 Z=−10 | 下缘为背面。与外饰方向垂直的端面侧棱仍参与滚检。 |\r\n| 开放外皮 | 左侧自由棱约 X=−56，右侧折角 X=35 | 03 子集可单独显示。用 CSV 对照采样点，不能将整张着色面的所有位置理解为违规。 |\r\n| 装配后缩部 | 内格栅局部 X=12，Z=28；装配 X=−12，Z=202 | 同一接触点在单件与装配下对照，装配 CSV 查找 ShieldedBy。MaxSpheres 是全装配共用上限。 |\r\n\r\n四个装配依赖分别为 [外保](测试样件/F13_Asm_OuterBumper.CATPart)、[内格栅](测试样件/F13_Asm_InnerGrille.CATPart)、[下扰流唇](测试样件/F13_Asm_SpoilerLip.CATPart) 和 [包络](测试样件/F13_Asm_RegEnvelope.CATPart)。使用 `ALL` 会将所有可见叶件纳入，包括仍显示的法规包络。采用唯一实例名或完整路径选取目标可避免歧义。没有手动预选时，含构造几何的曲面文件可能有多个候选，请直接指定外皮集。\r\n\r\n### 结果边界\r\n\r\n- 计数按代表接触点统计，同一条长棱可有多个点；一次运行的面号仅用于关联本轮报告。曲面网格裸边与实体封闭端面切边的处理不同。由端平面切断圆角产生的锐边以端平面标红，圆角面的颜色保留给独立的半径判定。\r\n- 由 CATIA 隔离导出 VRML97，要求可复制结果且导出包含三角面和材质。若出现文件头或 Transform 错误，请检查 CATIA 的 VRML97 导出选项和单一 0.001 单位缩放。避免在分析中切换活动文档或使用剪贴板。遇到不可测对象、网格缺面、未加载叶件或面号不匹配会停止。网格过粗、特别短的圆角带、非流形边或狭小孔槽需要用截面和原生测量复核。三角面最近距离用于给定姿态的判定，未计算球从无穷远连续运动到该位置的路径。\r\n- 球面透明度使用 CATIA 的 0–255 量程，设为 65。重叠时可在 04 子集中隐藏其他球。重新运行会保留先前组和面色，需比较两套预设时优先分别使用新副本。\r\n- 包络穿透深度采用 DMU 的 Conflict.Value 绝对值，可能与解析建模尺寸相差数百分之一毫米。装配检查只读当前已加载几何，按根坐标计算，独立临时文档和临时组不保留。导出目录不可写、文件重名或对象只读时请处理后在新副本上重试。\r\n\r\n### 写入失败时\r\n\r\n出现 `WRITE_FAILED` 时先看失败阶段、`restored` 恢复数量和 `unprocessedFaces` 未处理面数。若出现 `checkFace` 或 `checkNode`，请对照原值及本轮节点逐项核查。即使颜色全部恢复、节点已清除，CATIA 仍可能显示文档有未保存的编辑。请检查同一文档中原先的工作，再决定保存、另存或放弃关闭。干跑和确认前取消无需执行回滚。\r\n"
+        }
       },
       "pendingManualSupplement": false,
-      "initialized": true
+      "initialized": true,
+      "releaseError": ""
     },
     {
       "id": "F14",
@@ -15138,5 +15238,5 @@
     }
   ],
   "createdAt": "2026-12-06T05:22:55.505Z",
-  "updatedAt": "2026-12-24T14:32:58.455Z"
+  "updatedAt": "2026-12-24T14:33:14.786Z"
 }

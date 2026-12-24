@@ -1,0 +1,2299 @@
+Language="VBSCRIPT"
+Const SCRIPT_VERSION = "v0.2"
+
+' F13 | mm, radians, right-handed frames. Each call owns its scratch documents.
+Const RAD = 0.0174532925199433
+Const BIG = 1E+90
+Dim gDoc,gFS,gTmp,gStage,gDrivers,gSaved,gWindows,gAlerts,gPath,gTempCSV
+Dim gMode,gTarget,gApply,gDir,gSpec,gBall,gLimit,gZ0,gZ1,gCap,gAngle,gTol,gClear
+Dim gNodes,gPose,gDocs,gBodies,gOpen,gTargets,gA,gB,gFrame,gTmpProduct
+Dim gNF,gFace(),gOwner(),gKind(),gRadius(),gAxis(),gOrg(),gArea(),gCog(),gMap,gFirst(),gNext()
+Dim gMesh(),gN,gCellHead,gTriCell(),gTriNext(),gFaceBox(),gPitch,gBoxes(),gSeen(),gPass,gBounds,gCandidates,gHits,gStats,gPlan,gRank
+Dim gReport,gVerified,gClashCount,gSmallest,gGeo,gColors,gWork,gCreated,gNames,gPainted
+Dim gCreatedOwner,gDBall,gMinGap,gMaxPen,gRows,gDoUI,gChoice,gPointRefs
+Dim gRefresh,gPatterns,gProbes,gWriters,gPrimary,gShared,gAlias,gPending,gConeSlope()
+Dim gBallInst,gCheck,gCheckList,gGroupList,gCheckBase,gGroupBase
+Function ProbeVersion()
+    ProbeVersion=SCRIPT_VERSION
+End Function
+
+Function Zh(hexList)
+    Dim h,s
+    For Each h In Split(hexList)
+        s=s & ChrW(CLng("&H" & h))
+    Next
+    Zh=s
+End Function
+
+Function Dict()
+    Set Dict=CreateObject("Scripting.Dictionary")
+End Function
+
+Function Num(x)
+    Num=WireNumber(Round(x,6))
+End Function
+
+Function FmtVec(v)
+    FmtVec=Num(v(0)) & "," & Num(v(1)) & "," & Num(v(2))
+End Function
+
+Function Two(i)
+    Two=CStr(i)
+    If i<10 Then Two="0" & Two
+End Function
+Function NumericText(v)
+    NumericText=Pattern("^[+-]?([0-9]+(\.[0-9]*)?|\.[0-9]+)([Ee][+-]?[0-9]+)?$").Test(Trim(CStr(v)))
+End Function
+Function Min2(a,b)
+    Min2=a
+    If b<a Then Min2=b
+End Function
+Function Max2(a,b)
+    Max2=a
+    If b>a Then Max2=b
+End Function
+Function PlaneNormal(pl)
+    PlaneNormal=Unit(Cross(Array(pl(3),pl(4),pl(5)),Array(pl(6),pl(7),pl(8))))
+End Function
+
+Function FaceKey(m)
+    Dim c(2)
+    m.GetCOG c
+    FaceKey=m.GeometryName & ":" & Round(m.Area*1000000,4) & ":" & Round(c(0),4) & ":" & Round(c(1),4) & ":" & Round(c(2),4)
+End Function
+Function Pattern(expr)
+    Dim re
+    If Not IsObject(gPatterns) Then Set gPatterns=Dict()
+    If gPatterns.Exists(expr) Then Set Pattern=gPatterns(expr):Exit Function
+    Set re = CreateObject("VBScript.RegExp")
+    gPatterns.Add expr,re
+    re.Global = True
+    re.Pattern = expr
+    Set Pattern = re
+End Function
+
+Function MeshNumber(s)
+    MeshNumber = CDbl(Replace(Replace(s, ",", "."), ".", Mid(CStr(1.5), 2, 1)))
+End Function
+
+Sub ParseMesh(data, ByRef mesh, ByRef count, ByRef blockCount, ByRef low, ByRef high)
+    Dim transforms, scaled, marks, mark, body, i, start, last, points, locations, found, idx
+    Dim colors, tag, fid, materials, number, integerPattern, v(), k, indices, id, a, b, braces, brace, depth
+    If Left(data, 15) <> "#VRML V2.0 utf8" Then Err.Raise 701, , Zh("6587 4EF6 5934 4E0D 7B26 5408 0020 0056 0052 004D 004C 0039 0037 FF0C 8BF7 68C0 67E5 0020 0043 0041 0054 0049 0041 0020 7684 0020 0056 0052 004D 004C 0039 0037 0020 5BFC 51FA 9009 9879 3002")
+    Set transforms = Pattern("\bTransform\s*\{").Execute(data)
+    Set scaled = Pattern("\bTransform\s*\{\s*scale\s+0[.,]001\s+0[.,]001\s+0[.,]001\s+children\s*\[").Execute(data)
+    If transforms.Count <> 1 Or scaled.Count <> 1 Then Err.Raise 702, , Zh("0054 0072 0061 006E 0073 0066 006F 0072 006D 0020 6216 5355 4F4D 7F29 653E 4E0D 7B26 FF0C 8BF7 68C0 67E5 0020 0043 0041 0054 0049 0041 0020 7684 0020 0056 0052 004D 004C 0039 0037 0020 5BFC 51FA 9009 9879 FF0C 4F7F 7528 5355 4E00 0020 0030 002E 0030 0030 0031 0020 7F29 653E 3002")
+    Set marks = Pattern("\bIndexedFaceSet\s*\{").Execute(data)
+    Set colors = Pattern("material\s+(DEF\s+(\w+)\s+Material\s*\{\s*diffuseColor\s+([-+.0-9eE]+)\s+([-+.0-9eE]+)\s+([-+.0-9eE]+)\s*\}|USE\s+(\w+))\s*\}\s*geometry\s+IndexedFaceSet").Execute(data)
+    Set materials=Dict()
+    blockCount = marks.Count
+    If colors.Count <> blockCount Then Err.Raise 731, , "Face material mismatch"
+    If count=0 Then ReDim mesh(1023)
+    low = Array(1E+99, 1E+99, 1E+99)
+    high = Array(-1E+99, -1E+99, -1E+99)
+    Set number = Pattern("[-+]?([0-9]+([.,][0-9]+)?|[.,][0-9]+)([eE][-+]?[0-9]+)?")
+    Set integerPattern = Pattern("-?[0-9]+")
+    For i = 0 To blockCount - 1
+        Set tag = colors(i)
+        If tag.SubMatches(1)<>"" Then
+            fid=CLng(MeshNumber(tag.SubMatches(2))*255)+256*CLng(MeshNumber(tag.SubMatches(3))*255)+65536*CLng(MeshNumber(tag.SubMatches(4))*255)
+            materials(tag.SubMatches(1))=fid
+        Else
+            fid=materials(tag.SubMatches(5))
+        End If
+        If fid < 1 Or fid > gNF Then Err.Raise 732, , "Face tag range"
+        Set mark = marks(i)
+        start = mark.FirstIndex + mark.Length + 1
+        last = Len(data) + 1
+        If i + 1 < blockCount Then last = marks(i + 1).FirstIndex + 1
+        body = Mid(data, start, last - start)
+        Set braces = Pattern("[{}]").Execute(body)
+        depth = 1
+        For Each brace In braces
+            If brace.Value = "{" Then
+                depth = depth + 1
+            Else
+                depth = depth - 1
+            End If
+            If depth = 0 Then Exit For
+        Next
+        If depth <> 0 Then Err.Raise 707, , "Unclosed IndexedFaceSet"
+        body = Left(body, brace.FirstIndex)
+        Set locations = Pattern("\bcoord\s+(DEF\s+\w+\s+)?Coordinate\s*\{\s*point\s*\[([^\]]+)\]").Execute(body)
+        Set found = Pattern("\bcoordIndex\s*\[([^\]]+)\]").Execute(body)
+        If locations.Count <> 1 Or found.Count <> 1 Then Err.Raise 703, , "IndexedFaceSet point/coordIndex"
+        Set points = number.Execute(locations(0).SubMatches(1))
+        If points.Count < 9 Or points.Count Mod 3 <> 0 Then Err.Raise 704, , "Coordinate count"
+        ReDim v(points.Count \ 3 - 1)
+        For k = 0 To UBound(v)
+            v(k) = Array(MeshNumber(points(3*k).Value), MeshNumber(points(3*k+1).Value), MeshNumber(points(3*k+2).Value))
+        Next
+        Set indices = integerPattern.Execute(found(0).SubMatches(0))
+        k = 0
+        For Each idx In indices
+            id = CLng(idx.Value)
+            If id = -1 Then
+                If k < 3 Then Err.Raise 705, , "Short face"
+                k = 0
+            Else
+                If id < 0 Or id > UBound(v) Then Err.Raise 706, , "Vertex index range"
+                If k = 0 Then a = v(id)
+                If k >= 2 Then AppendTriangle mesh, count, fid, a, b, v(id), low, high
+                b = v(id)
+                k = k + 1
+            End If
+        Next
+        If k = 1 Or k = 2 Then Err.Raise 705, , "Short face"
+    Next
+
+End Sub
+
+Sub AppendTriangle(ByRef mesh, ByRef count, block, ByVal a, ByVal b, ByVal c, ByRef low, ByRef high)
+    Dim normal, twiceArea, center, vertex, j
+    a=World(gPose(gOwner(block)),a)
+    b=World(gPose(gOwner(block)),b)
+    c=World(gPose(gOwner(block)),c)
+    normal = Cross(Minus(b, a), Minus(c, a))
+    If gOpen(gOwner(block)) And Dot(normal,gDir)<0 Then normal=Scale(normal,-1)
+    twiceArea = Norm(normal)
+    If twiceArea < 2E-9 Then Exit Sub
+    center = Scale(Plus(Plus(a, b), c), 1/3)
+    If count > UBound(mesh) Then ReDim Preserve mesh(2*UBound(mesh) + 1)
+    mesh(count) = Array(Scale(normal, 1/twiceArea), twiceArea/2, center, block, a, b, c)
+    count = count + 1
+    For Each vertex In Array(a,b,c)
+        For j = 0 To 2
+            If vertex(j) < low(j) Then low(j) = vertex(j)
+            If vertex(j) > high(j) Then high(j) = vertex(j)
+        Next
+    Next
+End Sub
+
+
+Function Clamp(x, low, high)
+    Clamp = x
+    If x < low Then Clamp = low
+    If x > high Then Clamp = high
+End Function
+
+Function Dot(a, b)
+    Dot = a(0)*b(0) + a(1)*b(1) + a(2)*b(2)
+End Function
+
+Function Norm(a)
+    Norm = Sqr(Dot(a,a))
+End Function
+
+Function Unit(a)
+    Dim length
+    length = Norm(a)
+    Unit = Array(0,0,0)
+    If length > 1E-10 Then Unit = Scale(a,1/length)
+End Function
+
+Function Plus(a, b)
+    Plus = Array(a(0)+b(0),a(1)+b(1),a(2)+b(2))
+End Function
+
+Function Minus(a, b)
+    Minus = Array(a(0)-b(0),a(1)-b(1),a(2)-b(2))
+End Function
+
+Function Scale(a, factor)
+    Scale = Array(a(0)*factor,a(1)*factor,a(2)*factor)
+End Function
+
+Function Cross(a, b)
+    Cross = Array(a(1)*b(2)-a(2)*b(1),a(2)*b(0)-a(0)*b(2),a(0)*b(1)-a(1)*b(0))
+End Function
+
+Function NameExists(collection, candidate)
+    Dim item, i
+    For i = 1 To collection.Count
+        Set item = collection.Item(i)
+        If StrComp(item.Name, candidate, vbTextCompare) = 0 Then
+            NameExists = True
+            Exit Function
+        End If
+    Next
+End Function
+
+Function SafeName(value)
+    Dim rx
+    Set rx = Pattern("[^A-Za-z0-9_]+")
+    SafeName = Left(rx.Replace(value,"_"),72)
+    If Replace(SafeName,"_","") = "" Then SafeName = "Target"
+End Function
+Function CleanField(s)
+    CleanField = Replace(Replace(Replace(s,"|","/"),vbCr," "),vbLf," ")
+End Function
+
+Function WireNumber(value)
+    WireNumber = Replace(CStr(value), Mid(CStr(1.5),2,1), ".")
+End Function
+
+Function WireVector(d)
+    WireVector = WireNumber(d(0)) & "," & WireNumber(d(1)) & "," & WireNumber(d(2))
+End Function
+
+Function EdgeKey(a,b)
+    Dim x,y
+    x=FmtVec(a):y=FmtVec(b)
+    If x<y Then
+        EdgeKey=x & "/" & y
+    Else
+        EdgeKey=y & "/" & x
+    End If
+End Function
+
+Function Root(parent,i)
+    Dim j
+    j=i
+    Do While parent(j)<>j
+        j=parent(j)
+    Loop
+    Root=j
+    Do While parent(i)<>i
+        j=parent(i):parent(i)=Root:i=j
+    Loop
+End Function
+
+Sub Unite(ByRef parent,leftID,rightID)
+    Dim a,b
+    a=Root(parent,(leftID)):b=Root(parent,(rightID))
+    If a<>b Then parent(b)=a
+End Sub
+
+Function GetClashes(doc)
+    On Error Resume Next
+    Set GetClashes = doc.Product.GetTechnologicalObject("Clashes")
+    If Err.Number = 0 Then Exit Function
+    Err.Clear
+    Dim work
+    Set work = doc.GetWorkbench("SPAWorkbench")
+    Set GetClashes = work.Clashes
+    If Err.Number <> 0 Then
+        On Error GoTo 0
+        Err.Raise 513, "F13", "Clashes API unavailable"
+    End If
+End Function
+
+Sub WriteUtf8(path, content)
+    Dim stream
+    Set stream = CreateObject("ADODB.Stream")
+    stream.Type = 2
+    stream.Charset = "utf-8"
+    stream.Open
+    stream.WriteText content
+    stream.SaveToFile path, 1
+    stream.Close
+End Sub
+
+
+Sub Fail(code,msg)
+    gStage=code
+    Err.Raise 713,"F13",msg
+End Sub
+
+Function Checked(v)
+    If Not NumericText(v) Then Fail "INVALID_NUMBER","Numeric value required: " & v
+    Checked=MeshNumber(Trim(CStr(v)))
+End Function
+
+Sub Options(spec,cfg)
+    Dim t,i,v(2),ax,par
+    gSpec=UCase(Trim(spec))
+    gDir=Array(0,0,0)
+    Select Case gSpec
+        Case "ALL"
+        Case "+X","-X","+Y","-Y","+Z","-Z"
+            i=InStr("XYZ",Right(gSpec,1))-1
+            gDir(i)=1
+            If Left(gSpec,1)="-" Then gDir(i)=-1
+        Case Else
+            gStage="INVALID_DIRECTION"
+            If Left(gSpec,5)="AXIS:" Then
+                Set ax=gDoc.Part.AxisSystems.Item(Mid(Trim(spec),6))
+                ax.GetZAxis v
+                gDir=Unit(Array(v(0),v(1),v(2)))
+            Else
+                t=Split(spec,",")
+                If UBound(t)<>2 Then Fail "INVALID_DIRECTION","Expected ALL, signed axis, AXIS:name or vector"
+                gDir=Unit(Array(Checked(t(0)),Checked(t(1)),Checked(t(2))))
+            End If
+            If Norm(gDir)<0.99 Then Fail "INVALID_DIRECTION","Zero vector"
+    End Select
+    par=UCase(Trim(cfg))
+    Select Case par
+        Case "EXT26":par="100;2.5;NONE;NONE;5"
+        Case "GB_ECE":par="100;2.5;200;2000;5"
+        Case "GRILLE":par="100;1;NONE;NONE;5"
+        Case "INT21":par="165;3.2;NONE;NONE;5"
+    End Select
+    t=Split(par,";")
+    If UBound(t)<4 Or UBound(t)>6 Then Fail "INVALID_PRESET","Expected 5 to 7 fields"
+    gBall=Checked(t(0))/2:gLimit=Checked(t(1))
+    gZ0=-BIG:gZ1=BIG:gAngle=15:gTol=0.12
+    If Trim(t(2))<>"NONE" Then gZ0=Checked(t(2))
+    If Trim(t(3))<>"NONE" Then gZ1=Checked(t(3))
+    gCap=Checked(t(4))
+    If UBound(t)>4 Then gAngle=Checked(t(5))
+    If UBound(t)>5 Then gTol=Checked(t(6))
+    If gBall<=0 Or gLimit<=0 Or gLimit>=gBall Or gZ0>=gZ1 Then Fail "INVALID_BOUNDS","Check D, MinR and Z bounds"
+    If gCap<0 Or gCap>20 Or Fix(gCap)<>gCap Then Fail "INVALID_COUNT","MaxSpheres must be 0..20"
+    If gAngle<=0 Or gAngle>=180 Or gTol<0 Or gTol>=gBall Then Fail "INVALID_TOL","Check SharpDeg and TolMm"
+    If gMode="ASM_ROLL" And gBall<=0.15 And gCap>0 Then Fail "INVALID_BALL","DMU check requires R > 0.15"
+End Sub
+
+Function Identity()
+    Identity=Array(Array(1,0,0),Array(0,1,0),Array(0,0,1),Array(0,0,0))
+End Function
+
+Function Rotate(t,p)
+    Rotate=Plus(Scale(t(0),p(0)),Plus(Scale(t(1),p(1)),Scale(t(2),p(2))))
+End Function
+
+Function World(t,p)
+    World=Plus(Rotate(t,p),t(3))
+End Function
+
+Function Local(t,p)
+    Dim v
+    v=Minus(p,t(3))
+    Local=Array(Dot(t(0),v),Dot(t(1),v),Dot(t(2),v))
+End Function
+
+Function Pose(parent,node)
+    Dim a(11),pos,x,y,z,o
+    Set pos=node.Position
+    pos.GetComponents a
+    x=Rotate(parent,Array(a(0),a(1),a(2)))
+    y=Rotate(parent,Array(a(3),a(4),a(5)))
+    z=Rotate(parent,Array(a(6),a(7),a(8)))
+    o=World(parent,Array(a(9),a(10),a(11)))
+    If Abs(Dot(Cross(x,y),z)-1)>0.00001 Then Fail "NON_RIGID","Invalid frame: " & node.Name
+    Pose=Array(x,y,z,o)
+End Function
+
+Sub Place(inst,t)
+    Dim x,y,z,o,m
+    x=t(0):y=t(1):z=t(2):o=t(3)
+    m=Array(CDbl(x(0)),CDbl(x(1)),CDbl(x(2)),CDbl(y(0)),CDbl(y(1)),CDbl(y(2)),CDbl(z(0)),CDbl(z(1)),CDbl(z(2)),CDbl(o(0)),CDbl(o(1)),CDbl(o(2)))
+    inst.Position.SetComponents m
+End Sub
+
+Function Matches(s,k)
+    Dim n
+    n=gNodes(k).Name
+    Matches=(StrComp(s,k,1)=0 Or StrComp(s,n,1)=0 Or StrComp(s,gNodes(k).PartNumber,1)=0 Or StrComp(s,Split(n,".")(0),1)=0)
+End Function
+
+Sub Walk(node,prefix,t)
+    Dim i,child,k,vis,sel,u
+    Set sel=gDoc.Selection
+    For i=1 To node.Products.Count
+        Set child=node.Products.Item(i)
+        sel.Clear:sel.Add child:vis=-1
+        sel.VisProperties.GetShow vis
+        sel.Clear
+        If vis=0 Then
+            k=prefix & "/" & child.Name
+            u=Pose(t,child)
+            gNodes.Add k,child
+            If child.Products.Count>0 Then
+                Walk child,k,u
+            Else
+                gPose.Add k,u
+                gDocs.Add k,child.ReferenceProduct.Parent
+                If TypeName(gDocs(k))<>"PartDocument" Then Fail "NOT_LOADED","Design Mode required: " & k
+            End If
+        End If
+    Next
+End Sub
+
+Function Branches(spec,rest,other)
+    Dim a,s,k,base,n,hit
+    Set a=Dict()
+    If (rest And (Trim(spec)="" Or UCase(Trim(spec))="REST")) Or (Not rest And UCase(Trim(spec))="ALL") Then
+        For Each k In gDocs.Keys
+            If Not other.Exists(k) Then a.Add k,True
+        Next
+    Else
+        For Each s In Split(Replace(spec,",",";"),";")
+            n=0
+            For Each k In gNodes.Keys
+                If Matches(Trim(s),k) Then n=n+1:base=k
+            Next
+            If n<>1 Then Fail "INSTANCE","Missing or ambiguous: " & s
+            For Each k In gDocs.Keys
+                If k=base Or Left(k,Len(base)+1)=base & "/" Then
+                    If other.Exists(k) Or a.Exists(k) Then Fail "OVERLAP","Duplicate or overlapping groups: " & k
+                    a.Add k,True
+                End If
+            Next
+        Next
+    End If
+    If a.Count=0 Then Fail "EMPTY_GROUP","No visible parts"
+    Set Branches=a
+End Function
+
+Function AutoBody(p)
+    Dim b,n
+    Set AutoBody=Nothing:n=0
+    For Each b In p.Bodies
+        If b.Shapes.Count>0 And Not b.InBooleanOperation Then Set AutoBody=b:n=n+1
+    Next
+    If n=0 Then
+        For Each b In p.HybridBodies
+            If b.HybridShapes.Count>0 And Left(b.Name,12)<>"F13_ExtProj_" Then Set AutoBody=b:n=n+1
+        Next
+    End If
+    If n<>1 Then Set AutoBody=Nothing
+End Function
+
+Function ResolveFeature(o)
+    Dim b
+    Set b=o
+    Do
+        Select Case TypeName(b)
+            Case "Body","HybridBody":Exit Do
+            Case "Part","PartDocument":Fail "TARGET","Select a body or a surface"
+            Case Else
+                If InStr(TypeName(b),"HybridShape")=1 Then Exit Do
+                Set b=b.Parent
+        End Select
+    Loop
+    Set ResolveFeature=b
+End Function
+
+Function TargetBody(d,s)
+    Dim b,p
+    Set p=d.Part:gStage="TARGET"
+    If gDoUI And gMode="PART" Then
+        Set b=gChoice
+    ElseIf Len(Trim(s))=0 Then
+        Set b=AutoBody(p)
+    Else
+        Set b=ResolveFeature(p.FindObjectByName(s))
+    End If
+    If b Is Nothing Then Fail "TARGET","Missing or ambiguous body"
+    If TypeName(b)="Body" Then
+        If b.Shapes.Count=0 Then Fail "EMPTY_BODY",b.Name
+    End If
+    Set TargetBody=b
+End Function
+
+
+' Scratch copies preserve the user's model and isolate prior F13 geometry.
+Sub ActivatePart(d)
+    Dim temp,win,prev
+    On Error Resume Next
+    d.Activate
+    If Err.Number=0 Then
+        If CATIA.ActiveDocument Is d Then Exit Sub
+    End If
+    Err.Clear
+    On Error GoTo 0
+    Set temp=CATIA.Documents.Open(d.FullName)
+    If Not temp Is d Then Fail "WINDOW","Different document: " & d.Name
+    gWindows.Add gWindows.Count,CATIA.ActiveWindow
+End Sub
+
+Sub FacesOf(sel)
+    Dim n
+    On Error Resume Next
+    sel.Search "Topology.Face,sel"
+    n=Err.Number:Err.Clear
+    On Error GoTo 0
+    If n<>0 Then sel.Search "Topology.CGMFace,sel"
+    If sel.Count2=0 Then Fail "NO_FACES","No measurable B-Rep faces"
+End Sub
+
+Sub SourceObjects(d,b,sources)
+    Dim o,typ,m
+    If TypeName(b)="HybridBody" Then
+        For Each o In b.HybridShapes
+            typ=-1
+            On Error Resume Next
+            Set m=d.GetWorkbench("SPAWorkbench").GetMeasurable(d.Part.CreateReferenceFromObject(o))
+            If Err.Number=0 Then typ=m.GeometryName
+            Err.Clear
+            On Error GoTo 0
+            If typ>=3 And typ<=7 Then sources.Add sources.Count,o
+        Next
+        For Each o In b.HybridBodies
+            SourceObjects d,o,sources
+        Next
+    Else
+        sources.Add sources.Count,b
+    End If
+End Sub
+
+Sub ReadFaces(d,sel,k)
+    Dim sp,m,c(2),pl(8),ax(2),ap(8),i,f,key,t
+    Set sp=d.GetWorkbench("SPAWorkbench")
+    Set gMap=Dict():t=gPose(k)
+    gNF=gNF+sel.Count2
+    ReDim Preserve gFace(gNF),gOwner(gNF),gKind(gNF),gArea(gNF),gCog(gNF),gAxis(gNF),gOrg(gNF),gRadius(gNF),gFirst(gNF)
+    For i=1 To sel.Count2
+        f=gNF-sel.Count2+i
+        gFirst(f)=-1:gOwner(f)=k
+        Set gFace(f)=sel.Item2(i).Value
+        Set m=sp.GetMeasurable(sel.Item2(i).Reference)
+        key=FaceKey(m)
+        If Not gMap.Exists(key) Then gMap.Add key,f
+        gKind(f)=m.GeometryName:gArea(f)=m.Area*1000000
+        m.GetCOG c
+        gCog(f)=Array(c(0),c(1),c(2))
+        Select Case gKind(f)
+            Case 7
+                m.GetPlane pl
+                gAxis(f)=Rotate(t,PlaneNormal(pl))
+            Case 4,6
+                m.GetAxis ax
+                m.GetPointsOnAxis ap
+                gAxis(f)=Rotate(t,Unit(Array(ax(0),ax(1),ax(2))))
+                gOrg(f)=World(t,Array(ap(0),ap(1),ap(2)))
+                If gKind(f)=4 Then gRadius(f)=m.Radius
+            Case 5
+                gRadius(f)=m.Radius
+                m.GetCenter c
+                gOrg(f)=World(t,Array(c(0),c(1),c(2)))
+        End Select
+    Next
+    sel.Clear
+End Sub
+
+Sub TagCopy(d,sel,first,k)
+    Dim sp,i,j,m,c(2),key,id,seen,v,cost,best,items,refs
+    Set sp=d.GetWorkbench("SPAWorkbench")
+    If sel.Count2<>gNF-first+1 Then Fail "COPY_FACES","Copy face count " & sel.Count2 & "/" & (gNF-first+1)
+    Set items=Dict():Set refs=Dict()
+    For i=1 To sel.Count2
+        Set m=sp.GetMeasurable(sel.Item2(i).Reference)
+        key=FaceKey(m):id=0
+        If gMap.Exists(key) Then id=gMap(key)
+        If id=0 Or items.Exists(id) Then
+            best=0.002:id=0
+            m.GetCOG c
+            v=Array(c(0),c(1),c(2))
+            For j=first To gNF
+                If Not items.Exists(j) And gKind(j)=m.GeometryName Then
+                    cost=Norm(Minus(v,gCog(j)))+Abs(gArea(j)-m.Area*1000000)/Max2(gArea(j),1)
+                    If cost<best Then best=cost:id=j
+                End If
+            Next
+        End If
+        If id=0 Then Fail "FACE_MATCH","Unmatched isolated face"
+        items.Add id,sel.Item2(i).Value
+        refs.Add id,sel.Item2(i).Reference
+    Next
+    gPointRefs.Add k,refs
+    sel.Clear
+    For Each id In items.Keys
+        sel.Add items(id)
+        sel.VisProperties.SetRealColor (id Mod 256),((id\256) Mod 256),(id\65536),1
+        sel.VisProperties.SetRealOpacity 255,1
+        sel.Clear
+    Next
+End Sub
+
+Sub ExportLeaf(k)
+    Dim d,b,driver,sel,first,i,o,sources,stem,reader,data,blocks,lo,hi,oldN,vis
+    Set d=gDocs(k)
+    gStage="ACTIVATE " & k
+    ActivatePart d
+    Set sel=d.Selection
+    Set sources=Dict()
+    If gMode="PART" Then
+        Set b=gBodies(k)
+        SourceObjects d,b,sources
+    Else
+        For Each b In d.Part.Bodies
+            If b.Shapes.Count>0 And Not b.InBooleanOperation Then
+                sel.Clear:sel.Add b:vis=-1:sel.VisProperties.GetShow vis:sel.Clear
+                If vis=0 Then sources.Add sources.Count,b
+            End If
+        Next
+        If sources.Count=0 Then
+            Set b=TargetBody(d,"")
+            If TypeName(b)="Body" Then Fail "NO_VISIBLE_BODY",k
+            SourceObjects d,b,sources
+        End If
+    End If
+    If sources.Count=0 Then Fail "NO_SURFACE",k
+    gOpen.Add k,(TypeName(sources(0))<>"Body")
+    gStage="SOURCE_FACES"
+    sel.Clear
+    For Each o In sources.Items
+        sel.Add o
+    Next
+    FacesOf sel
+    first=gNF+1
+    ReadFaces d,sel,k
+    gStage="ISOLATE"
+    Set driver=CATIA.Documents.Add("Part")
+    gDrivers.Add k,driver
+    d.Activate
+    sel.Clear
+    For Each o In sources.Items
+        sel.Add o
+    Next
+    sel.Copy
+    driver.Activate
+    Set sel=driver.Selection
+    sel.Clear:sel.Add driver.Part
+    sel.PasteSpecial "CATPrtResultWithOutLink"
+    sel.Clear
+    driver.Part.Update
+    For Each o In driver.Part.Bodies
+        If o.Shapes.Count>0 Then sel.Add o
+    Next
+    For Each o In driver.Part.HybridBodies
+        If o.HybridShapes.Count>0 Then sel.Add o
+    Next
+    sel.VisProperties.SetShow 0
+    gStage="TAG_FACES"
+    FacesOf sel
+    TagCopy driver,sel,first,k
+    gStage="VRML_EXPORT"
+    stem=gFS.BuildPath(gTmp,"Leaf" & gDrivers.Count)
+    driver.ExportData stem,"wrl"
+    Set reader=gFS.OpenTextFile(stem & ".wrl",1)
+    data=reader.ReadAll:reader.Close
+    gFS.DeleteFile stem & ".wrl",True
+    gStage="VRML_PARSE"
+    oldN=gN
+    ParseMesh data,gMesh,gN,blocks,lo,hi
+    If gN=oldN Then Fail "EMPTY_MESH",k
+    gBounds.Add k,Array(lo,hi,oldN,gN-1)
+    If gMode="ASM_ROLL" And gCap>0 Then
+        driver.Product.PartNumber="F13_Scratch_" & gDrivers.Count & "_" & gFS.GetBaseName(gTmp)
+        driver.SaveAs stem & ".CATPart"
+    End If
+End Sub
+
+Function Kernel(k,c)
+    Dim d,p,pt,x,ref,m,f,r,best
+    Set d=gDrivers(k):Set p=d.Part
+    x=Local(gPose(k),c)
+    If gProbes.Exists(k) Then
+        Set pt=gProbes(k)
+        pt.X.Value=x(0):pt.Y.Value=x(1):pt.Z.Value=x(2)
+    Else
+        Set pt=p.HybridShapeFactory.AddNewPointCoord(x(0),x(1),x(2))
+        gProbes.Add k,pt
+    End If
+    pt.Compute
+    Set ref=p.CreateReferenceFromObject(pt)
+    Set m=d.GetWorkbench("SPAWorkbench").GetMeasurable(ref)
+    best=BIG
+    For Each f In gPointRefs(k).Keys
+        If Box2(c,gFaceBox(f))<=(Min2(best,gBall)+2)^2 Then
+            r=m.GetMinimumDistance(gPointRefs(k)(f))
+            If r<0 Then Fail "DISTANCE","Invalid kernel result"
+            If r<best Then best=r
+            If r<gBall-0.1 Then Exit For
+        End If
+    Next
+    Kernel=best
+End Function
+
+' Closest point on triangle. Check vertex/edge Voronoi regions before the interior.
+Function Dist2(p,t)
+    Dim a,b,c,ab,ac,v,d1,d2,d3,d4,d5,d6,va,vb,vc,u,w
+    a=t(4):b=t(5):c=t(6):ab=Minus(b,a):ac=Minus(c,a)
+    v=Minus(p,a):d1=Dot(ab,v):d2=Dot(ac,v)
+    If d1<=0 And d2<=0 Then Dist2=Dot(v,v):Exit Function
+    v=Minus(p,b):d3=Dot(ab,v):d4=Dot(ac,v)
+    If d3>=0 And d4<=d3 Then Dist2=Dot(v,v):Exit Function
+    vc=d1*d4-d3*d2
+    If vc<=0 And d1>=0 And d3<=0 Then
+        v=Minus(p,Plus(a,Scale(ab,d1/(d1-d3))))
+        Dist2=Dot(v,v):Exit Function
+    End If
+    v=Minus(p,c):d5=Dot(ab,v):d6=Dot(ac,v)
+    If d6>=0 And d5<=d6 Then Dist2=Dot(v,v):Exit Function
+    vb=d5*d2-d1*d6
+    If vb<=0 And d2>=0 And d6<=0 Then
+        v=Minus(p,Plus(a,Scale(ac,d2/(d2-d6))))
+    Else
+        va=d3*d6-d5*d4
+        If va<=0 And d4>=d3 And d5>=d6 Then
+            u=(d4-d3)/((d4-d3)+(d5-d6))
+            v=Minus(p,Plus(b,Scale(Minus(c,b),u)))
+        Else
+            w=Dot(v,t(0)):Dist2=w*w:Exit Function
+        End If
+    End If
+    Dist2=Dot(v,v)
+End Function
+
+Function Cell(x,y,z)
+    Cell=x & "/" & y & "/" & z
+End Function
+
+Sub IndexMesh()
+    Dim i,t,a,b,c,x,y,z,j,lo,hi,key,bucket,f,edgeSize
+    Dim link,box,mn,mx
+    Set gCellHead=Dict():link=0
+    ReDim gTriCell(gN*3),gTriNext(gN*3),gFaceBox(gNF),gConeSlope(gNF)
+    ReDim gSeen(gN),gBoxes(gN),gNext(gN)
+    gPitch=Max2(5,gBall/2)
+    For Each key In gBounds.Keys
+        t=gBounds(key)
+        gPitch=Max2(gPitch,Norm(Minus(t(0),t(1)))/70)
+    Next
+    For i=0 To gN-1
+        t=gMesh(i):f=t(3):gNext(i)=gFirst(f):gFirst(f)=i
+        a=t(4):b=t(5):c=t(6):lo=Array(0,0,0):hi=Array(0,0,0)
+        For j=0 To 2
+            lo(j)=Min2(a(j),Min2(b(j),c(j)))
+            hi(j)=Max2(a(j),Max2(b(j),c(j)))
+        Next
+        gBoxes(i)=Array(lo,hi)
+        If gNext(i)<0 Then
+            gFaceBox(f)=Array(lo,hi)
+        Else
+            box=gFaceBox(f):mn=box(0):mx=box(1)
+            For j=0 To 2
+                mn(j)=Min2(mn(j),lo(j)):mx(j)=Max2(mx(j),hi(j))
+            Next
+            gFaceBox(f)=Array(mn,mx)
+        End If
+        For x=Int(lo(0)/gPitch) To Int(hi(0)/gPitch)
+            For y=Int(lo(1)/gPitch) To Int(hi(1)/gPitch)
+                For z=Int(lo(2)/gPitch) To Int(hi(2)/gPitch)
+                    key=Cell(x,y,z)
+                    link=link+1
+                    If link>UBound(gTriCell) Then
+                        ReDim Preserve gTriCell(2*link),gTriNext(2*link)
+                    End If
+                    gTriCell(link)=i
+                    If gCellHead.Exists(key) Then gTriNext(link)=gCellHead(key)
+                    gCellHead(key)=link
+                Next
+            Next
+        Next
+    Next
+    For f=1 To gNF
+        If gFirst(f)<0 Then Fail "INCOMPLETE_MESH","Missing face " & f
+    Next
+End Sub
+
+Function Box2(p,box)
+    Dim a,b,j,s,v
+    a=box(0):b=box(1):s=0
+    For j=0 To 2
+        v=p(j)
+        If v<a(j) Then
+            s=s+(a(j)-v)^2
+        ElseIf v>b(j) Then
+            s=s+(v-b(j))^2
+        End If
+    Next
+    Box2=s
+End Function
+
+Function Nearest(p,ByRef blocker,onlyLeaf)
+    Dim x,y,z,key,i,ds,best,r,t,tri,link
+    ' Only boxes intersecting the current search cube can improve a hit.
+    ' Expand when no triangle intersects the contact shell.
+    r=gBall+0.5
+    Do
+        gPass=gPass+1:best=r*r:tri=-1
+        For x=Int((p(0)-r)/gPitch) To Int((p(0)+r)/gPitch)
+            For y=Int((p(1)-r)/gPitch) To Int((p(1)+r)/gPitch)
+                For z=Int((p(2)-r)/gPitch) To Int((p(2)+r)/gPitch)
+                    key=Cell(x,y,z)
+                    If gCellHead.Exists(key) Then
+                        link=gCellHead(key)
+                        Do While link>0
+                            i=gTriCell(link):link=gTriNext(link)
+                            If gSeen(i)<>gPass Then
+                                gSeen(i)=gPass
+                                If (onlyLeaf="" Or gOwner(gMesh(i)(3))=onlyLeaf) And Box2(p,gBoxes(i))<=best Then
+                                    ds=Dist2(p,gMesh(i))
+                                    If ds<best Then best=ds:tri=i
+                                End If
+                            End If
+                        Loop
+                    End If
+                Next
+            Next
+        Next
+        If tri>=0 Then Exit Do
+        r=2*r
+    Loop
+    blocker=gOwner(gMesh(tri)(3))
+    Nearest=Sqr(best)
+End Function
+
+Function Inside(k,p)
+    Dim t,i,d,rayhits
+    Inside=False
+    If gOpen(k) Then Exit Function
+    t=gBounds(k)
+    If Box2(p,t)>0 Then Exit Function
+    Dim x,y,z,key,link,ta,tb
+    Set rayhits=Dict():d=Array(1,Sqr(2)*0.000001,Sqr(3)*0.000001)
+    gPass=gPass+1
+    ' Cover the full interval in each X slab, including Y/Z boundary crossings.
+    For x=Int(p(0)/gPitch) To Int(t(1)(0)/gPitch)
+        ta=Max2(0,x*gPitch-p(0)):tb=(x+1)*gPitch-p(0)
+        For y=Int((p(1)+ta*d(1))/gPitch) To Int((p(1)+tb*d(1))/gPitch)
+            For z=Int((p(2)+ta*d(2))/gPitch) To Int((p(2)+tb*d(2))/gPitch)
+                key=Cell(x,y,z):link=0
+                If gCellHead.Exists(key) Then link=gCellHead(key)
+                Do While link>0
+                    i=gTriCell(link):link=gTriNext(link)
+                    If i>=t(2) And i<=t(3) And gSeen(i)<>gPass Then
+                        gSeen(i)=gPass
+                        RayTest i,p,d,rayhits
+                    End If
+                Loop
+            Next
+        Next
+    Next
+    Inside=(rayhits.Count Mod 2=1)
+End Function
+
+Sub RayTest(i,p,d,rayhits)
+    Dim a,e1,e2,h,det,q,u,v,w,s
+        a=gMesh(i)(4):e1=Minus(gMesh(i)(5),a):e2=Minus(gMesh(i)(6),a)
+        h=Cross(d,e2):det=Dot(e1,h)
+        If Abs(det)>1E-10 Then
+            s=Minus(p,a):u=Dot(s,h)/det
+            If u>=-1E-8 And u<=1.00000001 Then
+                q=Cross(s,e1):v=Dot(d,q)/det
+                If v>=-1E-8 And u+v<=1.00000001 Then
+                    w=Dot(e2,q)/det
+                    If w>0.000001 Then rayhits(CStr(Round(w,6)))=1
+                End If
+            End If
+        End If
+End Sub
+
+Function Radial(f,p)
+    Dim v
+    v=Minus(p,gOrg(f))
+    If gKind(f)=4 Or gKind(f)=6 Then v=Minus(v,Scale(gAxis(f),Dot(v,gAxis(f))))
+    Radial=v
+End Function
+
+Function AtNormal(f,p,n)
+    Dim u
+    u=n
+    Select Case gKind(f)
+        Case 4,5:u=Unit(Radial(f,p))
+        Case 6:u=Unit(Minus(Unit(Radial(f,p)),Scale(gAxis(f),gConeSlope(f))))
+        Case 7:u=gAxis(f)
+    End Select
+    If Dot(u,n)<0 Then u=Scale(u,-1)
+    AtNormal=u
+End Function
+
+Sub Offer(key,f,h,r,p,n,m,why,weight)
+    Dim row
+    If gCandidates.Exists(key) Then
+        If gCandidates(key)(7)>=weight Then Exit Sub
+    End If
+    row=Array(f,h,r,p,n,m,why,weight)
+    gCandidates(key)=row
+End Sub
+
+Function Sector(n,b1,b2)
+    Dim x,y,theta
+    x=Dot(n,b1):y=Dot(n,b2)
+    If Abs(x)<0.000000001 Then
+        theta=90*Sgn(y)
+    Else
+        theta=Atn(y/x)/RAD
+        If x<0 Then theta=theta+180
+    End If
+    Sector=Int((theta+360.00001)/45) Mod 8
+End Function
+
+' Clip an axial station to the actual triangle. This also handles an extrusion
+' represented by just two rings and avoids sampling through trimmed-away spans.
+Function SectionPoint(t,ax,z)
+    Dim j,a,b,da,db,w,p,q
+    For j=0 To 2
+        a=t(4+j):b=t(4+((j+1) Mod 3))
+        da=Dot(a,ax)-z:db=Dot(b,ax)-z
+        If da*db<=0 And Abs(da-db)>1E-10 Then
+            w=da/(da-db)
+            q=Plus(a,Scale(Minus(b,a),w))
+            If IsArray(p) Then
+                If Norm(Minus(q,p))>1E-9 Then SectionPoint=Scale(Plus(p,q),0.5):Exit Function
+            Else
+                p=q
+            End If
+        End If
+    Next
+    SectionPoint=p
+End Function
+
+Sub SampleBand(f,t,z,ax,b1,b2,r,z0,group,weight,station)
+    Dim p,v,n,q,radialR,rr,sectorID,key,reason,slope
+    p=SectionPoint(t,ax,z)
+    If Not IsArray(p) Then Exit Sub
+    v=Radial(f,p)
+    If Dot(v,t(0))<=0.000001 Then Exit Sub
+    n=Unit(v):slope=0:radialR=r:rr=r
+    If gKind(f)=6 Then
+        ' For a cone r(z)=r0+s*z. The radial component of its unit normal
+        ' is 1/sqrt(1+s^2). The generator has zero normal curvature.
+        slope=gConeSlope(f)
+        radialR=r+slope*(z-z0)
+        rr=radialR*Sqr(1+slope*slope)
+    End If
+    If rr<=0.000001 Or rr>=gLimit-0.02 Then Exit Sub
+    q=Plus(Minus(p,v),Scale(n,radialR))
+    sectorID=Sector(n,b1,b2)
+    n=Unit(Minus(n,Scale(ax,slope)))
+    key=group & "/" & sectorID & station
+    reason="SPA convex R=" & Num(rr)
+    If gKind(f)=6 Then reason="Cone Rlocal=" & Num(rr) & " rPerp=" & Num(radialR)
+    If gSpec="ALL" Then group=group & "/" & sectorID
+    OfferBand key,group,f,rr,q,n,reason,weight+Dot(n,gDir)
+End Sub
+
+Sub OfferBand(key,group,f,r,p,n,why,w)
+    If gCandidates.Exists(key) Then
+        If gCandidates(key)(7)>=w Then Exit Sub
+    End If
+    gCandidates(key)=Array(f,0,r,p,n,n,why,w,group)
+End Sub
+
+Sub Analytic(f)
+    Dim i,t,p,n,v,q,w,k,ax,b1,b2,z,lo,hi,r0,r1,seg,cnt,dz,mn,mx,j,s,a,b,group,rr,stepSize
+    If gKind(f)<>6 And gRadius(f)>=gLimit-0.02 Then Exit Sub
+    If gKind(f)=5 Then
+        i=gFirst(f)
+        Do While i>=0
+            t=gMesh(i):v=Radial(f,t(2))
+            If Dot(v,t(0))>0.000001 Then
+                n=Unit(v):q=Plus(gOrg(f),Scale(n,gRadius(f)))
+                k="A" & f & "/" & Sector(n,Array(1,0,0),Array(0,1,0)) & "/" & Int(Clamp(2*(n(2)+1),0,3.999999))
+                OfferBand k,k,f,gRadius(f),q,n,"SPA sphere R=" & Num(gRadius(f)),Dot(n,gDir)+1E-9*t(1)
+            End If
+            i=gNext(i)
+        Loop
+        Exit Sub
+    End If
+    ax=gAxis(f):b1=Array(1,0,0)
+    If Abs(ax(0))>0.85 Then b1=Array(0,1,0)
+    b1=Unit(Cross(ax,b1)):b2=Cross(ax,b1)
+    lo=BIG:hi=-BIG:i=gFirst(f)
+    Do While i>=0
+        t=gMesh(i)
+        For j=4 To 6
+            p=t(j):z=Dot(p,ax)
+            If z<lo Then lo=z:r0=Norm(Radial(f,p))
+            If z>hi Then hi=z:r1=Norm(Radial(f,p))
+        Next
+        i=gNext(i)
+    Loop
+    If hi-lo<1E-8 Then Exit Sub
+    stepSize=25
+    If gKind(f)=6 Then
+        ' B33 reports the sweep in Measurable.Angle, not the half-angle.
+        gConeSlope(f)=(r1-r0)/(hi-lo)
+        stepSize=Min2(25,0.5/Max2(0.000001,Abs(gConeSlope(f))))
+    Else
+        r0=gRadius(f)
+    End If
+    cnt=Max2(1,-Int(-(hi-lo)/stepSize-0.00001)):dz=(hi-lo)/cnt
+    i=gFirst(f)
+    Do While i>=0
+        t=gMesh(i):mn=BIG:mx=-BIG
+        For j=4 To 6
+            z=Dot(t(j),ax):mn=Min2(mn,z):mx=Max2(mx,z)
+        Next
+        For seg=Max2(0,Int((mn-lo)/dz)) To Min2(cnt-1,Int((mx-lo)/dz))
+            a=Max2(mn,lo+seg*dz):b=Min2(mx,lo+(seg+1)*dz)
+            If b-a>1E-8 Then
+                group="A" & f & "/" & seg
+                z=(a+b)/2
+                If gKind(f)=6 Then
+                    If gConeSlope(f)>0 Then z=a+Min2(0.0001,(b-a)/2)
+                    If gConeSlope(f)<0 Then z=b-Min2(0.0001,(b-a)/2)
+                End If
+                w=-Abs(z-(lo+(seg+0.5)*dz))/dz
+                SampleBand f,t,z,ax,b1,b2,r0,lo,(group),w,""
+                ' Guard stations just inside genuine trim ends can see past an
+                ' obstacle even when the outermost bin midpoint is still blocked.
+                If gKind(f)=4 And dz>1 Then
+                    If seg=0 And a<=lo+0.001 Then SampleBand f,t,a+Min2(0.15,(b-a)/2),ax,b1,b2,r0,lo,(group),-10,"L"
+                    If seg=cnt-1 And b>=hi-0.001 Then SampleBand f,t,b-Min2(0.15,(b-a)/2),ax,b1,b2,r0,lo,(group),-10,"H"
+                End If
+            End If
+        Next
+        i=gNext(i)
+    Loop
+End Sub
+
+
+Sub ScanEdges(k)
+    Dim edges,smooth,idx,i,j,l,t,u,f,h,a,b,key,prev,p,n,m,cs,le,r,steps,q
+    Set edges=Dict():Set smooth=Dict()
+    idx=gBounds(k)
+    For i=idx(2) To idx(3)
+        t=gMesh(i):f=t(3)
+        For j=0 To 2
+            a=t(4+j):b=t(4+((j+1) Mod 3))
+            key=EdgeKey(a,b)
+            If edges.Exists(key) Then
+                prev=edges(key):u=gMesh(prev):h=u(3)
+                p=Scale(Plus(a,b),0.5)
+                n=AtNormal(f,p,t(0)):m=AtNormal(h,p,u(0))
+                cs=Clamp(Dot(n,m),-1,1)
+                le=Norm(Minus(b,a))
+
+                ' A convex fold has both opposing triangle interiors behind the other plane.
+                If Dot(Minus(u(2),p),t(0))< -0.0000001 And Dot(Minus(t(2),p),u(0))< -0.0000001 Then
+                    If cs<=Cos(gAngle*RAD) And (f<>h Or (gKind(f)=3 And cs<=Cos(45*RAD))) Then
+                        steps=1+Int(le/Max2(24,gBall*1.4))
+                        For l=1 To steps
+                            q=Plus(a,Scale(Minus(b,a),(l-0.5)/steps))
+                            key="E" & Min2(f,h) & "/" & Max2(f,h) & "/" & Int(q(0)/25) & "/" & Int(q(1)/25) & "/" & Int(q(2)/25)
+                            Offer key,f,h,0,q,n,m,"Shared convex edge",le
+                        Next
+                    ElseIf f=h And gKind(f)=3 And cs>Cos(45*RAD) And cs<Cos(2*RAD) Then
+                        If le>0.00001 And Min2(t(1),u(1))>0.000001 Then
+                            r=NormalRadius(t,u,a,b,le)
+                            If r>0.0001 And r<gLimit-0.02 Then smooth.Add smooth.Count,Array(i,prev,r,p,Unit(Plus(n,m)),a,b,le,f)
+                        End If
+                    End If
+                End If
+            Else
+                edges.Add key,i
+            End If
+        Next
+    Next
+    ClusterBands smooth
+End Sub
+
+Function NormalRadius(t,u,a,b,le)
+    Dim e,dx,dn,kappa,span
+    NormalRadius=BIG
+    e=Scale(Minus(b,a),1/le)
+    dx=Minus(u(2),t(2)):dn=Minus(u(0),t(0))
+    ' Remove along-edge skew. Normals represent chord midpoints, whereas
+    ' triangle centroids are at 1/3 altitude on each side of the hinge.
+    dx=Scale(Minus(dx,Scale(e,Dot(dx,e))),1.5)
+    span=Dot(dx,dx)
+    If span<1E-10 Or Min2(t(1),u(1))/le<0.00001 Then Exit Function
+    kappa=Dot(dn,dx)/span
+    If kappa>0.000000001 Then NormalRadius=1/kappa
+End Function
+
+Sub JoinBand(par,links,key,i)
+    If links.Exists(key) Then
+        Unite par,i,links(key)
+    Else
+        links.Add key,i
+    End If
+End Sub
+
+Sub ClusterBands(smooth)
+    Dim links,nearby,par(),i,j,v,row,other,f,key,h,p,n,a,b,x,y,z,cellID,rootID,stepN,span,gr,groups,score,q
+    If smooth.Count=0 Then Exit Sub
+    Set links=Dict():Set nearby=Dict():Set groups=Dict()
+    ReDim par(smooth.Count)
+    h=Max2(0.1,Min2(2,gLimit*0.6))
+    ' Only qualifying hinges enter this graph. Flat connectors never merge
+    ' separate crests. Parallel hinges on a swept strip can lack common vertices.
+    For i=0 To smooth.Count-1
+        par(i)=i:row=smooth(i):f=row(8):p=row(3)
+        For Each j In Array(0,1)
+            JoinBand par,links,"T" & row(j),i
+            JoinBand par,links,f & "V" & FmtVec(row(5+j)),i
+        Next
+        For x=Int(p(0)/h)-1 To Int(p(0)/h)+1
+            For y=Int(p(1)/h)-1 To Int(p(1)/h)+1
+                For z=Int(p(2)/h)-1 To Int(p(2)/h)+1
+                    key=f & ":" & Cell(x,y,z)
+                    If nearby.Exists(key) Then
+                        For Each j In nearby(key).Keys
+                            other=smooth(j)
+                            If Norm(Minus(p,other(3)))<=h And Dot(row(4),other(4))>0.7 Then Unite par,i,j
+                        Next
+                    End If
+                Next
+            Next
+        Next
+        key=f & ":" & Cell(Int(p(0)/h),Int(p(1)/h),Int(p(2)/h))
+        If Not nearby.Exists(key) Then nearby.Add key,Dict()
+        nearby(key).Add i,True
+    Next
+    For i=0 To smooth.Count-1
+        row=smooth(i):rootID=Root(par,(i)):p=row(3)
+        If Not groups.Exists(rootID) Then groups.Add rootID,Array(0,0,row,0)
+        gr=groups(rootID):gr(0)=gr(0)+1:gr(1)=gr(1)+row(2)
+        score=Dot(row(4),gDir)-0.0001*row(2)
+        If gr(0)=1 Or score>gr(3) Then gr(2)=row:gr(3)=score
+        groups(rootID)=gr
+    Next
+    For Each rootID In groups.Keys
+        gr=groups(rootID)
+        If gr(0)>=2 Then
+            row=gr(2):n=row(4):span=row(7)
+            stepN=Max2(1,Int(span/35+0.5))
+            For j=1 To stepN
+                q=Plus(row(5),Scale(Minus(row(6),row(5)),(j-0.5)/stepN))
+                Offer "S" & row(8) & "/" & rootID & "/" & j,row(8),0,gr(1)/gr(0),q,n,n,"Smooth convex strip n=" & gr(0),gr(3)
+            Next
+        End If
+    Next
+End Sub
+
+
+Sub PlanFace(ByVal f,r)
+    If f=0 Then Exit Sub
+    If gAlias.Exists(f) Then f=gAlias(f)
+    If gPlan.Exists(f) Then
+        If gPlan(f)=0 Then Exit Sub
+    End If
+    gPlan(f)=r
+End Sub
+
+Function Better(a,b)
+    If a(1)<>b(1) Then Better=(a(1)<b(1)):Exit Function
+    If a(11)<>b(11) Then Better=(a(11)>b(11)):Exit Function
+    If a(12)<>b(12) Then Better=(a(12)>b(12)):Exit Function
+    If a(13)<>b(13) Then Better=(a(13)>b(13)):Exit Function
+    Better=(a(2)(0)>b(2)(0))
+End Function
+
+Sub OrderIDs(ids,tmp,lo,hi)
+    Dim mid,i,j,k,useRight
+    If hi<=lo Then Exit Sub
+    mid=(lo+hi)\2
+    OrderIDs ids,tmp,lo,mid
+    OrderIDs ids,tmp,mid+1,hi
+    i=lo:j=mid+1
+    For k=lo To hi
+        useRight=(i>mid)
+        If i<=mid And j<=hi Then useRight=Better(gPending(ids(j)),gPending(ids(i)))
+        If useRight Then
+            tmp(k)=ids(j):j=j+1
+        Else
+            tmp(k)=ids(i):i=i+1
+        End If
+    Next
+    For k=lo To hi
+        ids(k)=tmp(k)
+    Next
+End Sub
+
+Function Separated(row,chosen)
+    Dim id,b
+    Separated=False
+    For Each id In chosen.Keys
+        b=gPending(id)
+        If Norm(Minus(row(2),b(2)))<25 Or Norm(Minus(row(3),b(3)))<0.8*gBall Then Exit Function
+    Next
+    Separated=True
+End Function
+
+Sub TakeClass(ids,lo,hi,quota,chosen)
+    Dim pass,i,id,ok,used,row
+    Set used=Dict()
+    For pass=0 To 2
+        For i=lo To hi
+            If quota<=0 Then Exit Sub
+            id=ids(i)
+            If Not chosen.Exists(id) Then
+                row=gPending(id):ok=(pass=2)
+                If Not ok Then ok=Separated(row,chosen)
+                If pass=0 And row(1)>0 And used.Exists(Num(row(1))) Then ok=False
+                If ok Then
+                    chosen.Add id,True:quota=quota-1:used(Num(row(1)))=True
+                End If
+            End If
+        Next
+    Next
+End Sub
+
+Sub SelectBalls()
+    Dim id,f,row,kept,nearest,chosen,ids(),tmp(),n,sharp,quota,checked,again,i,key,skip,ordered
+    Set kept=Dict():Set nearest=Dict():Set checked=Dict()
+    ' Preserve occluded axial stations on a partially accessible face.
+    ' On a wholly exempt analytic face keep only its closest witness.
+    For Each id In gPending.Keys
+        If Left(id,1)="A" Then
+            row=gPending(id):f=row(9)
+            If row(4)="REACHABLE" Then kept(f)=True
+            If Not nearest.Exists(f) Then nearest.Add f,id
+            If AccessScore(row)>AccessScore(gPending(nearest(f))) Then nearest(f)=id
+        End If
+    Next
+    For Each id In gPending.Keys
+        If Left(id,1)="A" Then
+            f=gPending(id)(9)
+            If Not kept.Exists(f) And id<>nearest(f) Then gPending.Remove id
+        End If
+    Next
+    ReDim ids(gPending.Count),tmp(gPending.Count)
+    Do
+        n=0:sharp=0:again=False
+        For Each id In gPending.Keys
+            row=gPending(id)
+            If row(4)="REACHABLE" Then
+                ids(n)=id:n=n+1
+                If row(1)=0 Then sharp=sharp+1
+            End If
+        Next
+        OrderIDs ids,tmp,0,n-1
+        gRank=Min2(n,gCap):quota=Max2(0,gRank-sharp)
+        If sharp>0 And sharp<n And gCap>=2 Then quota=Max2(quota,Min2(n-sharp,Max2(1,gCap\3)))
+        Set chosen=Dict()
+        ' Anchor the smaller class first, then restore severity order for all outputs.
+        TakeClass ids,sharp,n-1,(quota),chosen
+        TakeClass ids,0,sharp-1,(gRank-quota),chosen
+        Set ordered=Dict()
+        For i=0 To n-1
+            id=ids(i)
+            If chosen.Exists(id) Then ordered.Add id,True
+        Next
+        If gMode="ASM_ROLL" And gRank>0 Then
+            If gDBall Is Nothing Then StartBalls
+            For Each id In ordered.Keys
+                If Not checked.Exists(id) Then
+                    row=gPending(id)
+                    If VerifyBall(row(3)) Then
+                        checked.Add id,True
+                    Else
+                        row(4)="EXEMPT_ASM_SHADOWED":row(8)=row(8) & " | DMU=HardClashDowngraded"
+                        gPending(id)=row:again=True
+                        Exit For
+                    End If
+                End If
+            Next
+        End If
+    Loop While again
+    If Not gDBall Is Nothing Then
+        EndChecks
+        gDBall.Close:Set gDBall=Nothing:gClashCount=gRank
+    End If
+    For Each id In ordered.Keys
+        gHits.Add gHits.Count,gPending(id)
+    Next
+    For i=0 To n-1
+        id=ids(i)
+        If Not chosen.Exists(id) Then gHits.Add gHits.Count,gPending(id)
+    Next
+    For Each id In gPending.Keys
+        If gPending(id)(4)<>"REACHABLE" Then gHits.Add gHits.Count,gPending(id)
+    Next
+End Sub
+
+
+' Angular interpolation across the outward dihedral, including obtuse folds.
+Function Fan(n,m,a)
+    Dim cosine,theta
+    cosine=Clamp(Dot(n,m),-1,1)
+    If cosine>0.999999999 Then Fan=n:Exit Function
+    If cosine< -0.999999999 Then Fail "NORMALS","Opposite normals at shared edge"
+    theta=2*Atn(Sqr((1-cosine)/(1+cosine)))
+    Fan=Unit(Plus(Scale(n,Sin((1-a)*theta)),Scale(m,Sin(a*theta))))
+End Function
+
+Sub Evaluate(row)
+    Dim bestFree,freeBlock,freeCenter,ds,ownID,bestSelf,ownCenter
+    Dim f,h,k,r,p,n,m,c,state,desc,angles,a,dir,poseN,q,nearestID,dist,best,blocker,x,exact,d,why,s,j,i,cat,score,cand,idx
+    f=row(0):h=row(1):k=gOwner(f):r=row(2):p=row(3):n=row(4):m=row(5)
+    state="":why=row(6):exact="":best=-1
+    cat="SMALL_CONVEX_RADIUS":angles=Array(0.5)
+    If r=0 Then cat="SHARP_EDGE":angles=Array(0.5,0.25,0.75,0.05,0.95)
+    dir=Unit(Plus(n,m)):c=Plus(p,Scale(dir,gBall))
+    If p(2)<gZ0 Or p(2)>gZ1 Then
+        state="EXEMPT_ZONE"
+    Else
+        gStage="MESH_DISTANCE"
+        bestFree=-1:bestSelf=-1
+        For Each a In angles
+            poseN=Fan(n,m,a)
+            If gSpec="ALL" Or Dot(poseN,gDir)>=-0.15 Then
+            q=Plus(p,Scale(poseN,gBall))
+            dist=Nearest(q,nearestID,"")
+            If gMode="ASM_ROLL" And dist<gBall-gTol Then
+                ' Attribute a loss of access to a neighbour when a pose
+                ' clear of the target exists. The best global (still blocked)
+                ' pose can itself hit the target and hide this distinction.
+                ds=dist
+                If nearestID<>k Then ds=Nearest(q,ownID,k)
+                If ds>bestSelf Then bestSelf=ds:ownCenter=q
+                If ds>=gBall-gTol And dist>bestFree Then
+                    If Not Inside(k,q) Then bestFree=dist:freeBlock=nearestID:freeCenter=q
+                End If
+            End If
+            If dist>best+0.0000001 Or (Abs(dist-best)<=0.0000001 And Dot(poseN,gDir)>Dot(dir,gDir)) Then
+                dir=poseN
+                best=dist:c=q:blocker=nearestID
+            End If
+            End If
+        Next
+        If best<0 Then
+            state="EXEMPT_BACKSIDE"
+        Else
+        If gMode="ASM_ROLL" And best<gBall-gTol Then
+            If bestFree>=0 Then
+                why=why & " | GlobalBestMm=" & Num(best) & " | SelfClearPose"
+                blocker=freeBlock:c=freeCenter:best=bestFree
+            Else
+                blocker=k:best=bestSelf:c=ownCenter
+            End If
+        End If
+        If best>=gBall-gTol Then
+            For Each x In gDocs.Keys
+                If Inside(x,c) Then blocker=x:best=0:why=why & " | CenterInside":Exit For
+            Next
+        End If
+        If best>=gBall-gTol Then
+            gStage="KERNEL"
+            exact=BIG
+            For Each x In gDocs.Keys
+                d=Kernel(x,c)
+                If d<exact Then exact=d:blocker=x
+            Next
+            If exact=BIG Then Fail "KERNEL_BOX","No contact face in search envelope"
+            If exact>=gBall-0.1 Then state="REACHABLE"
+        End If
+        If state="" Then
+            state="EXEMPT_SHADOWED"
+            If blocker<>k Then state="EXEMPT_ASM_SHADOWED"
+            d=best
+            If Not IsEmpty(exact) And CStr(exact)<>"" Then d=exact
+            why=why & " | ShieldedBy=" & Mid(blocker,InStrRev(blocker,"/")+1) & " | IntrusionMm=" & Num(gBall-d)
+        End If
+    End If
+    End If
+    ' A rear fold can have a grazing exterior pose that collides with its own
+    ' support. Report rear-only access only if no exterior pose cleared and
+    ' the rear sector is itself unobstructed. Preserve the blocked witness.
+    If state="EXEMPT_SHADOWED" And r=0 And gSpec<>"ALL" Then
+        poseN=Unit(Plus(n,m))
+        If Dot(poseN,gDir)< -0.15 Then
+            poseN=Fan(n,m,0.05)
+            If Dot(m,gDir)<Dot(n,gDir) Then poseN=Fan(n,m,0.95)
+            q=Plus(p,Scale(poseN,gBall))
+            If Nearest(q,nearestID,"")>=gBall-gTol Then
+                If Not Inside(k,q) Then
+                    state="EXEMPT_BACKSIDE"
+                    why=why & " | Exterior=EXEMPT_SHADOWED | RearOnly"
+                End If
+            End If
+        End If
+    End If
+    dir=Unit(Minus(c,p))
+    If gShared.Exists(k) Then why=why & " | SharedReference=" & gPrimary(k)
+    cand=Array(k,r,p,c,state,cat,exact,best,why,f,h,Round(Dot(dir,gDir),9),Round(1-Dot(n,m),9),row(7))
+    If UBound(row)=8 Then
+        idx=row(8)
+        If gPending.Exists(idx) Then
+            s=gPending(idx)
+            If s(4)="REACHABLE" And state<>"REACHABLE" Then Exit Sub
+            If state="REACHABLE" And s(4)="REACHABLE" Then
+                If s(13)>-5 And cand(13)<-5 Then Exit Sub
+                If (s(13)>-5)=(cand(13)>-5) Then
+                    If Not Better(cand,s) Then Exit Sub
+                End If
+            ElseIf state<>"REACHABLE" Then
+                If AccessScore(s)>=AccessScore(cand) Then Exit Sub
+            End If
+        End If
+    Else
+        idx="N" & gPending.Count
+    End If
+    gPending(idx)=cand
+End Sub
+
+Function AccessScore(row)
+    AccessScore=row(7)
+    If CStr(row(6))<>"" Then AccessScore=row(6)
+    If AccessScore<0 Then AccessScore=-2+row(11)
+End Function
+
+Sub Recount()
+    Dim i,row,r,f,h
+    gVerified=0:gSmallest=BIG:Set gPlan=Dict()
+    For i=0 To gHits.Count-1
+        row=gHits(i):f=row(9):h=row(10):r=row(1)
+        If row(4)="REACHABLE" Then
+            gStats(row(5))=gStats(row(5))+1:gVerified=gVerified+1
+            If h>0 And gKind(f)=7 And gKind(h)<>7 Then
+                PlanFace f,r
+            ElseIf h>0 And gKind(h)=7 And gKind(f)<>7 Then
+                PlanFace h,r
+            Else
+                PlanFace f,r
+                PlanFace h,r
+            End If
+            If r>0 Then gSmallest=Min2(r,gSmallest)
+        Else
+            gStats(row(4))=gStats(row(4))+1
+        End If
+    Next
+End Sub
+
+
+Function Quote(v)
+    Dim s
+    s=CStr(v)
+    If Len(s)>0 Then
+        If InStr("=+-@",Left(s,1))>0 And Not NumericText(s) Then s="'" & s
+    End If
+    Quote="""" & Replace(s,"""","""""") & """"
+End Function
+
+Function RollCSV()
+    Dim i,row,s,sev,dist,m,tag,extra
+    s="ID,Mode,Target,Category,Status,Severity,RadiusMm,ThresholdMm,X,Y,Z,Cx,Cy,Cz,KernelMinDist,MeshMinDist,BallDiameterMm,FaceID,AdjacentFaceID,Notes" & vbCrLf
+    tag="PART_ROLLING_BALL"
+    If gMode="ASM_ROLL" Then tag="ASM_ROLLING_BALL"
+    For i=0 To gHits.Count-1
+        row=gHits(i):sev="EXEMPT":dist="":m="":extra=row(8)
+        If row(4)="REACHABLE" Then
+            sev="P2"
+            If row(1)=0 Then sev="P1"
+        End If
+        If CStr(row(6))<>"" Then dist=Num(row(6))
+        If row(7)>=0 Then m=Num(row(7))
+        If i<gClashCount Then extra=extra & " | DMU=NoHardClash"
+        s=s & (i+1) & "," & tag & "," & Quote(row(0)) & "," & row(5) & "," & row(4) & "," & sev & "," & Num(row(1)) & "," & Num(gLimit) & "," & FmtVec(row(2)) & "," & FmtVec(row(3)) & "," & dist & "," & m & "," & Num(2*gBall) & "," & row(9) & "," & row(10) & "," & Quote(extra) & vbCrLf
+    Next
+    RollCSV=s
+End Function
+
+Sub Analyze()
+    Dim k,f,row,i,hold,limitN
+    For Each k In gDocs.Keys
+        ExportLeaf k
+    Next
+    gStage="VOXELS"
+    IndexMesh
+    MapFaces
+    gStage="ANALYTIC"
+    For f=1 To gNF
+        If gTargets.Exists(gOwner(f)) Then
+            If gKind(f)=4 Or gKind(f)=5 Or gKind(f)=6 Then Analytic f
+        End If
+    Next
+    gStage="EDGE_SCAN"
+    For Each k In gTargets.Keys
+        ScanEdges k
+    Next
+    For Each row In gCandidates.Items
+        Evaluate row
+    Next
+    gStage="RANK"
+    SelectBalls
+    Recount
+    gReport=RollCSV()
+End Sub
+
+
+Function MakeSphere(part,group,c,r,label)
+    Dim hf,pt,ref,s
+    Set hf=part.HybridShapeFactory
+    Set pt=hf.AddNewPointCoord(c(0),c(1),c(2))
+    group.AppendHybridShape pt
+    pt.Name="C_" & label
+    part.UpdateObject pt
+    Set ref=part.CreateReferenceFromObject(pt)
+    Set s=hf.AddNewSphere(ref,Nothing,r,-90,90,0,360)
+    s.Limitation=1
+    group.AppendHybridShape s
+    s.Name="Ball_" & label
+    part.UpdateObject s
+    Set MakeSphere=s
+End Function
+
+Function AddInContext(d,k,t)
+    Dim inst
+    Set inst=gTmpProduct.Product.Products.AddExternalComponent(d)
+    inst.Name="F13_" & (gFrame.Count+1)
+    Place inst,t
+    gFrame.Add inst.Name,k
+    Set AddInContext=inst
+End Function
+
+Function ConflictPoint(c,first)
+    Dim v(2)
+    On Error Resume Next
+    ConflictPoint=""
+    If first Then
+        c.GetFirstPointCoordinates v
+    Else
+        c.GetSecondPointCoordinates v
+    End If
+    If Err.Number<>0 Then Err.Clear:Exit Function
+    If IsEmpty(v(0)) Or IsEmpty(v(1)) Or IsEmpty(v(2)) Then Exit Function
+    ConflictPoint=FmtVec(Array(v(0),v(1),v(2)))
+End Function
+
+' B33 can return a valid contact but empty Conflict points for coincident
+' faces. Ask DMU for one witness pair on those exact two instances.
+Sub ContactWitness(c,ByRef pa,ByRef pb)
+    Dim p,groups,distances,n,m,ga,gb,d
+    Set p=gTmpProduct.Product
+    Set groups=p.GetTechnologicalObject("Groups")
+    Set distances=p.GetTechnologicalObject("Distances")
+    n=groups.Count:m=distances.Count
+    Set ga=groups.Add:Set gb=groups.Add
+    ga.AddExplicit c.FirstProduct
+    gb.AddExplicit c.SecondProduct
+    Set d=distances.Add
+    d.ComputationType=2
+    d.FirstGroup=ga:d.SecondGroup=gb
+    d.Accuracy=0.001
+    d.Compute
+    If d.IsDefined=1 Then
+        If d.Value<=0.01 Then
+            pa=ConflictPoint(d,True):pb=ConflictPoint(d,False)
+        End If
+    End If
+    distances.Remove m+1
+    groups.Remove n+2:groups.Remove n+1
+    If distances.Count<>m Or groups.Count<>n Then Fail "DMU_CLEANUP","Residual witness"
+End Sub
+
+Sub RecordConflict(c)
+    Dim typ,mm,s,a,b,pa,pb,sev,score,row,j,tmp
+    typ=CLng(c.Type):mm=Abs(CDbl(c.Value))
+    a=gFrame(c.FirstProduct.Name):b=gFrame(c.SecondProduct.Name)
+    pa=ConflictPoint(c,True):pb=ConflictPoint(c,False)
+    If (pa="" Or pb="") And typ=1 Then ContactWitness c,pa,pb
+    If pa="" Or pb="" Then Fail "DMU_COORD","No conflict point for type " & typ
+    If Not gA.Exists(a) Then tmp=a:a=b:b=tmp:tmp=pa:pa=pb:pb=tmp
+    If Not gA.Exists(a) Or Not gB.Exists(b) Then Fail "DMU_GROUP","Unresolved conflict"
+    Select Case typ
+        Case 0
+            s="ENVELOPE_INTRUSION":sev="P1":score=-mm
+            gMaxPen=Max2(gMaxPen,mm)
+        Case 1
+            s="ENVELOPE_CONTACT":sev="P2":mm=0:score=0
+            gMinGap=0
+        Case 2
+            s="ENVELOPE_CLEARANCE":sev="P3":score=mm
+            gMinGap=Min2(gMinGap,mm)
+        Case Else:Fail "DMU_TYPE","Unknown DMU conflict"
+    End Select
+    gStats(s)=gStats(s)+1
+    row=Array(score,",ENVELOPE_CLASH," & Quote(a) & "," & Quote(b) & "," & s & "," & sev & "," & Num(mm) & "," & Num(gClear) & "," & pa & "," & pb)
+    j=gRows.Count
+    Do While j>0
+        If score>=gRows(j-1)(0) Then Exit Do
+        gRows(j)=gRows(j-1):j=j-1
+    Loop
+    gRows(j)=row
+End Sub
+
+Sub BeginChecks(first,second,gap)
+    Dim ga,gb,k
+    gTmpProduct.Product.Update
+    Set gCheckList=GetClashes(gTmpProduct)
+    Set gGroupList=gTmpProduct.Product.GetTechnologicalObject("Groups")
+    gCheckBase=gCheckList.Count:gGroupBase=gGroupList.Count
+    Set gCheck=gCheckList.Add
+    gCheck.ComputationType=3
+    Set ga=gGroupList.Add:Set gb=gGroupList.Add
+    For Each k In first.Keys
+        ga.AddExplicit first(k)
+    Next
+    For Each k In second.Keys
+        gb.AddExplicit second(k)
+    Next
+    gCheck.FirstGroup=ga:gCheck.SecondGroup=gb
+    If gap>0 Then
+        gCheck.InterferenceType=1:gCheck.Clearance=CDbl(gap)
+    Else
+        gCheck.InterferenceType=0
+    End If
+End Sub
+
+Sub EndChecks()
+    Set gCheck=Nothing:Set gBallInst=Nothing
+    gCheckList.Remove gCheckBase+1
+    gGroupList.Remove gGroupBase+2:gGroupList.Remove gGroupBase+1
+    If gCheckList.Count<>gCheckBase Or gGroupList.Count<>gGroupBase Then Fail "DMU_CLEANUP","Residual check or group"
+    Set gCheckList=Nothing:Set gGroupList=Nothing
+    gTmpProduct.Close:Set gTmpProduct=Nothing
+End Sub
+
+Sub ComputeEnvelope(first,second,gap)
+    Dim i,c
+    BeginChecks first,second,gap
+    gStage="DMU_COMPUTE"
+    gCheck.Compute
+    gStage="DMU_READ"
+    For i=1 To gCheck.Conflicts.Count
+        Set c=gCheck.Conflicts.Item(i)
+        RecordConflict c
+    Next
+    EndChecks
+End Sub
+
+Sub StartBalls()
+    Dim p,gs,s,solid,first,second,k,sel
+    gStage="SOLID_BALL"
+    Set gDBall=CATIA.Documents.Add("Part")
+    Set p=gDBall.Part:Set gs=p.HybridBodies.Add
+    Set s=MakeSphere(p,gs,Array(0,0,0),gBall-0.15,"01")
+    p.InWorkObject=p.MainBody
+    Set solid=p.ShapeFactory.AddNewCloseSurface(p.CreateReferenceFromObject(s))
+    p.Update
+    Set sel=gDBall.Selection:sel.Clear:sel.Add gs:sel.VisProperties.SetShow 1:sel.Clear
+    gDBall.SaveAs gFS.BuildPath(gTmp,"CheckBall.CATPart")
+    gStage="BALL_ASSEMBLY"
+    Set gTmpProduct=CATIA.Documents.Add("Product")
+    Set first=Dict():Set second=Dict():Set gFrame=Dict()
+    Set gBallInst=AddInContext(gDBall,"Ball",Identity())
+    first.Add "Ball",gBallInst
+    For Each k In gDrivers.Keys
+        second.Add k,AddInContext(gDrivers(k),k,gPose(k))
+    Next
+    BeginChecks first,second,0
+End Sub
+
+Function VerifyBall(c)
+    Dim t,i,hard,actual
+    gStage="BALL_MOVE"
+    t=Identity():t(3)=c
+    Place gBallInst,t
+    gTmpProduct.Product.Update
+    actual=Pose(Identity(),gBallInst)
+    If Norm(Minus(actual(3),c))>0.00001 Then Fail "BALL_MOVE","CheckBall position mismatch"
+    gStage="BALL_COMPUTE"
+    gCheck.Compute
+    hard=0
+    For i=1 To gCheck.Conflicts.Count
+        If gCheck.Conflicts.Item(i).Type=0 Then hard=hard+1
+    Next
+    VerifyBall=(hard=0)
+End Function
+
+' An instance owns a transform. Its reference owns exactly one result tree.
+Sub MapWriters()
+    Dim ref,k,used,owner
+    Set used=Dict() : used.CompareMode=1
+    For Each k In gTargets.Keys
+        ref=LCase(gDocs(k).FullName)
+        If used.Exists(ref) Then
+            owner=used(ref)
+            gShared(owner)=True:gShared(k)=True
+        Else
+            owner=k:used.Add ref,k:gWriters.Add k,True
+        End If
+        gPrimary.Add k,owner
+    Next
+End Sub
+
+Sub MapFaces()
+    Dim f,k,h,owner,idx,key,n,occ
+    If gShared.Count=0 Then Exit Sub
+    Set idx=Dict():Set occ=Dict()
+    For f=1 To gNF
+        k=gOwner(f)
+        If gShared.Exists(k) Then
+            owner=gPrimary(k)
+            key=owner & ":" & gKind(f) & ":" & FmtVec(gCog(f)) & ":" & Num(gArea(f))
+            n=occ(k & ":" & key)+1:occ(k & ":" & key)=n
+            idx(k & ":" & key & ":" & n)=f
+        End If
+    Next
+    Set occ=Dict()
+    For f=1 To gNF
+        k=gOwner(f)
+        If gShared.Exists(k) Then
+            owner=gPrimary(k)
+            key=owner & ":" & gKind(f) & ":" & FmtVec(gCog(f)) & ":" & Num(gArea(f))
+            n=occ(k & ":" & key)+1:occ(k & ":" & key)=n
+            h=idx(owner & ":" & key & ":" & n)
+            If IsEmpty(h) Then Fail "REFERENCE_FACE","Cannot match " & k
+            gAlias.Add f,h
+        End If
+    Next
+End Sub
+
+
+
+Sub Envelope()
+    Dim first,second,k,i
+    gStage="ENVELOPE_ASSEMBLY"
+    Set gTmpProduct=CATIA.Documents.Add("Product")
+    Set first=Dict():Set second=Dict():Set gFrame=Dict()
+    For Each k In gA.Keys
+        first.Add k,AddInContext(gDocs(k),k,gPose(k))
+    Next
+    For Each k In gB.Keys
+        second.Add k,AddInContext(gDocs(k),k,gPose(k))
+    Next
+    ComputeEnvelope first,second,gClear
+    gReport="ID,Mode,EnvelopePath,TargetPath,Category,Severity,DepthOrGapMm,ClearanceMm,Ax,Ay,Az,Bx,By,Bz" & vbCrLf
+    For i=0 To gRows.Count-1
+        gReport=gReport & (i+1) & gRows(i)(1) & vbCrLf
+    Next
+End Sub
+
+Function ColorOf(sel,f)
+    Dim r,g,b,flag,status
+    sel.Clear:sel.Add gFace(f)
+    If sel.VisProperties.GetRealColor(r,g,b)<>0 Then Fail "RGB","Unavailable face " & f
+    status=sel.VisProperties.GetRealInheritance(2,flag)
+    sel.Clear
+    ColorOf=Array(r,g,b,flag,status)
+End Function
+
+Sub Paint(sel,o,rgb,flag)
+    sel.Clear:sel.Add o
+    sel.VisProperties.SetRealColor rgb(0),rgb(1),rgb(2),flag
+    sel.Clear
+End Sub
+
+Function RGBFor(r)
+    RGBFor=Array(255,110,0)
+    If r=0 Then RGBFor=Array(220,0,0)
+End Function
+
+' Reading RootParameterSet can create a root in B33, dirtying a pristine
+' model. Reserve suffixes from the existing tree without accessing it.
+Function Reserved(p,stem,suffix)
+    Dim b,found
+    Reserved=True
+    For Each b In p.HybridBodies
+        If Left(b.Name,12)="F13_ExtProj_" And Right(b.Name,Len(suffix)+1)="_" & suffix Then Exit Function
+    Next
+    Set found=p.FindObjectByName("F13_ExtProj_Summary_" & suffix)
+    If Not found Is Nothing Then Exit Function
+    Reserved=NameExists(p.HybridBodies,stem & suffix)
+End Function
+
+Function PlanNames()
+    Dim k,p,i,stem,n,s,d
+    For Each k In gWriters.Keys
+        Set d=gDocs(k)
+        Set p=d.Part
+        stem="F13_ExtProj_AsmCheck_"
+        If gMode="PART" Then stem="F13_ExtProj_Check_" & SafeName(k) & "_"
+        i=1
+        Do While Reserved(p,stem,Two(i))
+            i=i+1
+        Loop
+        n=stem & Two(i)
+        gNames.Add k,Array(n,"F13_ExtProj_Summary_" & Two(i))
+        If s<>"" Then s=s & ", "
+        s=s & n
+    Next
+    PlanNames=s
+End Function
+
+Sub WritePart(k)
+    Dim d,sel,p,hf,top,subsets(3),labels,i,j,o,ps,x,pt,sp,row,xyz,rgb,f,old,got,sets,counts(3),name,par,opacity,st
+    Set d=gDocs(k):ActivatePart d
+    Set p=d.Part:Set sel=d.Selection:Set hf=p.HybridShapeFactory
+    gWork.Add k,p.InWorkObject
+    gStage="SNAPSHOT"
+    For Each f In gPlan.Keys
+        If gOwner(f)=k Then gColors.Add f,ColorOf(sel,f)
+    Next
+    gStage="TREE"
+    Set top=p.HybridBodies.Add
+    gCreatedOwner.Add gCreated.Count,k
+    gCreated.Add gCreated.Count,top
+    top.Name=gNames(k)(0)
+    labels=Array("01_SharpEdge_Violations","02_SmallRadius_Violations","03_Exempt_Shadowed_Or_Zone","04_Validation_Spheres")
+    For j=0 To 3
+        Set subsets(j)=top.HybridBodies.Add
+        subsets(j).Name=labels(j):counts(j)=0
+    Next
+    For i=0 To gHits.Count-1
+        row=gHits(i)
+        If gPrimary(row(0))=k Then
+            gStage="MARK_" & (i+1)
+            j=0:rgb=RGBFor(row(1))
+            If row(1)>0 Then j=1
+            If row(4)<>"REACHABLE" Then j=2:rgb=Array(110,165,120)
+            counts(j)=counts(j)+1
+            xyz=Local(gPose(row(0)),row(2))
+            Set pt=hf.AddNewPointCoord(xyz(0),xyz(1),xyz(2))
+            subsets(j).AppendHybridShape pt
+            pt.Name=Two(i+1) & "_" & row(4) & "_" & row(5)
+
+            If i<gRank Then
+                gStage="SPHERE_" & (i+1)
+                Set sp=MakeSphere(p,subsets(3),Local(gPose(row(0)),row(3)),gBall,Two(i+1))
+                Paint sel,sp,Array(0,180,225),1
+                sel.Add sp:sel.VisProperties.SetRealOpacity 65,1
+                st=sel.VisProperties.GetRealOpacity(opacity)
+                sel.Clear
+                If st<>0 Or Abs(opacity-65)>1 Then Fail "OPACITY","Sphere opacity readback"
+                counts(3)=counts(3)+1
+            End If
+        End If
+    Next
+    gStage="POINT_STYLES"
+    p.Update
+    For j=0 To 2
+        If counts(j)>0 Then
+            sel.Clear
+            For Each pt In subsets(j).HybridShapes
+                sel.Add pt
+            Next
+            rgb=RGBFor(j)
+            If j=2 Then rgb=Array(110,165,120)
+            sel.VisProperties.SetRealColor rgb(0),rgb(1),rgb(2),1
+            sel.VisProperties.SetSymbolType 4:sel.Clear
+        End If
+    Next
+    sel.Clear:sel.Add subsets(2):sel.VisProperties.SetShow 1:sel.Clear
+    gStage="SUMMARY"
+    Set sets=p.Parameters.RootParameterSet.ParameterSets
+    If NameExists(sets,gNames(k)(1)) Then Fail "SUMMARY_CONFLICT",gNames(k)(1)
+    Set ps=sets.CreateSet(gNames(k)(1))
+    gCreatedOwner.Add gCreated.Count,k
+    gCreated.Add gCreated.Count,ps
+    Set par=ps.DirectParameters
+    Set x=par.CreateString("ScriptVersion",SCRIPT_VERSION)
+    Set x=par.CreateString("Target",k)
+    Set x=par.CreateString("Direction",gSpec)
+    Set x=par.CreateReal("BallDiameter_mm",gBall*2)
+    Set x=par.CreateReal("MinRadius_mm",gLimit)
+    Set x=par.CreateInteger("SharpEdges",counts(0))
+    Set x=par.CreateInteger("SmallRadii",counts(1))
+    Set x=par.CreateInteger("Exempt",counts(2))
+    Set x=par.CreateInteger("ValidationSpheres",counts(3))
+    Set x=par.CreateString("CSV",gPath)
+    For Each f In gPlan.Keys
+        If gOwner(f)=k Then
+            gStage="PAINT_" & f
+            rgb=RGBFor(gPlan(f))
+            gPainted.Add f,True
+            Paint sel,gFace(f),rgb,1
+            got=ColorOf(sel,f)
+            If got(0)<>rgb(0) Or got(1)<>rgb(1) Or got(2)<>rgb(2) Then Fail "COLOR_READBACK","Face " & f
+        End If
+    Next
+    p.InWorkObject=gWork(k)
+    p.Update
+End Sub
+
+Function Undo()
+    Dim i,o,d,k,f,sel,old,got,info,n
+    On Error Resume Next
+    For i=gCreated.Count-1 To 0 Step -1
+        Err.Clear
+        Set o=gCreated(i):Set d=gDocs(gCreatedOwner(i))
+        If Err.Number=0 Then
+            d.Activate
+            Set sel=d.Selection:sel.Clear:sel.Add o
+            If Err.Number=0 Then sel.Delete
+        End If
+        If Err.Number<>0 Then info=info & " checkNode=" & i
+    Next
+    For Each k In gWork.Keys
+        Err.Clear
+        Set d=gDocs(k):d.Activate
+        d.Part.InWorkObject=gWork(k)
+        d.Part.Update
+        If Err.Number<>0 Then info=info & " checkPart=" & k
+    Next
+    n=0
+    For Each f In gPainted.Keys
+        Err.Clear
+        Set d=gDocs(gOwner(f)):d.Activate:Set sel=d.Selection
+        old=gColors(f)
+        Paint sel,gFace(f),old,old(3)
+        got=ColorOf(sel,f)
+        If Err.Number<>0 Or Join(got,",")<>Join(old,",") Then
+            info=info & " checkFace=" & f & " original=" & Join(old,",")
+        Else
+            n=n+1
+        End If
+    Next
+    If gTempCSV<>"" Then
+        If gFS.FileExists(gTempCSV) Then gFS.DeleteFile gTempCSV,True
+    End If
+    Undo=" restored=" & n & "/" & gPainted.Count & " unprocessedFaces=" & (gPlan.Count-gPainted.Count) & info
+End Function
+
+Sub Commit()
+    Dim k
+    If gPath<>"" Then
+        gStage="CSV_STAGE"
+        gTempCSV=gFS.BuildPath(gFS.GetParentFolderName(gPath),gFS.GetTempName())
+        WriteUtf8 gTempCSV,gReport
+    End If
+    If gMode<>"ENVELOPE" Then
+        For Each k In gWriters.Keys
+            WritePart k
+        Next
+    End If
+    If gPath<>"" Then
+        gStage="CSV_COMMIT"
+        gFS.MoveFile gTempCSV,gPath
+        gTempCSV=""
+    End If
+End Sub
+
+Sub Init(mode,target,apply,path)
+    Dim s,i,sel
+    gMode=mode:gTarget=Trim(target):gPath=Trim(path):gApply=False:gStage="INIT"
+    Set gDoc=Nothing:Set gTmpProduct=Nothing:Set gDBall=Nothing
+    Set gFS=CreateObject("Scripting.FileSystemObject")
+    Set gProbes=Dict():Set gWriters=Dict():Set gPrimary=Dict():Set gShared=Dict()
+    Set gAlias=Dict():Set gPending=Dict():Set gCheck=Nothing:Set gBallInst=Nothing
+    Set gDrivers=Dict():Set gSaved=Dict():Set gWindows=Dict():Set gNodes=Dict()
+    Set gPose=Dict():Set gDocs=Dict():Set gBodies=Dict():Set gOpen=Dict()
+    Set gTargets=Dict():Set gA=Dict():Set gB=Dict():Set gBounds=Dict()
+    Set gCandidates=Dict():Set gHits=Dict():Set gStats=Dict():Set gPlan=Dict()
+    Set gColors=Dict():Set gWork=Dict():Set gCreated=Dict():Set gNames=Dict()
+    Set gCreatedOwner=Dict():Set gPainted=Dict():Set gPointRefs=Dict():Set gRows=Dict()
+    For Each s In Array("SHARP_EDGE","SMALL_CONVEX_RADIUS","EXEMPT_SHADOWED","EXEMPT_ASM_SHADOWED","EXEMPT_BACKSIDE","EXEMPT_ZONE","ENVELOPE_INTRUSION","ENVELOPE_CONTACT","ENVELOPE_CLEARANCE")
+        gStats.Add s,0
+    Next
+    gNF=0:gN=0:gPass=0:gVerified=0:gClashCount=0:gSmallest=BIG:gMinGap=BIG:gMaxPen=0
+    gTempCSV="":gTmp="":gGeo="":gRank=0
+    gAlerts=CATIA.DisplayFileAlerts:gRefresh=CATIA.RefreshDisplay
+    If CATIA.Documents.Count=0 Then Fail "NO_DOCUMENT","Open CATPart or CATProduct"
+    Set gDoc=CATIA.ActiveDocument
+    Set sel=gDoc.Selection
+    For i=1 To sel.Count2
+        gSaved.Add i,sel.Item2(i).Value
+    Next
+    If mode="PART" Then
+        If TypeName(gDoc)<>"PartDocument" Then Fail "INVALID_DOC","Expected CATPart"
+    Else
+        If TypeName(gDoc)<>"ProductDocument" Then Fail "INVALID_DOC","Expected CATProduct"
+    End If
+    Select Case UCase(Trim(CStr(apply)))
+        Case "TRUE","1","-1":gApply=True
+        Case "FALSE","0":gApply=False
+        Case Else:Fail "INVALID_APPLY","Expected 0/1"
+    End Select
+    If gPath<>"" Then
+        If LCase(gFS.GetExtensionName(gPath))<>"csv" Or Not gFS.FolderExists(gFS.GetParentFolderName(gPath)) Then Fail "CSV_PATH","Use an existing folder and .csv"
+        If gFS.FileExists(gPath) Or gFS.FolderExists(gPath) Then Fail "CSV_EXISTS","Choose a new file"
+    End If
+End Sub
+
+Sub Prepare(mode,target,spec,cfg,apply,path)
+    Dim b,k,folder
+    Init mode,target,apply,path
+    If mode<>"ENVELOPE" Then
+        Options spec,cfg
+    Else
+        gClear=Checked(cfg)
+        If gClear<0 Then Fail "INVALID_CLEARANCE","Clearance must be nonnegative"
+    End If
+    If mode="PART" Then
+        Set b=TargetBody(gDoc,gTarget):k=b.Name:gTarget=k
+        gBodies.Add k,b:gDocs.Add k,gDoc:gTargets.Add k,True:gPose.Add k,Identity()
+    Else
+        gStage="PRODUCT_TREE"
+        Walk gDoc.Product,gDoc.Product.Name,Identity()
+        If mode="ENVELOPE" Then
+            Set gA=Branches(target,False,gB)
+            Set gB=Branches(spec,True,gA)
+        Else
+            Set gTargets=Branches(target,False,gA)
+        End If
+    End If
+    If mode<>"ENVELOPE" Then MapWriters
+    CATIA.DisplayFileAlerts=False:CATIA.RefreshDisplay=False
+    gStage="TEMP_FOLDER"
+    folder=gFS.BuildPath(gFS.GetSpecialFolder(2).Path,"F13_" & gFS.GetTempName())
+    gFS.CreateFolder folder
+    gTmp=folder
+    If mode="ENVELOPE" Then
+        Envelope
+    Else
+        Analyze
+    End If
+End Sub
+
+Function CleanScratch()
+    Dim k,info
+    On Error Resume Next
+    If Not gTmpProduct Is Nothing Then
+        gTmpProduct.Close
+        If Err.Number<>0 Then info=" product"
+        Err.Clear
+    End If
+    If Not gDBall Is Nothing Then
+        gDBall.Close
+        If Err.Number<>0 Then info=info & " ball"
+        Err.Clear
+    End If
+    For Each k In gDrivers.Keys
+        gDrivers(k).Close
+        If Err.Number<>0 Then info=info & " leaf=" & k
+        Err.Clear
+    Next
+    If gTmp<>"" Then
+        If gFS.FolderExists(gTmp) Then gFS.DeleteFolder gTmp,True
+        If Err.Number<>0 Then info=info & " temp=" & gTmp
+        Err.Clear
+    End If
+    If Not gDoc Is Nothing Then gDoc.Activate
+    If Err.Number<>0 Then info=info & " active"
+    CleanScratch=info
+End Function
+
+Function Restore()
+    Dim k,sel,info
+    On Error Resume Next
+    For Each k In gWindows.Keys
+        gWindows(k).Close
+        If Err.Number<>0 Then info=info & " window"
+        Err.Clear
+    Next
+    If Not gDoc Is Nothing Then
+        gDoc.Activate
+        Set sel=gDoc.Selection:sel.Clear
+        For Each k In gSaved.Keys
+            sel.Add gSaved(k)
+        Next
+        If Err.Number<>0 Then info=info & " selection"
+        Err.Clear
+    End If
+    CATIA.RefreshDisplay=gRefresh:CATIA.DisplayFileAlerts=gAlerts
+    If Err.Number<>0 Then info=info & " alerts"
+    Restore=info
+End Function
+
+Function Metric(v)
+    Metric="NA"
+    If v<BIG Then Metric=Num(v)
+End Function
+
+Function ResultLine()
+    Dim s,n,geo,path
+    n=0:geo="":path=""
+    If gApply Then n=gRank:geo=gGeo:path=gPath
+    s="OK|mode=" & gMode
+    If gMode="ENVELOPE" Then
+        s=s & "|clashes=" & gRows.Count & "|intrusions=" & gStats("ENVELOPE_INTRUSION") & "|contacts=" & gStats("ENVELOPE_CONTACT") & "|clearances=" & gStats("ENVELOPE_CLEARANCE") & "|maxPen=" & Num(gMaxPen) & "|minGap=" & Metric(gMinGap)
+    Else
+        s=s & "|target=" & CleanField(gTarget) & "|sharp=" & gStats("SHARP_EDGE") & "|smallR=" & gStats("SMALL_CONVEX_RADIUS")
+        If gMode="PART" Then
+            s=s & "|exemptShadow=" & gStats("EXEMPT_SHADOWED")
+        Else
+            s=s & "|exemptSelf=" & gStats("EXEMPT_SHADOWED") & "|exemptAsm=" & gStats("EXEMPT_ASM_SHADOWED")
+        End If
+        s=s & "|exemptZone=" & gStats("EXEMPT_ZONE") & "|exemptBack=" & gStats("EXEMPT_BACKSIDE") & "|spheres=" & n & "|kernelVerified=" & gVerified
+        If gMode="ASM_ROLL" Then s=s & "|clashVerified=" & gClashCount
+        s=s & "|minR=" & Metric(gSmallest) & "|geoSet=" & geo & "|faces=" & gPlan.Count & "|triangles=" & gN
+    End If
+    ResultLine=s & "|csv=" & path
+End Function
+
+Function Process(mode,target,spec,cfg,apply,path,ui)
+    Dim reason,info,reply,detail
+    On Error Resume Next
+    gDoUI=ui
+    Prepare mode,target,spec,cfg,apply,path
+    If Err.Number<>0 Then reason="ERR|code=" & gStage & "|msg=" & CleanField(Err.Description) & " (" & Err.Number & ")"
+    Err.Clear
+    info=CleanScratch()
+    If info<>"" Then reason="ERR|code=CLEANUP|msg=" & info & " " & reason
+    If reason="" And gApply And mode<>"ENVELOPE" Then
+        gStage="NAMES"
+        gGeo=PlanNames()
+        If Err.Number<>0 Then reason="ERR|code=" & gStage & "|msg=" & CleanField(Err.Description)
+        Err.Clear
+    End If
+    If reason="" And ui Then
+        CATIA.RefreshDisplay=gRefresh
+        reply=MsgBox(Preview(),vbOKCancel+vbInformation+vbDefaultButton2,"F13 " & SCRIPT_VERSION)
+        If reply<>vbOK Or Err.Number<>0 Then reason="CANCEL"
+        Err.Clear
+    End If
+    If reason="" And gApply Then
+        Commit
+        If Err.Number<>0 Then
+            reason="ERR|code=WRITE_FAILED|msg=" & gStage & " " & CleanField(Err.Description) & " (" & Err.Number & ")"
+            Err.Clear
+            detail=Undo()
+            reason=reason & detail
+        End If
+    End If
+    Err.Clear
+    info=Restore()
+    If info<>"" Then reason="ERR|code=RESTORE|msg=" & info & " " & reason
+    If reason="" Then reason=ResultLine()
+    Process=reason
+End Function
+
+Function RunPartExtProjCheckNoUI(targetName,outDirSpec,presetOrParams,applyMarking,csvOutputPath)
+    RunPartExtProjCheckNoUI=Process("PART",targetName,outDirSpec,presetOrParams,applyMarking,csvOutputPath,False)
+End Function
+
+Function RunProductEnvelopeClashNoUI(envelopeSpec,targetSpec,clearanceMm,csvOutputPath)
+    RunProductEnvelopeClashNoUI=Process("ENVELOPE",envelopeSpec,targetSpec,clearanceMm,1,csvOutputPath,False)
+End Function
+
+Function RunProductExtProjCheckNoUI(targetInstSpec,outDirSpec,presetOrParams,applyMarking,csvOutputPath)
+    RunProductExtProjCheckNoUI=Process("ASM_ROLL",targetInstSpec,outDirSpec,presetOrParams,applyMarking,csvOutputPath,False)
+End Function
+
+Function Preview()
+    Dim s,k,nodes
+    s=Zh("53EA 8BFB 9884 89C8 FF0C 786E 8BA4 540E 5199 5165 3002 76EE 6807 0020") & gTarget & vbCrLf
+    If gMode="ENVELOPE" Then
+        s=s & Zh("4FB5 5165 0020 002F 0020 63A5 89E6 0020 002F 0020 4F59 91CF 4E0D 8DB3 0020") & gStats("ENVELOPE_INTRUSION") & " / " & gStats("ENVELOPE_CONTACT") & " / " & gStats("ENVELOPE_CLEARANCE") & vbCrLf & Zh("6700 5927 4FB5 5165 0020") & Num(gMaxPen) & " mm" & vbCrLf & Zh("4EC5 5BFC 51FA 62A5 544A FF0C 7740 8272 9762 548C 7403 4F53 5747 4E3A 96F6 FF0C 4E0D 5EFA 8282 70B9 3002")
+        If gMinGap<BIG Then s=s & vbCrLf & Zh("6700 5C0F 95F4 9699 0020") & Num(gMinGap) & " mm"
+    Else
+        s=s & Zh("7403 5F84 0020 002F 0020 6700 5C0F 534A 5F84 0020") & Num(2*gBall) & " / " & Num(gLimit) & " mm" & vbCrLf
+        s=s & Zh("671D 5411 0020") & gSpec & Zh("FF08 0041 004C 004C 0020 5F00 653E 9762 6CBF 7528 539F 6CD5 5411 FF09") & vbCrLf
+        s=s & Zh("53EF 89E6 53CA 9510 8FB9 0020 002F 0020 5C0F 5706 89D2 0020") & gStats("SHARP_EDGE") & " / " & gStats("SMALL_CONVEX_RADIUS") & vbCrLf
+        s=s & Zh("81EA 8EAB 906E 6321 0020 002F 0020 90BB 4EF6 906E 6321 0020 002F 0020 9AD8 5EA6 533A 5916 0020 002F 0020 80CC 9762 0020") & gStats("EXEMPT_SHADOWED") & " / " & gStats("EXEMPT_ASM_SHADOWED") & " / " & gStats("EXEMPT_ZONE") & " / " & gStats("EXEMPT_BACKSIDE") & vbCrLf
+        If gShared.Count>0 Then s=s & Zh("5171 4EAB 5F15 7528 6309 5B9E 4F8B 5206 522B 8BA1 7B97 FF0C 6BCF 4EFD 53C2 8003 96F6 4EF6 53EA 5199 4E00 7EC4 6C47 603B 6807 6CE8 3002") & vbCrLf
+        For Each k In gNames.Keys
+            nodes=nodes & vbCrLf & k & " / " & gNames(k)(0) & " / " & gNames(k)(1)
+        Next
+        s=s & Zh("62DF 7740 8272 9762 0020 002F 0020 6821 9A8C 7403 0020") & gPlan.Count & " / " & gRank & vbCrLf & Zh("8282 70B9 0020") & nodes
+    End If
+    Preview=s & vbCrLf & "CSV " & gPath
+End Function
+
+Function PickTarget(doc)
+    Dim sel,b,st,filters
+    Set sel = doc.Selection
+    Set PickTarget=Nothing
+    If sel.Count2=1 Then
+        Set b=ResolveFeature(sel.Item2(1).Value)
+    Else
+        Set b=AutoBody(doc.Part)
+    End If
+    If b Is Nothing Then
+        sel.Clear
+        filters=Array("Body","HybridBody","HybridShape","Shape")
+        st=sel.SelectElement2(filters,Zh("9009 62E9 5B9E 4F53 3001 7279 5F81 3001 51E0 4F55 56FE 5F62 96C6 6216 66F2 9762 FF0C 0045 0073 0063 0020 53D6 6D88 3002"),False)
+        If st<>"Normal" Then Exit Function
+        Set b=ResolveFeature(sel.Item2(1).Value)
+        sel.Clear
+    End If
+    Set PickTarget=b
+End Function
+
+Function PickDirection(doc)
+    Dim sel,st,filters,o,d,v(2),pl(8),m
+    Set sel = doc.Selection
+    sel.Clear
+    filters=Array("AxisSystem","RectilinearTriDimFeatEdge","PlanarFace","Line","Plane")
+    st=sel.SelectElement2(filters,Zh("9009 62E9 76F4 7EBF 3001 76F4 8FB9 3001 5E73 9762 6216 5750 6807 7CFB FF0C 0045 0073 0063 0020 53D6 6D88 3002"),False)
+    If st<>"Normal" Then Exit Function
+    Set o=sel.Item2(1).Value
+    If TypeName(o)="AxisSystem" Then
+        o.GetZAxis v
+        d=Array(v(0),v(1),v(2))
+    Else
+        Set m=doc.GetWorkbench("SPAWorkbench").GetMeasurable(sel.Item2(1).Reference)
+        If m.GeometryName=7 Then
+            m.GetPlane pl:d=PlaneNormal(pl)
+        Else
+            m.GetDirection v:d=Array(v(0),v(1),v(2))
+        End If
+    End If
+    sel.Clear
+    PickDirection=WireVector(Unit(d))
+End Function
+
+Function SelectedPath(doc,element)
+    Dim node,path,depth
+    SelectedPath=""
+    Set node=element.Value
+    If TypeName(node)<>"Product" Then Set node=element.LeafProduct
+    If TypeName(node)<>"Product" Then Exit Function
+    For depth=1 To 128
+        If node Is doc.Product Then
+            If path<>"" Then SelectedPath=node.Name & path
+            Exit Function
+        End If
+        path="/" & node.Name & path
+        If TypeName(node.Parent)<>"Products" Then Exit Function
+        Set node=node.Parent.Parent
+    Next
+End Function
+
+Function ComponentInput(doc,preset,label,defaultValue)
+    Dim sel,filters,st,ans
+    ComponentInput=preset
+    If preset<>"" Then Exit Function
+    ans=Trim(InputBox(label & vbCrLf & Zh("8F93 5165 5B9E 4F8B 540D 6216 5B8C 6574 8DEF 5F84 FF0C 591A 9879 7528 5206 53F7 9694 5F00 3002 8F93 5165 0020 0050 0049 0043 004B 0020 4ECE 6811 6216 4E09 7EF4 7A97 53E3 70B9 9009 FF0C 53D6 6D88 9000 51FA 3002"),"F13 " & SCRIPT_VERSION,defaultValue))
+    If UCase(ans)="PICK" Then
+        Set sel = doc.Selection
+        sel.Clear:filters=Array("Product")
+        st=sel.SelectElement2(filters,label & Zh("FF0C 70B9 9009 7EC4 4EF6 FF0C 0045 0073 0063 0020 9000 51FA 3002"),False)
+        If st<>"Normal" Then Exit Function
+        ans=SelectedPath(doc,sel.Item2(1))
+        sel.Clear
+        If ans="" Then MsgBox Zh("672A 5F97 5230 7EC4 4EF6 8DEF 5F84 FF0C 8BF7 9009 62E9 88C5 914D 6811 4E2D 7684 5B9E 4F8B 3002"),vbExclamation
+    End If
+    ComponentInput=ans
+End Function
+
+
+Sub Interactive()
+    Dim preA,preB,doc,mode,target,spec,cfg,title,ans,path,fs,base,now0,msg,sel,st,filters
+    title="F13 " & SCRIPT_VERSION
+    If CATIA.Documents.Count=0 Then MsgBox Zh("8BF7 5148 6253 5F00 96F6 4EF6 6216 88C5 914D 3002"):Exit Sub
+    Set doc=CATIA.ActiveDocument
+    Select Case TypeName(doc)
+        Case "PartDocument"
+            Set gChoice=PickTarget(doc)
+            If gChoice Is Nothing Then Exit Sub
+            mode="PART":target=gChoice.Name
+        Case "ProductDocument"
+            ans=InputBox(Zh("9009 62E9 88C5 914D 6A21 5F0F 3002 0031 0020 6CD5 89C4 5305 7EDC 5E72 6D89 4E0E 95F4 9699 FF0C 0032 0020 88C5 914D 5706 7403 6EDA 68C0 3002"),title,"1")
+            If ans="" Then Exit Sub
+            Set sel=doc.Selection
+            If sel.Count2=1 Or (sel.Count2=2 And ans="1") Then preA=SelectedPath(doc,sel.Item2(1))
+            If sel.Count2=2 And ans="1" Then preB=SelectedPath(doc,sel.Item2(2))
+            If ans="1" Then
+                mode="ENVELOPE"
+                target=ComponentInput(doc,preA,Zh("6CD5 89C4 5305 7EDC 7EC4"),"PICK")
+                If target="" Then Exit Sub
+                spec=ComponentInput(doc,preB,Zh("5F85 68C0 7EC4 FF0C 0052 0045 0053 0054 0020 8868 793A 5176 4F59 53EF 89C1 96F6 4EF6"),"REST")
+                If spec="" Then Exit Sub
+                cfg=InputBox(Zh("6700 5C0F 5B89 5168 95F4 9699 FF0C 5355 4F4D 0020 006D 006D 3002 0030 0020 68C0 67E5 786C 4FB5 5165 548C 63A5 89E6 3002"),title,"0")
+                If cfg="" Then Exit Sub
+            ElseIf ans="2" Then
+                mode="ASM_ROLL"
+                target=ComponentInput(doc,preA,Zh("5916 9970 4EF6 FF0C 0041 004C 004C 0020 8868 793A 5168 90E8 53EF 89C1 96F6 4EF6"),"ALL")
+                If target="" Then Exit Sub
+            Else
+                MsgBox Zh("53EA 80FD 8F93 5165 0020 0031 0020 6216 0020 0032 3002"):Exit Sub
+            End If
+        Case Else:MsgBox Zh("4EC5 652F 6301 96F6 4EF6 6216 88C5 914D 3002"):Exit Sub
+    End Select
+    If mode<>"ENVELOPE" Then
+        spec=InputBox(Zh("5916 9970 671D 5411 3002 0041 004C 004C 3001 00B1 0058 3001 00B1 0059 3001 00B1 005A 3001 5411 91CF 0020 006E 0078 002C 006E 0079 002C 006E 007A 0020 6216 0020 0050 0049 0043 004B 0020 70B9 9009 3002"),title,"+Z")
+        If spec="" Then Exit Sub
+        If UCase(Trim(spec))="PICK" Then spec=PickDirection(doc)
+        If spec="" Then Exit Sub
+        cfg=InputBox(Zh("9884 8BBE 0020 0045 0058 0054 0032 0036 0020 002F 0020 0047 0042 005F 0045 0043 0045 0020 002F 0020 0047 0052 0049 004C 004C 0045 0020 002F 0020 0049 004E 0054 0032 0031 FF0C 6216 7403 5F84 003B 6700 5C0F 0052 003B 6700 4F4E 005A 003B 6700 9AD8 005A 003B 7403 6570 005B 003B 9510 89D2 5EA6 003B 5BB9 5DEE 005D 3002 4E0D 9650 9AD8 5EA6 586B 0020 004E 004F 004E 0045 3002"),title,"EXT26")
+        If cfg="" Then Exit Sub
+    End If
+    Set fs=CreateObject("Scripting.FileSystemObject")
+    base=doc.Path
+    If base="" Then base=fs.GetSpecialFolder(2).Path
+    now0=Now
+    path=InputBox(Zh("8F93 5165 65B0 7684 0020 0043 0053 0056 0020 5B8C 6574 8DEF 5F84 FF0C 5DF2 6709 6587 4EF6 4E0D 4F1A 8986 76D6 3002"),title,fs.BuildPath(base,"F13_" & mode & "_" & Year(now0) & Two(Month(now0)) & Two(Day(now0)) & "_" & Two(Hour(now0)) & Two(Minute(now0)) & Two(Second(now0)) & ".csv"))
+    If path="" Then Exit Sub
+    ans=Process(mode,target,spec,cfg,1,path,True)
+    If ans="CANCEL" Then Exit Sub
+    msg=Zh("68C0 67E5 5B8C 6210 3002") & vbCrLf
+    If Left(ans,3)="ERR" Then msg=Zh("68C0 67E5 505C 6B62 FF0C 8BF7 6838 5BF9 9519 8BEF 548C 6062 590D 4FE1 606F 3002") & vbCrLf
+    MsgBox msg & ans & vbCrLf & Zh("672A 81EA 52A8 4FDD 5B58 3002 8BF7 6838 67E5 540E 81EA 884C 4FDD 5B58 6216 53E6 5B58 3002 653E 5F03 5173 95ED 4E5F 4F1A 4E22 5931 8BE5 6587 6863 7684 5176 4ED6 672A 4FDD 5B58 7F16 8F91 3002"),vbInformation,title
+End Sub
+
+Sub CATMain()
+    On Error Resume Next
+    Interactive
+    If Err.Number<>0 Then MsgBox Zh("64CD 4F5C 505C 6B62 FF0C 8BF7 6838 67E5 5F53 524D 6587 6863 3002") & Err.Description,vbExclamation,"F13"
+End Sub
