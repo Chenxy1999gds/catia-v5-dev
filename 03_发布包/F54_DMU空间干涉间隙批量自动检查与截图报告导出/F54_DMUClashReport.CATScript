@@ -1,0 +1,1016 @@
+Language="VBSCRIPT"
+Const SCRIPT_VERSION = "v0.2"
+
+Function ProbeVersion()
+    ProbeVersion = SCRIPT_VERSION
+End Function
+
+' Group selectors are semicolon-separated lists of one-based child index paths.
+Function RunDMUClashBatch(scope, mode, gap, maxShots, output, groupA, groupB)
+    On Error Resume Next
+    Dim doc, root, fs, nodes, paths, keys, leaves, pathToKey, byName, a, b, kind, viewer
+    Dim sel, saved, shows, camera, clashList, groups, clash, first, second
+    Dim clashIndex, firstIndex, secondIndex, rows, count, folder, report, stage, reason
+    Dim madeClash, madeFirst, madeSecond, shotBudget, selectionWarning
+    Dim changed, shotCount, activeWindow, layout
+    RunDMUClashBatch = "ERR|code=DOCUMENT"
+    Set doc = CATIA.ActiveDocument
+    If TypeName(doc) <> "ProductDocument" Then Exit Function
+    Err.Clear
+    Set root = doc.Product
+    Set fs = CreateObject("Scripting.FileSystemObject")
+    Set nodes = CreateObject("Scripting.Dictionary")
+    Set paths = CreateObject("Scripting.Dictionary")
+    Set keys = CreateObject("Scripting.Dictionary")
+    Set pathToKey = CreateObject("Scripting.Dictionary")
+    Set byName = CreateObject("Scripting.Dictionary")
+    leaves = 0
+    IndexTree root, "", "", "", nodes, paths, keys, pathToKey, byName, leaves
+    Set activeWindow = CATIA.ActiveWindow
+    layout = activeWindow.Layout
+    Set viewer = activeWindow.ActiveViewer
+    If Err.Number <> 0 Or leaves < 2 Then
+        RunDMUClashBatch = "ERR|code=ASSEMBLY|" & Err.Description
+        Exit Function
+    End If
+    reason = ValidateInputs(scope, mode, gap, maxShots, output, groupA, groupB, fs, keys)
+    If Len(reason) > 0 Then
+        RunDMUClashBatch = "ERR|code=" & reason
+        Exit Function
+    End If
+
+    Set sel = doc.Selection
+    saved = SaveSelection(sel)
+    camera = ReadViewpoint(viewer)
+    If Err.Number <> 0 Then
+        RunDMUClashBatch = "ERR|code=VIEWER|" & Err.Description
+        Exit Function
+    End If
+
+    stage = "SNAPSHOT"
+    Do
+        Set shows = SnapshotShow(sel, nodes)
+        If Err.Number <> 0 Then Exit Do
+        stage = "DMU"
+        Set clashList = GetClashes(doc)
+        If Err.Number <> 0 Then Exit Do
+        Set groups = root.GetTechnologicalObject("Groups")
+        If Err.Number <> 0 Then Exit Do
+        clashIndex = clashList.Count + 1
+        If Err.Number <> 0 Then Exit Do
+        Set clash = clashList.Add
+        If Err.Number <> 0 Then Exit Do
+        madeClash = True
+        Select Case scope
+            Case "ALL": kind = 0
+            Case "INSIDE_ONE": kind = 1
+            Case "AGAINST_ALL": kind = 2
+            Case "BETWEEN_TWO": kind = 3
+        End Select
+        clash.ComputationType = kind
+        If Err.Number <> 0 Then Exit Do
+        If kind > 0 Then
+            firstIndex = groups.Count + 1
+            If Err.Number <> 0 Then Exit Do
+            Set first = groups.Add
+            If Err.Number <> 0 Then Exit Do
+            madeFirst = True
+            AddGroupMembers first, groupA, nodes
+            If Err.Number <> 0 Then Exit Do
+            clash.FirstGroup = first
+        End If
+        If Err.Number <> 0 Then Exit Do
+        If kind = 3 Then
+            secondIndex = groups.Count + 1
+            If Err.Number <> 0 Then Exit Do
+            Set second = groups.Add
+            If Err.Number <> 0 Then Exit Do
+            madeSecond = True
+            AddGroupMembers second, groupB, nodes
+            If Err.Number <> 0 Then Exit Do
+            clash.SecondGroup = second
+        End If
+        If Err.Number <> 0 Then Exit Do
+        If mode = "CLEARANCE" Then
+            clash.InterferenceType = 1
+            clash.Clearance = CDbl(gap)
+        Else
+            clash.InterferenceType = 0
+        End If
+        If Err.Number <> 0 Then Exit Do
+        stage = "COMPUTE"
+        clash.Compute
+        If Err.Number <> 0 Then Exit Do
+        stage = "CONFLICTS"
+        rows = ReadConflicts(clash.Conflicts, nodes, paths, pathToKey, byName, count)
+        If Err.Number <> 0 Then Exit Do
+        If count > 1 Then SortRows rows, 0, count - 1
+        If Err.Number <> 0 Then Exit Do
+        stage = "OUTPUT"
+        folder = NewReportFolder(fs, output, root.PartNumber)
+        If Err.Number <> 0 Then Exit Do
+        fs.CreateFolder fs.BuildPath(folder, "images")
+        If Err.Number <> 0 Then Exit Do
+        stage = "CAPTURE"
+        changed = True
+        activeWindow.Layout = 1
+        If Err.Number <> 0 Then Exit Do
+        Set viewer = activeWindow.ActiveViewer
+        shotBudget = count
+        If shotBudget > CDbl(maxShots) Then shotBudget = CLng(maxShots)
+        CaptureReports fs, folder, sel, viewer, nodes, keys, rows, shotBudget, shotCount
+        If Err.Number <> 0 Then Exit Do
+        stage = ""
+    Loop While False
+    If Err.Number <> 0 Then reason = Err.Description
+    Err.Clear
+
+    Dim cleanup
+    cleanup = RestoreState(sel, saved, camera, activeWindow, layout, nodes, shows, changed, _
+                           clashList, clashIndex, clash, madeClash, groups, firstIndex, first, madeFirst, _
+                           secondIndex, second, madeSecond, selectionWarning)
+    If Len(cleanup) > 0 Then
+        RunDMUClashBatch = "ERR|code=RESTORE|" & cleanup & "|stage=" & stage & "|path=" & folder
+        Exit Function
+    End If
+    If Len(stage) > 0 Then
+        RunDMUClashBatch = "ERR|code=" & stage & "|" & reason & "|path=" & folder
+        Exit Function
+    End If
+
+    Dim summary, stem, xl, csvPath
+    summary = MakeSummary(doc, scope, mode, gap, groupA, groupB, paths, rows, count, shotCount)
+    stem = fs.BuildPath(folder, "DMU_Clash_Report_" & Mid(fs.GetFileName(folder), Len("F54_DMUClashReport_") + 1))
+    csvPath = fs.BuildPath(folder, "conflicts_raw.csv")
+    WriteCsv csvPath, rows, count
+    If Err.Number <> 0 Then
+        RunDMUClashBatch = "ERR|code=CSV|" & Err.Description & "|path=" & folder
+        Exit Function
+    End If
+    Set xl = CreateObject("Excel.Application")
+    If Err.Number <> 0 Then
+        Err.Clear
+        report = stem & ".html"
+        WriteHtml report, summary, rows, count
+    Else
+        report = stem & ".xlsx"
+        reason = WriteExcel(xl, report, folder, summary, rows, count)
+        If Len(reason) > 0 Then
+            RunDMUClashBatch = "ERR|code=EXCEL|" & reason & "|path=" & folder
+            Exit Function
+        End If
+    End If
+    If Err.Number <> 0 Then
+        RunDMUClashBatch = "ERR|code=REPORT|" & Err.Description & "|path=" & folder
+    Else
+        RunDMUClashBatch = "OK|count=" & count & "|shots=" & shotCount & "|report=" & report
+        If Len(selectionWarning) > 0 Then RunDMUClashBatch = RunDMUClashBatch & "|warning=" & selectionWarning
+    End If
+End Function
+
+Function GetClashes(doc)
+    On Error Resume Next
+    Set GetClashes = doc.Product.GetTechnologicalObject("Clashes")
+    If Err.Number = 0 Then Exit Function
+    Err.Clear
+    Dim work
+    Set work = doc.GetWorkbench("SPAWorkbench")
+    Set GetClashes = work.Clashes
+    If Err.Number <> 0 Then
+        On Error GoTo 0
+        Err.Raise 513, "F54", "Clashes API unavailable"
+    End If
+End Function
+
+' Use length-prefixed segments so names containing slashes cannot collide.
+Sub IndexTree(node, key, prefix, ByVal pathId, nodes, paths, keys, pathToKey, byName, ByRef leaves)
+    Dim name, label, parts, i, child, childKey, matches
+    name = node.Name
+    label = name
+    If Len(prefix) > 0 Then label = prefix & "/" & name
+    pathId = pathId & NameSegment(name)
+    If pathToKey.Exists(pathId) Then
+        pathToKey(pathId) = ""
+    Else
+        pathToKey.Add pathId, key
+    End If
+    If Not byName.Exists(name) Then byName.Add name, CreateObject("Scripting.Dictionary")
+    Set matches = byName(name)
+    matches.Add key, True
+    nodes.Add key, node
+    paths.Add key, label
+    Set parts = node.Products
+    If Len(key) > 0 Then keys.Add key, (parts.Count = 0)
+    If parts.Count = 0 And Len(key) > 0 Then leaves = leaves + 1
+    For i = 1 To parts.Count
+        Set child = parts.Item(i)
+        childKey = CStr(i)
+        If Len(key) > 0 Then childKey = key & "/" & childKey
+        IndexTree child, childKey, label, pathId, nodes, paths, keys, pathToKey, byName, leaves
+    Next
+End Sub
+
+Function NameSegment(name)
+    NameSegment = Len(name) & ":" & name
+End Function
+
+Function ValidateInputs(scope, mode, gap, shots, output, a, b, fs, keys)
+    On Error Resume Next
+    ValidateInputs = "SCOPE"
+    Select Case scope
+        Case "ALL", "INSIDE_ONE", "AGAINST_ALL", "BETWEEN_TWO"
+        Case Else: Exit Function
+    End Select
+    ValidateInputs = "MODE"
+    If mode <> "CONTACT" And mode <> "CLEARANCE" Then Exit Function
+    ValidateInputs = "CLEARANCE"
+    If Not IsNumeric(gap) Then Exit Function
+    Dim mm, n
+    mm = CDbl(gap)
+    If Err.Number <> 0 Or mm < 0 Then Exit Function
+    If mode = "CLEARANCE" And mm = 0 Then Exit Function
+    If mode = "CONTACT" And mm <> 0 Then Exit Function
+    ValidateInputs = "SHOT_LIMIT"
+    If Not IsNumeric(shots) Then Exit Function
+    n = CDbl(shots)
+    If Err.Number <> 0 Or n < 0 Or n > 2147483647 Or n <> Fix(n) Then Exit Function
+    ValidateInputs = "GROUP"
+    If scope <> "ALL" Then
+        If Not ValidGroups(scope, a, b, keys) Then Exit Function
+    End If
+    ValidateInputs = "OUTPUT_PATH"
+    If Len(Trim(output)) = 0 Then Exit Function
+    If Not fs.FolderExists(output) Or Err.Number <> 0 Then Exit Function
+    ValidateInputs = ""
+End Function
+
+Function ValidGroups(scope, ByVal a, b, keys)
+    Dim members, path, ancestor, index
+    ValidGroups = False
+    Set members = CreateObject("Scripting.Dictionary")
+    If scope = "BETWEEN_TWO" Then a = a & ";" & b
+    For Each path In Split(a, ";")
+        If Not keys.Exists(path) Or members.Exists(path) Then Exit Function
+        members.Add path, True
+    Next
+    If members.Count = 0 Then Exit Function
+    For Each path In members.Keys
+        ancestor = path
+        index = InStrRev(ancestor, "/")
+        Do While index > 0
+            ancestor = Left(ancestor, index - 1)
+            If members.Exists(ancestor) Then Exit Function
+            index = InStrRev(ancestor, "/")
+        Loop
+    Next
+    ValidGroups = True
+End Function
+
+Sub AddGroupMembers(group, paths, nodes)
+    Dim key
+    For Each key In Split(paths, ";")
+        group.AddExplicit nodes(key)
+    Next
+End Sub
+
+Function GroupNames(group, paths)
+    Dim key, names
+    For Each key In Split(group, ";")
+        If Len(names) > 0 Then names = names & "; "
+        names = names & paths(key)
+    Next
+    GroupNames = names
+End Function
+
+Function FindNode(product, nodes, pathToKey, byName)
+    On Error Resume Next
+    Dim key, candidate, matches, pathId
+    FindNode = ""
+    If TypeName(product) <> "Product" Then Exit Function
+    If byName.Exists(product.Name) Then
+        Set matches = byName(product.Name)
+        For Each key In matches.Keys
+            Set candidate = nodes(key)
+            If product Is candidate Then
+                FindNode = key
+                Exit Function
+            End If
+        Next
+    End If
+    pathId = InstancePath(product)
+    If pathToKey.Exists(pathId) Then FindNode = pathToKey(pathId)
+End Function
+
+Function InstancePath(product)
+    On Error Resume Next
+    Dim node, parent, name, pathId, level
+    Set node = product
+    For level = 1 To 256
+        name = node.Name
+        Set parent = node.Parent
+        If Err.Number <> 0 Then Exit Function
+        pathId = NameSegment(name) & pathId
+        If TypeName(parent) = "ProductDocument" Then
+            InstancePath = pathId
+            Exit Function
+        End If
+        If TypeName(parent) = "Products" Then Set parent = parent.Parent
+        If TypeName(parent) <> "Product" Or Err.Number <> 0 Then Exit Function
+        Set node = parent
+    Next
+End Function
+
+Function SaveSelection(sel)
+    On Error Resume Next
+    Dim saved(), i
+    ReDim saved(sel.Count2)
+    For i = 1 To sel.Count2
+        Set saved(i) = sel.Item2(i).Value
+        Err.Clear
+    Next
+    SaveSelection = saved
+End Function
+
+Function SnapshotShow(sel, nodes)
+    Dim states, key, state
+    Set states = CreateObject("Scripting.Dictionary")
+    For Each key In nodes.Keys
+        sel.Clear
+        sel.Add nodes(key)
+        state = -1
+        sel.VisProperties.GetShow state
+        If state <> 0 And state <> 1 Then Err.Raise 514, "F54", "Invalid visibility: " & key
+        states.Add key, state
+    Next
+    sel.Clear
+    Set SnapshotShow = states
+End Function
+
+Function ReadViewpoint(viewer)
+    Dim vp, origin(2), sight(2), up(2)
+    Set vp = viewer.Viewpoint3D
+    vp.GetOrigin origin
+    vp.GetSightDirection sight
+    vp.GetUpDirection up
+    ReadViewpoint = Array(origin, sight, up, vp.FocusDistance, vp.Zoom)
+End Function
+
+Sub RestoreViewpoint(viewer, state)
+    Dim vp, origin, sight, up
+    Set vp = viewer.Viewpoint3D
+    origin = state(0)
+    sight = state(1)
+    up = state(2)
+    vp.PutSightDirection sight
+    vp.PutUpDirection up
+    vp.FocusDistance = state(3)
+    vp.Zoom = state(4)
+    vp.PutOrigin origin
+    viewer.Viewpoint3D = vp
+    viewer.Update
+End Sub
+
+Function ViewpointMatches(a, b)
+    Dim i, j, leftVector, rightVector
+    ViewpointMatches = False
+    For i = 0 To 2
+        leftVector = a(i)
+        rightVector = b(i)
+        For j = 0 To 2
+            If Abs(leftVector(j) - rightVector(j)) > 0.0001 Then Exit Function
+        Next
+    Next
+    For i = 3 To 4
+        If Abs(a(i) - b(i)) > 0.0001 Then Exit Function
+    Next
+    ViewpointMatches = True
+End Function
+
+' Remove only an object created by this run, even if its index has shifted.
+Sub RemoveCreated(collection, index, created)
+    Dim found, i
+    For i = index To 1 Step -1
+        If i <= collection.Count Then
+            Set found = collection.Item(i)
+            If found Is created Then
+                collection.Remove i
+                Exit Sub
+            End If
+        End If
+    Next
+    Err.Raise 518, "F54", "Temporary analysis node could not be identified"
+End Sub
+
+Function RestoreState(sel, saved, camera, activeWindow, layout, nodes, shows, changed, _
+                      clashes, ci, clash, madeClash, groups, ai, first, madeFirst, _
+                      bi, second, madeSecond, ByRef selectionWarning)
+    On Error Resume Next
+    Dim key, checks, errors, viewer, current
+    If madeClash Then RemoveCreated clashes, ci, clash
+    If Err.Number <> 0 Then errors = errors & " Clash: " & Err.Description
+    Err.Clear
+    If madeSecond Then RemoveCreated groups, bi, second
+    If Err.Number <> 0 Then errors = errors & " Group B: " & Err.Description
+    Err.Clear
+    If madeFirst Then RemoveCreated groups, ai, first
+    If Err.Number <> 0 Then errors = errors & " Group A: " & Err.Description
+    Err.Clear
+    If changed Then
+        ApplyShowBatch sel, nodes, shows, 0
+        If Err.Number <> 0 Then errors = errors & " Show"
+        Err.Clear
+        ApplyShowBatch sel, nodes, shows, 1
+        If Err.Number <> 0 Then errors = errors & " NoShow"
+        Err.Clear
+        Set checks = SnapshotShow(sel, nodes)
+        If Err.Number <> 0 Then
+            errors = errors & " VisibilityReadback"
+        Else
+            For Each key In nodes.Keys
+                If checks(key) <> shows(key) Then errors = errors & " Visibility:" & key
+            Next
+        End If
+        Err.Clear
+        activeWindow.Layout = layout
+        If activeWindow.Layout <> layout Or Err.Number <> 0 Then errors = errors & " Layout"
+        Err.Clear
+        Set viewer = activeWindow.ActiveViewer
+        RestoreViewpoint viewer, camera
+        If Err.Number <> 0 Then
+            errors = errors & " ViewpointWrite"
+        Else
+            current = ReadViewpoint(viewer)
+            If Err.Number <> 0 Then
+                errors = errors & " ViewpointRead"
+            ElseIf Not ViewpointMatches(camera, current) Then
+                errors = errors & " ViewpointMismatch"
+            End If
+        End If
+        Err.Clear
+    End If
+    selectionWarning = RestoreSelection(sel, saved)
+    RestoreState = Trim(errors)
+End Function
+
+Function RestoreSelection(sel, saved)
+    On Error Resume Next
+    Dim i, failed, before, failure
+    failed = 0
+    sel.Clear
+    If Err.Number <> 0 Then failed = failed + 1
+    Err.Clear
+    For i = 1 To UBound(saved)
+        before = sel.Count2
+        sel.Add saved(i)
+        failure = Err.Number
+        Err.Clear
+        If failure <> 0 Or sel.Count2 <> before + 1 Then failed = failed + 1
+        Err.Clear
+    Next
+    RestoreSelection = ""
+    If failed > 0 Then RestoreSelection = "SELECTION_RESTORE:" & failed
+End Function
+
+Sub ApplyShowBatch(sel, nodes, targets, state)
+    Dim key
+    sel.Clear
+    For Each key In targets.Keys
+        If CInt(targets(key)) = state Then sel.Add nodes(key)
+    Next
+    If sel.Count2 > 0 Then sel.VisProperties.SetShow CLng(state)
+    sel.Clear
+End Sub
+
+Function ReadConflicts(conflicts, nodes, paths, pathToKey, byName, ByRef count)
+    Dim rows(), i, c, a, b, ka, kb, raw, typ, mm, score, pa, pb
+    count = conflicts.Count
+    If count = 0 Then
+        ReadConflicts = Array()
+        Exit Function
+    End If
+    ReDim rows(count - 1)
+    For i = 0 To count - 1
+        Set c = conflicts.Item(i + 1)
+        Set a = c.FirstProduct
+        Set b = c.SecondProduct
+        ka = FindNode(a, nodes, pathToKey, byName)
+        kb = FindNode(b, nodes, pathToKey, byName)
+        pa = ""
+        pb = ""
+        If Len(ka) > 0 Then pa = paths(ka)
+        If Len(kb) > 0 Then pb = paths(kb)
+        raw = CDbl(c.Value)
+        typ = CLng(c.Type)
+        mm = Abs(raw)
+        score = mm
+        Select Case typ
+            Case 0: score = -mm
+            Case 1: mm = 0: score = 0
+            Case 2
+            Case Else: Err.Raise 516, "F54", "Unknown Conflict.Type"
+        End Select
+        rows(i) = Array(typ, score, mm, raw, a.Name, a.PartNumber, pa, _
+                        b.Name, b.PartNumber, pb, PointText(c, True), PointText(c, False), "", ka, kb)
+    Next
+    ReadConflicts = rows
+End Function
+
+Function PointText(conflict, first)
+    On Error Resume Next
+    Dim p(2)
+    If first Then
+        conflict.GetFirstPointCoordinates p
+    Else
+        conflict.GetSecondPointCoordinates p
+    End If
+    PointText = ""
+    If Err.Number = 0 And Not IsEmpty(p(0)) And Not IsEmpty(p(1)) And Not IsEmpty(p(2)) Then
+        PointText = NumberText(p(0)) & "; " & NumberText(p(1)) & "; " & NumberText(p(2))
+    End If
+End Function
+
+Sub SortRows(ByRef rows, lo, hi)
+    Dim i, j, pivot, temp
+    i = lo
+    j = hi
+    pivot = rows((lo + hi) \ 2)
+    Do While i <= j
+        Do While ComesBefore(rows(i), pivot)
+            i = i + 1
+        Loop
+        Do While ComesBefore(pivot, rows(j))
+            j = j - 1
+        Loop
+        If i <= j Then
+            temp = rows(i)
+            rows(i) = rows(j)
+            rows(j) = temp
+            i = i + 1
+            j = j - 1
+        End If
+    Loop
+    If lo < j Then SortRows rows, lo, j
+    If i < hi Then SortRows rows, i, hi
+End Sub
+
+Function ComesBefore(a, b)
+    Dim field, order
+    If a(0) <> b(0) Then
+        ComesBefore = (a(0) < b(0))
+        Exit Function
+    End If
+    If a(1) <> b(1) Then
+        ComesBefore = (a(1) < b(1))
+        Exit Function
+    End If
+    For Each field In Array(6, 9, 13, 14, 4, 7, 5, 8)
+        order = StrComp(a(field), b(field), 0)
+        If order <> 0 Then
+            ComesBefore = (order < 0)
+            Exit Function
+        End If
+    Next
+    ComesBefore = False
+End Function
+
+' Change the two pairs only after the initial leaf/ancestor batches.
+Sub CaptureReports(fs, folder, sel, viewer, nodes, leaves, ByRef rows, budget, ByRef shotCount)
+    Dim row, i, file, previous, key
+    shotCount = 0
+    sel.Clear
+    Capture fs, viewer, fs.BuildPath(folder, "images\overview.jpg")
+    If budget = 0 Then Exit Sub
+    sel.Add nodes("")
+    For Each key In leaves.Keys
+        If Not leaves(key) Then sel.Add nodes(key)
+    Next
+    sel.VisProperties.SetShow 0
+    sel.Clear
+    For Each key In leaves.Keys
+        If leaves(key) Then sel.Add nodes(key)
+    Next
+    sel.VisProperties.SetShow 1
+    sel.Clear
+    For i = 0 To budget - 1
+        row = rows(i)
+        If Len(row(13)) > 0 And Len(row(14)) > 0 Then
+            If leaves(row(13)) And leaves(row(14)) Then
+                If IsArray(previous) Then ApplyPair sel, nodes, previous, 1
+                ApplyPair sel, nodes, row, 0
+                file = "images/conflict_" & ShotNumber(i + 1) & ".jpg"
+                Capture fs, viewer, fs.BuildPath(folder, Replace(file, "/", "\"))
+                row(12) = file
+                rows(i) = row
+                previous = row
+                shotCount = shotCount + 1
+            End If
+        End If
+    Next
+End Sub
+
+Sub ApplyPair(sel, nodes, row, state)
+    sel.Clear
+    sel.Add nodes(row(13))
+    sel.Add nodes(row(14))
+    sel.VisProperties.SetShow CLng(state)
+    sel.Clear
+End Sub
+
+Sub Capture(fs, viewer, path)
+    viewer.Reframe
+    viewer.Update
+    viewer.CaptureToFile 5, path
+    If fs.GetFile(path).Size = 0 Then Err.Raise 517, "F54", "Empty image: " & path
+End Sub
+
+Function NewReportFolder(fs, output, assembly)
+    Dim name, bad, stamp, candidate, suffix, i
+    name = assembly
+    For Each bad In Array("\", "/", ":", "*", "?", """", "<", ">", "|")
+        name = Replace(name, bad, "_")
+    Next
+    For i = 0 To 31
+        name = Replace(name, Chr(i), "_")
+    Next
+    stamp = Now
+    name = "F54_DMUClashReport_" & Left(name, 64) & "_" & Year(stamp) & Two(Month(stamp)) & _
+           Two(Day(stamp)) & "_" & Two(Hour(stamp)) & Two(Minute(stamp)) & Two(Second(stamp))
+    candidate = fs.BuildPath(output, name)
+    suffix = 1
+    Do While fs.FolderExists(candidate) Or fs.FileExists(candidate)
+        candidate = fs.BuildPath(output, name & "_" & suffix)
+        suffix = suffix + 1
+    Loop
+    fs.CreateFolder candidate
+    NewReportFolder = candidate
+End Function
+
+Function Two(n)
+    Two = Right("0" & CStr(n), 2)
+End Function
+
+Function NumberText(n)
+    NumberText = Replace(CStr(n), Mid(CStr(1.5), 2, 1), ".")
+End Function
+
+Function ShotNumber(n)
+    ShotNumber = CStr(n)
+    If n < 100 Then ShotNumber = Right("000" & ShotNumber, 3)
+End Function
+
+Function U(codes)
+    Dim code, result
+    For Each code In Split(codes, " ")
+        result = result & ChrW(CLng("&H" & code))
+    Next
+    U = result
+End Function
+
+Function Headers()
+    Headers = Array(U("5e8f 53f7"), U("51b2 7a81 7c7b 578b"), U("4e25 91cd 7b49 7ea7"), U("7a7f 900f 6df1 5ea6 6216 95f4 9699") & " (mm)", _
+                    U("539f 59cb 503c") & " (mm)", U("96f6 4ef6 4e00 5b9e 4f8b 540d"), U("96f6 4ef6 4e00 4ef6 53f7"), U("96f6 4ef6 4e00 5c42 7ea7 8def 5f84"), _
+                    U("96f6 4ef6 4e8c 5b9e 4f8b 540d"), U("96f6 4ef6 4e8c 4ef6 53f7"), U("96f6 4ef6 4e8c 5c42 7ea7 8def 5f84"), U("51b2 7a81 70b9 4e00") & " (X,Y,Z)", _
+                    U("51b2 7a81 70b9 4e8c") & " (X,Y,Z)", "3D " & U("5c40 90e8 622a 56fe"), U("8bc4 5ba1 7ed3 8bba"), U("6574 6539 5907 6ce8"))
+End Function
+
+Function Detail(row, n)
+    Dim labels, severity
+    labels = Array(U("786c 5e72 6d89"), U("63a5 89e6"), U("95f4 9699 4e0d 8db3"))
+    severity = Array(U("9ad8"), U("4e2d"), U("4f4e"))
+    Detail = Array(n, labels(row(0)), severity(row(0)), row(2), row(3), _
+                   row(4), row(5), row(6), row(7), row(8), row(9), row(10), row(11), row(12), "", "")
+End Function
+
+Function MakeSummary(doc, scope, mode, gap, groupA, groupB, paths, rows, count, shots)
+    Dim totals(2), i, row, maxDepth, minGap, conclusion, names, rel
+    maxDepth = ""
+    minGap = ""
+    names = ""
+    If scope <> "ALL" Then names = GroupNames(groupA, paths)
+    If scope = "BETWEEN_TWO" Then names = names & " | " & GroupNames(groupB, paths)
+    For i = 0 To count - 1
+        row = rows(i)
+        totals(row(0)) = totals(row(0)) + 1
+        If row(0) = 0 And totals(0) = 1 Then maxDepth = row(2)
+        If row(0) = 2 And totals(2) = 1 Then minGap = row(2)
+    Next
+    conclusion = U("53d1 73b0 51b2 7a81 ff0c 8bf7 9010 9879 8bc4 5ba1 3002")
+    If count = 0 Then conclusion = U("672a 53d1 73b0 5e72 6d89 3001 63a5 89e6 6216 95f4 9699 4e0d 8db3 3002")
+    rel = "B" & CATIA.SystemConfiguration.Release & " SP" & CATIA.SystemConfiguration.ServicePack
+    MakeSummary = Array(Array(U("68c0 67e5 65f6 95f4"), CStr(Now)), Array(U("811a 672c 7248 672c"), SCRIPT_VERSION), _
+        Array(U("9002 7528 7248 672c"), rel), Array(U("88c5 914d"), doc.FullName), Array(U("68c0 67e5 8303 56f4"), scope), _
+        Array(U("53c2 4e0e 5bf9 8c61"), names), Array(U("68c0 67e5 7c7b 578b"), mode), Array(U("5b89 5168 95f4 9699") & " (mm)", CDbl(gap)), _
+        Array(U("51b2 7a81 603b 6570"), count), Array(U("786c 5e72 6d89"), CLng(totals(0))), Array(U("63a5 89e6"), CLng(totals(1))), _
+        Array(U("95f4 9699 4e0d 8db3"), CLng(totals(2))), Array(U("6700 5927 7a7f 900f 6df1 5ea6") & " (mm)", maxDepth), _
+        Array(U("6700 5c0f 544a 8b66 95f4 9699") & " (mm)", minGap), Array(U("5c40 90e8 622a 56fe 6570"), shots), Array(U("8bc4 5ba1 7ed3 8bba"), conclusion), _
+        Array(U("6d4b 91cf 7cbe 5ea6"), U("6d4b 503c 53d7 20 43 41 54 49 41 20 33 44 20 663e 793a 5f26 9ad8 ff08 53 61 67 ff09 4e0e 52a0 8f7d 6a21 5f0f 5f71 54cd 3002")))
+End Function
+
+Sub WriteUtf8(path, content)
+    Dim stream
+    Set stream = CreateObject("ADODB.Stream")
+    stream.Type = 2
+    stream.Charset = "utf-8"
+    stream.Open
+    stream.WriteText content
+    stream.SaveToFile path, 1
+    stream.Close
+End Sub
+
+Function CsvLine(fields)
+    Dim quoted(), i, value, first
+    ReDim quoted(UBound(fields))
+    For i = 0 To UBound(fields)
+        value = fields(i)
+        If VarType(value) = 8 Then
+            first = Left(LTrim(value), 1)
+            If Len(first) > 0 Then
+                If InStr("=+-@", first) > 0 Or Left(value, 1) = vbTab Or Left(value, 1) = vbCr Or Left(value, 1) = vbLf Then value = "'" & value
+            End If
+        Else
+            value = NumberText(value)
+        End If
+        quoted(i) = """" & Replace(value, """", """""") & """"
+    Next
+    CsvLine = Join(quoted, ",")
+End Function
+
+Sub WriteCsv(path, rows, count)
+    Dim lines(), i
+    ReDim lines(count)
+    lines(0) = CsvLine(Headers())
+    For i = 0 To count - 1
+        lines(i + 1) = CsvLine(Detail(rows(i), i + 1))
+    Next
+    WriteUtf8 path, Join(lines, vbCrLf) & vbCrLf
+End Sub
+
+Function H(value)
+    H = Replace(Replace(Replace(Replace(CStr(value), "&", "&amp;"), "<", "&lt;"), ">", "&gt;"), """", "&quot;")
+End Function
+
+Sub WriteHtml(path, summary, rows, count)
+    Dim body, lines(), fields, row, i, j, cell
+    body = "<!doctype html><html lang=""zh-CN""><meta charset=""utf-8""><title>DMU Clash Report</title>" & _
+           "<style>body{font:15px sans-serif}td,th{padding:6px;border:1px solid #bbb}table{border-collapse:collapse}img{max-width:100%}</style>" & _
+           "<h1>" & U("8bc4 5ba1 6c47 603b") & "</h1><p>" & U("6b64 73af 5883 672a 80fd 542f 52a8 20 45 78 63 65 6c ff0c 5df2 751f 6210 20 48 54 4d 4c 20 62a5 544a 3002") & "</p><table>"
+    For Each row In summary
+        body = body & "<tr><th>" & H(row(0)) & "</th><td>" & H(row(1)) & "</td></tr>"
+    Next
+    body = body & "</table><p><img width=""720"" src=""images/overview.jpg"" alt=""Overview""></p><h2>" & U("51b2 7a81 660e 7ec6") & "</h2><table><tr>"
+    For Each cell In Headers()
+        body = body & "<th>" & H(cell) & "</th>"
+    Next
+    ReDim lines(count + 1)
+    lines(0) = body & "</tr>"
+    For i = 0 To count - 1
+        fields = Detail(rows(i), i + 1)
+        body = "<tr>"
+        For j = 0 To UBound(fields)
+            cell = H(fields(j))
+            If j = 13 And Len(cell) > 0 Then cell = "<img width=""240"" src=""" & cell & """ alt=""Conflict"">"
+            body = body & "<td>" & cell & "</td>"
+        Next
+        lines(i + 1) = body & "</tr>"
+    Next
+    lines(count + 1) = "</table></html>"
+    WriteUtf8 path, Join(lines, vbCrLf)
+End Sub
+
+Function WriteExcel(xl, path, folder, summary, rows, count)
+    On Error Resume Next
+    Dim book, reason
+    Do
+        xl.DisplayAlerts = False
+        xl.Visible = False
+        xl.ScreenUpdating = False
+        Set book = xl.Workbooks.Add(-4167)
+        If Err.Number <> 0 Then Exit Do
+        xl.Calculation = -4135
+        If Err.Number <> 0 Then Exit Do
+        PopulateWorkbook book, folder, summary, rows, count
+        If Err.Number <> 0 Then Exit Do
+        xl.Calculation = -4105
+        If Err.Number <> 0 Then Exit Do
+        book.SaveAs path, 51
+    Loop While False
+    reason = Err.Description
+    Err.Clear
+    If IsObject(book) Then book.Close False
+    If Err.Number <> 0 Then reason = reason & " Close: " & Err.Description
+    Err.Clear
+    xl.Quit
+    If Err.Number <> 0 Then reason = reason & " Quit: " & Err.Description
+    Set book = Nothing
+    Set xl = Nothing
+    WriteExcel = Trim(reason)
+End Function
+
+Sub PopulateWorkbook(book, folder, summary, rows, count)
+    Dim overview, details, i, j, row, fields, header, cell, color, last, detailBlock()
+    Set overview = book.Worksheets.Item(1)
+    overview.Name = U("8bc4 5ba1 6c47 603b")
+    overview.Columns.Item("A").ColumnWidth = 24
+    overview.Columns.Item("B").ColumnWidth = 88
+    For i = 0 To UBound(summary)
+        row = summary(i)
+        PutValue overview.Cells(i + 1, 1), row(0)
+        PutValue overview.Cells(i + 1, 2), row(1)
+    Next
+    overview.Columns.Item("A").Font.Bold = True
+    overview.Range("B1:B" & (UBound(summary) + 1)).WrapText = True
+    overview.Range("A1:B" & (UBound(summary) + 1)).Rows.AutoFit
+    InsertPicture overview, folder & "\images\overview.jpg", overview.Cells(UBound(summary) + 3, 1), 600, 360, False
+    Set details = book.Worksheets.Add(, overview)
+    details.Name = U("51b2 7a81 660e 7ec6")
+    header = Headers()
+    last = count + 1
+    ReDim detailBlock(count, UBound(header))
+    For j = 0 To UBound(header)
+        detailBlock(0, j) = header(j)
+    Next
+    details.Columns.Item("A:P").ColumnWidth = 19
+    details.Columns.Item("H").ColumnWidth = 38
+    details.Columns.Item("K").ColumnWidth = 38
+    details.Columns.Item("N").ColumnWidth = 43
+    details.Range("A1:P1").Font.Bold = True
+    details.Range("A1:P1").Interior.Color = RGB(34, 62, 85)
+    details.Range("A1:P1").Font.Color = RGB(255, 255, 255)
+    color = Array(RGB(255, 220, 215), RGB(255, 240, 193), RGB(218, 235, 250))
+    For i = 0 To count - 1
+        row = rows(i)
+        fields = Detail(row, i + 1)
+        fields(11) = ReportPoint(fields(11))
+        fields(12) = ReportPoint(fields(12))
+        fields(13) = ""
+        For j = 0 To UBound(fields)
+            detailBlock(i + 1, j) = fields(j)
+        Next
+    Next
+    ' Format text before Value2 so part identifiers stay literal.
+    details.Range("B1:C" & last).NumberFormat = "@"
+    details.Range("F1:P" & last).NumberFormat = "@"
+    details.Range("D1:E" & last).NumberFormat = "0.000"
+    With details.Range("A1:P" & last)
+        .Value2 = detailBlock
+        .WrapText = True
+        .VerticalAlignment = -4108
+        .Rows.AutoFit
+    End With
+    For i = 0 To count - 1
+        row = rows(i)
+        details.Range("A" & (i + 2) & ":C" & (i + 2)).Interior.Color = color(row(0))
+        If Len(row(12)) > 0 Then
+            Set cell = details.Cells(i + 2, 14)
+            cell.RowHeight = 147
+            InsertPicture details, folder & "\" & Replace(row(12), "/", "\"), cell, cell.Width - 8, cell.Height - 8, True
+        End If
+    Next
+    details.Range("A1:P" & last).AutoFilter
+    details.Activate
+    book.Windows.Item(1).SplitRow = 1
+    book.Windows.Item(1).FreezePanes = True
+    overview.Activate
+End Sub
+
+Function ReportPoint(value)
+    Dim coords, i
+    ReportPoint = ""
+    If Len(value) = 0 Then Exit Function
+    coords = Split(value, "; ")
+    For i = 0 To UBound(coords)
+        coords(i) = NumberText(FormatNumber(CDbl(Replace(coords(i), ".", Mid(CStr(1.5), 2, 1))), 3, -1, 0, 0))
+    Next
+    ReportPoint = Join(coords, "; ")
+End Function
+
+Sub PutValue(cell, value)
+    If VarType(value) = 8 Then cell.NumberFormat = "@"
+    cell.Value2 = value
+End Sub
+
+Sub InsertPicture(sheet, path, cell, maxWidth, maxHeight, center)
+    Dim pic
+    Set pic = sheet.Shapes.AddPicture(path, False, True, cell.Left + 4, cell.Top + 4, -1, -1)
+    pic.LockAspectRatio = -1
+    If pic.Width > maxWidth Then pic.Width = maxWidth
+    If pic.Height > maxHeight Then pic.Height = maxHeight
+    If center Then
+        pic.Left = cell.Left + (cell.Width - pic.Width) / 2
+        pic.Top = cell.Top + (cell.Height - pic.Height) / 2
+    End If
+    pic.Placement = 1
+End Sub
+
+Sub CATMain()
+    Dim doc, root, sel, saved, fs, nodes, paths, keys, leaves, pathToKey, byName
+    Dim choice, mode, gap, shots, output, a, b, scopes, scope, reason, result, preview, n
+    On Error Resume Next
+    Set doc = CATIA.ActiveDocument
+    On Error GoTo 0
+    If TypeName(doc) <> "ProductDocument" Then
+        MsgBox U("8bf7 5148 6fc0 6d3b 20 43 41 54 50 72 6f 64 75 63 74 20 88c5 914d 6587 6863 3002"), 48, "F54 " & SCRIPT_VERSION
+        Exit Sub
+    End If
+    Set root = doc.Product
+    Set sel = doc.Selection
+    Set fs = CreateObject("Scripting.FileSystemObject")
+    Set nodes = CreateObject("Scripting.Dictionary")
+    Set paths = CreateObject("Scripting.Dictionary")
+    Set keys = CreateObject("Scripting.Dictionary")
+    Set pathToKey = CreateObject("Scripting.Dictionary")
+    Set byName = CreateObject("Scripting.Dictionary")
+    leaves = 0
+    IndexTree root, "", "", "", nodes, paths, keys, pathToKey, byName, leaves
+    If leaves < 2 Then
+        MsgBox U("88c5 914d 81f3 5c11 9700 8981 4e24 4e2a 53ef 5206 6790 7684 5b50 4ef6 3002"), 48, "F54 " & SCRIPT_VERSION
+        Exit Sub
+    End If
+    saved = SaveSelection(sel)
+    choice = Trim(InputBox(U("68c0 67e5 8303 56f4") & vbCrLf & U("31 20 6574 673a 4e92 68c0") & vbCrLf & U("32 20 5355 7ec4 5185 90e8") & vbCrLf & _
+                    U("33 20 5355 7ec4 5bf9 5176 4f59 4ef6") & vbCrLf & U("34 20 4e24 7ec4 4e92 68c0"), "F54 " & SCRIPT_VERSION, "1"))
+    If choice = "" Then Exit Sub
+    If Len(choice) <> 1 Or InStr("1234", choice) = 0 Then
+        MsgBox U("8303 56f4 8bf7 8f93 5165 20 31 20 81f3 20 34 3002"), 48, "F54"
+        Exit Sub
+    End If
+    n = CInt(choice)
+    scopes = Array("ALL", "INSIDE_ONE", "AGAINST_ALL", "BETWEEN_TWO")
+    scope = scopes(n - 1)
+    a = ""
+    b = ""
+    If n > 1 Then
+        If n = 4 Then
+            If UBound(saved) = 2 Then
+                a = FindNode(saved(1), nodes, pathToKey, byName)
+                b = FindNode(saved(2), nodes, pathToKey, byName)
+                If Len(a) = 0 Or Len(b) = 0 Then
+                    a = ""
+                    b = ""
+                End If
+            End If
+        Else
+            a = SelectionGroup(saved, nodes, pathToKey, byName)
+        End If
+        If Len(a) = 0 Then a = PickGroup(sel, saved, nodes, pathToKey, byName, U("9009 62e9 7ec4 20 41"))
+        If Len(a) = 0 Then Exit Sub
+        If n = 4 And Len(b) = 0 Then b = PickGroup(sel, saved, nodes, pathToKey, byName, U("9009 62e9 7ec4 20 42"))
+        If n = 4 And Len(b) = 0 Then Exit Sub
+    End If
+    gap = Trim(InputBox(U("5b89 5168 95f4 9699 ff08 6d 6d ff09 3002 8f93 5165 20 30 20 65f6 68c0 67e5 786c 5e72 6d89 548c 63a5 89e6 3002"), "F54", "5"))
+    If gap = "" Then Exit Sub
+    mode = "CLEARANCE"
+    If IsNumeric(gap) Then
+        If CDbl(gap) = 0 Then mode = "CONTACT"
+    End If
+    shots = Trim(InputBox(U("5c40 90e8 622a 56fe 4e0a 9650 3002 8f93 5165 20 30 20 65f6 4ec5 4fdd 7559 6574 673a 603b 89c8 3002"), "F54", "50"))
+    If shots = "" Then Exit Sub
+    output = doc.Path
+    If Len(output) = 0 Then output = fs.GetSpecialFolder(2).Path
+    output = Trim(InputBox(U("8f93 51fa 6839 76ee 5f55 ff08 9700 8981 5df2 5b58 5728 ff09"), "F54", output))
+    If output = "" Then Exit Sub
+    reason = ValidateInputs(scope, mode, gap, shots, output, a, b, fs, keys)
+    If Len(reason) > 0 Then
+        MsgBox U("8f93 5165 65e0 6548 ff0c 8bf7 6838 5bf9 8303 56f4 3001 5206 7ec4 3001 95f4 9699 3001 622a 56fe 4e0a 9650 53ca 76ee 5f55 3002") & vbCrLf & reason, 48, "F54"
+        Exit Sub
+    End If
+    preview = U("6267 884c 524d 9884 89c8") & vbCrLf & U("88c5 914d") & "  " & root.Name & vbCrLf & _
+              U("53f6 96f6 4ef6 6570") & "  " & leaves & vbCrLf & U("68c0 67e5 8303 56f4") & "  " & scope
+    If Len(a) > 0 Then preview = preview & vbCrLf & "A  " & GroupNames(a, paths)
+    If Len(b) > 0 Then preview = preview & vbCrLf & "B  " & GroupNames(b, paths)
+    preview = preview & vbCrLf & U("68c0 67e5 7c7b 578b") & "  " & mode & " / " & gap & " mm" & vbCrLf & _
+              U("5c40 90e8 622a 56fe 4e0a 9650") & "  " & shots & vbCrLf & U("8f93 51fa 6839 76ee 5f55") & "  " & output
+    If MsgBox(preview, 1 + 32 + 256, "F54 " & SCRIPT_VERSION) <> 1 Then Exit Sub
+    result = RunDMUClashBatch(scope, mode, gap, shots, output, a, b)
+    If Left(result, 3) = "OK|" Then
+        MsgBox U("68c0 67e5 5b8c 6210 3002 8bf7 6838 5bf9 62a5 544a 548c 88c5 914d ff0c 6309 9700 4fdd 5b58 6587 6863 3002") & vbCrLf & result, 64, "F54"
+    Else
+        MsgBox U("68c0 67e5 5931 8d25 ff0c 8bf7 6838 5bf9 4ee5 4e0b 8bb0 5f55 3002") & vbCrLf & result, 48, "F54"
+    End If
+End Sub
+
+Function SelectionGroup(saved, nodes, pathToKey, byName)
+    Dim i, key, result
+    For i = 1 To UBound(saved)
+        key = FindNode(saved(i), nodes, pathToKey, byName)
+        If Len(key) > 0 Then
+            If Len(result) > 0 Then result = result & ";"
+            result = result & key
+        End If
+    Next
+    SelectionGroup = result
+End Function
+
+Function PickGroup(sel, saved, nodes, pathToKey, byName, prompt)
+    On Error Resume Next
+    Dim state, picked, warning
+    sel.Clear
+    ' CATMultiSelTriggWhenUserValidatesSelection = 2.
+    state = sel.SelectElement3(Array("Product"), prompt, False, 2, False)
+    If state = "Normal" Then
+        picked = SaveSelection(sel)
+        PickGroup = SelectionGroup(picked, nodes, pathToKey, byName)
+    End If
+    Err.Clear
+    warning = RestoreSelection(sel, saved)
+End Function

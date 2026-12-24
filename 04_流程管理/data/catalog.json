@@ -3725,7 +3725,12 @@
         "planVersion": "v0.2",
         "machineFingerprint": "[[\"F23_LinearExplodeScene.CATScript\",\"F19F04D83EC93093654250F65741DD7CFEB79A896D702F66A5341DC4F049C9A6\"]]",
         "manualFingerprint": null,
-        "portableRelease": null,
+        "portableRelease": {
+          "ok": true,
+          "skipped": true,
+          "status": "skipped",
+          "reason": "无免安装压缩包"
+        },
         "releaseVersion": "v0.2",
         "releaseFiles": [
           {
@@ -3734,7 +3739,53 @@
             "version": "v0.2",
             "sha256": "F19F04D83EC93093654250F65741DD7CFEB79A896D702F66A5341DC4F049C9A6"
           }
-        ]
+        ],
+        "gitPush": {
+          "ok": true,
+          "skipped": false,
+          "status": "pushed",
+          "branch": "main",
+          "remote": "origin",
+          "remoteUrl": "https://github.com/Chenxy1999gds/catia-v5-dev.git",
+          "commit": "9ba5e44977f72de42317aca93b72ebdb6870adc2",
+          "shortCommit": "9ba5e44",
+          "committedFiles": [
+            "02_功能项目/F23_装配体线性自动爆炸视图生成/README.md",
+            "02_功能项目/F23_装配体线性自动爆炸视图生成/历史归档/v0.1/ARCHIVE.md",
+            "02_功能项目/F23_装配体线性自动爆炸视图生成/历史归档/v0.1/F23_LinearExplodeScene.CATScript",
+            "02_功能项目/F23_装配体线性自动爆炸视图生成/历史归档/v0.1/README.md",
+            "02_功能项目/F23_装配体线性自动爆炸视图生成/历史归档/v0.1/人工验收清单.md",
+            "02_功能项目/F23_装配体线性自动爆炸视图生成/历史归档/v0.1/自动验证.md",
+            "02_功能项目/F23_装配体线性自动爆炸视图生成/测试样件/F23_BaseBlock.CATPart",
+            "02_功能项目/F23_装配体线性自动爆炸视图生成/测试样件/F23_EndCap.CATPart",
+            "02_功能项目/F23_装配体线性自动爆炸视图生成/测试样件/F23_LinearAssembly.CATProduct",
+            "02_功能项目/F23_装配体线性自动爆炸视图生成/测试样件/F23_ShaftPin.CATPart",
+            "02_功能项目/F23_装配体线性自动爆炸视图生成/测试样件/F23_SpacerPlate.CATPart",
+            "02_功能项目/F23_装配体线性自动爆炸视图生成/测试样件/F23_SubAsm.CATProduct",
+            "02_功能项目/F23_装配体线性自动爆炸视图生成/源码/F23_LinearExplodeScene.CATScript",
+            "02_功能项目/F23_装配体线性自动爆炸视图生成/验收记录/人工验收清单.md",
+            "02_功能项目/F23_装配体线性自动爆炸视图生成/验收记录/发布记录.md",
+            "02_功能项目/F23_装配体线性自动爆炸视图生成/验收记录/机验产物/F23_BaseBlock.CATPart",
+            "02_功能项目/F23_装配体线性自动爆炸视图生成/验收记录/机验产物/F23_EndCap.CATPart",
+            "02_功能项目/F23_装配体线性自动爆炸视图生成/验收记录/机验产物/F23_LinearAssembly_Exploded.CATProduct",
+            "02_功能项目/F23_装配体线性自动爆炸视图生成/验收记录/机验产物/F23_ShaftPin.CATPart",
+            "02_功能项目/F23_装配体线性自动爆炸视图生成/验收记录/机验产物/F23_SpacerPlate.CATPart",
+            "02_功能项目/F23_装配体线性自动爆炸视图生成/验收记录/机验产物/F23_SubAsm.CATProduct",
+            "02_功能项目/F23_装配体线性自动爆炸视图生成/验收记录/机验截图/case0_before_nominal.png",
+            "02_功能项目/F23_装配体线性自动爆炸视图生成/验收记录/机验截图/case10_gap_x_20.png",
+            "02_功能项目/F23_装配体线性自动爆炸视图生成/验收记录/机验截图/case11_append_x_z.png",
+            "02_功能项目/F23_装配体线性自动爆炸视图生成/验收记录/机验截图/case12_local_x_50.png",
+            "02_功能项目/F23_装配体线性自动爆炸视图生成/验收记录/机验截图/case2_after_explode_x_50.png",
+            "02_功能项目/F23_装配体线性自动爆炸视图生成/验收记录/机验截图/case3_after_explode_negz_full.png",
+            "02_功能项目/F23_装配体线性自动爆炸视图生成/验收记录/自动验证.md",
+            "03_发布包/F23_装配体线性自动爆炸视图生成/F23_LinearExplodeScene.CATScript",
+            "03_发布包/F23_装配体线性自动爆炸视图生成/README.md",
+            "03_发布包/README.md",
+            "04_流程管理/data/catalog.json",
+            "README.md"
+          ],
+          "pushedAt": "2026-12-24T14:33:39.876Z"
+        }
       },
       "manualChecks": {},
       "history": [
@@ -3971,6 +4022,15 @@
           "toStatus": "released",
           "version": "v0.2",
           "note": "新流程生效：CATIA 机验已通过，自动正式发布"
+        },
+        {
+          "at": "2026-12-24T14:33:39.886Z",
+          "actor": "user",
+          "action": "git-push",
+          "fromStatus": "released",
+          "toStatus": "released",
+          "version": "v0.2",
+          "note": "origin/main · 9ba5e44"
         }
       ],
       "artifacts": {
@@ -6390,7 +6450,7 @@
       "quarter": "Q2",
       "excelStatus": "待评估",
       "excelNotes": "",
-      "status": "pending_manual_verify",
+      "status": "released",
       "version": "v0.2",
       "userRequirement": "",
       "lastError": "",
@@ -6408,11 +6468,20 @@
         "machineVerifySummary": "F54 v0.2 强化机验 M1-M7 通过（SHA-256 44E423DBC43A130735C681AA5C0F39B8807334B5658F9AF6D7893CC7E02AE242）：两级路径定位、视点恢复误差 1.20e-7、隐藏态总览、O(N+K)批量增量可见性、多节点成组及 Excel 块写入排版均已核验，转入 11 项人工验收",
         "manualVerifiedAt": null,
         "manualVerifyNote": null,
-        "releasedAt": null,
+        "releasedAt": "2026-12-24T14:33:40.057Z",
         "planVersion": "v0.2",
         "machineFingerprint": "[[\"F54_DMUClashReport.CATScript\",\"44E423DBC43A130735C681AA5C0F39B8807334B5658F9AF6D7893CC7E02AE242\"]]",
         "manualFingerprint": null,
-        "portableRelease": null
+        "portableRelease": null,
+        "releaseVersion": "v0.2",
+        "releaseFiles": [
+          {
+            "name": "F54_DMUClashReport.CATScript",
+            "path": "03_发布包/F54_DMU空间干涉间隙批量自动检查与截图报告导出/F54_DMUClashReport.CATScript",
+            "version": "v0.2",
+            "sha256": "44E423DBC43A130735C681AA5C0F39B8807334B5658F9AF6D7893CC7E02AE242"
+          }
+        ]
       },
       "manualChecks": {},
       "history": [
@@ -6514,12 +6583,21 @@
           "toStatus": "pending_manual_verify",
           "version": "v0.2",
           "note": "F54 v0.2 强化机验 M1-M7 通过（SHA-256 44E423DBC43A130735C681AA5C0F39B8807334B5658F9AF6D7893CC7E02AE242）：两级路径定位、视点恢复误差 1.20e-7、隐藏态总览、O(N+K)批量增量可见性、多节点成组及 Excel 块写入排版均已核验，转入 11 项人工验收"
+        },
+        {
+          "at": "2026-12-24T14:33:40.061Z",
+          "actor": "user",
+          "action": "release",
+          "fromStatus": "pending_manual_verify",
+          "toStatus": "released",
+          "version": "v0.2",
+          "note": "新流程生效：CATIA 机验已通过，自动正式发布"
         }
       ],
       "artifacts": {
         "name": "DMU空间干涉间隙批量自动检查与截图报告导出",
         "projectFolder": "F54_DMU空间干涉间隙批量自动检查与截图报告导出",
-        "releaseFolder": null,
+        "releaseFolder": "F54_DMU空间干涉间隙批量自动检查与截图报告导出",
         "sourceScripts": [
           {
             "name": "F54_DMUClashReport.CATScript",
@@ -6530,7 +6608,17 @@
             "version": "v0.2"
           }
         ],
-        "publishedScripts": [],
+        "publishedScripts": [
+          {
+            "name": "F54_DMUClashReport.CATScript",
+            "path": "03_发布包/F54_DMU空间干涉间隙批量自动检查与截图报告导出/F54_DMUClashReport.CATScript",
+            "size": 38981,
+            "mtime": "2026-12-24T14:33:40.060Z",
+            "sha256": "44E423DBC43A130735C681AA5C0F39B8807334B5658F9AF6D7893CC7E02AE242",
+            "version": "v0.2",
+            "matchesSource": true
+          }
+        ],
         "sourceRuntime": {
           "exists": false,
           "path": null,
@@ -6796,6 +6884,12 @@
         ],
         "acceptanceFiles": [
           {
+            "name": "发布记录.md",
+            "path": "02_功能项目/F54_DMU空间干涉间隙批量自动检查与截图报告导出/验收记录/发布记录.md",
+            "size": 302,
+            "mtime": "2026-12-24T14:33:40.061Z"
+          },
+          {
             "name": "人工验收清单.md",
             "path": "02_功能项目/F54_DMU空间干涉间隙批量自动检查与截图报告导出/验收记录/人工验收清单.md",
             "size": 2486,
@@ -6814,10 +6908,17 @@
             "mtime": "2026-12-22T17:22:21.919Z"
           }
         ],
-        "releaseReadme": null
+        "releaseReadme": {
+          "name": "README.md",
+          "path": "03_发布包/F54_DMU空间干涉间隙批量自动检查与截图报告导出/README.md",
+          "size": 4219,
+          "mtime": "2026-12-24T14:33:40.059Z",
+          "text": "# F54 DMU 空间干涉、间隙批量检查与截图报告导出\n\n## F54_DMUClashReport.CATScript\n\n| 项目 | 说明 |\n| --- | --- |\n| 版本与入口 | `v0.2`，交互入口 `CATMain` |\n| 用途 | 在装配评审中定位硬干涉、接触及安全间隙不足，导出带整机和冲突双方截图的报告 |\n| 适用文档 | 活动文档为 CATProduct，至少含两个已加载、可由 DMU 分析的零件实例 |\n| 运行依赖 | CATIA V5 的 DMU Space Analysis 和 3D 查看器。Excel COM 可用时生成 .xlsx，无法启动 Excel 时生成 HTML |\n| 文件 | [宏源码](源码/F54_DMUClashReport.CATScript) · [基准装配](测试样件/F54_ClashBenchmark.CATProduct) · [自动验证](验收记录/自动验证.md) · [人工验收清单](验收记录/人工验收清单.md) |\n\n### 首次添加宏库\n\n在 CATIA 打开 **工具 → 宏 → 宏**（Alt+F8），选择 **宏库 → 目录**，添加本项目的 [源码目录](源码/)。在宏列表选择 `F54_DMUClashReport.CATScript` 并运行。可在 **工具 → 自定义 → 命令 → 宏** 绑定同一文件。\n\n### 检查与导出\n\n1. 激活装配。使用基准装配练习时，将 [测试样件](测试样件/) 的 8 个文件一起复制到工作目录，清除副本只读属性。关闭同名旧副本，依次打开 5 个零件、2 个子装配和主装配。用 **编辑 → 链接** 核对引用指向工作副本。\n2. 选择检查范围。模式 2/3 可按住 Ctrl 预选多个零件或子装配实例，一起纳入同一组。模式 4 预选恰好两个有效实例时分别作为 A、B 组。没有相应预选时，按提示在 CATIA 选择工具栏确认组内选中的实例，模式 4 依次确认两组。同一实例只能出现一次，且不能同时选择一条分支上的祖先和后代。\n\n   | 输入 | 检查范围 | 基准示例 |\n   | --- | --- | --- |\n   | 1 | 整机互检 | Housing 对 PinClash、PlateContact 与 BracketClearance |\n   | 2 | 单组内部 | 选择 Drive，报告其内部硬干涉 |\n   | 3 | 单组对其余件 | 选择 FarSensor，预期零冲突 |\n   | 4 | 两组互检 | 选择 Drive 和 Cover，预期一项接触和一项间隙不足 |\n\n3. 输入安全间隙。默认 `5` mm，输入 `0` 检查硬干涉及接触。输入局部截图上限，默认 `50`，输入 `0` 时仍生成整机总览图。\n4. 选择已有输出根目录。默认当前装配所在目录，未保存的装配使用系统临时目录。检查预览中的范围、参与组、阈值、截图上限与目录后点“确定”。任一输入或选择步骤均可取消。\n5. 打开时间戳目录中的 Excel。**评审汇总**提供统计与总览，**冲突明细**依次排列硬干涉（穿透深度降序）、接触和间隙不足（间隙升序）。等严重度的条目按双方实例路径排序。总览保留运行前的显示和隐藏状态，局部图隔离冲突双方。截图上限作用于排序后的前 N 项，无法定位双方实例时该行仍导出，局部图留空。查阅 `images/` 获取原图，使用 `conflicts_raw.csv` 获取 UTF-8 BOM 明细。HTML 报告应与 `images/` 一起传递，Excel 内嵌图随 .xlsx 传递。\n6. 复核装配显示和报告后自行决定是否保存装配。宏在结束时移除本次临时创建的 DMU 检查项和分组，恢复并回读可见性、窗口布局和视点。评审表的数值和坐标显示三位小数，CSV 保留原始精度和图片相对路径。测值受 CATIA 3D 显示弦高（Sag）与加载模式影响。遇到错误可从返回码和目录判断已生成的内容。\n\n### 无弹窗调用\n\n`ProbeVersion()` 返回脚本版本。`RunDMUClashBatch(scope, mode, gap, maxShots, output, groupA, groupB)` 返回 `OK|count=…|shots=…|report=…` 或 `ERR|code=…`。范围为 `ALL`、`INSIDE_ONE`、`AGAINST_ALL`、`BETWEEN_TWO`。模式为 `CONTACT`（阈值 0）或 `CLEARANCE`（正阈值）。组参数使用根以下从 1 开始的子项序号路径，多项以分号分隔，例如 `2/1;2/2`。不用的组传空字符串。预选对象无法恢复时，成功返回可附带 `|warning=SELECTION_RESTORE:数量`。调用需有活动装配和 3D 窗口。冲突点由 CATIA 提供，接口未返回坐标时字段留空。\n"
+        }
       },
       "pendingManualSupplement": false,
-      "initialized": true
+      "initialized": true,
+      "releaseError": ""
     },
     {
       "id": "F55",
@@ -15469,5 +15570,5 @@
     }
   ],
   "createdAt": "2026-12-06T05:22:55.505Z",
-  "updatedAt": "2026-12-24T14:33:34.301Z"
+  "updatedAt": "2026-12-24T14:33:40.140Z"
 }
