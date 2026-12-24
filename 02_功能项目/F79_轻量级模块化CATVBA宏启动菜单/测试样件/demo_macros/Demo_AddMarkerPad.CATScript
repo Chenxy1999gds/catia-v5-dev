@@ -1,0 +1,70 @@
+Language="VBSCRIPT"
+' {Gp:1} {Ep:RunSilent} {Caption:Marker Pad} {DocTypes:CATPart} {Order:1}
+Const SCRIPT_VERSION = "v0.1"
+
+Sub CATMain()
+    Dim ans
+    If MsgBox(ChrW(22312) & ChrW(24403) & ChrW(21069) & ChrW(26679) & ChrW(20214) & ChrW(21103) & ChrW(26412) & ChrW(19978) & ChrW(28155) & ChrW(21152) & ChrW(32418) & ChrW(33394) & ChrW(20984) & ChrW(21488) & ChrW(65311), 292, "F79 " & SCRIPT_VERSION) <> 6 Then Exit Sub
+    ans = RunSilent()
+    If Left(ans, 4) = "ERR|" Then
+        MsgBox ans, 48, "F79 " & SCRIPT_VERSION
+    Else
+        MsgBox ChrW(26631) & ChrW(35760) & ChrW(24050) & ChrW(28155) & ChrW(21152) & ChrW(65292) & ChrW(35831) & ChrW(26816) & ChrW(26597) & ChrW(21518) & ChrW(33258) & ChrW(34892) & ChrW(20445) & ChrW(23384) & ChrW(12290) & vbCrLf & ans, 64, "F79 " & SCRIPT_VERSION
+    End If
+End Sub
+
+Function RunSilent()
+    On Error Resume Next
+    Dim result, number, reason
+    result = AddMarker()
+    number = Err.Number
+    reason = Err.Description
+    On Error GoTo 0
+    If number <> 0 Then
+        RunSilent = "ERR|F79 " & number & " " & reason
+    Else
+        RunSilent = result
+    End If
+End Function
+
+Function AddMarker()
+    Dim doc, p, b, support, plane, sk, factory, circle, pad, param, sel
+    AddMarker = "ERR|" & ChrW(35831) & ChrW(25171) & ChrW(24320) & ChrW(26410) & ChrW(20462) & ChrW(25913) & ChrW(30340) & ChrW(21487) & ChrW(20889) & ChrW(26679) & ChrW(20214) & ChrW(21103) & ChrW(26412) & ChrW(12290)
+    If CATIA.Documents.Count = 0 Then Exit Function
+    Set doc = CATIA.ActiveDocument
+    If TypeName(doc) <> "PartDocument" Then Exit Function
+    If doc.ReadOnly Then Exit Function
+    Set p = doc.Part
+    Set b = p.MainBody
+    If b.Shapes.Count <> 1 Then Exit Function
+    If b.Shapes.Item(1).Name <> "F79_Base" Then Exit Function
+    If p.HybridBodies.Item("RefPoints").HybridShapes.Count <> 3 Then Exit Function
+    Set support = p.HybridBodies.Add()
+    support.Name = "F79_Support"
+    Set plane = p.HybridShapeFactory.AddNewPlaneOffset(p.OriginElements.PlaneXY, 20.0, False)
+    support.AppendHybridShape plane
+    p.UpdateObject plane
+    p.InWorkObject = b
+    Set sk = b.Sketches.Add(plane)
+    sk.Name = "F79_MarkerProfile"
+    sk.SetAbsoluteAxisData Array(0.0,0.0,20.0,1.0,0.0,0.0,0.0,1.0,0.0)
+    Set factory = sk.OpenEdition()
+    Set circle = factory.CreateClosedCircle(0.0, 0.0, 12.0)
+    sk.CloseEdition
+    p.Update
+    p.InWorkObject = sk
+    Set pad = p.ShapeFactory.AddNewPad(sk, 16.0)
+    pad.Name = "F79_MarkerPad"
+    p.Update
+    Set sel = doc.Selection
+    sel.Clear
+    sel.Add support
+    sel.VisProperties.SetShow 1
+    sel.Clear
+    sel.Add pad
+    sel.VisProperties.SetRealColor 239, 45, 37, 1
+    sel.Clear
+    Set param = p.Parameters.CreateString("F79_LastMacroRun", "Demo_AddMarkerPad " & SCRIPT_VERSION)
+    p.Update
+    AddMarker = pad.Name & "|" & param.Value
+End Function

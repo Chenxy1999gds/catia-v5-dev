@@ -1,0 +1,35 @@
+' {Gp:51} {Ep:ProbeActiveDoc} {Caption:Document Probe} {ControlTipText:Active document statistics}
+' {DocTypes:All} {BackColor:#E2F4FB} {Order:30}
+Option Explicit
+Const SCRIPT_VERSION = "v0.1"
+
+Sub CATMain()
+    MsgBox ProbeActiveDoc(), 64, "F79 " & SCRIPT_VERSION
+End Sub
+
+Function ProbeActiveDoc()
+    Dim doc, s
+    If CATIA.Documents.Count = 0 Then
+        ProbeActiveDoc = "NoDocument"
+        Exit Function
+    End If
+    Set doc = CATIA.ActiveDocument
+    s = doc.Name & "|" & TypeName(doc)
+    Select Case TypeName(doc)
+        Case "PartDocument"
+            s = s & "|Shapes=" & doc.Part.MainBody.Shapes.Count
+        Case "ProductDocument"
+            s = s & "|Children=" & doc.Product.Products.Count
+        Case "DrawingDocument"
+            s = s & "|Sheets=" & doc.Sheets.Count
+    End Select
+    ProbeActiveDoc = s
+End Function
+
+Function ProductProbe()
+    ProductProbe = ProbeActiveDoc()
+End Function
+
+Function PartProbe()
+    PartProbe = ProbeActiveDoc()
+End Function
