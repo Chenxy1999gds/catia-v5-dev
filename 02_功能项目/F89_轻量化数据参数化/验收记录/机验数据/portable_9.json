@@ -1,0 +1,755 @@
+{
+  "InputTriangles": 6750,
+  "OutputFaces": 52,
+  "DetectedPlanes": 19,
+  "DetectedCylinders": 20,
+  "DetectedCones": 0,
+  "DetectedTori": 4,
+  "DetectedSpheres": 8,
+  "DetectedFreeformPatches": 1,
+  "RepairedDefects": 0,
+  "boundary_edges": 0,
+  "non_manifold": 0,
+  "solids": 1,
+  "surfaces": 0,
+  "deviation_s": 0.3035194000112824,
+  "clean_s": 0.025406100001418963,
+  "cylinders": [
+    {
+      "center": [
+        49.5,
+        26.0,
+        10.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "radius": 5.499999761767946,
+      "height": 5.0,
+      "arc_deg": 360.0,
+      "diameter": 10.999999523535893
+    },
+    {
+      "center": [
+        -49.5,
+        26.0,
+        10.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "radius": 5.499999761767946,
+      "height": 5.0,
+      "arc_deg": 360.0,
+      "diameter": 10.999999523535893
+    },
+    {
+      "center": [
+        -49.5,
+        -26.0,
+        10.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "radius": 5.499999761767946,
+      "height": 5.0,
+      "arc_deg": 360.0,
+      "diameter": 10.999999523535893
+    },
+    {
+      "center": [
+        49.5,
+        -26.0,
+        10.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "radius": 5.499999761767946,
+      "height": 5.0,
+      "arc_deg": 360.0,
+      "diameter": 10.999999523535893
+    },
+    {
+      "center": [
+        49.5,
+        26.0,
+        0.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "radius": 3.100000014113351,
+      "height": 15.0,
+      "arc_deg": 360.0,
+      "diameter": 6.200000028226702
+    },
+    {
+      "center": [
+        -49.5,
+        26.0,
+        0.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "radius": 3.100000014113351,
+      "height": 15.0,
+      "arc_deg": 360.0,
+      "diameter": 6.200000028226702
+    },
+    {
+      "center": [
+        -49.5,
+        -26.0,
+        0.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "radius": 3.100000014113351,
+      "height": 15.0,
+      "arc_deg": 360.0,
+      "diameter": 6.200000028226702
+    },
+    {
+      "center": [
+        49.5,
+        -26.0,
+        0.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "radius": 3.100000014113351,
+      "height": 15.0,
+      "arc_deg": 360.0,
+      "diameter": 6.200000028226702
+    },
+    {
+      "center": [
+        -57.5,
+        42.50000039190525,
+        5.500001199793295
+      ],
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "radius": 2.499998655947332,
+      "height": 115.0,
+      "arc_deg": 90.0000364790522,
+      "diameter": 4.999997311894664
+    },
+    {
+      "center": [
+        57.500001307498295,
+        -42.500001307498295,
+        2.5
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "radius": 2.4999977109301783,
+      "height": 3.0,
+      "arc_deg": 90.00005993133846,
+      "diameter": 4.999995421860357
+    },
+    {
+      "center": [
+        -57.5,
+        -42.50000039190525,
+        5.500001199793295
+      ],
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "radius": 2.4999986559473317,
+      "height": 115.0,
+      "arc_deg": 90.0000364790522,
+      "diameter": 4.9999973118946635
+    },
+    {
+      "center": [
+        57.500001307498295,
+        42.500001307498295,
+        2.5
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "radius": 2.4999977109301783,
+      "height": 3.0,
+      "arc_deg": 90.00005993133846,
+      "diameter": 4.999995421860357
+    },
+    {
+      "center": [
+        -57.500001307498295,
+        -42.500001307498295,
+        2.5
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "radius": 2.499997710930178,
+      "height": 3.0,
+      "arc_deg": 90.00005993133851,
+      "diameter": 4.999995421860356
+    },
+    {
+      "center": [
+        57.50000039190525,
+        -42.5,
+        5.500001199793295
+      ],
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "radius": 2.4999986559473326,
+      "height": 85.0,
+      "arc_deg": 90.00003647905226,
+      "diameter": 4.999997311894665
+    },
+    {
+      "center": [
+        -57.5,
+        42.50000017670883,
+        2.4999988696118542
+      ],
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "radius": 2.4999988544631084,
+      "height": 115.0,
+      "arc_deg": 90.00002995645974,
+      "diameter": 4.999997708926217
+    },
+    {
+      "center": [
+        -57.500001307498295,
+        42.500001307498295,
+        2.5
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "radius": 2.499997710930178,
+      "height": 3.0,
+      "arc_deg": 90.00005993133851,
+      "diameter": 4.999995421860356
+    },
+    {
+      "center": [
+        57.50000017670883,
+        -42.5,
+        2.4999988696118542
+      ],
+      "axis": [
+        -0.0,
+        1.0,
+        -0.0
+      ],
+      "radius": 2.499998854463108,
+      "height": 85.0,
+      "arc_deg": 90.00002995645974,
+      "diameter": 4.999997708926216
+    },
+    {
+      "center": [
+        -57.50000017670883,
+        -42.5,
+        2.499998869611854
+      ],
+      "axis": [
+        -0.0,
+        1.0,
+        -0.0
+      ],
+      "radius": 2.4999988544631084,
+      "height": 85.0,
+      "arc_deg": 90.00002995645974,
+      "diameter": 4.999997708926217
+    },
+    {
+      "center": [
+        -57.50000039190525,
+        -42.499999999999986,
+        5.500001199793304
+      ],
+      "axis": [
+        -0.0,
+        0.9999999999999999,
+        -2.220446049250313e-16
+      ],
+      "radius": 2.499998655947333,
+      "height": 84.99999999999999,
+      "arc_deg": 90.00003647905237,
+      "diameter": 4.999997311894666
+    },
+    {
+      "center": [
+        -57.5,
+        -42.50000017670883,
+        2.4999988696118542
+      ],
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "radius": 2.4999988544631084,
+      "height": 115.0,
+      "arc_deg": 90.0000299564598,
+      "diameter": 4.999997708926217
+    }
+  ],
+  "cones": [],
+  "tori": [
+    {
+      "center": [
+        -49.50000000000321,
+        -25.99999999101368,
+        10.000000352077924
+      ],
+      "axis": [
+        -3.5829399082048227e-13,
+        9.259185937463213e-10,
+        1.0
+      ],
+      "major": 7.500000389492632,
+      "minor": 2.000000532818159
+    },
+    {
+      "center": [
+        -49.50000000000321,
+        25.999999991011688,
+        10.000000352077924
+      ],
+      "axis": [
+        -3.5829286866334957e-13,
+        -9.261976953774584e-10,
+        1.0
+      ],
+      "major": 7.500000389492632,
+      "minor": 2.000000532818159
+    },
+    {
+      "center": [
+        49.4999999999968,
+        -25.99999999101368,
+        10.000000352077924
+      ],
+      "axis": [
+        -3.569674358874905e-13,
+        9.259185937463587e-10,
+        1.0
+      ],
+      "major": 7.500000389492632,
+      "minor": 2.000000532818159
+    },
+    {
+      "center": [
+        49.4999999999968,
+        25.999999991011688,
+        10.000000352077924
+      ],
+      "axis": [
+        -3.5696630970758167e-13,
+        -9.261976953775032e-10,
+        1.0
+      ],
+      "major": 7.500000389492632,
+      "minor": 2.000000532818159
+    }
+  ],
+  "spheres": [
+    {
+      "center": [
+        -57.50000131665975,
+        -42.50000131665974,
+        5.500002223527001
+      ],
+      "radius": 2.499997468739683
+    },
+    {
+      "center": [
+        -57.50000318146805,
+        42.50000360707164,
+        5.500003739493752
+      ],
+      "radius": 2.4999949423893684
+    },
+    {
+      "center": [
+        57.50000131665975,
+        -42.50000131665974,
+        5.500002223527001
+      ],
+      "radius": 2.499997468739683
+    },
+    {
+      "center": [
+        57.50000318146805,
+        42.50000360707164,
+        5.500003739493752
+      ],
+      "radius": 2.4999949423893684
+    },
+    {
+      "center": [
+        -57.50000146094293,
+        -42.500001460942926,
+        2.4999977052729943
+      ],
+      "radius": 2.499997291743008
+    },
+    {
+      "center": [
+        -57.50000146094293,
+        42.500001460942926,
+        2.499997705272993
+      ],
+      "radius": 2.4999972917430076
+    },
+    {
+      "center": [
+        57.50000146094293,
+        -42.50000146094293,
+        2.4999977052729925
+      ],
+      "radius": 2.499997291743004
+    },
+    {
+      "center": [
+        57.50000146094293,
+        42.50000146094293,
+        2.4999977052729925
+      ],
+      "radius": 2.499997291743004
+    }
+  ],
+  "fallbacks": [],
+  "checks": [
+    {
+      "patch_attempts": [
+        {
+          "method": "filling",
+          "triangles": 900,
+          "forward": 0.022989896578869233,
+          "reverse": 0.07883306646936897
+        }
+      ],
+      "before_postprocess": {
+        "reverse_mm": 0.05754637455535319,
+        "reverse_limit_mm": 0.2,
+        "reverse_samples": 1200,
+        "cloud_mm": 10.489952435174109,
+        "cloud_limit_mm": 30.015771217033066,
+        "candidates": 128,
+        "deviation_s": 0.36642760000540875
+      },
+      "sewing": "缝合 0.0001 mm，自由边 0，多重边 0，丢面 0",
+      "patches": 1,
+      "planes": 19,
+      "local_facets": 0,
+      "postprocess": [
+        {
+          "step": "FixSmallFace",
+          "accepted": true,
+          "mm": 0.022989896578869233,
+          "volume": 105386.82979917666,
+          "reverse": 0.05754637455535319,
+          "check_s": 0.36213589999533724,
+          "tolerance": 0.0012222209292922454
+        },
+        {
+          "step": "UnifySameDomain",
+          "accepted": true,
+          "mm": 0.022989896578869233,
+          "volume": 105386.82979917666,
+          "reverse": 0.07883306646936897,
+          "check_s": 0.34639220000826754,
+          "tolerance": 0.0012222209292922454
+        }
+      ],
+      "reverse_mm": 0.07883306646936897,
+      "reverse_limit_mm": 0.2,
+      "reverse_samples": 1200,
+      "cloud_mm": 3.5118962458376033,
+      "cloud_limit_mm": 30.015771217033066,
+      "candidates": 128,
+      "deviation_s": 0.3035194000112824
+    }
+  ],
+  "OutputType": "Solid",
+  "FaceReductionPct": 99.22962962962963,
+  "MaxDeviation_mm": 0.022989896578869233,
+  "ReconstructionMode": "hybrid_brep",
+  "SourceFile": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F89v03_1224\\Final\\inputs\\F89_DieCastHousing.stl",
+  "SourceFormat": "STL",
+  "step_s": 0.01304340000206139,
+  "before_step_s": 3.243209799999022,
+  "document": "F89_Reconstructed.CATPart",
+  "import_s": 2.344142900008592,
+  "total_s": 5.61709410000185,
+  "spa": {
+    "measure": [
+      105387.586396961,
+      34012.4738060639
+    ],
+    "parameters": {
+      "SourceFile": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F89v03_1224\\Final\\inputs\\F89_DieCastHousing.stl",
+      "SourceFormat": "STL",
+      "ReconstructionMode": "hybrid_brep",
+      "OutputType": "Solid",
+      "InputTriangles": "6750",
+      "OutputFaces": "52",
+      "FaceReductionPct": "99.22962963",
+      "DetectedPlanes": "19",
+      "DetectedCylinders": "20",
+      "MaxDeviation_mm": "0.022989897",
+      "DetectedCones": "0",
+      "RepairedDefects": "0",
+      "SolidCount": "1",
+      "SurfaceCount": "0",
+      "DetectedTori": "4",
+      "DetectedSpheres": "8",
+      "DetectedFreeformPatches": "1",
+      "ScriptVersion": "v0.3",
+      "Cyl_1_Radius_mm": "5.5mm",
+      "Cyl_1_Diameter_mm": "11mm",
+      "Cyl_1_Arc_deg": "360",
+      "Cyl_1_Height_mm": "5mm",
+      "Cyl_2_Radius_mm": "5.5mm",
+      "Cyl_2_Diameter_mm": "11mm",
+      "Cyl_2_Arc_deg": "360",
+      "Cyl_2_Height_mm": "5mm",
+      "Cyl_3_Radius_mm": "5.5mm",
+      "Cyl_3_Diameter_mm": "11mm",
+      "Cyl_3_Arc_deg": "360",
+      "Cyl_3_Height_mm": "5mm",
+      "Cyl_4_Radius_mm": "5.5mm",
+      "Cyl_4_Diameter_mm": "11mm",
+      "Cyl_4_Arc_deg": "360",
+      "Cyl_4_Height_mm": "5mm",
+      "Cyl_5_Radius_mm": "3.1mm",
+      "Cyl_5_Diameter_mm": "6.2mm",
+      "Cyl_5_Arc_deg": "360",
+      "Cyl_5_Height_mm": "15mm",
+      "Cyl_6_Radius_mm": "3.1mm",
+      "Cyl_6_Diameter_mm": "6.2mm",
+      "Cyl_6_Arc_deg": "360",
+      "Cyl_6_Height_mm": "15mm",
+      "Cyl_7_Radius_mm": "3.1mm",
+      "Cyl_7_Diameter_mm": "6.2mm",
+      "Cyl_7_Arc_deg": "360",
+      "Cyl_7_Height_mm": "15mm",
+      "Cyl_8_Radius_mm": "3.1mm",
+      "Cyl_8_Diameter_mm": "6.2mm",
+      "Cyl_8_Arc_deg": "360",
+      "Cyl_8_Height_mm": "15mm",
+      "Cyl_9_Radius_mm": "2.5mm",
+      "Cyl_9_Diameter_mm": "5mm",
+      "Cyl_9_Arc_deg": "90.000036479",
+      "Cyl_9_Height_mm": "115mm",
+      "Cyl_10_Radius_mm": "2.5mm",
+      "Cyl_10_Diameter_mm": "5mm",
+      "Cyl_10_Arc_deg": "90.000059931",
+      "Cyl_10_Height_mm": "3mm",
+      "Cyl_11_Radius_mm": "2.5mm",
+      "Cyl_11_Diameter_mm": "5mm",
+      "Cyl_11_Arc_deg": "90.000036479",
+      "Cyl_11_Height_mm": "115mm",
+      "Cyl_12_Radius_mm": "2.5mm",
+      "Cyl_12_Diameter_mm": "5mm",
+      "Cyl_12_Arc_deg": "90.000059931",
+      "Cyl_12_Height_mm": "3mm",
+      "Cyl_13_Radius_mm": "2.5mm",
+      "Cyl_13_Diameter_mm": "5mm",
+      "Cyl_13_Arc_deg": "90.000059931",
+      "Cyl_13_Height_mm": "3mm",
+      "Cyl_14_Radius_mm": "2.5mm",
+      "Cyl_14_Diameter_mm": "5mm",
+      "Cyl_14_Arc_deg": "90.000036479",
+      "Cyl_14_Height_mm": "85mm",
+      "Cyl_15_Radius_mm": "2.5mm",
+      "Cyl_15_Diameter_mm": "5mm",
+      "Cyl_15_Arc_deg": "90.000029956",
+      "Cyl_15_Height_mm": "115mm",
+      "Cyl_16_Radius_mm": "2.5mm",
+      "Cyl_16_Diameter_mm": "5mm",
+      "Cyl_16_Arc_deg": "90.000059931",
+      "Cyl_16_Height_mm": "3mm",
+      "Cyl_17_Radius_mm": "2.5mm",
+      "Cyl_17_Diameter_mm": "5mm",
+      "Cyl_17_Arc_deg": "90.000029956",
+      "Cyl_17_Height_mm": "85mm",
+      "Cyl_18_Radius_mm": "2.5mm",
+      "Cyl_18_Diameter_mm": "5mm",
+      "Cyl_18_Arc_deg": "90.000029956",
+      "Cyl_18_Height_mm": "85mm",
+      "Cyl_19_Radius_mm": "2.5mm",
+      "Cyl_19_Diameter_mm": "5mm",
+      "Cyl_19_Arc_deg": "90.000036479",
+      "Cyl_19_Height_mm": "85mm",
+      "Cyl_20_Radius_mm": "2.5mm",
+      "Cyl_20_Diameter_mm": "5mm",
+      "Cyl_20_Arc_deg": "90.000029956",
+      "Cyl_20_Height_mm": "115mm"
+    },
+    "bounds": [
+      -59.9999990184197,
+      -45.0,
+      1.51489998323484e-08,
+      59.9999990184277,
+      44.9999990311717,
+      29.0000689552378
+    ]
+  },
+  "pocket": [
+    105387.586396961,
+    105353.176387714
+  ],
+  "reopened": {
+    "measure": [
+      105387.586396955,
+      34012.4738060639
+    ],
+    "parameters": {
+      "SourceFile": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F89v03_1224\\Final\\inputs\\F89_DieCastHousing.stl",
+      "SourceFormat": "STL",
+      "ReconstructionMode": "hybrid_brep",
+      "OutputType": "Solid",
+      "InputTriangles": "6750",
+      "OutputFaces": "52",
+      "FaceReductionPct": "99.22962963",
+      "DetectedPlanes": "19",
+      "DetectedCylinders": "20",
+      "MaxDeviation_mm": "0.022989897",
+      "DetectedCones": "0",
+      "RepairedDefects": "0",
+      "SolidCount": "1",
+      "SurfaceCount": "0",
+      "DetectedTori": "4",
+      "DetectedSpheres": "8",
+      "DetectedFreeformPatches": "1",
+      "ScriptVersion": "v0.3",
+      "Cyl_1_Radius_mm": "5.5mm",
+      "Cyl_1_Diameter_mm": "11mm",
+      "Cyl_1_Arc_deg": "360",
+      "Cyl_1_Height_mm": "5mm",
+      "Cyl_2_Radius_mm": "5.5mm",
+      "Cyl_2_Diameter_mm": "11mm",
+      "Cyl_2_Arc_deg": "360",
+      "Cyl_2_Height_mm": "5mm",
+      "Cyl_3_Radius_mm": "5.5mm",
+      "Cyl_3_Diameter_mm": "11mm",
+      "Cyl_3_Arc_deg": "360",
+      "Cyl_3_Height_mm": "5mm",
+      "Cyl_4_Radius_mm": "5.5mm",
+      "Cyl_4_Diameter_mm": "11mm",
+      "Cyl_4_Arc_deg": "360",
+      "Cyl_4_Height_mm": "5mm",
+      "Cyl_5_Radius_mm": "3.1mm",
+      "Cyl_5_Diameter_mm": "6.2mm",
+      "Cyl_5_Arc_deg": "360",
+      "Cyl_5_Height_mm": "15mm",
+      "Cyl_6_Radius_mm": "3.1mm",
+      "Cyl_6_Diameter_mm": "6.2mm",
+      "Cyl_6_Arc_deg": "360",
+      "Cyl_6_Height_mm": "15mm",
+      "Cyl_7_Radius_mm": "3.1mm",
+      "Cyl_7_Diameter_mm": "6.2mm",
+      "Cyl_7_Arc_deg": "360",
+      "Cyl_7_Height_mm": "15mm",
+      "Cyl_8_Radius_mm": "3.1mm",
+      "Cyl_8_Diameter_mm": "6.2mm",
+      "Cyl_8_Arc_deg": "360",
+      "Cyl_8_Height_mm": "15mm",
+      "Cyl_9_Radius_mm": "2.5mm",
+      "Cyl_9_Diameter_mm": "5mm",
+      "Cyl_9_Arc_deg": "90.000036479",
+      "Cyl_9_Height_mm": "115mm",
+      "Cyl_10_Radius_mm": "2.5mm",
+      "Cyl_10_Diameter_mm": "5mm",
+      "Cyl_10_Arc_deg": "90.000059931",
+      "Cyl_10_Height_mm": "3mm",
+      "Cyl_11_Radius_mm": "2.5mm",
+      "Cyl_11_Diameter_mm": "5mm",
+      "Cyl_11_Arc_deg": "90.000036479",
+      "Cyl_11_Height_mm": "115mm",
+      "Cyl_12_Radius_mm": "2.5mm",
+      "Cyl_12_Diameter_mm": "5mm",
+      "Cyl_12_Arc_deg": "90.000059931",
+      "Cyl_12_Height_mm": "3mm",
+      "Cyl_13_Radius_mm": "2.5mm",
+      "Cyl_13_Diameter_mm": "5mm",
+      "Cyl_13_Arc_deg": "90.000059931",
+      "Cyl_13_Height_mm": "3mm",
+      "Cyl_14_Radius_mm": "2.5mm",
+      "Cyl_14_Diameter_mm": "5mm",
+      "Cyl_14_Arc_deg": "90.000036479",
+      "Cyl_14_Height_mm": "85mm",
+      "Cyl_15_Radius_mm": "2.5mm",
+      "Cyl_15_Diameter_mm": "5mm",
+      "Cyl_15_Arc_deg": "90.000029956",
+      "Cyl_15_Height_mm": "115mm",
+      "Cyl_16_Radius_mm": "2.5mm",
+      "Cyl_16_Diameter_mm": "5mm",
+      "Cyl_16_Arc_deg": "90.000059931",
+      "Cyl_16_Height_mm": "3mm",
+      "Cyl_17_Radius_mm": "2.5mm",
+      "Cyl_17_Diameter_mm": "5mm",
+      "Cyl_17_Arc_deg": "90.000029956",
+      "Cyl_17_Height_mm": "85mm",
+      "Cyl_18_Radius_mm": "2.5mm",
+      "Cyl_18_Diameter_mm": "5mm",
+      "Cyl_18_Arc_deg": "90.000029956",
+      "Cyl_18_Height_mm": "85mm",
+      "Cyl_19_Radius_mm": "2.5mm",
+      "Cyl_19_Diameter_mm": "5mm",
+      "Cyl_19_Arc_deg": "90.000036479",
+      "Cyl_19_Height_mm": "85mm",
+      "Cyl_20_Radius_mm": "2.5mm",
+      "Cyl_20_Diameter_mm": "5mm",
+      "Cyl_20_Arc_deg": "90.000029956",
+      "Cyl_20_Height_mm": "115mm"
+    }
+  },
+  "sha256": "f7d5eae2b36f2480baa6743fa3c2859ae32494c9990cde9ab3896f2d7b0dd458",
+  "file": "F89_portable_9_DieCastHousing.CATPart",
+  "pass": true
+}

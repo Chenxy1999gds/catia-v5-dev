@@ -1,0 +1,72 @@
+{
+  "document": "F89_Native.CATPart",
+  "OutputType": "Mixed",
+  "InputTriangles": 14,
+  "OutputFaces": 7,
+  "FaceReductionPct": 50.0,
+  "total_s": 1.359375,
+  "spa": {
+    "measure": [
+      18000.0,
+      300.0,
+      4500.0
+    ],
+    "parameters": {
+      "SourceFile": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F89v03_1224\\inputs\\F89_MixedSolidAndPatch.stl",
+      "SourceFormat": "STL",
+      "ReconstructionMode": "native_planar_brep",
+      "OutputType": "Mixed",
+      "InputTriangles": "14",
+      "OutputFaces": "7",
+      "FaceReductionPct": "50",
+      "DetectedPlanes": "7",
+      "DetectedCylinders": "0",
+      "MaxDeviation_mm": "0",
+      "DetectedCones": "0",
+      "RepairedDefects": "0",
+      "SolidCount": "1",
+      "SurfaceCount": "1",
+      "ScriptVersion": "v0.2"
+    },
+    "bounds": [
+      0.0,
+      0.0,
+      0.0,
+      75.0,
+      30.0,
+      15.0
+    ]
+  },
+  "pocket": [
+    18000.0,
+    17962.3008881569
+  ],
+  "thick_volume": 18562.3008881569,
+  "reopened": {
+    "measure": [
+      18000.0,
+      300.0,
+      4500.0
+    ],
+    "parameters": {
+      "SourceFile": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F89v03_1224\\inputs\\F89_MixedSolidAndPatch.stl",
+      "SourceFormat": "STL",
+      "ReconstructionMode": "native_planar_brep",
+      "OutputType": "Mixed",
+      "InputTriangles": "14",
+      "OutputFaces": "7",
+      "FaceReductionPct": "50",
+      "DetectedPlanes": "7",
+      "DetectedCylinders": "0",
+      "MaxDeviation_mm": "0",
+      "DetectedCones": "0",
+      "RepairedDefects": "0",
+      "SolidCount": "1",
+      "SurfaceCount": "1",
+      "ScriptVersion": "v0.2"
+    }
+  },
+  "sha256": "65aa4b2fb346bb745ef5c7b44e8b63e6fadd93e37d2dd0ac3935f4472d6c2284",
+  "file": "F89_native_6b_MixedSolidAndPatch.CATPart",
+  "pass": true
+}

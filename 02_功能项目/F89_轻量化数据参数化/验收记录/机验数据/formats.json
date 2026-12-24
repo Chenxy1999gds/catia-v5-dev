@@ -1,0 +1,641 @@
+{
+  "binary": {
+    "InputTriangles": 564,
+    "OutputFaces": 12,
+    "DetectedPlanes": 11,
+    "DetectedCylinders": 1,
+    "DetectedCones": 0,
+    "DetectedTori": 0,
+    "DetectedSpheres": 0,
+    "DetectedFreeformPatches": 0,
+    "RepairedDefects": 0,
+    "boundary_edges": 0,
+    "non_manifold": 0,
+    "solids": 1,
+    "surfaces": 0,
+    "deviation_s": 0.05320389999542385,
+    "clean_s": 0.0028996000037295744,
+    "cylinders": [
+      {
+        "center": [
+          20.000000008799923,
+          25.000000075746755,
+          0.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "radius": 8.000000000751939,
+        "height": 20.0,
+        "arc_deg": 360.0,
+        "diameter": 16.000000001503878
+      }
+    ],
+    "cones": [],
+    "tori": [],
+    "spheres": [],
+    "fallbacks": [],
+    "checks": [
+      {
+        "patch_attempts": [],
+        "before_postprocess": {
+          "reverse_mm": 0.008686670175232695,
+          "reverse_limit_mm": 0.2,
+          "reverse_samples": 594,
+          "cloud_mm": 6.666666666666667,
+          "cloud_limit_mm": 114.38445962178417,
+          "candidates": 128,
+          "deviation_s": 0.055048800000804476
+        },
+        "sewing": "缝合 0.0001 mm，自由边 0，多重边 0，丢面 0",
+        "patches": 0,
+        "planes": 11,
+        "local_facets": 0,
+        "postprocess": [
+          {
+            "step": "FixSmallFace",
+            "accepted": true,
+            "mm": 2.8179784373843196e-06,
+            "volume": 84978.76138518153,
+            "reverse": 0.008686670175232695,
+            "check_s": 0.05470720000448637,
+            "tolerance": 0.001
+          },
+          {
+            "step": "UnifySameDomain",
+            "accepted": true,
+            "mm": 2.8179784373843196e-06,
+            "volume": 84978.76138518153,
+            "reverse": 0.008686670175232695,
+            "check_s": 0.05406200001016259,
+            "tolerance": 0.001
+          }
+        ],
+        "reverse_mm": 0.008686670175232695,
+        "reverse_limit_mm": 0.2,
+        "reverse_samples": 594,
+        "cloud_mm": 6.666666666666667,
+        "cloud_limit_mm": 114.38445962178417,
+        "candidates": 128,
+        "deviation_s": 0.05320389999542385
+      }
+    ],
+    "OutputType": "Solid",
+    "FaceReductionPct": 97.87234042553192,
+    "MaxDeviation_mm": 2.8179784373843196e-06,
+    "ReconstructionMode": "analytic_brep",
+    "SourceFile": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F89v03_1224\\Final\\mesh.stl",
+    "SourceFormat": "STL",
+    "step_s": 0.004709499989985488,
+    "before_step_s": 0.27134940000541974,
+    "document": "F89_Reconstructed.CATPart",
+    "import_s": 1.359221399994567,
+    "total_s": 1.650165900005959,
+    "spa": {
+      "measure": [
+        84978.7624684913,
+        15303.1858918989
+      ],
+      "parameters": {
+        "SourceFile": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F89v03_1224\\Final\\mesh.stl",
+        "SourceFormat": "STL",
+        "ReconstructionMode": "analytic_brep",
+        "OutputType": "Solid",
+        "InputTriangles": "564",
+        "OutputFaces": "12",
+        "FaceReductionPct": "97.872340426",
+        "DetectedPlanes": "11",
+        "DetectedCylinders": "1",
+        "MaxDeviation_mm": "0.000002818",
+        "DetectedCones": "0",
+        "RepairedDefects": "0",
+        "SolidCount": "1",
+        "SurfaceCount": "0",
+        "DetectedTori": "0",
+        "DetectedSpheres": "0",
+        "DetectedFreeformPatches": "0",
+        "ScriptVersion": "v0.3",
+        "Cyl_1_Radius_mm": "8mm",
+        "Cyl_1_Diameter_mm": "16mm",
+        "Cyl_1_Arc_deg": "360",
+        "Cyl_1_Height_mm": "20mm"
+      }
+    }
+  },
+  "obj": {
+    "InputTriangles": 564,
+    "OutputFaces": 12,
+    "DetectedPlanes": 11,
+    "DetectedCylinders": 1,
+    "DetectedCones": 0,
+    "DetectedTori": 0,
+    "DetectedSpheres": 0,
+    "DetectedFreeformPatches": 0,
+    "RepairedDefects": 0,
+    "boundary_edges": 0,
+    "non_manifold": 0,
+    "solids": 1,
+    "surfaces": 0,
+    "deviation_s": 0.048195099996519275,
+    "clean_s": 0.0022292999929049984,
+    "cylinders": [
+      {
+        "center": [
+          19.999999999954156,
+          25.000000000000004,
+          0.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "radius": 8.000000000207285,
+        "height": 20.0,
+        "arc_deg": 360.0,
+        "diameter": 16.00000000041457
+      }
+    ],
+    "cones": [],
+    "tori": [],
+    "spheres": [],
+    "fallbacks": [],
+    "checks": [
+      {
+        "patch_attempts": [],
+        "before_postprocess": {
+          "reverse_mm": 0.008687159778954963,
+          "reverse_limit_mm": 0.2,
+          "reverse_samples": 594,
+          "cloud_mm": 6.666666666666667,
+          "cloud_limit_mm": 114.38446026537102,
+          "candidates": 128,
+          "deviation_s": 0.05086620000656694
+        },
+        "sewing": "缝合 0.0001 mm，自由边 0，多重边 0，丢面 0",
+        "patches": 0,
+        "planes": 11,
+        "local_facets": 0,
+        "postprocess": [
+          {
+            "step": "FixSmallFace",
+            "accepted": true,
+            "mm": 1.1727439752321582e-08,
+            "volume": 84978.76140041958,
+            "reverse": 0.008687159778954963,
+            "check_s": 0.050459699996281415,
+            "tolerance": 0.001
+          },
+          {
+            "step": "UnifySameDomain",
+            "accepted": true,
+            "mm": 1.4178891477806515e-08,
+            "volume": 84978.76140041958,
+            "reverse": 0.008757071472597189,
+            "check_s": 0.05121359998884145,
+            "tolerance": 0.001
+          }
+        ],
+        "reverse_mm": 0.008757071472597189,
+        "reverse_limit_mm": 0.2,
+        "reverse_samples": 586,
+        "cloud_mm": 6.666666666666667,
+        "cloud_limit_mm": 114.38446026537102,
+        "candidates": 128,
+        "deviation_s": 0.048195099996519275
+      }
+    ],
+    "OutputType": "Solid",
+    "FaceReductionPct": 97.87234042553192,
+    "MaxDeviation_mm": 1.4178891477806515e-08,
+    "ReconstructionMode": "analytic_brep",
+    "SourceFile": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F89v03_1224\\Final\\mesh.obj",
+    "SourceFormat": "OBJ",
+    "step_s": 0.004404100007377565,
+    "before_step_s": 0.2536322999949334,
+    "document": "F89_Reconstructed.CATPart",
+    "import_s": 1.258738100004848,
+    "total_s": 1.5325213000032818,
+    "spa": {
+      "measure": [
+        84978.7614004258,
+        15303.185789345
+      ],
+      "parameters": {
+        "SourceFile": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F89v03_1224\\Final\\mesh.obj",
+        "SourceFormat": "OBJ",
+        "ReconstructionMode": "analytic_brep",
+        "OutputType": "Solid",
+        "InputTriangles": "564",
+        "OutputFaces": "12",
+        "FaceReductionPct": "97.872340426",
+        "DetectedPlanes": "11",
+        "DetectedCylinders": "1",
+        "MaxDeviation_mm": "1.417889148e-008",
+        "DetectedCones": "0",
+        "RepairedDefects": "0",
+        "SolidCount": "1",
+        "SurfaceCount": "0",
+        "DetectedTori": "0",
+        "DetectedSpheres": "0",
+        "DetectedFreeformPatches": "0",
+        "ScriptVersion": "v0.3",
+        "Cyl_1_Radius_mm": "8mm",
+        "Cyl_1_Diameter_mm": "16mm",
+        "Cyl_1_Arc_deg": "360",
+        "Cyl_1_Height_mm": "20mm"
+      }
+    }
+  },
+  "wrl": {
+    "InputTriangles": 1120,
+    "OutputFaces": 1,
+    "DetectedPlanes": 0,
+    "DetectedCylinders": 0,
+    "DetectedCones": 0,
+    "DetectedTori": 0,
+    "DetectedSpheres": 0,
+    "DetectedFreeformPatches": 1,
+    "RepairedDefects": 0,
+    "boundary_edges": 96,
+    "non_manifold": 0,
+    "solids": 0,
+    "surfaces": 1,
+    "deviation_s": 0.13184679999540094,
+    "clean_s": 0.003850099994451739,
+    "cylinders": [],
+    "cones": [],
+    "tori": [],
+    "spheres": [],
+    "fallbacks": [],
+    "checks": [
+      {
+        "reverse_mm": 0.021409621313561857,
+        "reverse_limit_mm": 0.2,
+        "reverse_samples": 1200,
+        "cloud_mm": 1.7359195433930918,
+        "cloud_limit_mm": 11.973610439157866,
+        "candidates": 144,
+        "deviation_s": 0.13184679999540094,
+        "grid": 21,
+        "patches": 1,
+        "distance": 4.2929891934771794e-10
+      }
+    ],
+    "OutputType": "Surface",
+    "FaceReductionPct": 99.91071428571429,
+    "MaxDeviation_mm": 4.2929891934771794e-10,
+    "ReconstructionMode": "nurbs_fit",
+    "SourceFile": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F89v03_1224\\Final\\inputs\\F89_FreeformHoodPatch.wrl",
+    "SourceFormat": "WRL",
+    "step_s": 0.0032299000013154,
+    "before_step_s": 0.1838757999939844,
+    "document": "F89_Reconstructed.CATPart",
+    "import_s": 1.4575137000065297,
+    "total_s": 1.659340300000622,
+    "spa": {
+      "measure": [
+        0.0,
+        9784.6337849886
+      ],
+      "parameters": {
+        "SourceFile": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F89v03_1224\\Final\\inputs\\F89_FreeformHoodPatch.wrl",
+        "SourceFormat": "WRL",
+        "ReconstructionMode": "nurbs_fit",
+        "OutputType": "Surface",
+        "InputTriangles": "1120",
+        "OutputFaces": "1",
+        "FaceReductionPct": "99.910714286",
+        "DetectedPlanes": "0",
+        "DetectedCylinders": "0",
+        "MaxDeviation_mm": "4.292989193e-010",
+        "DetectedCones": "0",
+        "RepairedDefects": "0",
+        "SolidCount": "0",
+        "SurfaceCount": "1",
+        "DetectedTori": "0",
+        "DetectedSpheres": "0",
+        "DetectedFreeformPatches": "1",
+        "ScriptVersion": "v0.3"
+      }
+    }
+  },
+  "fold": {
+    "InputTriangles": 24,
+    "OutputFaces": 2,
+    "DetectedPlanes": 0,
+    "DetectedCylinders": 0,
+    "DetectedCones": 0,
+    "DetectedTori": 0,
+    "DetectedSpheres": 0,
+    "DetectedFreeformPatches": 0,
+    "RepairedDefects": 0,
+    "boundary_edges": 14,
+    "non_manifold": 0,
+    "solids": 0,
+    "surfaces": 1,
+    "deviation_s": 0.0016725999885238707,
+    "clean_s": 0.00069860000803601,
+    "cylinders": [],
+    "cones": [],
+    "tori": [],
+    "spheres": [],
+    "fallbacks": [
+      "nurbs_fit: 存在大于 45° 的尖折边，保留原折线并转为同域构面。"
+    ],
+    "checks": [
+      {
+        "patches": 0,
+        "planes": 0,
+        "postprocess": [
+          {
+            "step": "FixSmallFace",
+            "accepted": true,
+            "mm": 0.0,
+            "volume": 0.0,
+            "reverse": 3.972054645195637e-15,
+            "check_s": 0.004725800012238324,
+            "tolerance": 0.001
+          },
+          {
+            "step": "UnifySameDomain",
+            "accepted": true,
+            "mm": 0.0,
+            "volume": 0.0,
+            "reverse": 1.7763568394002505e-15,
+            "check_s": 0.0019804000039584935,
+            "tolerance": 0.001
+          }
+        ],
+        "reverse_mm": 1.7763568394002505e-15,
+        "reverse_limit_mm": 0.2,
+        "reverse_samples": 12,
+        "cloud_mm": 3.333333333333333,
+        "cloud_limit_mm": 44.721359549995796,
+        "candidates": 20,
+        "deviation_s": 0.0016725999885238707
+      }
+    ],
+    "OutputType": "Surface",
+    "FaceReductionPct": 91.66666666666666,
+    "MaxDeviation_mm": 0.0,
+    "ReconstructionMode": "unified_facet_brep",
+    "SourceFile": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F89v03_1224\\Final\\inputs\\F89_OpenBracketShell.stl",
+    "SourceFormat": "STL",
+    "step_s": 0.0032767000084277242,
+    "before_step_s": 0.024232299998402596,
+    "document": "F89_Reconstructed.CATPart",
+    "import_s": 1.4026097000023583,
+    "total_s": 1.4452144999959273,
+    "spa": {
+      "measure": [
+        0.0,
+        2100.0
+      ],
+      "parameters": {
+        "SourceFile": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F89v03_1224\\Final\\inputs\\F89_OpenBracketShell.stl",
+        "SourceFormat": "STL",
+        "ReconstructionMode": "unified_facet_brep",
+        "OutputType": "Surface",
+        "InputTriangles": "24",
+        "OutputFaces": "2",
+        "FaceReductionPct": "91.666666667",
+        "DetectedPlanes": "0",
+        "DetectedCylinders": "0",
+        "MaxDeviation_mm": "0",
+        "DetectedCones": "0",
+        "RepairedDefects": "0",
+        "SolidCount": "0",
+        "SurfaceCount": "1",
+        "DetectedTori": "0",
+        "DetectedSpheres": "0",
+        "DetectedFreeformPatches": "0",
+        "ScriptVersion": "v0.3"
+      }
+    }
+  },
+  "facets": {
+    "InputTriangles": 24,
+    "OutputFaces": 2,
+    "DetectedPlanes": 0,
+    "DetectedCylinders": 0,
+    "DetectedCones": 0,
+    "DetectedTori": 0,
+    "DetectedSpheres": 0,
+    "DetectedFreeformPatches": 0,
+    "RepairedDefects": 0,
+    "boundary_edges": 14,
+    "non_manifold": 0,
+    "solids": 0,
+    "surfaces": 1,
+    "deviation_s": 0.0016712999931769446,
+    "clean_s": 0.0007256999961100519,
+    "cylinders": [],
+    "cones": [],
+    "tori": [],
+    "spheres": [],
+    "fallbacks": [],
+    "checks": [
+      {
+        "patches": 0,
+        "planes": 0,
+        "postprocess": [
+          {
+            "step": "FixSmallFace",
+            "accepted": true,
+            "mm": 0.0,
+            "volume": 0.0,
+            "reverse": 3.972054645195637e-15,
+            "check_s": 0.004546800002572127,
+            "tolerance": 0.001
+          },
+          {
+            "step": "UnifySameDomain",
+            "accepted": true,
+            "mm": 0.0,
+            "volume": 0.0,
+            "reverse": 1.7763568394002505e-15,
+            "check_s": 0.001986699993722141,
+            "tolerance": 0.001
+          }
+        ],
+        "reverse_mm": 1.7763568394002505e-15,
+        "reverse_limit_mm": 0.2,
+        "reverse_samples": 12,
+        "cloud_mm": 3.333333333333333,
+        "cloud_limit_mm": 44.721359549995796,
+        "candidates": 20,
+        "deviation_s": 0.0016712999931769446
+      }
+    ],
+    "OutputType": "Surface",
+    "FaceReductionPct": 91.66666666666666,
+    "MaxDeviation_mm": 0.0,
+    "ReconstructionMode": "unified_facet_brep",
+    "SourceFile": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F89v03_1224\\Final\\inputs\\F89_OpenBracketShell.stl",
+    "SourceFormat": "STL",
+    "step_s": 0.003645200005848892,
+    "before_step_s": 0.02386810000461992,
+    "document": "F89_Reconstructed.CATPart",
+    "import_s": 1.381169799991767,
+    "total_s": 1.423435500008054,
+    "spa": {
+      "measure": [
+        0.0,
+        2100.0
+      ],
+      "parameters": {
+        "SourceFile": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F89v03_1224\\Final\\inputs\\F89_OpenBracketShell.stl",
+        "SourceFormat": "STL",
+        "ReconstructionMode": "unified_facet_brep",
+        "OutputType": "Surface",
+        "InputTriangles": "24",
+        "OutputFaces": "2",
+        "FaceReductionPct": "91.666666667",
+        "DetectedPlanes": "0",
+        "DetectedCylinders": "0",
+        "MaxDeviation_mm": "0",
+        "DetectedCones": "0",
+        "RepairedDefects": "0",
+        "SolidCount": "0",
+        "SurfaceCount": "1",
+        "DetectedTori": "0",
+        "DetectedSpheres": "0",
+        "DetectedFreeformPatches": "0",
+        "ScriptVersion": "v0.3"
+      }
+    }
+  },
+  "component": {
+    "InputTriangles": 564,
+    "OutputFaces": 12,
+    "DetectedPlanes": 11,
+    "DetectedCylinders": 1,
+    "DetectedCones": 0,
+    "DetectedTori": 0,
+    "DetectedSpheres": 0,
+    "DetectedFreeformPatches": 0,
+    "RepairedDefects": 0,
+    "boundary_edges": 0,
+    "non_manifold": 0,
+    "solids": 1,
+    "surfaces": 0,
+    "deviation_s": 0.04851120000239462,
+    "clean_s": 0.002579899999545887,
+    "cylinders": [
+      {
+        "center": [
+          20.000000000000004,
+          25.000000000000018,
+          0.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "radius": 8.0,
+        "height": 20.0,
+        "arc_deg": 360.0,
+        "diameter": 16.0
+      }
+    ],
+    "cones": [],
+    "tori": [],
+    "spheres": [],
+    "fallbacks": [],
+    "checks": [
+      {
+        "patch_attempts": [],
+        "before_postprocess": {
+          "reverse_mm": 0.0086871622190898,
+          "reverse_limit_mm": 0.2,
+          "reverse_samples": 594,
+          "cloud_mm": 6.666666666666667,
+          "cloud_limit_mm": 114.38446027306998,
+          "candidates": 128,
+          "deviation_s": 0.05238519998965785
+        },
+        "sewing": "缝合 0.0001 mm，自由边 0，多重边 0，丢面 0",
+        "patches": 0,
+        "planes": 11,
+        "local_facets": 0,
+        "postprocess": [
+          {
+            "step": "FixSmallFace",
+            "accepted": true,
+            "mm": 2.161031364628563e-14,
+            "volume": 84978.76140340505,
+            "reverse": 0.0086871622190898,
+            "check_s": 0.052462300009210594,
+            "tolerance": 0.001
+          },
+          {
+            "step": "UnifySameDomain",
+            "accepted": true,
+            "mm": 2.161031364628563e-14,
+            "volume": 84978.76140340505,
+            "reverse": 0.008757069472653681,
+            "check_s": 0.051282799991895445,
+            "tolerance": 0.001
+          }
+        ],
+        "reverse_mm": 0.008757069472653681,
+        "reverse_limit_mm": 0.2,
+        "reverse_samples": 586,
+        "cloud_mm": 6.666666666666667,
+        "cloud_limit_mm": 114.38446027306998,
+        "candidates": 128,
+        "deviation_s": 0.04851120000239462
+      }
+    ],
+    "OutputType": "Solid",
+    "FaceReductionPct": 97.87234042553192,
+    "MaxDeviation_mm": 2.161031364628563e-14,
+    "ReconstructionMode": "analytic_brep",
+    "SourceFile": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F89v03_1224\\Final\\inputs\\F89_MechBlockWithHole.stl",
+    "SourceFormat": "STL",
+    "step_s": 0.004542700000456534,
+    "before_step_s": 0.25780760000634473,
+    "document": "geometry_1.CATPart",
+    "import_s": 1.3614914000063436,
+    "total_s": 1.6385768000036478,
+    "spa": {
+      "measure": [
+        84978.7614034051,
+        15303.1857894892
+      ],
+      "parameters": {
+        "SourceFile": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F89v03_1224\\Final\\inputs\\F89_MechBlockWithHole.stl",
+        "SourceFormat": "STL",
+        "ReconstructionMode": "analytic_brep",
+        "OutputType": "Solid",
+        "InputTriangles": "564",
+        "OutputFaces": "12",
+        "FaceReductionPct": "97.872340426",
+        "DetectedPlanes": "11",
+        "DetectedCylinders": "1",
+        "MaxDeviation_mm": "2.161031365e-014",
+        "DetectedCones": "0",
+        "RepairedDefects": "0",
+        "SolidCount": "1",
+        "SurfaceCount": "0",
+        "DetectedTori": "0",
+        "DetectedSpheres": "0",
+        "DetectedFreeformPatches": "0",
+        "ScriptVersion": "v0.3",
+        "Cyl_1_Radius_mm": "8mm",
+        "Cyl_1_Diameter_mm": "16mm",
+        "Cyl_1_Arc_deg": "360",
+        "Cyl_1_Height_mm": "20mm"
+      }
+    }
+  },
+  "env": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F89v03_1224\\Final\\env",
+  "cli": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F89v03_1224\\Final\\cli",
+  "cancel_return": "来源 C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F89v03_1224\\Final\\inputs\\F89_DieCastHousing.stl。目标为新建可编辑 CATPart。\n转换？[y/N] 可输入 y surface-fit、y facets 或 y per-component：已取消。\n",
+  "cancel_eof": "来源 C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F89v03_1224\\Final\\inputs\\F89_DieCastHousing.stl。目标为新建可编辑 CATPart。\n转换？[y/N] 可输入 y surface-fit、y facets 或 y per-component：已取消。\n",
+  "cancel_invalid": "来源 C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F89v03_1224\\Final\\inputs\\F89_DieCastHousing.stl。目标为新建可编辑 CATPart。\n转换？[y/N] 可输入 y surface-fit、y facets 或 y per-component：已取消。\n"
+}

@@ -1,0 +1,266 @@
+{
+  "InputTriangles": 27384,
+  "OutputFaces": 12,
+  "DetectedPlanes": 7,
+  "DetectedCylinders": 5,
+  "DetectedCones": 0,
+  "DetectedTori": 0,
+  "DetectedSpheres": 0,
+  "DetectedFreeformPatches": 0,
+  "RepairedDefects": 0,
+  "boundary_edges": 0,
+  "non_manifold": 0,
+  "solids": 1,
+  "surfaces": 0,
+  "deviation_s": 0.08161670000117738,
+  "clean_s": 0.11375069999485277,
+  "cylinders": [
+    {
+      "center": [
+        60.000000196909255,
+        40.000000030966866,
+        20.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "radius": 16.000000073217286,
+      "height": 10.0,
+      "arc_deg": 360.0,
+      "diameter": 32.00000014643457
+    },
+    {
+      "center": [
+        18.0000001695375,
+        18.000000169537504,
+        0.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "radius": 6.000000154113636,
+      "height": 20.0,
+      "arc_deg": 360.0,
+      "diameter": 12.000000308227271
+    },
+    {
+      "center": [
+        18.00000016953752,
+        61.99999943399698,
+        0.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "radius": 5.999999753069585,
+      "height": 20.0,
+      "arc_deg": 360.0,
+      "diameter": 11.99999950613917
+    },
+    {
+      "center": [
+        102.0,
+        61.99999943399722,
+        0.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "radius": 5.999998954645151,
+      "height": 20.0,
+      "arc_deg": 360.0,
+      "diameter": 11.999997909290302
+    },
+    {
+      "center": [
+        102.0,
+        18.000000169537515,
+        0.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "radius": 5.999999355689311,
+      "height": 20.0,
+      "arc_deg": 360.0,
+      "diameter": 11.999998711378622
+    }
+  ],
+  "cones": [],
+  "tori": [],
+  "spheres": [],
+  "fallbacks": [],
+  "checks": [
+    {
+      "patch_attempts": [],
+      "before_postprocess": {
+        "reverse_mm": 0.008226795977200252,
+        "reverse_limit_mm": 0.2,
+        "reverse_samples": 1200,
+        "cloud_mm": 0.4924014944473014,
+        "cloud_limit_mm": 4.0,
+        "candidates": 128,
+        "deviation_s": 0.09741139999823645
+      },
+      "sewing": "缝合 0.0001 mm，自由边 0，多重边 0，丢面 0",
+      "patches": 0,
+      "planes": 7,
+      "local_facets": 0,
+      "postprocess": [
+        {
+          "step": "FixSmallFace",
+          "accepted": true,
+          "mm": 0.0,
+          "volume": 190994.69142558848,
+          "reverse": 0.008226795977200252,
+          "check_s": 0.0905198999971617,
+          "tolerance": 0.001178473589012499
+        },
+        {
+          "step": "UnifySameDomain",
+          "accepted": true,
+          "mm": 0.0,
+          "volume": 190994.69142558848,
+          "reverse": 0.00861186501931308,
+          "check_s": 0.0894521000009263,
+          "tolerance": 0.001178473589012499
+        }
+      ],
+      "reverse_mm": 0.00861186501931308,
+      "reverse_limit_mm": 0.2,
+      "reverse_samples": 1200,
+      "cloud_mm": 0.49521583638844985,
+      "cloud_limit_mm": 4.0,
+      "candidates": 128,
+      "deviation_s": 0.08161670000117738
+    }
+  ],
+  "OutputType": "Solid",
+  "FaceReductionPct": 99.95617879053462,
+  "MaxDeviation_mm": 0.0,
+  "ReconstructionMode": "analytic_brep",
+  "SourceFile": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F89v03_1224\\Final\\inputs\\F89_HighDensityMech.stl",
+  "SourceFormat": "STL",
+  "step_s": 0.012819299998227507,
+  "before_step_s": 1.2875997999944957,
+  "document": "F89_Reconstructed.CATPart",
+  "import_s": 1.4453938999940874,
+  "total_s": 2.745843099997728,
+  "spa": {
+    "measure": [
+      190994.686885888,
+      30316.4597013125
+    ],
+    "parameters": {
+      "SourceFile": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F89v03_1224\\Final\\inputs\\F89_HighDensityMech.stl",
+      "SourceFormat": "STL",
+      "ReconstructionMode": "analytic_brep",
+      "OutputType": "Solid",
+      "InputTriangles": "27384",
+      "OutputFaces": "12",
+      "FaceReductionPct": "99.956178791",
+      "DetectedPlanes": "7",
+      "DetectedCylinders": "5",
+      "MaxDeviation_mm": "0",
+      "DetectedCones": "0",
+      "RepairedDefects": "0",
+      "SolidCount": "1",
+      "SurfaceCount": "0",
+      "DetectedTori": "0",
+      "DetectedSpheres": "0",
+      "DetectedFreeformPatches": "0",
+      "ScriptVersion": "v0.3",
+      "Cyl_1_Radius_mm": "16mm",
+      "Cyl_1_Diameter_mm": "32mm",
+      "Cyl_1_Arc_deg": "360",
+      "Cyl_1_Height_mm": "10mm",
+      "Cyl_2_Radius_mm": "6mm",
+      "Cyl_2_Diameter_mm": "12mm",
+      "Cyl_2_Arc_deg": "360",
+      "Cyl_2_Height_mm": "20mm",
+      "Cyl_3_Radius_mm": "6mm",
+      "Cyl_3_Diameter_mm": "12mm",
+      "Cyl_3_Arc_deg": "360",
+      "Cyl_3_Height_mm": "20mm",
+      "Cyl_4_Radius_mm": "6mm",
+      "Cyl_4_Diameter_mm": "12mm",
+      "Cyl_4_Arc_deg": "360",
+      "Cyl_4_Height_mm": "20mm",
+      "Cyl_5_Radius_mm": "6mm",
+      "Cyl_5_Diameter_mm": "12mm",
+      "Cyl_5_Arc_deg": "360",
+      "Cyl_5_Height_mm": "20mm"
+    },
+    "bounds": [
+      8.8567730927025e-10,
+      0.0,
+      0.0,
+      120.0,
+      80.0,
+      30.0
+    ]
+  },
+  "pocket": [
+    190994.686885888,
+    190956.987774045
+  ],
+  "reopened": {
+    "measure": [
+      190994.686885888,
+      30316.4597013125
+    ],
+    "parameters": {
+      "SourceFile": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F89v03_1224\\Final\\inputs\\F89_HighDensityMech.stl",
+      "SourceFormat": "STL",
+      "ReconstructionMode": "analytic_brep",
+      "OutputType": "Solid",
+      "InputTriangles": "27384",
+      "OutputFaces": "12",
+      "FaceReductionPct": "99.956178791",
+      "DetectedPlanes": "7",
+      "DetectedCylinders": "5",
+      "MaxDeviation_mm": "0",
+      "DetectedCones": "0",
+      "RepairedDefects": "0",
+      "SolidCount": "1",
+      "SurfaceCount": "0",
+      "DetectedTori": "0",
+      "DetectedSpheres": "0",
+      "DetectedFreeformPatches": "0",
+      "ScriptVersion": "v0.3",
+      "Cyl_1_Radius_mm": "16mm",
+      "Cyl_1_Diameter_mm": "32mm",
+      "Cyl_1_Arc_deg": "360",
+      "Cyl_1_Height_mm": "10mm",
+      "Cyl_2_Radius_mm": "6mm",
+      "Cyl_2_Diameter_mm": "12mm",
+      "Cyl_2_Arc_deg": "360",
+      "Cyl_2_Height_mm": "20mm",
+      "Cyl_3_Radius_mm": "6mm",
+      "Cyl_3_Diameter_mm": "12mm",
+      "Cyl_3_Arc_deg": "360",
+      "Cyl_3_Height_mm": "20mm",
+      "Cyl_4_Radius_mm": "6mm",
+      "Cyl_4_Diameter_mm": "12mm",
+      "Cyl_4_Arc_deg": "360",
+      "Cyl_4_Height_mm": "20mm",
+      "Cyl_5_Radius_mm": "6mm",
+      "Cyl_5_Diameter_mm": "12mm",
+      "Cyl_5_Arc_deg": "360",
+      "Cyl_5_Height_mm": "20mm"
+    }
+  },
+  "sha256": "987929fa6834f1c96a01105709fbd527d2e812c2a60d3030b139b942b7c83463",
+  "file": "F89_v03_8_HighDensityMech.CATPart",
+  "pass": true
+}

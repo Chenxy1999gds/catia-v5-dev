@@ -1,0 +1,39 @@
+{
+  "document": "F89_Native.CATPart",
+  "OutputType": "Surface",
+  "InputTriangles": 1120,
+  "OutputFaces": 560,
+  "FaceReductionPct": 50.0,
+  "total_s": 2.140625,
+  "spa": {
+    "measure": [
+      0.0,
+      9784.28609516726
+    ],
+    "parameters": {
+      "SourceFile": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F89v03_1224\\inputs\\F89_FreeformHoodPatch.wrl",
+      "SourceFormat": "WRL",
+      "ReconstructionMode": "native_planar_brep",
+      "OutputType": "Surface",
+      "InputTriangles": "1120",
+      "OutputFaces": "560",
+      "FaceReductionPct": "50",
+      "DetectedPlanes": "560",
+      "DetectedCylinders": "0",
+      "MaxDeviation_mm": "0",
+      "DetectedCones": "0",
+      "RepairedDefects": "0",
+      "SolidCount": "0",
+      "SurfaceCount": "1",
+      "ScriptVersion": "v0.2"
+    },
+    "bounds": [
+      -60.0,
+      -40.0,
+      0.0,
+      60.0000000005059,
+      40.0000000008786,
+      11.999999999994
+    ]
+  }
+}

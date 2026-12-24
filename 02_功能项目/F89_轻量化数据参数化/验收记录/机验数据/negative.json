@@ -1,0 +1,26 @@
+{
+  "empty.stl": {
+    "python": "文件不存在或为空：C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F89v03_1224\\Final\\empty.stl",
+    "native": "ERROR|输入文件为空。"
+  },
+  "bad.xyz": {
+    "python": "不支持的输入扩展名 .xyz。",
+    "native": "ERROR|不支持的输入扩展名。"
+  },
+  "line.stl": {
+    "python": "清洗后没有有效三角面，输入网格为空或完全退化。",
+    "native": "ERROR|网格为空或完全退化。"
+  },
+  "enter": "来源 C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F89v03_1224\\Final\\inputs\\F89_MechBlockWithHole.stl。目标为新建可编辑 CATPart。\n转换？[y/N] 可输入 y surface-fit、y facets 或 y per-component：已取消。\n",
+  "eof": "来源 C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F89v03_1224\\Final\\inputs\\F89_MechBlockWithHole.stl。目标为新建可编辑 CATPart。\n转换？[y/N] 可输入 y surface-fit、y facets 或 y per-component：已取消。\n",
+  "conflict": "来源 C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F89v03_1224\\Final\\inputs\\F89_MechBlockWithHole.stl。目标为新建可编辑 CATPart。\n转换？[y/N] 可输入 y surface-fit、y facets 或 y per-component：已取消。\n",
+  "invalid": "来源 C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F89v03_1224\\Final\\inputs\\F89_MechBlockWithHole.stl。目标为新建可编辑 CATPart。\n转换？[y/N] 可输入 y surface-fit、y facets 或 y per-component：已取消。\n",
+  "nonmanifold": "网格有 1 条非流形边，无法安全清理，请先修复。",
+  "zero_safety": "请检查重建模式与正数安全阈值。",
+  "no_selection": "所选对象没有可转换的 CGR 组件。",
+  "duplicate": "发现重复或退化面片，已禁用轻量修复。",
+  "documents_before_after": [
+    1,
+    1
+  ]
+}

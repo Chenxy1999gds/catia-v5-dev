@@ -9,6 +9,13 @@ __pycache__/
 # Node.js
 node_modules/
 
+# 独立打包运行时与构建产物（仅保留本地分发，不提交至 Git）
+runtime/
+build/
+dist/
+打包构建/*.zip
+**/打包构建/*.zip
+
 # 编辑器、临时文件与锁
 ~$*
 *.tmp

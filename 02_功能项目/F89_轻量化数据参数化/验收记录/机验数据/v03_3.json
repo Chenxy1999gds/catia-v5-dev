@@ -1,0 +1,112 @@
+{
+  "InputTriangles": 1120,
+  "OutputFaces": 1,
+  "DetectedPlanes": 0,
+  "DetectedCylinders": 0,
+  "DetectedCones": 0,
+  "DetectedTori": 0,
+  "DetectedSpheres": 0,
+  "DetectedFreeformPatches": 1,
+  "RepairedDefects": 0,
+  "boundary_edges": 96,
+  "non_manifold": 0,
+  "solids": 0,
+  "surfaces": 1,
+  "deviation_s": 0.1336198999924818,
+  "clean_s": 0.003940499998861924,
+  "cylinders": [],
+  "cones": [],
+  "tori": [],
+  "spheres": [],
+  "fallbacks": [],
+  "checks": [
+    {
+      "reverse_mm": 0.02122497345532405,
+      "reverse_limit_mm": 0.2,
+      "reverse_samples": 1200,
+      "cloud_mm": 1.7359195433854218,
+      "cloud_limit_mm": 11.973610438743005,
+      "candidates": 144,
+      "deviation_s": 0.1336198999924818,
+      "grid": 21,
+      "patches": 1,
+      "distance": 1.509903313490213e-14
+    }
+  ],
+  "OutputType": "Surface",
+  "FaceReductionPct": 99.91071428571429,
+  "MaxDeviation_mm": 1.509903313490213e-14,
+  "ReconstructionMode": "nurbs_fit",
+  "SourceFile": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F89v03_1224\\Final\\inputs\\F89_FreeformHoodPatch.stl",
+  "SourceFormat": "STL",
+  "step_s": 0.0032300999882863835,
+  "before_step_s": 0.1840859000076307,
+  "document": "F89_Reconstructed.CATPart",
+  "import_s": 1.725285000007716,
+  "total_s": 1.912608700004057,
+  "spa": {
+    "measure": [
+      0.0,
+      9784.63378498811
+    ],
+    "parameters": {
+      "SourceFile": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F89v03_1224\\Final\\inputs\\F89_FreeformHoodPatch.stl",
+      "SourceFormat": "STL",
+      "ReconstructionMode": "nurbs_fit",
+      "OutputType": "Surface",
+      "InputTriangles": "1120",
+      "OutputFaces": "1",
+      "FaceReductionPct": "99.910714286",
+      "DetectedPlanes": "0",
+      "DetectedCylinders": "0",
+      "MaxDeviation_mm": "1.509903313e-014",
+      "DetectedCones": "0",
+      "RepairedDefects": "0",
+      "SolidCount": "0",
+      "SurfaceCount": "1",
+      "DetectedTori": "0",
+      "DetectedSpheres": "0",
+      "DetectedFreeformPatches": "1",
+      "ScriptVersion": "v0.3"
+    },
+    "bounds": [
+      -60.0,
+      -40.0,
+      -1.68753899743024e-14,
+      60.0,
+      40.0,
+      12.0
+    ]
+  },
+  "offset_area": 9594.50556984531,
+  "thick_volume": 19760.8662141831,
+  "reopened": {
+    "measure": [
+      0.0,
+      9784.63378498811
+    ],
+    "parameters": {
+      "SourceFile": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F89v03_1224\\Final\\inputs\\F89_FreeformHoodPatch.stl",
+      "SourceFormat": "STL",
+      "ReconstructionMode": "nurbs_fit",
+      "OutputType": "Surface",
+      "InputTriangles": "1120",
+      "OutputFaces": "1",
+      "FaceReductionPct": "99.910714286",
+      "DetectedPlanes": "0",
+      "DetectedCylinders": "0",
+      "MaxDeviation_mm": "1.509903313e-014",
+      "DetectedCones": "0",
+      "RepairedDefects": "0",
+      "SolidCount": "0",
+      "SurfaceCount": "1",
+      "DetectedTori": "0",
+      "DetectedSpheres": "0",
+      "DetectedFreeformPatches": "1",
+      "ScriptVersion": "v0.3"
+    }
+  },
+  "sha256": "b94df29d3bc8a4b0316b560656ce46f2e696c6639eb75f57a83ef488e37fc39b",
+  "file": "F89_v03_3_FreeformHoodPatch.CATPart",
+  "pass": true
+}

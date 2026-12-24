@@ -1,0 +1,33 @@
+{
+  "version": "v0.3",
+  "frozen": true,
+  "executable": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F89v03_1224\\Final\\Portable F89\\runtime\\F89_Engine\\F89_Engine.exe",
+  "bridge_dir": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F89v03_1224\\Final\\Portable F89",
+  "bridge_exists": true,
+  "libraries": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "trimesh": "5.2.2",
+    "cadquery-ocp-novtk": "7.9.3.1.1",
+    "pywin32": "312"
+  },
+  "ocp": {
+    "BRepBuilderAPI_Sewing": true,
+    "BRepOffsetAPI_MakeFilling": true,
+    "Geom_ToroidalSurface": true,
+    "Geom_SphericalSurface": true,
+    "ShapeFix_FixSmallFace": true,
+    "ShapeUpgrade_UnifySameDomain": true,
+    "STEPControl_Writer": true
+  },
+  "path": "C:\\WINDOWS\\System32;C:\\WINDOWS",
+  "pythonhome": null,
+  "pythonpath": null,
+  "project_dir": null,
+  "roots": [
+    "F89_CatiaBridge.CATScript",
+    "F89_LightweightToBRep_Native.CATScript",
+    "F89_StartPython.CATScript",
+    "runtime"
+  ]
+}

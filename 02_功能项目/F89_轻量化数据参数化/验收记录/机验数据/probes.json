@@ -1,0 +1,20 @@
+{
+  "F89_CatiaBridge.CATScript": {
+    "version": "v0.3",
+    "sha256": "7944cfb35b15bb3aedb293d155a8284bca174dd9702780cb7df59c2ba3e59615",
+    "ascii": true,
+    "crlf": true
+  },
+  "F89_LightweightToBRep_Native.CATScript": {
+    "version": "v0.2",
+    "sha256": "6758abe8c50fa13f6bd52f84a0b01ca2495fdb1602fdfdc7a20fb18a5945913a",
+    "ascii": true,
+    "crlf": true
+  },
+  "F89_StartPython.CATScript": {
+    "version": "v0.3",
+    "sha256": "8ed7ebfe1634a70a3bd364f8f55f6ae1bf3402bee526f686dead61f4e942e80d",
+    "ascii": true,
+    "crlf": true
+  }
+}

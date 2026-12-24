@@ -1,0 +1,164 @@
+{
+  "F89_native_1_MechBlockWithHole.CATPart": {
+    "measure": [
+      84980.2570073004,
+      15303.2418676659
+    ],
+    "sha256": "2250417b3479270144ec7381ebeda2a186cc546f60e8072c5f655f799a953e83",
+    "version": "v0.2"
+  },
+  "F89_native_2_OpenBracketShell.CATPart": {
+    "measure": [
+      0.0,
+      2100.0
+    ],
+    "sha256": "153fcb58314e1434a6e75cd8d2c40ebd82bae1489ac8dd4ed311af9adf36d187",
+    "version": "v0.2"
+  },
+  "F89_native_3_FreeformHoodPatch.CATPart": {
+    "measure": [
+      0.0,
+      9784.28609497167
+    ],
+    "sha256": "f5fbe5115d361f1e25c62466da3693518a8aff9263d32c25836bcdd9b08672ce",
+    "version": "v0.2"
+  },
+  "F89_native_6b_MixedSolidAndPatch.CATPart": {
+    "measure": [
+      18000.0,
+      300.0,
+      4500.0
+    ],
+    "sha256": "65aa4b2fb346bb745ef5c7b44e8b63e6fadd93e37d2dd0ac3935f4472d6c2284",
+    "version": "v0.2"
+  },
+  "F89_portable_10_RubberGasket.CATPart": {
+    "measure": [
+      44429.5827773449,
+      14142.6861790948
+    ],
+    "sha256": "ea80afff83de9a3d3291888d804d1fe7f96036900b6018be93aa07f57363b1a2",
+    "version": "v0.3"
+  },
+  "F89_portable_1_MechBlockWithHole.CATPart": {
+    "measure": [
+      84978.7614034051,
+      15303.1857894892
+    ],
+    "sha256": "37c000b0685f1418855763c9026bf42f255c1fe6e5a666053eb253dbc6b9056f",
+    "version": "v0.3"
+  },
+  "F89_portable_9_DieCastHousing.CATPart": {
+    "measure": [
+      105387.586396955,
+      34012.4738060639
+    ],
+    "sha256": "f7d5eae2b36f2480baa6743fa3c2859ae32494c9990cde9ab3896f2d7b0dd458",
+    "version": "v0.3"
+  },
+  "F89_v02_10_AB.CATPart": {
+    "measure": [
+      44271.0838727526,
+      14096.9373963365
+    ],
+    "sha256": "cdf9092f6e2dba39086558762ee115d3f1b91378e48108fe5021d69bcf2a5d2a",
+    "version": "v0.2"
+  },
+  "F89_v02_9_AB.CATPart": {
+    "measure": [
+      105253.443937822,
+      34010.1430387447
+    ],
+    "sha256": "ad1061c61a0c161abbed4a06a031791350d4b3328c66b91a8862a01aa85ccc36",
+    "version": "v0.2"
+  },
+  "F89_v03_10_RubberGasket.CATPart": {
+    "measure": [
+      44429.5827773449,
+      14142.6861790948
+    ],
+    "sha256": "b14419353184e5f5ea3c50c1eb9feb4d55e268a0693c8d325013972d8524bcaa",
+    "version": "v0.3"
+  },
+  "F89_v03_1_MechBlockWithHole.CATPart": {
+    "measure": [
+      84978.7614034051,
+      15303.1857894892
+    ],
+    "sha256": "8c1691bb381fdf1166d594d4752c57b1b52c78de7cc7b6c11b6cd9855e8eb458",
+    "version": "v0.3"
+  },
+  "F89_v03_2_OpenBracketShell.CATPart": {
+    "measure": [
+      0.0,
+      2100.0
+    ],
+    "sha256": "69bdb69399441e196fd0c5ffe0ab37029d97c901414e11a201d7c497ecbf2875",
+    "version": "v0.3"
+  },
+  "F89_v03_3_FreeformHoodPatch.CATPart": {
+    "measure": [
+      0.0,
+      9784.63378498811
+    ],
+    "sha256": "b94df29d3bc8a4b0316b560656ce46f2e696c6639eb75f57a83ef488e37fc39b",
+    "version": "v0.3"
+  },
+  "F89_v03_4_SupplierAssembly.CATPart": {
+    "measure": [
+      87539.8231815264,
+      15336.2829476364
+    ],
+    "sha256": "12c9a85826b2e2554d0fc53dddfc93a53de9cd2286fa7139176a4475dd05d07b",
+    "version": "v0.3"
+  },
+  "F89_v03_5_FilletedBracket.CATPart": {
+    "measure": [
+      89759.0446170527,
+      16910.4879272879
+    ],
+    "sha256": "3784ebdc2bc623b1a2ff42bbea04dd3bca9b04b3d7be68306cf6d0ddf74b1b0d",
+    "version": "v0.3"
+  },
+  "F89_v03_6a_TouchingAssembly.CATPart": {
+    "measure": [
+      29250.0,
+      7650.0
+    ],
+    "sha256": "542a5fd8b32ca20b98252a5ba45186c369595e0a411e9ccf5166e5e95600d689",
+    "version": "v0.3"
+  },
+  "F89_v03_6b_MixedSolidAndPatch.CATPart": {
+    "measure": [
+      18000.0,
+      300.0,
+      4500.0
+    ],
+    "sha256": "77369859b7845f998fe36597ac467766937ce7cbaff92dcc5840d3c9bab5cc11",
+    "version": "v0.3"
+  },
+  "F89_v03_7_FreeformWithCutout.CATPart": {
+    "measure": [
+      0.0,
+      9351.89291118731
+    ],
+    "sha256": "6e3907f8d5da4d8945db33a41ac35381b567fe5e2ea952000f8f4e4d61a391bc",
+    "version": "v0.3"
+  },
+  "F89_v03_8_HighDensityMech.CATPart": {
+    "measure": [
+      190994.686885888,
+      30316.4597013125
+    ],
+    "sha256": "987929fa6834f1c96a01105709fbd527d2e812c2a60d3030b139b942b7c83463",
+    "version": "v0.3"
+  },
+  "F89_v03_9_DieCastHousing.CATPart": {
+    "measure": [
+      105387.586396955,
+      34012.4738060639
+    ],
+    "sha256": "ea54bd26df9ef47c4d88343e178d2a96e4d505529ffe8db79c9b4764f89134c9",
+    "version": "v0.3"
+  }
+}

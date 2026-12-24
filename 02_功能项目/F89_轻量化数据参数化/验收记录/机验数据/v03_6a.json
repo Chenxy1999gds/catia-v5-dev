@@ -1,0 +1,188 @@
+{
+  "InputTriangles": 24,
+  "OutputFaces": 12,
+  "DetectedPlanes": 12,
+  "DetectedCylinders": 0,
+  "DetectedCones": 0,
+  "DetectedTori": 0,
+  "DetectedSpheres": 0,
+  "DetectedFreeformPatches": 0,
+  "RepairedDefects": 0,
+  "boundary_edges": 0,
+  "non_manifold": 0,
+  "solids": 2,
+  "surfaces": 0,
+  "deviation_s": 0.002521799993701279,
+  "clean_s": 0.0009358999959658831,
+  "cylinders": [],
+  "cones": [],
+  "tori": [],
+  "spheres": [],
+  "fallbacks": [],
+  "checks": [
+    {
+      "patch_attempts": [],
+      "before_postprocess": {
+        "reverse_mm": 5.4025784115714076e-15,
+        "reverse_limit_mm": 0.2,
+        "reverse_samples": 36,
+        "cloud_mm": 10.0,
+        "cloud_limit_mm": 100.0,
+        "candidates": 8,
+        "deviation_s": 0.0017326999950455502
+      },
+      "sewing": "缝合 0.0001 mm，自由边 0，多重边 0，丢面 0",
+      "patches": 0,
+      "planes": 6,
+      "local_facets": 0,
+      "postprocess": [
+        {
+          "step": "FixSmallFace",
+          "accepted": true,
+          "mm": 0.0,
+          "volume": 17999.999999999996,
+          "reverse": 5.4025784115714076e-15,
+          "check_s": 0.0018246000108774751,
+          "tolerance": 0.001
+        },
+        {
+          "step": "UnifySameDomain",
+          "accepted": true,
+          "mm": 0.0,
+          "volume": 17999.999999999996,
+          "reverse": 5.4025784115714076e-15,
+          "check_s": 0.0015888999914750457,
+          "tolerance": 0.001
+        }
+      ],
+      "reverse_mm": 5.4025784115714076e-15,
+      "reverse_limit_mm": 0.2,
+      "reverse_samples": 36,
+      "cloud_mm": 10.0,
+      "cloud_limit_mm": 100.0,
+      "candidates": 8,
+      "deviation_s": 0.0011418999929446727
+    },
+    {
+      "patch_attempts": [],
+      "before_postprocess": {
+        "reverse_mm": 8.881784197001252e-16,
+        "reverse_limit_mm": 0.2,
+        "reverse_samples": 36,
+        "cloud_mm": 8.333333333333329,
+        "cloud_limit_mm": 78.10249675906654,
+        "candidates": 8,
+        "deviation_s": 0.0018748000002233312
+      },
+      "sewing": "缝合 0.0001 mm，自由边 0，多重边 0，丢面 0",
+      "patches": 0,
+      "planes": 6,
+      "local_facets": 0,
+      "postprocess": [
+        {
+          "step": "FixSmallFace",
+          "accepted": true,
+          "mm": 0.0,
+          "volume": 11249.999999999998,
+          "reverse": 8.881784197001252e-16,
+          "check_s": 0.001573899993672967,
+          "tolerance": 0.001
+        },
+        {
+          "step": "UnifySameDomain",
+          "accepted": true,
+          "mm": 0.0,
+          "volume": 11249.999999999998,
+          "reverse": 8.881784197001252e-16,
+          "check_s": 0.0015400999982375652,
+          "tolerance": 0.001
+        }
+      ],
+      "reverse_mm": 8.881784197001252e-16,
+      "reverse_limit_mm": 0.2,
+      "reverse_samples": 36,
+      "cloud_mm": 8.333333333333329,
+      "cloud_limit_mm": 78.10249675906654,
+      "candidates": 8,
+      "deviation_s": 0.0013799000007566065
+    }
+  ],
+  "OutputType": "Solid",
+  "FaceReductionPct": 50.0,
+  "MaxDeviation_mm": 0.0,
+  "ReconstructionMode": "analytic_brep",
+  "SourceFile": "CATProduct",
+  "SourceFormat": "CGR",
+  "step_s": 0.003903300006641075,
+  "before_step_s": 3.1277706999971997,
+  "document": "F89_Reconstructed.CATPart",
+  "import_s": 1.2717352000036044,
+  "total_s": 4.403414800006431,
+  "spa": {
+    "measure": [
+      29250.0,
+      7650.0
+    ],
+    "parameters": {
+      "SourceFile": "CATProduct",
+      "SourceFormat": "CGR",
+      "ReconstructionMode": "analytic_brep",
+      "OutputType": "Solid",
+      "InputTriangles": "24",
+      "OutputFaces": "12",
+      "FaceReductionPct": "50",
+      "DetectedPlanes": "12",
+      "DetectedCylinders": "0",
+      "MaxDeviation_mm": "0",
+      "DetectedCones": "0",
+      "RepairedDefects": "0",
+      "SolidCount": "2",
+      "SurfaceCount": "0",
+      "DetectedTori": "0",
+      "DetectedSpheres": "0",
+      "DetectedFreeformPatches": "0",
+      "ScriptVersion": "v0.3"
+    },
+    "bounds": [
+      0.0,
+      0.0,
+      0.0,
+      65.0,
+      30.0,
+      15.0
+    ]
+  },
+  "pocket": [
+    29250.0,
+    29212.3008881569
+  ],
+  "reopened": {
+    "measure": [
+      29250.0,
+      7650.0
+    ],
+    "parameters": {
+      "SourceFile": "CATProduct",
+      "SourceFormat": "CGR",
+      "ReconstructionMode": "analytic_brep",
+      "OutputType": "Solid",
+      "InputTriangles": "24",
+      "OutputFaces": "12",
+      "FaceReductionPct": "50",
+      "DetectedPlanes": "12",
+      "DetectedCylinders": "0",
+      "MaxDeviation_mm": "0",
+      "DetectedCones": "0",
+      "RepairedDefects": "0",
+      "SolidCount": "2",
+      "SurfaceCount": "0",
+      "DetectedTori": "0",
+      "DetectedSpheres": "0",
+      "DetectedFreeformPatches": "0",
+      "ScriptVersion": "v0.3"
+    }
+  },
+  "sha256": "542a5fd8b32ca20b98252a5ba45186c369595e0a411e9ccf5166e5e95600d689",
+  "file": "F89_v03_6a_TouchingAssembly.CATPart",
+  "pass": true
+}

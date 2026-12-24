@@ -194,6 +194,21 @@
             "matchesSource": true
           }
         ],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [
           {
             "name": "F01_Block.CATPart",
@@ -500,6 +515,21 @@
             "matchesSource": true
           }
         ],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [
           {
             "name": "F02_Selection.CATPart",
@@ -619,6 +649,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -672,6 +717,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -725,6 +785,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -778,6 +853,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -831,6 +921,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -884,6 +989,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -937,6 +1057,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -990,6 +1125,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -1043,6 +1193,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -1182,6 +1347,21 @@
           }
         ],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [
           {
             "name": "F12_CurvedTrimShell.CATPart",
@@ -1713,6 +1893,21 @@
           }
         ],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [
           {
             "name": "F13_AdvancedGeom_Benchmark.CATPart",
@@ -2217,6 +2412,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -2270,6 +2480,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -2323,6 +2548,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -2376,6 +2616,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -2429,6 +2684,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -2482,6 +2752,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -2535,6 +2820,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -2588,6 +2888,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -2727,6 +3042,21 @@
           }
         ],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [
           {
             "name": "F22_Housing.CATPart",
@@ -3264,6 +3594,21 @@
           }
         ],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [
           {
             "name": "F23_BaseBlock.CATPart",
@@ -3554,6 +3899,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -3607,6 +3967,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -3660,6 +4035,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -3713,6 +4103,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -3766,6 +4171,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -3819,6 +4239,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -3872,6 +4307,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -3925,6 +4375,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -3978,6 +4443,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -4031,6 +4511,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -4084,6 +4579,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -4137,6 +4647,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -4190,6 +4715,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -4243,6 +4783,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -4296,6 +4851,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -4349,6 +4919,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -4402,6 +4987,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -4455,6 +5055,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -4508,6 +5123,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -4561,6 +5191,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -4614,6 +5259,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -4667,6 +5327,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -4720,6 +5395,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -4773,6 +5463,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -4826,6 +5531,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -4879,6 +5599,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -4932,6 +5667,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -4985,6 +5735,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -5038,6 +5803,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -5091,6 +5871,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -5257,6 +6052,21 @@
           }
         ],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [
           {
             "name": "F54_BracketClearance.CATPart",
@@ -5648,86 +6458,22 @@
           }
         ],
         "publishedScripts": [],
-        "samples": [
-          {
-            "name": "F55_Asm_RevA.CATProduct",
-            "path": "02_功能项目/F55_装配体双版本BOM与3D几何差异对比着色/测试样件/F55_Asm_RevA.CATProduct",
-            "size": 23420,
-            "mtime": "2026-12-22T14:52:29.517Z"
-          },
-          {
-            "name": "F55_Asm_RevB.CATProduct",
-            "path": "02_功能项目/F55_装配体双版本BOM与3D几何差异对比着色/测试样件/F55_Asm_RevB.CATProduct",
-            "size": 23739,
-            "mtime": "2026-12-22T14:52:29.518Z"
-          },
-          {
-            "name": "F55_BaseFrame.CATPart",
-            "path": "02_功能项目/F55_装配体双版本BOM与3D几何差异对比着色/测试样件/F55_BaseFrame.CATPart",
-            "size": 57683,
-            "mtime": "2026-12-22T14:52:29.520Z"
-          },
-          {
-            "name": "F55_Bolt_M6.CATPart",
-            "path": "02_功能项目/F55_装配体双版本BOM与3D几何差异对比着色/测试样件/F55_Bolt_M6.CATPart",
-            "size": 57339,
-            "mtime": "2026-12-22T14:52:29.521Z"
-          },
-          {
-            "name": "F55_Housing_RevA.CATPart",
-            "path": "02_功能项目/F55_装配体双版本BOM与3D几何差异对比着色/测试样件/F55_Housing_RevA.CATPart",
-            "size": 58008,
-            "mtime": "2026-12-22T14:52:29.522Z"
-          },
-          {
-            "name": "F55_Housing_RevB.CATPart",
-            "path": "02_功能项目/F55_装配体双版本BOM与3D几何差异对比着色/测试样件/F55_Housing_RevB.CATPart",
-            "size": 58003,
-            "mtime": "2026-12-22T14:52:29.522Z"
-          },
-          {
-            "name": "F55_NewModule.CATPart",
-            "path": "02_功能项目/F55_装配体双版本BOM与3D几何差异对比着色/测试样件/F55_NewModule.CATPart",
-            "size": 57820,
-            "mtime": "2026-12-22T14:52:29.524Z"
-          },
-          {
-            "name": "F55_OldClip.CATPart",
-            "path": "02_功能项目/F55_装配体双版本BOM与3D几何差异对比着色/测试样件/F55_OldClip.CATPart",
-            "size": 57646,
-            "mtime": "2026-12-22T14:52:29.525Z"
-          },
-          {
-            "name": "F55_SensorBracket.CATPart",
-            "path": "02_功能项目/F55_装配体双版本BOM与3D几何差异对比着色/测试样件/F55_SensorBracket.CATPart",
-            "size": 58079,
-            "mtime": "2026-12-22T14:52:29.526Z"
-          },
-          {
-            "name": "F55_SubAsm_Drive_RevA.CATProduct",
-            "path": "02_功能项目/F55_装配体双版本BOM与3D几何差异对比着色/测试样件/F55_SubAsm_Drive_RevA.CATProduct",
-            "size": 19143,
-            "mtime": "2026-12-22T14:52:29.526Z"
-          },
-          {
-            "name": "F55_SubAsm_Drive_RevB.CATProduct",
-            "path": "02_功能项目/F55_装配体双版本BOM与3D几何差异对比着色/测试样件/F55_SubAsm_Drive_RevB.CATProduct",
-            "size": 19091,
-            "mtime": "2026-12-22T14:52:29.527Z"
-          },
-          {
-            "name": "F55_TopCover_RevA.CATPart",
-            "path": "02_功能项目/F55_装配体双版本BOM与3D几何差异对比着色/测试样件/F55_TopCover_RevA.CATPart",
-            "size": 57983,
-            "mtime": "2026-12-22T14:52:29.528Z"
-          },
-          {
-            "name": "F55_TopCover_RevB.CATPart",
-            "path": "02_功能项目/F55_装配体双版本BOM与3D几何差异对比着色/测试样件/F55_TopCover_RevB.CATPart",
-            "size": 57983,
-            "mtime": "2026-12-22T14:52:29.529Z"
-          }
-        ],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
+        "samples": [],
         "documents": [
           {
             "name": "README.md",
@@ -6136,6 +6882,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -6275,6 +7036,21 @@
           }
         ],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [
           {
             "name": "F57_AsmBracket.CATPart",
@@ -6555,6 +7331,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -6712,6 +7503,21 @@
           }
         ],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [
           {
             "name": "F59_DieCastDeadSolid.CATPart",
@@ -7042,6 +7848,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -7095,6 +7916,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -7148,6 +7984,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -7201,6 +8052,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -7254,6 +8120,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -7307,6 +8188,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -7360,6 +8256,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -7413,6 +8324,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -7466,6 +8392,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -7519,6 +8460,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -7572,6 +8528,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -7625,6 +8596,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -7678,6 +8664,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -7731,6 +8732,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -7784,6 +8800,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -7837,6 +8868,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -7890,6 +8936,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -7943,6 +9004,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -7996,6 +9072,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -8153,6 +9244,21 @@
           }
         ],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [
           {
             "name": "Demo_AddMarkerPad.CATScript",
@@ -8495,6 +9601,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -8548,6 +9669,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -8601,6 +9737,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -8654,6 +9805,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -8707,6 +9873,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -8760,6 +9941,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -8813,6 +10009,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -8866,6 +10077,21 @@
         "releaseFolder": null,
         "sourceScripts": [],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [],
         "documents": [],
         "machineReports": [],
@@ -9372,6 +10598,21 @@
             "matchesSource": true
           }
         ],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [
           {
             "name": "F88_DegenerateAndWire.CATPart",
@@ -9791,34 +11032,34 @@
       "excelStatus": "",
       "excelNotes": "",
       "status": "released",
-      "version": "v0.2",
+      "version": "v0.3",
       "userRequirement": "轻量化数据转为可编辑的曲面or实体",
       "lastError": "",
       "reworkNote": "",
       "workflow": {
-        "agyConversationId": "3fd42c06-e19a-4607-886b-342925e9b844",
+        "agyConversationId": "18cf9769-12bb-4fa6-a5b4-8d32499498e1",
         "agyConversationTitle": "[F89] 轻量化数据参数化",
         "agyRunState": null,
-        "cospanJobId": "codex-261222170222-d4a813",
-        "cospanSessionId": "01a29eb4-4724-71b0-bbb0-6395f08b06b9",
-        "planMarkdown": "# F89 轻量化数据参数化 — v0.2 算法升级与工程化迭代方案\n\n> **版本**：`v0.2`（基于 `v0.1` 全量源码深度 Review 结果升级）  \n> **业务模块**：零件与3D几何 · **适用文档**：`All`  \n> **主控与规划**：Antigravity（Gemini 4 Neon Extra High）  \n> **编码与机验**：Codex via Cospan（`--model astra --effort xhigh`，GPT-6.3-Astra XHigh）  \n> **目标验证环境**：CATIA V5-6R2023 B33 SP4 + Windows + Python 3.12（`.venv`）\n\n---\n\n## 1. 迭代目标与范围\n\n`v0.1` 已跑通 4 组基础样件（机械带孔块、开放折弯壳、无孔单值自由曲面、分离式双 CGR 装配）。为使 F89 真正适应工业现场的**复杂真实数模（装配贴合件、带圆角/倒角/半圆弧的机加件、带开孔/大包角外观覆盖件、数万面高密度扫描/CGR 网格）**，`v0.2` 聚焦以下 4 大核心目标：\n\n1. **消除 P0 级稳定性与性能短板**：彻底解决贴合装配误报非流形边、写死 `2e-5 mm` 缝合容差导致的频繁回退、大网格 `deviation()` 逐点 OCCT 求距耗时爆炸、以及混合实体+开放曲面 `OutputType` 判定漏洞。\n2. **突破 P1 级几何算法上限**：\n   - 将非平面区域从粗连通分量升级为**法向/曲率区域生长 + RANSAC 解析基元分割**，解耦圆柱、圆锥（倒角/锥孔）与过渡圆角，支持**非 360° 圆柱弧段/斜切端口**及**单零件内解析面+过渡面片混合构面**；\n   - `plane_face()` 增加**共线边简化**与同域融合，消除直边碎顶点；\n   - 自由曲面拟合升级为**支持内孔裁剪 + 自适应采样加密 + 光滑 B-Spline 边界拟合 + 大包角自动分片缝合**。\n3. **完善 P2 级工程体验与路线二同步升级**：\n   - 圆柱参考轴按真实 `height` 延展生成，参数集补充 `Cyl_i_Diameter_mm`、`Cyl_i_Height_mm` 及圆锥参数；\n   - CLI 开放 `--tolerance` / `--safety` / `--repair`，`--from-catia` 终端确认阶段支持快捷切换模式与按组件拆分（直接回车全走默认，不增 CATIA 弹窗）；\n   - 路线二 `F89_LightweightToBRep_Native.CATScript` 同步升级 `v0.2`（合理共面阈值、共线边简化、STEP `AXIS2_PLACEMENT_3D` X 轴正交单位化、混合体支持）。\n4. **全量回归 + 4 组高压新样件闭环机验 + 可视化留痕**：保留 `v0.1` 全部 4 组样件回归通过，新增 4 组高难工程样件（带圆角/倒角/半弧槽件、贴合装配 CGR + 混合体、带开孔自由曲面、≥20,000 面高密度机械件），留存关键 `.CATPart` 至 `验收记录/机验产物/` 并通过 `CaptureToFile` 截取转换前后 3D 视图嵌入 `验收记录/自动验证.md`。\n\n**本版明确不做**：不承诺将任意自由扫描件全自动逆向为带完整草图约束的 Part Design 特征历史树；不修改根目录 Excel 与 `03_发布包/`。\n\n---\n\n## 2. 详细技术改造方案（文件级）\n\n### 2.1 `源码/F89_LightweightToBRep.py`（`VERSION = \"v0.2\"`）\n\n1. **组件级独立重建与轻量网格修复**\n   - 在 `convert()` 中，即便是默认合并输出到单个 `CATPart`（`per_component=False`），也**先按每个独立组件/文件分别执行 `clean_mesh` 与 `reconstruct`**，再将各组件重建得到的 `TopoDS_Shape` 合并装入同一个 `TopoDS_Compound` 导出 STEP，并汇总各组件指标（总三角面、总 B-Rep 面、综合最大偏差、所有特征圆柱/圆锥），彻底杜绝相邻贴合零件在顶点合并阶段粘连成非流形边。\n   - 在 `clean_mesh()` 中：\n     - 容差聚类合并后的顶点取**簇内坐标质心均值**（消除顶点顺序依赖）；\n     - 新增默认开启（可通过 `--no-repair` 关闭）的轻量拓扑清洗：剔除完全重合的重复正反面片与面积近零碎片；当仅存在极少量局部非流形边或微针孔时，记录 `RepairedDefects` 并在拆分/清理孤立碎片后继续重建；无法无损清理的重度非流形网格再返回清晰中文诊断。\n\n2. **渐进式自适应缝合与共线边简化**\n   - `sew(faces, solid, tolerances=(1e-4, 1e-3, 1e-2, 5e-2))`：按容差由严到宽依次尝试缝合，取首个满足无多重边、且水密目标成功封闭成单个有效 `TopoDS_Solid` 的结果，再执行 `ShapeFix_Shape` 拓扑修复；\n   - `simplify_ring(points, angle_tol_deg=0.5, chord_tol=1e-4)`：对平面外环/内孔环上的连续共线折点进行合并，减少 CATIA 选边倒角时的碎片边；\n   - 在 `analytic()` 成功缝合后可选执行 `ShapeUpgrade_UnifySameDomain(shape, True, True, False)`（保留解析圆柱/圆锥面类型，仅统一共面平面与共线边），进一步清理冗余边。\n\n3. **加速 `deviation()` 与双向偏差校验**\n   - 保持精确度同时彻底解决大网格性能瓶颈：\n     - **解析平面/圆柱/圆锥**：对归属明确的顶点可用 NumPy 向量化距离加速，或统一走以下通用加速通路：\n     - **通用 B-Rep 精确加速通路**：先对重建 `shape` 调用 `BRepMesh_IncrementalMesh(shape, linear_deflection=min(0.02, safety/4), isRelative=False, angle=0.2)` 提取全部三角化顶点与面片，在面片采样点上建 `cKDTree` 快速估算每个源网格顶点（含大网格均匀/关键点覆盖）到 B-Rep 的近似距离，筛选出**粗距离最大的 Top-128 候选点 + 边界顶点样本**，再对这些候选点运行 OCCT `BRepExtrema_DistShapeShape`（含 B-Spline 面的 `GeomAPI_ProjectPointOnSurf`）计算**精确最大正向偏差**；\n     - **反向防鼓包校核**：对 B-Rep 细化采样点（抽样上限 4,000 点）计算到源网格顶/面心的 `cKDTree` 最近距离，若反向最大距离显著超限（如 `> max(safety, 2 * mesh_edge_p95)`）同样拦截触发加密或回退；\n     - **性能指标**：对 ≥20,000 三角面的高密度网格，`deviation()` 耗时目标 **≤ 3.0 秒**。\n\n4. **混合几何体（`Mixed`）判定与多体处理**\n   - 在 `reconstruct()` 中按每个 `chunk` 分别统计水密实体数 `solid_chunks` 与开放曲面数 `surface_chunks`：\n     - 全为实体 → `OutputType = \"Solid\"`\n     - 全为开放曲面 → `OutputType = \"Surface\"`\n     - 两者兼有 → `OutputType = \"Mixed\"`\n   - 所有组件汇总时同样按实体/曲面兼有情况准确给出 `\"Solid\"` / `\"Surface\"` / `\"Mixed\"`。\n\n5. **P1-1 解析基元解耦分割（支持圆角/倒角/弧段圆柱/圆锥 + 单零件混合构面）**\n   - 改进 `remainder` 分割：不再直接拿整个 `connected_components` 整体拟合圆柱；而是基于**相邻面法向夹角梯度与高斯球主轴估计（区域生长 + 迭代 RANSAC 剥离）**，逐个剥离：\n     - **解析圆柱面（`gp_Cylinder`）**：支持完整 360° 圆柱（通孔/外柱）与 **≥ 45° 弧段圆柱**（如半圆弧槽、U 形端面、大半径圆弧面），并兼容斜切端面；\n     - **解析圆锥面（`gp_Cone`）**：识别常见 45° 倒角环、锥孔与锥台（半顶角 `5°–80°`，径向残差 `≤ 0.05 mm`）；\n   - **一般裁剪解析构面**：\n     - 对完整正交圆环圆柱沿用精确 `gp_Cylinder(0..2π, 0..h)`；\n     - 对弧段圆柱、斜切圆柱或带侧孔圆柱，将其实际 `boundary_loops` 投影到 `gp_Cylinder` 的 `(u, v)` 参数域（处理 `2π` 周期接缝展开），构造 2D p-curve Wire 与 `BRepBuilderAPI_MakeFace(cyl_surf, wire, True)` + `BRepLib.BuildCurves3d_s`；\n   - **单零件内混合构面（Hybrid Analytic + Facet Fallback）**：\n     - 若某个局部非平面区域（如复杂变半径圆角或自由过渡区）无法归入圆柱/圆锥，**不再抛异常放弃整个零件的解析面**，而是将该局部区域的三角面片（经共面预合并）与已识别出的解析平面、解析圆柱/圆锥一起送入 `sew()` + `ShapeUpgrade_UnifySameDomain`！只有当整体拓扑无效或偏差超限时，才降级到全量 `unified_facet_brep`。\n   - 特征数据结构 `Cylinder` 保留完整 `center`, `axis`, `radius`, `diameter`, `height`, `arc_deg`（并新增 `Cone` 结构，包含 `apex`/`center`, `axis`, `half_angle_deg`, `height`），完整传递至 CATIA 桥接脚本。\n\n6. **P1-2 自由曲面 NURBS 拟合增强（带孔裁剪 + 自适应密度 + 光滑边界 + 大包角分片）**\n   - **支持内孔**：`fit_surface()` 放宽 `len(rings) >= 1`，按 2D 投影有向面积最大者定为外轮廓环，其余自动识别为内孔环（按反方向作为裁剪内环添加到 `BRepBuilderAPI_MakeFace`）；\n   - **自适应采样密度**：按网格尺寸与初始拟合残差迭代加密 `N ∈ (21, 35, 51)`，满足 `max_dev ≤ min(0.10, safety)` 即停，平衡平滑度与精度；\n   - **光滑裁剪边界**：对非矩形外环与内孔环，先检测特征角点（相邻边转角 `> 30°`），在角点之间对离散边界点拟合 `Geom2dAPI_PointsToBSpline`（点数 < 4 或严格共线则用 `GCE2d_MakeSegment`），消除 CATIA 选边时的百段碎线；\n   - **大包角自动分片**：若单一 PCA 主平面投影下超过 5% 面法向与主法向夹角 `> 80°`（存在翻边或折叠风险），按法向聚类拆分为若干法向夹角 `< 70°` 的子片，逐片拟合光顺 NURBS 并通过 `sew()` 缝合为多片光滑曲面。\n\n7. **CLI 与交互体验增强**\n   - 新增 `--tolerance`（默认 `1e-5`）、`--safety`（默认 `0.20`）、`--no-repair`、`--output-dir` 参数；\n   - 当带 `--from-catia` 启动进入终端确认时，展示来源与默认参数，支持直接输入 `y` 快速确认，或输入快捷选项切换模式（如 `1:auto` / `2:surface-fit` / `3:facets`、多组件时选择 `m:合并单件` / `p:按组件拆分`），直接回车仍保持安全取消。\n\n---\n\n### 2.2 `源码/F89_CatiaBridge.CATScript`（`Const SCRIPT_VERSION = \"v0.2\"`）\n\n1. **完整支持 `Solid` / `Surface` / `Mixed` 与多体逐壳封闭**：\n   - 当 `OutputType = \"Solid\"` 或 `\"Mixed\"` 时，遍历导入的所有未在 `Bodies` 实体化且已闭合的独立曲面/壳体，逐一尝试 `AddNewCloseSurface`，将仍为开放的曲面整理至 `F89_Reconstructed_Surface` 并隐藏原导入碎片；\n   - 修复 `MeasureResult`、`MeasureBounds` 对 `Mixed`（实体 + 曲面共存）与多体的完整度量和统计。\n2. **圆柱真实高度基准轴与增强参数集**：\n   - `features` 协议扩展为传入 `kind center(3) axis(3) radius height extra`（兼容纯数字 8 列圆柱格式）；\n   - 圆柱参考轴 `AddNewLinePtDir` 使用真实长度（起点 `-3 mm` 至 `height + 3 mm`，不再写死 `25 mm`！）；\n   - `F89_ConversionInfo` 同步写入 `Cyl_i_Diameter_mm`、`Cyl_i_Radius_mm`、`Cyl_i_Height_mm`（圆锥写入 `Cone_i_HalfAngle_deg` 与 `Cone_i_Axis`），以及 `RepairedDefects` 字段。\n3. **继续严格遵守无弹窗、ASCII、无 BOM、CRLF、`Language=\"VBSCRIPT\"` 规范**。\n\n### 2.3 `源码/F89_StartPython.CATScript`（`Const SCRIPT_VERSION = \"v0.2\"`）\n\n- 升级版本号 `Const SCRIPT_VERSION = \"v0.2\"`，保持现有无阻塞启动机制、支持 `F89_PROJECT_DIR` 覆盖，与 `F89_LightweightToBRep.py --from-catia` 新终端交互选项无缝对接。\n\n### 2.4 `源码/F89_LightweightToBRep_Native.CATScript`（`Const SCRIPT_VERSION = \"v0.2\"`）\n\n- 放宽合理共面合并阈值：法向点积 `> 0.9999985`（约 `0.1°`）+ 点到面距离 `< 0.001 mm`（解决浮点噪声导致共面拆碎）；\n- 在 `ExtractRings` 后增加**共线边顶点剔除**（显著减少输出 STEP 边数）；\n- 修复 `WriteStepFile` 中 `AXIS2_PLACEMENT_3D` 参考方向未单位化/未与 `normal` 显式正交化的问题；\n- 修复 `ParseWrl` 注释剥离避免误删引号内字符；\n- 同步 `PreparePart` 混合体与参数写入逻辑（与 Bridge 保持一致）。\n\n### 2.5 `README.md` 与版本备份\n\n- 在改动 `源码/` 前，先将 `v0.1` 源码归档备份至 `02_功能项目/F89_轻量化数据参数化/验收记录/v0.1归档/` 并记录 SHA-256（满足 `AGENTS.md` 升级可追溯要求）；\n- 更新中文 `README.md` 至 `v0.2`：补充新支持的混合构面、带孔自由曲面、贴合装配隔离重建、CLI 新参数、圆柱直径/真实高度基准轴及双路线对比表更新。\n\n---\n\n## 3. v0.2 基准样件与可重复验收计划\n\n### 3.1 基准样件清单（保留 v0.1 全量 4 组回归 + 新增 4 组高压样件）\n\n| 组别 | 样件文件 | 场景与验证目标 |\n|---|---|---|\n| **回归 1–4** | 既有 v0.1 全部 8 份基准件（机械带孔块、开放折弯壳、无孔自由曲面、双 CGR 供应商装配） | 全量回归通过，精度、面数与可编辑性不劣于 v0.1 |\n| **新增 5** | `F89_FilletedBracket.stl` | 带圆角、45° 倒角、180° 半圆柱弧槽与贯穿通孔的机加支架：验证解耦识别（圆柱/弧段/圆锥不被圆角破坏）、单零件混合构面、共线边简化、真实高度轴线及 `Pocket` 切除可编辑性 |\n| **新增 6** | `F89_TouchingAssembly.CATProduct` + `F89_TouchBlockA.cgr` + `F89_TouchBlockB.cgr`；以及 `F89_MixedSolidAndPatch.stl` | ① 两个零间隙严格面贴合的 CGR 组件在默认合并模式下不再报非流形边错误，正确输出双实体 `CATPart`；② 同文件含 1 实体 + 1 开放曲面正确标记 `OutputType = Mixed` 且实体与曲面均完整可编辑 |\n| **新增 7** | `F89_FreeformWithCutout.stl` | `120 × 80 mm` 双曲率自由曲面中心带 Ø24 mm 开孔：验证带孔 `nurbs_fit`（最大偏差 `≤ 0.10 mm`、光滑裁剪边），且 CATIA 中 `AddNewOffset(2 mm)` 与 `AddNewThickSurface(2 mm)` 均更新成功 |\n| **新增 8** | `F89_HighDensityMech.stl` | ≥ 20,000 三角面的高密度多特征机械件（含多平面与多孔/柱）：验证 `deviation()` 加速后耗时 **≤ 3.0 秒**、整体转换稳定无超时、体积误差 `≤ 0.5%`、面数压缩率 `≥ 95%` |\n\n### 3.2 无人值守本机 CATIA V5-6R2023 机验与可视化留痕（Codex 执行）\n\n1. **状态同步**：编码与新样件完成后回写 `pending_machine_verify`（不自行调用 `record-machine-verify` 或 `release`）。\n2. **副本隔离与字节校验**：全部样件及装配依赖复制到 `os.tmpdir()` 独立目录并重连核对；检查 3 份 `.CATScript` 为纯 ASCII、无 BOM、全 CRLF、`Language=\"VBSCRIPT\"`、`Const SCRIPT_VERSION = \"v0.2\"`，记录全部源码与样件 SHA-256。\n3. **8 组全量无弹窗机验（设置超时）**：回归 1–4 组 + 新增 5–8 组 + 异常/取消负向用例；每组实测体积/面积/包围盒/最大偏差/耗时及 CATIA 实际编辑操作（`Pocket` / `Offset` / `ThickSurface`）。\n4. **可视化留痕产物**：\n   - 将关键用例（含新增 5–8 组）生成的 `.CATPart` 副本保存到 `验收记录/机验产物/`（不纳入 `03_发布包/`）并逐一重开验证；\n   - 在可见 CATIA 会话中通过 `ActiveWindow.ActiveViewer.Reframe` + `CaptureToFile` 截取新增 5–8 组（及回归对照）转换前后 3D 视图（含结构树）转无损 PNG 存入 `验收记录/机验截图/`，全部嵌入 `验收记录/自动验证.md`；\n   - 更新 `验收记录/人工验收清单.md`（覆盖 `v0.2` Alt+F8 交互、终端快捷模式切换、贴合装配预选与取消/Esc 路径）。\n",
-        "planUpdatedAt": "2026-12-22T17:01:07.244Z",
-        "planApprovedAt": "2026-12-22T17:02:10.119Z",
-        "machineVerifiedAt": "2026-12-22T17:47:01.185Z",
-        "machineVerifySummary": "CATIA V5-6R2023 B33 SP4 全量8组无弹窗机验通过（含带圆角倒角弧槽支架混合构面、零间隙贴合装配、Mixed混合体、带Ø24孔NURBS及27384面高密度件0.048s偏差校核），留存10份CATPart与19张3D截图，报告见 02_功能项目/F89_轻量化数据参数化/验收记录/自动验证.md，13项交互用例待人工验收",
-        "manualVerifiedAt": "2026-12-23T15:04:09.658Z",
-        "manualVerifyNote": "ok",
-        "releasedAt": "2026-12-23T15:04:09.697Z",
-        "planVersion": "v0.2",
-        "machineFingerprint": "[[\"F89_CatiaBridge.CATScript\",\"13687F9041AAF0BB4E432D6F3DA7C83424D4E1533851A2219F26833FFE1D24D8\"],[\"F89_LightweightToBRep.py\",\"59D0BE17BB7E835B1DAF26AB1A42FA88CD16F9987C52890760E4937F2DAE7213\"],[\"F89_LightweightToBRep_Native.CATScript\",\"6758ABE8C50FA13F6BD52F84A0B01CA2495FDB1602FDFDC7A20FB18A5945913A\"],[\"F89_StartPython.CATScript\",\"1B24A1ED8D41875A2A55041C3CFD8E325B04EC42EFADDA2482205982D85FABCE\"]]",
-        "manualFingerprint": "[[\"F89_CatiaBridge.CATScript\",\"13687F9041AAF0BB4E432D6F3DA7C83424D4E1533851A2219F26833FFE1D24D8\"],[\"F89_LightweightToBRep.py\",\"59D0BE17BB7E835B1DAF26AB1A42FA88CD16F9987C52890760E4937F2DAE7213\"],[\"F89_LightweightToBRep_Native.CATScript\",\"6758ABE8C50FA13F6BD52F84A0B01CA2495FDB1602FDFDC7A20FB18A5945913A\"],[\"F89_StartPython.CATScript\",\"1B24A1ED8D41875A2A55041C3CFD8E325B04EC42EFADDA2482205982D85FABCE\"]]",
-        "releaseVersion": "v0.2",
+        "cospanJobId": "codex-261224115055-552c4d",
+        "cospanSessionId": "01a2a7e3-db40-7680-a76a-6c30456d5753",
+        "planMarkdown": "# F89 轻量化数据参数化 v0.3 升级方案\n\n- **目标版本**：`v0.3`\n- **业务模块**：零件与3D几何 · **适用文档**：`All`\n- **技术栈**：Python 3.12 + OCP 7.9.3 + NumPy + SciPy + trimesh + pywin32（PyInstaller `--onedir` 独立免安装运行时）+ CATScript\n- **工作目录**：`E:\\CATIA Developent\\02_功能项目\\F89_轻量化数据参数化`\n\n---\n\n## 1. 背景与实测痛点\n\nF89 v0.2 已在 CATIA V5-6R2023 B33 SP4 上完成 8 组基准样件验收，但在跨机分发与真实工业件上暴露两类核心短板：\n\n1. **跨机部署门槛高**：\n   - `F89_StartPython.CATScript` 硬编码了本机绝对路径 `E:\\CATIA Developent\\02_功能项目\\F89_轻量化数据参数化` 与 `源码\\` 子目录，且强依赖 `.venv\\Scripts\\python.exe`；将 `03_发布包/F89_轻量化数据参数化/` 复制到其他工程师电脑无法开箱即用。\n   - `F89_LightweightToBRep.py` 仅在 `connect()` 中用了一行 `pycatia`，额外引入约 30 MB 冗余依赖，且 `SOURCE_DIR = Path(__file__).resolve().parent` 未适配 PyInstaller 打包态（`sys.frozen`）。\n2. **复杂实体碎面严重**（来自真实压铸件与注塑软胶垫片实测）：\n   - `reconstruct()` 中 `if not solid` 锁死了闭合实体的自由曲面拟合路径：压铸件大曲率顶盖/外观面、注塑软胶垫片整体弯曲密封面均被直接跳过，剥离平面/圆柱后全部残余为原始三角面。\n   - `planar_regions()` 采用固定刚性阈值（`0.03°` / `1e-4 mm`），float32 导出 STL/CGR 只要单个顶点噪声超差即触发整片平面炸碎为单三角面。\n   - 解析原语仅支持 `Cylinder`（且要求包角 `≥ 45°`）和 `Cone`，缺少 **圆环面（Torus，弧边圆角/密封筋）** 与 **球面（Sphere，三圆角交汇球角）**；且 `peel_primitives()` 依赖均匀条带角比（`0.65 < ratio < 1.55`），在非均匀自适应网格上漏检严重。\n   - `sew()` 一旦出现局部自由边或单面失败即整件回退到 `unified_facet_brep`，导致已成功重建的解析面与曲面全部连坐丢失。\n   - `ShapeUpgrade_UnifySameDomain` 关闭了 `concatBSplines` 且沿用 `1e-7` 默认公差，未启用 `ShapeFix_FixSmallFace` 清理细长微条面/点状碎面。\n\n---\n\n## 2. v0.3 核心改造内容\n\n### 2.1 跨机免安装运行时与零硬编码启动宏（方案 A）\n\n1. **`F89_LightweightToBRep.py`（`v0.3`）瘦身与冻结态兼容**：\n   - 删除 `pycatia` 依赖，改用 `win32com.client.GetActiveObject(\"CATIA.Application\")` 直连活动 CATIA（附带友好未启动提示与 `pythoncom.CoInitialize()` 保护）；更新 `源码/requirements.txt` 移除 `pycatia`。\n   - 新增 `resolve_bridge_dir(override=None)` 与 CLI 参数 `--bridge-dir`、`--self-check`：兼容源码态与 `sys.frozen` 打包态，按显式 `--bridge-dir` / 环境变量 `F89_BRIDGE_DIR` → `exe` 同级 / 上级 / 上两级（兼容平级发布包 `<pkg>/runtime/F89_Engine/` 与开发目录 `<proj>/runtime/F89_Engine/` + `<proj>/源码/`）→ `_MEIPASS` 顺序自动定位同包 `F89_CatiaBridge.CATScript`。\n2. **PyInstaller `--onedir` 独立免安装构建（`打包构建/F89_Engine.spec` + `打包构建/build_runtime.ps1`）**：\n   - 将 `F89_LightweightToBRep.py` 与 Python 3.12 / OCP / NumPy / SciPy / trimesh / pywin32 打包为 `runtime/F89_Engine/F89_Engine.exe`（排除 `pycatia`、`tkinter`、`matplotlib`、`vtk`、`pythonwin`、`PyWin32.chm` 等无关组件）。\n   - 在完全脱离工作区、清空 `PATH` 中 Python 路径且无 `.venv`/无联网的隔离临时目录中，用平级发布包结构端到端验证 `F89_Engine.exe --self-check` 与实机 CATIA 转换。\n3. **`F89_StartPython.CATScript`（`v0.3`）零硬编码改造**：\n   - 彻底删除本机绝对路径硬编码与写死的 `源码\\` 目录假设。\n   - 通过 `CATIA.SettingControllers.Item(\"CATSysMacrosSettingCtrl\").GetDefaultMacroLibraries()` 自动识别当前宏库所在目录（兼容发布包平级目录与开发项目 `源码\\` 目录），同时支持环境变量覆盖与 `%LOCALAPPDATA%\\CATIA_F89\\runtime_path.txt` 记忆。\n   - 严格按优先级自动发现运行时：\n     1. 同目录/本包独立 exe（`<macroDir>\\runtime\\F89_Engine\\F89_Engine.exe`、`<macroDir>\\F89_Engine\\F89_Engine.exe`、`<parentDir>\\runtime\\F89_Engine\\F89_Engine.exe`）；\n     2. 同目录/上级便携 Python（`<macroDir>\\python\\python.exe` 等 + 同包 `.py`）；\n     3. 上级共享 `_runtime`（向上探测 `_runtime\\F89_Engine\\F89_Engine.exe` / `_runtime\\python\\python.exe`）；\n     4. 本地 `.venv\\Scripts\\python.exe` 或系统 `PATH` Python；\n     5. 首次全部未命中时，仅在交互入口弹 `CATIA.FileSelectionBox` 让用户选定一次并写入 `%LOCALAPPDATA%\\CATIA_F89\\runtime_path.txt` 自动记忆（支持取消退出）。\n   - 启动时透传 `--bridge-dir <macroDir>`，提供无弹窗机验入口 `ResolveLaunchCommand(overrideDir, allowPrompt)` 与 `Probe`。\n\n### 2.2 实体碎面深度优化（五大技术攻关）\n\n1. **自适应抗噪平面聚类与防炸裂拟合**：\n   - 基于网格尺度与坐标/二面角噪声估计，以面积降序种子生长：按“相对当前面积加权平面法向夹角 + 顶点到当前平面距离 + 二面角凹凸一致性（防止渐进吞噬细密圆柱/圆角）”双重判据聚类。\n   - 遇到单点 float32 噪声超差仅剔除离群三角面并重拟合，不再触发整张平面炸碎为单三角面。\n2. **扩展解析原语族与非均匀网格鲁棒拟合**：\n   - 新增 **圆环面（`Torus` / `Geom_ToroidalSurface`）** 拟合（攻克弧边圆角、凸台根部环角与垫片凸筋）与 **球面（`Sphere` / `Geom_SphericalSurface`）** 拟合（攻克三圆角球角，采用极轴避让局部坐标系杜绝 UV 极点奇异）。\n   - 放宽 `Cylinder` / `Cone` 识别至小包角圆角（`≥ 15°`），取消 `0.65 < ratio < 1.55` 均匀条带强假设，改为基于三角面曲率邻域与鲁棒内点估计（配合最大半径上限防止把噪声平面误判为超大半径圆柱）。\n   - 扩展 `F89_CatiaBridge.CATScript`（`v0.3`）参数记录（向后兼容 v0.2 全字段，增补 `DetectedTori`、`DetectedSpheres`、`DetectedFreeformPatches`）。\n3. **打破闭合实体 `if not solid` 限制——实体内部光滑曲面补丁重建与水密成体**：\n   - 剥离平面与四类解析面后，将实体/壳体残余三角面按尖棱阈值（默认 `~30°`）划分为连通光滑补丁区；对大包角/封闭环状侧面自动按法向/曲率分割为单值光滑子片。\n   - 建立**跨区共享 3D 边界曲线表**，保证相邻解析面/平面/自由曲面共用一致的 3D 边界曲线（直线、圆弧或光顺 C2 3D B-Spline）。\n   - 对单连通补丁优先使用 OCCT **`BRepFill_Filling` / `BRepOffsetAPI_MakeFilling`**（以周边解析面真实 3D 边作 `GeomAbs_C0` / 相切 `GeomAbs_G1` 约束，加内部代表采样点约束）；对带内孔补丁（如带安装孔的曲面顶盖或环形垫片上下表面）采用 **`GeomPlate_BuildPlateSurface` + `GeomPlate_MakeApprox` 或二次趋势+RBF 拟合 `GeomAPI_PointsToBSplineSurface`**，再以共享内外边界精确裁剪，逐片校验拓扑有效性与双向偏差后水密缝合成体。\n4. **逐面精准降级，彻底消除整件连坐回退**：\n   - 记录每个 `TopoDS_Face` 与源三角面集合的映射；缝合出现局部自由边、多重边或局部面偏差/拓扑不合格时，仅定位并替换受损局部区域（先尝试重拟合/安全容差内重缝，必要时仅将该局部补丁降级为细化分片或本地三角面），其余所有解析面与光滑曲面完整保留。\n5. **后处理调优（`ShapeUpgrade_UnifySameDomain` + `ShapeFix_FixSmallFace`）**：\n   - 启用 `ShapeFix_FixSmallFace` 清理微细条状/点状碎面；调优 `ShapeUpgrade_UnifySameDomain(shape, True, True, True)`（开启 `concatBSplines=True`，显式设置受 `safety` 约束的线/角公差与安全输入模式）。每步均受 `BRepCheck_Analyzer`、实体体积与双向偏差守门，退化即回滚该步。\n\n### 2.3 新增真实痛点基准样件与前后 A/B 量化验收\n\n在只读 `测试样件/` 新增 2 组高保真基准件（原始 15 份样件只读哈希保持不变）：\n- **Case 9 · 多圆角曲面压铸壳体（`F89_DieCastHousing.stl`）**：双曲率外观顶盖 + 多安装凸台/平面法兰/通孔 + 弧边圆环圆角（Torus）+ 三圆角球角（Sphere）+ 小包角过渡圆角与拔模侧壁，带 float32 非均匀网格 tessellation。\n- **Case 10 · 注塑软胶异形垫片（`F89_RubberGasket.stl`）**：非平面空间起伏封闭软胶垫片实体，含环形密封凸筋、圆角边缘与中心避让孔（几乎无大平面，全曲面实体）。\n\n除 1–8 组全量回归外，须在 Case 9 与 Case 10 上执行 **v0.2 归档版 vs v0.3 版同机 A/B 对比**，量化输出面数、压缩率、重建模式、实体有效性、正向/反向偏差、CATIA SPA 体积误差、Pocket/修剪可编辑性与前后 3D 视图截图。\n\n---\n\n## 3. 发布包 `runtime/` 与 `04_流程管理` 配合评估（提请用户确认）\n\n经调研 `04_流程管理/lib/releaser.mjs`、`04_流程管理/lib/git-publisher.mjs` 与根目录 `.gitignore`：\n- PyInstaller `--onedir` 生成的 `runtime/F89_Engine/` 含 `OCP.cp312-win_amd64.pyd`（约 89.4 MB）及 OCCT/OpenBLAS DLL，总计约 250–320 MB。\n- `git-publisher.mjs` 默认对 `02_功能项目/F89_*` 和 `03_发布包/F89_*` 执行 `git add -A` 并在 60 秒超时内推送至 GitHub；若不忽略 `runtime/`，发布推送必然触发大文件超时或仓库永久膨胀。\n- `releaser.mjs` 目前仅同步源码文件、README、`requirements*.txt`、`*.ps1`，不自动同步 `runtime/` 子目录。\n\n**本轮 Codex 实施阶段严禁修改 `04_流程管理/`、`03_发布包/` 与根目录 `.gitignore`**，仅在 `02_功能项目/F89_轻量化数据参数化/` 内完成开发、打包与全量验证。在最终发布前，提请用户从以下两种发布协作方案中确认其一：\n- **方案 R1（推荐）**：在根目录 `.gitignore` 和 `04_流程管理/lib/git-publisher.mjs` 的 `protectedFolder` 中忽略 `runtime/`、`build/`、`dist/`（保证 GitHub 只存纯源码/构建脚本，秒级推送）；同时微调 `04_流程管理/lib/releaser.mjs`，发布时自动将本地 `02_功能项目/<Fxx>/runtime/` 镜像同步到 `03_发布包/<Fxx>/runtime/` 并记录主 exe SHA-256，使本地 `03_发布包/F89_轻量化数据参数化/` 整夹即拷即用。\n- **方案 R2（零改动 `04_流程管理/`）**：不修改 `releaser.mjs`，仅在 `.gitignore` 中忽略 `runtime/`，发布后由 `打包构建/build_runtime.ps1 -SyncRelease` 手动同步 `runtime/F89_Engine/` 到 `03_发布包/F89_轻量化数据参数化/runtime/`。\n\n---\n\n## 4. 版本归档与交付清单\n\n- 修改源码前先将 v0.2 全套源码（4 脚本 + `requirements.txt`）、`README.md` 与 v0.2 验收报告/产物/截图完整备份至 `验收记录/v0.2归档/` 并登记 SHA-256。\n- 固定交付脚本文件名保持不变：`F89_StartPython.CATScript`（v0.3）、`F89_LightweightToBRep.py`（v0.3）、`F89_CatiaBridge.CATScript`（v0.3）、`F89_LightweightToBRep_Native.CATScript`（v0.2 保持不变）。\n- 留存全部关键 `.CATPart` 至 `验收记录/机验产物/`，采集前后 3D 截图至 `验收记录/机验截图/` 并嵌入 `验收记录/自动验证.md`，更新 `验收记录/人工验收清单.md` 与中文 `README.md`。\n",
+        "planUpdatedAt": "2026-12-24T12:51:48.368Z",
+        "planApprovedAt": "2026-12-24T12:51:48.480Z",
+        "machineVerifiedAt": "2026-12-24T12:51:58.704Z",
+        "machineVerifySummary": "CATIA V5-6R2023 B33 SP4 全量10组无弹窗机验通过（Case 9压铸 6750→52面 / Case 10垫片 5760→9面），独立免安装 EXE 隔离实测通过，留存20份CATPart与31张3D截图，报告见 02_功能项目/F89_轻量化数据参数化/验收记录/自动验证.md，21项待人工验收",
+        "manualVerifiedAt": "2026-12-24T13:00:35.737Z",
+        "manualVerifyNote": "用户确认人工验收通过，正式发布 F89 v0.3",
+        "releasedAt": "2026-12-24T13:00:36.211Z",
+        "planVersion": "v0.3",
+        "machineFingerprint": "[[\"F89_CatiaBridge.CATScript\",\"7944CFB35B15BB3AEDB293D155A8284BCA174DD9702780CB7DF59C2BA3E59615\"],[\"F89_LightweightToBRep.py\",\"6286A7C74105B35E982CE3B0CB58080D322262F507215198D2FEEF3491FBFD1F\"],[\"F89_LightweightToBRep_Native.CATScript\",\"6758ABE8C50FA13F6BD52F84A0B01CA2495FDB1602FDFDC7A20FB18A5945913A\"],[\"F89_StartPython.CATScript\",\"8ED7EBFE1634A70A3BD364F8F55F6AE1BF3402BEE526F686DEAD61F4E942E80D\"]]",
+        "manualFingerprint": "[[\"F89_CatiaBridge.CATScript\",\"7944CFB35B15BB3AEDB293D155A8284BCA174DD9702780CB7DF59C2BA3E59615\"],[\"F89_LightweightToBRep.py\",\"6286A7C74105B35E982CE3B0CB58080D322262F507215198D2FEEF3491FBFD1F\"],[\"F89_LightweightToBRep_Native.CATScript\",\"6758ABE8C50FA13F6BD52F84A0B01CA2495FDB1602FDFDC7A20FB18A5945913A\"],[\"F89_StartPython.CATScript\",\"8ED7EBFE1634A70A3BD364F8F55F6AE1BF3402BEE526F686DEAD61F4E942E80D\"]]",
+        "releaseVersion": "v0.3",
         "releaseFiles": [
           {
             "name": "F89_CatiaBridge.CATScript",
             "path": "03_发布包/F89_轻量化数据参数化/F89_CatiaBridge.CATScript",
-            "version": "v0.2",
-            "sha256": "13687F9041AAF0BB4E432D6F3DA7C83424D4E1533851A2219F26833FFE1D24D8"
+            "version": "v0.3",
+            "sha256": "7944CFB35B15BB3AEDB293D155A8284BCA174DD9702780CB7DF59C2BA3E59615"
           },
           {
             "name": "F89_LightweightToBRep_Native.CATScript",
@@ -9829,95 +11070,243 @@
           {
             "name": "F89_LightweightToBRep.py",
             "path": "03_发布包/F89_轻量化数据参数化/F89_LightweightToBRep.py",
-            "version": "v0.2",
-            "sha256": "59D0BE17BB7E835B1DAF26AB1A42FA88CD16F9987C52890760E4937F2DAE7213"
+            "version": "v0.3",
+            "sha256": "6286A7C74105B35E982CE3B0CB58080D322262F507215198D2FEEF3491FBFD1F"
           },
           {
             "name": "F89_StartPython.CATScript",
             "path": "03_发布包/F89_轻量化数据参数化/F89_StartPython.CATScript",
-            "version": "v0.2",
-            "sha256": "1B24A1ED8D41875A2A55041C3CFD8E325B04EC42EFADDA2482205982D85FABCE"
+            "version": "v0.3",
+            "sha256": "8ED7EBFE1634A70A3BD364F8F55F6AE1BF3402BEE526F686DEAD61F4E942E80D"
           }
-        ]
+        ],
+        "gitPush": {
+          "ok": true,
+          "skipped": false,
+          "status": "pushed",
+          "branch": "main",
+          "remote": "origin",
+          "remoteUrl": "https://github.com/Chenxy1999gds/catia-v5-dev.git",
+          "commit": "0a346d6132cecd7799daed36a832e27d6a9644c3",
+          "shortCommit": "0a346d6",
+          "committedFiles": [
+            "02_功能项目/F89_轻量化数据参数化/README.md",
+            "02_功能项目/F89_轻量化数据参数化/测试样件/F89_BasePlate.cgr",
+            "02_功能项目/F89_轻量化数据参数化/测试样件/F89_CylinderBoss.cgr",
+            "02_功能项目/F89_轻量化数据参数化/测试样件/F89_FilletedBracket.stl",
+            "02_功能项目/F89_轻量化数据参数化/测试样件/F89_FreeformHoodPatch.stl",
+            "02_功能项目/F89_轻量化数据参数化/测试样件/F89_FreeformHoodPatch.wrl",
+            "02_功能项目/F89_轻量化数据参数化/测试样件/F89_FreeformWithCutout.stl",
+            "02_功能项目/F89_轻量化数据参数化/测试样件/F89_HighDensityMech.stl",
+            "02_功能项目/F89_轻量化数据参数化/测试样件/F89_MechBlockWithHole.CATPart",
+            "02_功能项目/F89_轻量化数据参数化/测试样件/F89_MechBlockWithHole.stl",
+            "02_功能项目/F89_轻量化数据参数化/测试样件/F89_MixedSolidAndPatch.stl",
+            "02_功能项目/F89_轻量化数据参数化/测试样件/F89_OpenBracketShell.stl",
+            "02_功能项目/F89_轻量化数据参数化/测试样件/F89_SupplierAssembly.CATProduct",
+            "02_功能项目/F89_轻量化数据参数化/测试样件/F89_TouchBlockA.cgr",
+            "02_功能项目/F89_轻量化数据参数化/测试样件/F89_TouchBlockB.cgr",
+            "02_功能项目/F89_轻量化数据参数化/测试样件/F89_TouchingAssembly.CATProduct",
+            "02_功能项目/F89_轻量化数据参数化/源码/F89_CatiaBridge.CATScript",
+            "02_功能项目/F89_轻量化数据参数化/源码/F89_LightweightToBRep.py",
+            "02_功能项目/F89_轻量化数据参数化/源码/F89_LightweightToBRep_Native.CATScript",
+            "02_功能项目/F89_轻量化数据参数化/源码/F89_StartPython.CATScript",
+            "02_功能项目/F89_轻量化数据参数化/源码/requirements.txt",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.1归档/F89_CatiaBridge.CATScript",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.1归档/F89_LightweightToBRep.py",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.1归档/F89_LightweightToBRep_Native.CATScript",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.1归档/F89_StartPython.CATScript",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.1归档/README.md",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.1归档/requirements.txt",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.1归档/历史证据/人工验收清单.md",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.1归档/历史证据/机验产物/F89_Case1_MechBlockWithHole_Native.CATPart",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.1归档/历史证据/机验产物/F89_Case1_MechBlockWithHole_Python.CATPart",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.1归档/历史证据/机验产物/F89_Case2_OpenBracketShell_Python.CATPart",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.1归档/历史证据/机验产物/F89_Case3_FreeformHoodPatch_Python.CATPart",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.1归档/历史证据/机验产物/F89_Case4_BasePlate_CGR_Python.CATPart",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.1归档/历史证据/机验产物/F89_Case4_CylinderBoss_Assembly_Python.CATPart",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.1归档/历史证据/机验产物/F89_Case4_SupplierAssembly_Merged_Python.CATPart",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.1归档/历史证据/机验截图/case1_after_mech_native.png",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.1归档/历史证据/机验截图/case1_after_mech_python.png",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.1归档/历史证据/机验截图/case1_before_mech.png",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.1归档/历史证据/机验截图/case2_after_open_shell.png",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.1归档/历史证据/机验截图/case2_before_open_shell_mesh.png",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.1归档/历史证据/机验截图/case3_after_freeform_nurbs.png",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.1归档/历史证据/机验截图/case3_before_freeform_mesh.png",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.1归档/历史证据/机验截图/case4_after_assembly_merged.png",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.1归档/历史证据/机验截图/case4_after_base_plate.png",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.1归档/历史证据/机验截图/case4_after_cylinder_boss.png",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.1归档/历史证据/机验截图/case4_before_cgr_assembly.png",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/v0.1归档/历史证据/自动验证.md",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/人工验收清单.md",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/发布记录.md",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验产物/F89_v02_1_MechBlockWithHole.CATPart",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验产物/F89_v02_1_MechBlockWithHole_Native.CATPart",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验产物/F89_v02_2_OpenBracketShell.CATPart",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验产物/F89_v02_3_FreeformHoodPatch.CATPart",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验产物/F89_v02_4_SupplierAssembly.CATPart",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验产物/F89_v02_5_FilletedBracket.CATPart",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验产物/F89_v02_6a_TouchingAssembly.CATPart",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验产物/F89_v02_6b_MixedSolidAndPatch.CATPart",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验产物/F89_v02_7_FreeformWithCutout.CATPart",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验产物/F89_v02_8_HighDensityMech.CATPart",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case1_after.png",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case1_after_native.png",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case1_before.png",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case2_after.png",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case2_before.png",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case3_after.png",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case3_before.png",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case4_after.png",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case4_before.png",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case5_after.png",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case5_before.png",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case6a_after.png",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case6a_before.png",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case6b_after.png",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case6b_before.png",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case7_after.png",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case7_before.png",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case8_after.png",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case8_before.png",
+            "02_功能项目/F89_轻量化数据参数化/验收记录/自动验证.md",
+            "03_发布包/F89_轻量化数据参数化/F89_CatiaBridge.CATScript",
+            "03_发布包/F89_轻量化数据参数化/F89_LightweightToBRep.py",
+            "03_发布包/F89_轻量化数据参数化/F89_LightweightToBRep_Native.CATScript",
+            "03_发布包/F89_轻量化数据参数化/F89_StartPython.CATScript",
+            "03_发布包/F89_轻量化数据参数化/README.md",
+            "03_发布包/F89_轻量化数据参数化/requirements.txt",
+            "03_发布包/README.md",
+            "04_流程管理/data/catalog.json"
+          ],
+          "pushedAt": "2026-12-23T15:04:15.974Z"
+        }
       },
       "manualChecks": {
         "1": {
-          "key": "[\"[机械件 STL](../测试样件/F89_MechBlockWithHole.stl) · v0.2\",\"Alt+F8 → F89_StartPython.CATScript · 浏览文件并输入 `y`\",\"新建实体，直径 16 mm、高 20 mm、轴长 26 mm，可另存重开\"]",
+          "key": "[\"[机械件 STL](../测试样件/F89_MechBlockWithHole.stl) · v0.3\",\"Alt+F8 → F89_StartPython.CATScript · 浏览文件并输入 `y`\",\"新建实体，直径 16 mm、高 20 mm、轴长 26 mm，可另存重开\"]",
           "passed": true,
-          "actual": "ok",
-          "fileActual": "ok"
+          "actual": "用户确认验收通过（v0.3）",
+          "fileActual": "用户确认验收通过（v0.3）"
         },
         "2": {
-          "key": "[\"机械件 STL · v0.2\",\"Alt+F8 → F89_StartPython.CATScript · 分别取消文件框、在终端直接回车、发送 EOF\",\"均不生成新文档，终端取消时可正常退出\"]",
+          "key": "[\"机械件 STL · v0.3\",\"Alt+F8 → F89_StartPython.CATScript · 分别取消文件框、在终端直接回车、发送 EOF\",\"均不生成新文档，终端取消时可正常退出\"]",
           "passed": true,
-          "actual": "ok",
-          "fileActual": "ok"
+          "actual": "用户确认验收通过（v0.3）",
+          "fileActual": "用户确认验收通过（v0.3）"
         },
         "3": {
-          "key": "[\"[供应商装配](../测试样件/F89_SupplierAssembly.CATProduct) · v0.2\",\"Alt+F8 → F89_StartPython.CATScript · 未预选时选择 Yes 后按 Esc，另两次分别点 Cancel 和 No 后取消浏览\",\"三次均安全退出，原装配不变\"]",
+          "key": "[\"[供应商装配](../测试样件/F89_SupplierAssembly.CATProduct) · v0.3\",\"Alt+F8 → F89_StartPython.CATScript · 未预选时选择 Yes 后按 Esc，另两次分别点 Cancel 和 No 后取消浏览\",\"三次均安全退出，原装配不变\"]",
           "passed": true,
-          "actual": "ok",
-          "fileActual": "ok"
+          "actual": "用户确认验收通过（v0.3）",
+          "fileActual": "用户确认验收通过（v0.3）"
         },
         "4": {
-          "key": "[\"供应商装配 · v0.2\",\"Alt+F8 → F89_StartPython.CATScript · 树中只选圆柱并输入 `y`\",\"单件保留平移和绕 Y 的旋转，轴随组件倾斜\"]",
+          "key": "[\"供应商装配 · v0.3\",\"Alt+F8 → F89_StartPython.CATScript · 树中只选圆柱并输入 `y`\",\"单件保留平移和绕 Y 的旋转，轴随组件倾斜\"]",
           "passed": true,
-          "actual": "ok",
-          "fileActual": "ok"
+          "actual": "用户确认验收通过（v0.3）",
+          "fileActual": "用户确认验收通过（v0.3）"
         },
         "5": {
-          "key": "[\"[贴合装配](../测试样件/F89_TouchingAssembly.CATProduct) · v0.2\",\"Alt+F8 → F89_StartPython.CATScript · 同时预选 A 和 B，输入 `y`\",\"一个 CATPart、两个贴合实体，无非流形错误，总体积 29,250 mm³\"]",
+          "key": "[\"[贴合装配](../测试样件/F89_TouchingAssembly.CATProduct) · v0.3\",\"Alt+F8 → F89_StartPython.CATScript · 同时预选 A 和 B，输入 `y`\",\"一个 CATPart、两个贴合实体，无非流形错误，总体积 29,250 mm³\"]",
           "passed": true,
-          "actual": "ok",
-          "fileActual": "ok"
+          "actual": "用户确认验收通过（v0.3）",
+          "fileActual": "用户确认验收通过（v0.3）"
         },
         "6": {
-          "key": "[\"贴合装配 · v0.2\",\"Alt+F8 → F89_StartPython.CATScript · 预选根装配并输入 `y per-component`\",\"两个独立 CATPart，第二件 X 起点为 40 mm\"]",
+          "key": "[\"贴合装配 · v0.3\",\"Alt+F8 → F89_StartPython.CATScript · 预选根装配并输入 `y per-component`\",\"两个独立 CATPart，第二件 X 起点为 40 mm\"]",
           "passed": true,
-          "actual": "ok",
-          "fileActual": "ok"
+          "actual": "用户确认验收通过（v0.3）",
+          "fileActual": "用户确认验收通过（v0.3）"
         },
         "7": {
-          "key": "[\"[带孔曲面](../测试样件/F89_FreeformWithCutout.stl) · v0.2\",\"Alt+F8 → F89_StartPython.CATScript · 输入 `y surface-fit`，在 GSD 中偏置 2 mm 并用相交平面修剪\",\"孔保留，光顺边界，偏置及修剪可预览、更新\"]",
+          "key": "[\"[带孔曲面](../测试样件/F89_FreeformWithCutout.stl) · v0.3\",\"Alt+F8 → F89_StartPython.CATScript · 输入 `y surface-fit`，在 GSD 中偏置 2 mm 并用相交平面修剪\",\"孔保留，光顺边界，偏置及修剪可预览、更新\"]",
           "passed": true,
-          "actual": "ok",
-          "fileActual": "ok"
+          "actual": "用户确认验收通过（v0.3）",
+          "fileActual": "用户确认验收通过（v0.3）"
         },
         "8": {
-          "key": "[\"[折弯壳](../测试样件/F89_OpenBracketShell.stl) · v0.2\",\"Alt+F8 → F89_StartPython.CATScript · 输入 `y facets`\",\"终端显示 unified_facet_brep，保持折线、面积 2,100 mm²\"]",
+          "key": "[\"[折弯壳](../测试样件/F89_OpenBracketShell.stl) · v0.3\",\"Alt+F8 → F89_StartPython.CATScript · 输入 `y facets`\",\"终端显示 unified_facet_brep，保持折线、面积 2,100 mm²\"]",
           "passed": true,
-          "actual": "ok",
-          "fileActual": "ok"
+          "actual": "用户确认验收通过（v0.3）",
+          "fileActual": "用户确认验收通过（v0.3）"
         },
         "9": {
-          "key": "[\"[机加支架](../测试样件/F89_FilletedBracket.stl) · v0.2\",\"Alt+F8 → F89_StartPython.CATScript · 输入 `y`，检查检测集，在顶面做凹槽\",\"四圆角、半圆槽、通孔和倒角均保留，实体更新成功\"]",
+          "key": "[\"[机加支架](../测试样件/F89_FilletedBracket.stl) · v0.3\",\"Alt+F8 → F89_StartPython.CATScript · 输入 `y`，检查检测集，在顶面做凹槽\",\"四圆角、半圆槽、通孔和倒角均保留，实体更新成功\"]",
           "passed": true,
-          "actual": "ok",
-          "fileActual": "ok"
+          "actual": "用户确认验收通过（v0.3）",
+          "fileActual": "用户确认验收通过（v0.3）"
         },
         "10": {
-          "key": "[\"[混合件](../测试样件/F89_MixedSolidAndPatch.stl) · v0.2\",\"Alt+F8 → F89_StartPython.CATScript · 输入 `y` 后分别选择实体与独立开放面\",\"参数为 Mixed，实体可切除，开放面可加厚\"]",
+          "key": "[\"[混合件](../测试样件/F89_MixedSolidAndPatch.stl) · v0.3\",\"Alt+F8 → F89_StartPython.CATScript · 输入 `y` 后分别选择实体与独立开放面\",\"参数为 Mixed，实体可切除，开放面可加厚\"]",
           "passed": true,
-          "actual": "ok",
-          "fileActual": "ok"
+          "actual": "用户确认验收通过（v0.3）",
+          "fileActual": "用户确认验收通过（v0.3）"
         },
         "11": {
           "key": "[\"机械件 STL · v0.2\",\"Alt+F8 → F89_LightweightToBRep_Native.CATScript · 选择 ASCII STL，在确认框点 OK\",\"生成实体，结果显示压缩率与耗时，转换参数可查\"]",
           "passed": true,
-          "actual": "ok",
-          "fileActual": "ok"
+          "actual": "用户确认验收通过（v0.3）",
+          "fileActual": "用户确认验收通过（v0.3）"
         },
         "12": {
           "key": "[\"机械件 STL · v0.2\",\"Alt+F8 → F89_LightweightToBRep_Native.CATScript · 第一次取消文件框，第二次选文件后取消确认框\",\"均不生成结果或修改输入\"]",
           "passed": true,
-          "actual": "ok",
-          "fileActual": "ok"
+          "actual": "用户确认验收通过（v0.3）",
+          "fileActual": "用户确认验收通过（v0.3）"
         },
         "13": {
           "key": "[\"混合件 · v0.2\",\"Alt+F8 → F89_LightweightToBRep_Native.CATScript · 选择 ASCII STL 并点 OK\",\"混合结果保留实体与独立面，分别可选\"]",
           "passed": true,
-          "actual": "ok",
-          "fileActual": "ok"
+          "actual": "用户确认验收通过（v0.3）",
+          "fileActual": "用户确认验收通过（v0.3）"
+        },
+        "14": {
+          "key": "[\"另一台 Windows x64 电脑 · v0.3\",\"Alt+F8 → Macro libraries → Directories · 解压整包，仅挂载本版本，保持无系统 Python，运行启动宏选机械件并输入 `y`\",\"记录 B33 宏库能否首次直接命中包内 EXE，是否需要手选。成功后得到 12 面实体\"]",
+          "passed": true,
+          "actual": "用户确认验收通过（v0.3）",
+          "fileActual": "用户确认验收通过（v0.3）"
+        },
+        "15": {
+          "key": "[\"运行时兜底 · v0.3\",\"Alt+F8 → F89_StartPython.CATScript · 在独立试验目录仅放三份宏，隐藏其他库且使用干净测试账户，选机械件，在定位 EXE 窗口点取消\",\"仅问一次，安全退出，无新文档及新记忆\"]",
+          "passed": true,
+          "actual": "用户确认验收通过（v0.3）",
+          "fileActual": "用户确认验收通过（v0.3）"
+        },
+        "16": {
+          "key": "[\"运行时记忆 · v0.3\",\"同上 · 同样环境中手选另一目录的有效 F89_Engine.exe，输入 `y`，再次运行\",\"首次记录到用户目录，第二次自动复用。核对 `%LOCALAPPDATA%\\\\CATIA_F89\\\\runtime_path.txt`\"]",
+          "passed": true,
+          "actual": "用户确认验收通过（v0.3）",
+          "fileActual": "用户确认验收通过（v0.3）"
+        },
+        "17": {
+          "key": "[\"同包优先 · v0.3\",\"同上 · 在有旧记忆的测试账户中挂载含新运行时的整包，清除测试用引擎覆盖\",\"本包引擎优先，版本参数 v0.3。默认宏库为空时另验 `F89_HOME` 指向本包\"]",
+          "passed": true,
+          "actual": "用户确认验收通过（v0.3）",
+          "fileActual": "用户确认验收通过（v0.3）"
+        },
+        "18": {
+          "key": "[\"[压铸壳体](../测试样件/F89_DieCastHousing.stl) · v0.3\",\"启动宏 → y → Part Design → Pocket · 核对四凸台、通孔、拱盖和球角，在 XY 偏置 29.25 mm 平面、原点建 Ø4 圆，向下切 3 mm 并更新\",\"单实体，52 面，4 环面、8 球面、1 自由补丁，切除后体积约 105353.18 mm³，可另存重开\"]",
+          "passed": true,
+          "actual": "用户确认验收通过（v0.3）",
+          "fileActual": "用户确认验收通过（v0.3）"
+        },
+        "19": {
+          "key": "[\"压铸壳体 · v0.3\",\"启动宏 → 终端 · 选择同一副本后直接回车，另一次在文件框取消\",\"无新实体或文档，源件未写入\"]",
+          "passed": true,
+          "actual": "用户确认验收通过（v0.3）",
+          "fileActual": "用户确认验收通过（v0.3）"
+        },
+        "20": {
+          "key": "[\"[软胶垫片](../测试样件/F89_RubberGasket.stl) · v0.3\",\"启动宏 → y → Part Design → Pocket · 核对中心孔、密封凸筋及上下马鞍面，在 XY 偏置 10.25 mm 平面、(29,0) 建 Ø4 圆，向下切 3 mm\",\"单实体，9 面，5 环面和 2 自由补丁，切后约 44394.12 mm³，更新及另存重开成功\"]",
+          "passed": true,
+          "actual": "用户确认验收通过（v0.3）",
+          "fileActual": "用户确认验收通过（v0.3）"
+        },
+        "21": {
+          "key": "[\"软胶垫片 · v0.3\",\"启动宏 → 终端 · 首次取消文件，另一次选择文件后在终端输入 `n`\",\"无新增文档，无源文件改动\"]",
+          "passed": true,
+          "actual": "用户确认验收通过（v0.3）",
+          "fileActual": "用户确认验收通过（v0.3）"
         }
       },
       "history": [
@@ -10073,6 +11462,87 @@
           "toStatus": "released",
           "version": "v0.2",
           "note": "ok"
+        },
+        {
+          "at": "2026-12-23T15:04:15.982Z",
+          "actor": "user",
+          "action": "git-push",
+          "fromStatus": "released",
+          "toStatus": "released",
+          "version": "v0.2",
+          "note": "origin/main · 0a346d6"
+        },
+        {
+          "at": "2026-12-24T11:44:46.333Z",
+          "actor": "user",
+          "action": "launch",
+          "fromStatus": "released",
+          "toStatus": "planning",
+          "version": "v0.2",
+          "note": "Antigravity 对话 18cf9769-12bb-4fa6-a5b4-8d32499498e1"
+        },
+        {
+          "at": "2026-12-24T12:51:48.368Z",
+          "actor": "agy",
+          "action": "save-plan",
+          "fromStatus": "planning",
+          "toStatus": "plan_review",
+          "version": "v0.3",
+          "note": "F89 v0.3 免安装运行时与实体碎面深度优化方案"
+        },
+        {
+          "at": "2026-12-24T12:51:48.480Z",
+          "actor": "agy",
+          "action": "status",
+          "fromStatus": "plan_review",
+          "toStatus": "implementing",
+          "version": "v0.3",
+          "note": "按已确认方向委派 Codex 完成 F89 v0.3 实现与机验"
+        },
+        {
+          "at": "2026-12-24T12:51:48.591Z",
+          "actor": "codex",
+          "action": "status",
+          "fromStatus": "implementing",
+          "toStatus": "pending_machine_verify",
+          "version": "v0.3",
+          "note": "F89 v0.3 源码改造、免安装打包与 2 组新样件完成"
+        },
+        {
+          "at": "2026-12-24T12:51:58.704Z",
+          "actor": "agy",
+          "action": "machine-pass",
+          "fromStatus": "pending_machine_verify",
+          "toStatus": "pending_manual_verify",
+          "version": "v0.3",
+          "note": "CATIA V5-6R2023 B33 SP4 全量10组无弹窗机验通过（Case 9压铸 6750→52面 / Case 10垫片 5760→9面），独立免安装 EXE 隔离实测通过，留存20份CATPart与31张3D截图，报告见 02_功能项目/F89_轻量化数据参数化/验收记录/自动验证.md，21项待人工验收"
+        },
+        {
+          "at": "2026-12-24T13:00:35.717Z",
+          "actor": "user",
+          "action": "checklist",
+          "fromStatus": "pending_manual_verify",
+          "toStatus": "pending_manual_verify",
+          "version": "v0.3",
+          "note": "保存 21 项人工实测结果"
+        },
+        {
+          "at": "2026-12-24T13:00:35.737Z",
+          "actor": "user",
+          "action": "manual-pass",
+          "fromStatus": "pending_manual_verify",
+          "toStatus": "pending_manual_verify",
+          "version": "v0.3",
+          "note": "用户确认人工验收通过，正式发布 F89 v0.3"
+        },
+        {
+          "at": "2026-12-24T13:00:36.225Z",
+          "actor": "user",
+          "action": "release",
+          "fromStatus": "pending_manual_verify",
+          "toStatus": "released",
+          "version": "v0.3",
+          "note": "F89 v0.3 正式发布：跨机免安装计算引擎 runtime/F89_Engine + 实体碎面深度优化（圆环/球面/实体自由曲面补丁与逐面降级）"
         }
       ],
       "artifacts": {
@@ -10083,10 +11553,10 @@
           {
             "name": "F89_CatiaBridge.CATScript",
             "path": "02_功能项目/F89_轻量化数据参数化/源码/F89_CatiaBridge.CATScript",
-            "size": 22801,
-            "mtime": "2026-12-22T17:20:01.298Z",
-            "sha256": "13687F9041AAF0BB4E432D6F3DA7C83424D4E1533851A2219F26833FFE1D24D8",
-            "version": "v0.2"
+            "size": 22874,
+            "mtime": "2026-12-24T12:07:47.246Z",
+            "sha256": "7944CFB35B15BB3AEDB293D155A8284BCA174DD9702780CB7DF59C2BA3E59615",
+            "version": "v0.3"
           },
           {
             "name": "F89_LightweightToBRep_Native.CATScript",
@@ -10099,35 +11569,35 @@
           {
             "name": "F89_LightweightToBRep.py",
             "path": "02_功能项目/F89_轻量化数据参数化/源码/F89_LightweightToBRep.py",
-            "size": 56982,
-            "mtime": "2026-12-22T17:28:36.953Z",
-            "sha256": "59D0BE17BB7E835B1DAF26AB1A42FA88CD16F9987C52890760E4937F2DAE7213",
-            "version": "v0.2"
+            "size": 97194,
+            "mtime": "2026-12-24T12:13:34.501Z",
+            "sha256": "6286A7C74105B35E982CE3B0CB58080D322262F507215198D2FEEF3491FBFD1F",
+            "version": "v0.3"
           },
           {
             "name": "F89_StartPython.CATScript",
             "path": "02_功能项目/F89_轻量化数据参数化/源码/F89_StartPython.CATScript",
-            "size": 2377,
-            "mtime": "2026-12-22T17:14:05.104Z",
-            "sha256": "1B24A1ED8D41875A2A55041C3CFD8E325B04EC42EFADDA2482205982D85FABCE",
-            "version": "v0.2"
+            "size": 8484,
+            "mtime": "2026-12-24T12:13:32.093Z",
+            "sha256": "8ED7EBFE1634A70A3BD364F8F55F6AE1BF3402BEE526F686DEAD61F4E942E80D",
+            "version": "v0.3"
           }
         ],
         "publishedScripts": [
           {
             "name": "F89_CatiaBridge.CATScript",
             "path": "03_发布包/F89_轻量化数据参数化/F89_CatiaBridge.CATScript",
-            "size": 22801,
-            "mtime": "2026-12-23T15:04:09.701Z",
-            "sha256": "13687F9041AAF0BB4E432D6F3DA7C83424D4E1533851A2219F26833FFE1D24D8",
-            "version": "v0.2",
+            "size": 22874,
+            "mtime": "2026-12-24T13:00:36.218Z",
+            "sha256": "7944CFB35B15BB3AEDB293D155A8284BCA174DD9702780CB7DF59C2BA3E59615",
+            "version": "v0.3",
             "matchesSource": true
           },
           {
             "name": "F89_LightweightToBRep_Native.CATScript",
             "path": "03_发布包/F89_轻量化数据参数化/F89_LightweightToBRep_Native.CATScript",
             "size": 38257,
-            "mtime": "2026-12-23T15:04:09.702Z",
+            "mtime": "2026-12-24T13:00:36.220Z",
             "sha256": "6758ABE8C50FA13F6BD52F84A0B01CA2495FDB1602FDFDC7A20FB18A5945913A",
             "version": "v0.2",
             "matchesSource": true
@@ -10135,22 +11605,54 @@
           {
             "name": "F89_LightweightToBRep.py",
             "path": "03_发布包/F89_轻量化数据参数化/F89_LightweightToBRep.py",
-            "size": 56982,
-            "mtime": "2026-12-23T15:04:09.703Z",
-            "sha256": "59D0BE17BB7E835B1DAF26AB1A42FA88CD16F9987C52890760E4937F2DAE7213",
-            "version": "v0.2",
+            "size": 97194,
+            "mtime": "2026-12-24T13:00:36.221Z",
+            "sha256": "6286A7C74105B35E982CE3B0CB58080D322262F507215198D2FEEF3491FBFD1F",
+            "version": "v0.3",
             "matchesSource": true
           },
           {
             "name": "F89_StartPython.CATScript",
             "path": "03_发布包/F89_轻量化数据参数化/F89_StartPython.CATScript",
-            "size": 2377,
-            "mtime": "2026-12-23T15:04:09.704Z",
-            "sha256": "1B24A1ED8D41875A2A55041C3CFD8E325B04EC42EFADDA2482205982D85FABCE",
-            "version": "v0.2",
+            "size": 8484,
+            "mtime": "2026-12-24T13:00:36.222Z",
+            "sha256": "8ED7EBFE1634A70A3BD364F8F55F6AE1BF3402BEE526F686DEAD61F4E942E80D",
+            "version": "v0.3",
             "matchesSource": true
           }
         ],
+        "sourceRuntime": {
+          "exists": true,
+          "path": "02_功能项目/F89_轻量化数据参数化/runtime",
+          "fileCount": 337,
+          "totalBytes": 287841591,
+          "executables": [
+            {
+              "name": "F89_Engine.exe",
+              "relPath": "F89_Engine/F89_Engine.exe",
+              "path": "02_功能项目/F89_轻量化数据参数化/runtime/F89_Engine/F89_Engine.exe",
+              "size": 9897437,
+              "sha256": "7A496261772DA4F75B33DB97A72EDE5E53BCD9FC18A6B78B1FBE5DAA88E3BE92"
+            }
+          ]
+        },
+        "publishedRuntime": {
+          "exists": true,
+          "path": "03_发布包/F89_轻量化数据参数化/runtime",
+          "fileCount": 337,
+          "totalBytes": 287841591,
+          "executables": [
+            {
+              "name": "F89_Engine.exe",
+              "relPath": "F89_Engine/F89_Engine.exe",
+              "path": "03_发布包/F89_轻量化数据参数化/runtime/F89_Engine/F89_Engine.exe",
+              "size": 9897437,
+              "sha256": "7A496261772DA4F75B33DB97A72EDE5E53BCD9FC18A6B78B1FBE5DAA88E3BE92",
+              "matchesSource": true
+            }
+          ],
+          "matchesSource": true
+        },
         "samples": [
           {
             "name": "F89_BasePlate.cgr",
@@ -10163,6 +11665,12 @@
             "path": "02_功能项目/F89_轻量化数据参数化/测试样件/F89_CylinderBoss.cgr",
             "size": 6253,
             "mtime": "2026-12-06T07:39:46.035Z"
+          },
+          {
+            "name": "F89_DieCastHousing.stl",
+            "path": "02_功能项目/F89_轻量化数据参数化/测试样件/F89_DieCastHousing.stl",
+            "size": 337584,
+            "mtime": "2026-12-24T11:59:10.079Z"
           },
           {
             "name": "F89_FilletedBracket.stl",
@@ -10219,6 +11727,12 @@
             "mtime": "2026-12-06T07:39:41.035Z"
           },
           {
+            "name": "F89_RubberGasket.stl",
+            "path": "02_功能项目/F89_轻量化数据参数化/测试样件/F89_RubberGasket.stl",
+            "size": 288084,
+            "mtime": "2026-12-24T11:59:10.204Z"
+          },
+          {
             "name": "F89_SupplierAssembly.CATProduct",
             "path": "02_功能项目/F89_轻量化数据参数化/测试样件/F89_SupplierAssembly.CATProduct",
             "size": 19740,
@@ -10247,284 +11761,416 @@
           {
             "name": "README.md",
             "path": "02_功能项目/F89_轻量化数据参数化/README.md",
-            "size": 8214,
-            "mtime": "2026-12-22T17:21:46.048Z",
-            "text": "# F89 轻量化数据参数化 v0.2\n\n将供应商网格或装配中的 CGR 重建为可继续切除、偏置或加厚的 CATPart。适用于 Windows 和 CATIA V5-6R2023 B33 SP4。输出保留 B-Rep、转换记录和检测出的参考几何，无法还原原设计树。输入文件与原装配保持不变。检查结果后请另存为独立的 CATPart，放弃关闭会丢失该文档中其他未保存的编辑。\n\n[机验报告和截图](验收记录/自动验证.md) · [可双击复查的 CATPart](验收记录/机验产物/) · [人工验收清单](验收记录/人工验收清单.md) · [测试样件](测试样件/)\n\n## F89_StartPython.CATScript\n\nv0.2，菜单入口 `CATMain`。适用文档为 All。独立文件可从空会话启动，预选组件需要活动 CATProduct。首次使用先按下一节配置项目环境。\n\n1. 按 **Alt+F8**，进入 **Macro libraries → Directories**，添加本项目的[源码目录](源码/)。选中 [F89_StartPython.CATScript](源码/F89_StartPython.CATScript) 并运行。宏从项目的 `.venv` 异步启动终端。移动项目后请在启动 CATIA 前把环境变量 `F89_PROJECT_DIR` 设为项目根目录。\n2. 在文件框选取独立 CGR、STL、WRL 或 OBJ，例如[机械件 STL](测试样件/F89_MechBlockWithHole.stl)。也可以先在装配树预选 CGR 或子装配。活动装配没有预选时，“Select CGR components?” 中 Yes 进入树选择，No 打开文件框，Cancel 退出。树选择可按 Esc 取消。\n3. 在终端核对来源和“转换？[y/N]”提示。输入 `y` 按默认模式生成，`y surface-fit` 优先拟合开放片，`y facets` 直接使用分片面，`y per-component` 按组件分开输出。可以组合模式与拆分选项。回车、EOF、未知选项或互斥模式会取消。查看终端结果后按 Enter 关闭终端。\n4. 在新 CATPart 检查 `F89_ConversionInfo`、几何和尺寸。机械件应有 Ø16 mm、直段高 20 mm 的孔和长 26 mm 的参考轴。按需要另存。\n\n## F89_LightweightToBRep.py\n\nv0.2，主路线。依赖 Python 3.12、[固定版本依赖清单](源码/requirements.txt)及同目录的[桥接宏](源码/F89_CatiaBridge.CATScript)。在项目目录执行以下命令配置新环境。已有本项目环境可直接运行 `pip check`。\n\n```powershell\npy -3.12 -m venv .venv\n& \".\\.venv\\Scripts\\python.exe\" -m pip install -r \".\\源码\\requirements.txt\"\n& \".\\.venv\\Scripts\\python.exe\" -m pip check\n```\n\n保持 CATIA 运行。以下命令从项目根目录执行，`--yes` 用于已经核过来源和参数的无交互转换。\n\n```powershell\n& \".\\.venv\\Scripts\\python.exe\" -B -X utf8 \".\\源码\\F89_LightweightToBRep.py\" --file \".\\测试样件\\F89_FilletedBracket.stl\" --tolerance 1e-5 --safety 0.20\n& \".\\.venv\\Scripts\\python.exe\" -B -X utf8 \".\\源码\\F89_LightweightToBRep.py\" --file \".\\测试样件\\F89_FreeformWithCutout.stl\" --mode surface-fit --yes\n& \".\\.venv\\Scripts\\python.exe\" -B -X utf8 \".\\源码\\F89_LightweightToBRep.py\" --selected --per-component --yes\n```\n\n[Python 源码](源码/F89_LightweightToBRep.py)提供 `convert(source=..., app=...)` 与 `convert(app=..., selected=True, per_component=True)`。STL 支持文本及二进制，STL、OBJ 坐标按 mm 解释。静态 VRML97 支持嵌套 Transform、IndexedFaceSet 和 DEF/USE。CATIA 导出 CGR 的 0.001 包裹缩放会被还原。\n\n| 参数 | 行为与边界 |\n|---|---|\n| `--selected`、`--per-component` | 读取预选组件的装配位姿。默认先分别清洗、重建，再合为一个 CATPart。拆分时每个组件一个 CATPart。相贴实体不做布尔并集。单个网格内的非连通块也分别重建。 |\n| `--tolerance` | 正数，默认 0.00001 mm。按簇质心合并近点，过大会消除小间隙。 |\n| `--no-repair` | 默认删除重复、反向重合、退化片及符合严格面积与重叠条件的小碎片。关闭后遇到重复或退化面会报错。真实非流形边需先修复。 |\n| `--mode auto` | 识别平面、完整或至少 45° 的圆柱弧段、斜切端口、半顶角 5°–80° 的圆锥。平面边界去共线点，非解析局部可保留三角片。 |\n| `--mode surface-fit` | 开放片优先拟合，按 21、35、51 的网格加密。内孔反向裁剪，光滑段采用 B-Spline，尖角分段。大包角按法向分片。尖折边或拟合不合格时回退。 |\n| `--mode facets` | 直接缝合三角面并合并同域面。大网格会显著增加耗时和 STEP 大小。 |\n| `--safety` | 正数，默认 0.20 mm，曲面拟合取它与 0.10 mm 的较小值。全部源顶点参与粗筛，最多 128 个候选点加 64 个边界点做精确距离检查，反向最多 4,000 点筛查异常鼓包。报告值是候选点最大值，无法作为全域误差上界。 |\n\n缝合按 0.0001、0.001、0.01、0.05 mm 依次尝试。终端 JSON 的 `fallbacks` 记录降级原因，`checks` 记录精确检查数量、反向采样值及耗时。对稀疏网格、近切交线、交叠壳体、非单值曲面等，请额外复核尺寸与拓扑。若一个 STL 中的两个部件已经共用整条边或整面，可能无法恢复原始组件身份，宜保留独立组件输入。\n\n## F89_CatiaBridge.CATScript\n\nv0.2，由 Python 通过 `SystemService.ExecuteScript` 调用，无弹窗。负责导出 CGR、读取位姿、导入 AP214 STEP，保留原有实体并尝试封闭独立闭壳。开放面整理在 `F89_Reconstructed_Surface`，类型分为 Solid、Surface、Mixed。机验接口 `MeasureResult` 的前两项为实体体积和面积，含开放面时第二项为开放面面积，Mixed 的第三项为实体表面积。`MeasureBounds` 汇总所有结果几何。\n\n`F89_ConversionInfo` 记录来源、脚本版本、模式、输入三角面、输出面、压缩率、检测数量、`RepairedDefects` 与候选点偏差。圆柱有半径、直径、高度、包角，圆锥有半顶角和高度。`F89_DetectedFeatures` 中的中心点位于轴向起点，参考轴从 −3 mm 延伸到实际高度加 3 mm。旧七列圆柱没有高度，按高度 0 处理。参考参数不驱动导入几何。通过启动宏转换后检查并另存。\n\n## F89_LightweightToBRep_Native.CATScript\n\nv0.2，独立[原生宏](源码/F89_LightweightToBRep_Native.CATScript)，入口 `CATMain` 和 `ConvertLightweightNoUI(sourcePath, \"\")`。适用 All，依赖 CATIA 的 STEP 导入和 CGR 导出，无需 Python。首次按上方步骤添加目录库。Alt+F8 运行宏，选[开放折弯壳](测试样件/F89_OpenBracketShell.stl)或[机械件](测试样件/F89_MechBlockWithHole.stl)，核对路径后点 OK。文件框和确认框均可取消。核对结果及参数后另存。\n\n该路线支持不超过 5,000 个三角面的独立 ASCII STL、简单 CATIA WRL 和 CGR。按连通壳区分开放面与实体，共面判定为法向点积大于 0.9999985 且面距小于 0.001 mm，简化直边、正交化 STEP 局部坐标，并保护引号内的 `#`。保留多边形孔和分片曲面，不做圆锥、圆柱和 NURBS 拟合或双向距离验证。自动入口返回文档名、类型、三角面数、输出面数、压缩百分比及耗时，失败返回 `ERROR|` 和诊断。装配预选、带空间变换的 WRL、二进制 STL 和大网格使用 Python 路线。\n\n## 样件与 CGR 排查\n\n- [供应商装配](测试样件/F89_SupplierAssembly.CATProduct)需连同[底板](测试样件/F89_BasePlate.cgr)及[圆柱](测试样件/F89_CylinderBoss.cgr)复制。[贴合装配](测试样件/F89_TouchingAssembly.CATProduct)需连同[块 A](测试样件/F89_TouchBlockA.cgr)和[块 B](测试样件/F89_TouchBlockB.cgr)复制。打开副本后核实实际链接指向副本。\n- [机加支架](测试样件/F89_FilletedBracket.stl)、[混合件](测试样件/F89_MixedSolidAndPatch.stl)、[带孔自由曲面](测试样件/F89_FreeformWithCutout.stl)和[高密度机械件](测试样件/F89_HighDensityMech.stl)用例详见[自动验证](验收记录/自动验证.md)。\n- 若导出的 WRL 无可用网格，先确认组件已加载，再检查 **Tools → Options → Infrastructure → CGR Management → Optimize cgr for large assembly visualization**。如已开启，可关闭后重新加载组件并重试。请在独立临时副本上操作。\r\n"
+            "size": 10698,
+            "mtime": "2026-12-24T12:16:35.564Z",
+            "text": "﻿# F89 轻量化数据参数化 v0.3\n\n把供应商的 STL、OBJ、静态 WRL 或装配中的 CGR 转成可在 CATIA V5 继续切除、加厚和偏置的 CATPart。输入以毫米解释，源文件和原装配不写回。转换后的 B-Rep 可继续建模，检测参数供尺寸复核，无法恢复原设计历史。\n\n[下载本地免安装包](打包构建/F89_v0.3_免安装.zip) · [机验报告与三维截图](验收记录/自动验证.md) · [人工验收清单](验收记录/人工验收清单.md) · [结果件](验收记录/机验产物/) · [交付哈希](验收记录/SHA256.txt)\n\n## 整包拷贝和首次使用\n\n1. 在装有 CATIA V5、可使用 STEP 导入和相应建模工作台的 Windows x64 电脑上，将 ZIP **全部解压到同一目录**。包内含三份 CATScript 和 `runtime\\F89_Engine\\`。保留 EXE 旁的 `_internal`，无需安装 Python、Anaconda、pycatia 或另配 PATH。已在本机 B33 SP4 验证，跨电脑和其他 Release 仍需实测。\n2. 启动 CATIA，按 **Alt+F8 → Macro libraries → Directories → Add**，加入含三份宏的解压目录。在开发机使用[源码目录](源码/)。同一会话建议只挂载一个 F89 版本。选择 `F89_StartPython.CATScript` 运行。\n3. 在文件框选择[机械件副本](测试样件/F89_MechBlockWithHole.stl)，核对终端来源，输入 `y` 并回车。预期得到 12 面实体、Ø16 mm 通孔、20 mm 直段和 26 mm 参考轴。核实后用 **文件 → 另存为** 保存新的 CATPart。关闭时放弃保存会一并丢失该文档中的其他未保存编辑。\n4. 若运行时定位失败，按提示从解压目录选取 `runtime\\F89_Engine\\F89_Engine.exe`。本机 B33 的默认宏库列表可能为空，工具也支持在启动 CATIA **之前** 将 `F89_HOME` 设为解压目录。两进程需处于同一用户、桌面会话和权限级别。\n\n## F89_StartPython.CATScript\n\n[启动宏](源码/F89_StartPython.CATScript) v0.3，入口 `CATMain`，适用于 All。文件模式可从空会话启动。在 CATProduct 树中预选 CGR 实例或根装配可保留位姿。无预选时，`Select CGR components?` 的 Yes 进入选择，No 浏览文件，Cancel 或选择时按 Esc 退出。文件框取消也安全退出。\n\n终端提示“转换？[y/N]”。`y` 自动重建，`y surface-fit` 优先拟合开放片，`y facets` 直接缝合并合并同域面，`y per-component` 按组件输出，可组合一个模式和拆分选项。直接回车、EOF、未知选项或互斥模式均取消。生成后按 Enter 关闭终端，CATPart 留在 CATIA 中。首选浏览 [Case 9 压铸壳体](测试样件/F89_DieCastHousing.stl) 或 [Case 10 密封垫片](测试样件/F89_RubberGasket.stl) 检查曲面和圆角。\n\n**查找顺序**。宏目录 D 先看 `F89_HOME`、`F89_PROJECT_DIR`，再读宏设置控制器返回的目录，兼容根目录和源码子目录。P 为 D 的父目录，G 为 P 的父目录。目标目录必须有桥接宏。明确配置的 `F89_ENGINE_EXE` 可指定引擎文件。未指定时依次检查下列位置。\n\n| 顺序 | 运行时位置 |\n|---|---|\n| 1 | `D\\runtime\\F89_Engine\\F89_Engine.exe`、`D\\F89_Engine\\F89_Engine.exe`、`D\\F89_Engine.exe`、`P\\runtime\\F89_Engine\\F89_Engine.exe` |\n| 2 | 仍然有效的 `%LOCALAPPDATA%\\CATIA_F89\\runtime_path.txt`。新包内的 EXE 优先于旧记忆 |\n| 3 | D、P 下依次检查 `python\\python.exe` 和 `runtime\\python\\python.exe` |\n| 4 | P、G 下的 `_runtime\\F89_Engine\\F89_Engine.exe`，然后两处的 `_runtime\\python\\python.exe` |\n| 5 | D、P 下的 `.venv\\Scripts\\python.exe`，再检查 PATH 中的实际 python.exe，跳过 WindowsApps 占位程序 |\n| 6 | 仅交互入口弹一次 `F89 - locate F89_Engine.exe or python.exe`。选中有效文件后记录路径，取消即退出 |\n\nPython 路径均要求 D 中有配套的 `F89_LightweightToBRep.py`。本包只附冻结引擎。宏库列表为空时，可从显式引擎位置、记忆路径或人工所选 EXE 反查桥接目录。若同时挂载多个版本且 CATIA 没有返回当前路径，建议显式设置 `F89_HOME` 并移除过时的引擎覆盖。`ResolveLaunchCommand(dir, False)` 仅返回命令或错误，不启动、不弹窗。\n\n## F89_LightweightToBRep.py 与 F89_Engine.exe\n\n[主引擎](源码/F89_LightweightToBRep.py) v0.3。由 pywin32 直接连接已运行的 CATIA。独立转换需要 NumPy、SciPy、trimesh 和 OCCT，宏负责选取对象，Python 负责几何重建。`--self-check` 只检查库、版本及桥接位置，不连接 CATIA。\n\n在解压目录执行下面的 PowerShell 命令。`--yes` 用于已核实来源的无交互运行。\n\n```powershell\n& \".\\runtime\\F89_Engine\\F89_Engine.exe\" --self-check\n& \".\\runtime\\F89_Engine\\F89_Engine.exe\" --file \"$env:TEMP\\F89_DieCastHousing.stl\" --yes\n& \".\\runtime\\F89_Engine\\F89_Engine.exe\" --selected --per-component\n```\n\n第二条命令要求事先在临时目录准备同名 STL 副本。`--bridge-dir`、`F89_BRIDGE_DIR` 可优先指定桥接目录，随后检查 EXE 当前目录、父目录、祖父目录、祖父目录下的源码和 PyInstaller 内部目录。源码态检查脚本所在目录及其源码子目录。找不到时列出尝试过的路径。\n\n| 选项 | 行为和限制 |\n|---|---|\n| `--file` / `--selected` | 二选一。支持 ASCII 和二进制 STL、OBJ、静态 VRML97、CGR。CGR 经临时装配导出 WRL，恢复 CATIA 的 0.001 比例 |\n| `--per-component` | 分别清洗和重建每个组件，可输出多个文档。合并模式保留贴合实体，不做布尔并集 |\n| `--tolerance` | 默认 0.00001 mm。近点按质心合并，过大的容差可能吞掉间隙 |\n| `--no-repair` | 遇重复或退化面片时报错。默认执行有限清理，拒绝真实非流形边 |\n| `--mode auto` | 大面优先生长，用加权法向、点距、连续转向与局部 SVD 控制合并。圆柱弧段支持从 15° 起识别，圆锥使用原顶点细化轴向。识别圆环面与球角，球面将极轴避开补丁中心 |\n| `--mode surface-fit` | 开放片优先按 21、35、51 级加密拟合。闭合件保留解析面和残余补面路径。显著尖折边保留折线 |\n| `--mode facets` | 直接缝合分片并合并同域面。高密度模型的 STEP 文件和耗时可能大幅增加 |\n| `--safety` | 默认 0.20 mm。正向精查最多 128 个候选顶点加 64 个边界点，反向最多 1,200 个离散点测到网格三角面的距离。仅为采样误差，不能证明全域公差 |\n\n闭合件的剩余三角片按约 32° 的邻接角分区。过大包角沿法向分扇区。共用边界链采用直线、圆弧或 C2 样条。无孔补丁优先以真实三维边和内部点约束 Filling。双同轴圆环采用周期 B-Spline，其他孔形尝试二次趋势与 RBF 拟合再裁剪。解析周期面按自身参数域处理接缝，最终校核缝合拓扑。失败优先定位原区域并局部降级，无法恢复时才回退到整块分片。`checks` 列出补面与后处理检查，`fallbacks` 列出降级原因。\n\n球面覆盖极点、环面缺少有效断面、交叠壳、极稀疏网格、深度折返或复杂孔链仍可能导致局部碎面。圆角半径、薄壁和密封面请用原始尺寸复核。自由曲面与相邻面约束位置连续，未保证处处相切。\n\n## F89_CatiaBridge.CATScript\n\n[桥接宏](源码/F89_CatiaBridge.CATScript) v0.3，由引擎用 `SystemService.ExecuteScript` 调用。与启动宏同库，无需直接运行。`SelectedSources` 读取装配位姿，`ExportCgr` 导出临时模型，`ImportStep` 导入 AP214 并整理 Solid、Surface 和 Mixed。开放面位于 `F89_Reconstructed_Surface`。三维测量用 `MeasureResult` 与 `MeasureBounds`，仅在验证副本上执行编辑测试入口。\n\n`F89_ConversionInfo` 保留来源、压缩率、模式、修复数与偏差等参数，新增 `DetectedTori`、`DetectedSpheres`、`DetectedFreeformPatches`。旧 7/8/9 列圆柱记录和带标记的 CYL/CONE 仍可读取。`F89_DetectedFeatures` 的参考轴从轴向起点前 3 mm 延伸至终点后 3 mm。终端 JSON 的 `tori`、`spheres` 给出检测参数。核对后另存。\n\n## F89_LightweightToBRep_Native.CATScript\n\n[纯宏入口](源码/F89_LightweightToBRep_Native.CATScript) 保持 v0.2 和原哈希，适用 All。首次加库同上，Alt+F8 运行 `CATMain`，选[机械件](测试样件/F89_MechBlockWithHole.stl)或[折弯壳](测试样件/F89_OpenBracketShell.stl)的副本，核对路径后点 OK，检查结果并另存。文件框和确认框均可取消。机验使用 `ConvertLightweightNoUI(sourcePath, \"\")`。\n\n仅支持不超过 5,000 三角片的独立 ASCII STL、简单 CATIA WRL 和 CGR，保留多边形孔和分片曲面。二进制 STL、装配预选、曲面拟合和大网格应使用主引擎。\n\n## 开发和重打包\n\n在项目根目录用 Python 3.12 x64 建立本项目专用 `.venv`。已有环境可跳过第一条命令。打包使用[构建脚本](打包构建/build_runtime.ps1)、[规格文件](打包构建/F89_Engine.spec)、[构建依赖](打包构建/requirements-build.txt)和[运行依赖](源码/requirements.txt)。`-Clean` 清理临时构建缓存，重新生成项目内同名运行时。运行中的引擎需先退出。\n\n```powershell\npy -3.12 -m venv .venv\npowershell -NoProfile -ExecutionPolicy Bypass -File \".\\打包构建\\build_runtime.ps1\" -Clean\n& \".\\.venv\\Scripts\\python.exe\" -B -X utf8 \".\\源码\\F89_LightweightToBRep.py\" --self-check\n& \".\\.venv\\Scripts\\python.exe\" -B -X utf8 \".\\打包构建\\portable_zip.py\"\n```\n\n构建结束自动执行 pip check 和冻结自检。最后一条用[打包校验脚本](打包构建/portable_zip.py)逐文件核对 ZIP。打包产物为 [F89_Engine.exe](runtime/F89_Engine/F89_Engine.exe) 及同目录依赖。使用者复制完整 ZIP 即可。\n\n## 装配与验收\n\n- [分离装配](测试样件/F89_SupplierAssembly.CATProduct)配套[底板](测试样件/F89_BasePlate.cgr)和[圆柱](测试样件/F89_CylinderBoss.cgr)。[贴合装配](测试样件/F89_TouchingAssembly.CATProduct)配套[块 A](测试样件/F89_TouchBlockA.cgr)和[块 B](测试样件/F89_TouchBlockB.cgr)。复制完整文件组并核对引用路径。若导出为空，检查组件加载和 Tools → Options → Infrastructure → CGR Management 下的 Optimize cgr for large assembly visualization。\n- [全部样件](测试样件/)按只读管理。[机验数据](验收记录/机验数据/)含 SPA、尺寸、编辑及重开记录。[v0.2 归档清单](验收记录/v0.2归档/SHA256.txt)和[原样件哈希](验收记录/v0.2归档/原样件SHA256.txt)用于历史比对。\n- 当前为项目内 v0.3 验收件，未写入发布目录。历史发布记录仍对应当时版本。\r\n"
           }
         ],
         "machineReports": [
           {
             "name": "自动验证.md",
             "path": "02_功能项目/F89_轻量化数据参数化/验收记录/自动验证.md",
-            "size": 22448,
-            "mtime": "2026-12-22T17:44:10.208Z",
-            "text": "# F89 轻量化数据参数化 v0.2 自动验证\r\n\r\n2026-12-23 · Windows · CATIA V5-6R2023 B33 SP4 · 可见中文会话\r\n\r\n**8 组几何与编辑用例通过。** 高密度件偏差检查满足 3 秒目标，独立对照实测加速约 39 倍。收尾时 F89 文档和窗口均为 0，但 CATIA 内置资源使原始 `Documents.Count` 仍为 1。 第 6 组拆为贴合装配与单文件混合件两行。10 份 CATPart 均从留存目录重新打开并复测，19 张原生视图见下方。Alt+F8 与 GSD 交互另见[人工验收清单](人工验收清单.md)。导航状态停在 `pending_machine_verify`，尚未登记机验结论或发布。\r\n\r\n## 环境与隔离\r\n\r\n- Python 3.12.7，NumPy 2.5.5、SciPy 1.18.1、trimesh 5.2.2、cadquery-ocp-novtk 7.9.3.1.1、pycatia 0.11.1、pywin32 312。`pip check` 通过。三份 CATScript 均经 ASCII、无 BOM、全 CRLF、首行、版本和无类型选择集核查，最终文件的 `Probe` 原生调用均返回 v0.2。\r\n- 每轮把 15 份只读基准按字节复制至系统临时目录。两套装配副本在内存中重连各自的 CGR，逐项回读完整链接和预选组件路径，确认均指向本轮副本。原 8 份样件与升级前的哈希一致。原生 CATPart、CATProduct 和 CGR 由本机 B33 SP4 生成并在同版本验证，STL、WRL 为生成的网格，没有 CATIA Release 属性。未验证早期版本。\r\n- 批次由外部进程设超时，初次全组上限 660 秒，独立复跑单组上限 230 秒，最终主路线全组上限 500 秒，分离装配补跑上限 370 秒，终端用例 25 或 45 秒。只运行无模态入口。共享会话中其他任务切换活动窗口时，曾中止个别截图和组件预选测试。初轮另有临时备份跨盘移动失败。并发切换还触发过 STEP 活动文档校验中止。已修正取图方式与备份方式，在独立副本重跑受影响项。下表仅列通过复核的结果。\r\n- 时长自转换入口到 CATPart 与转换参数生成，不含截图、SPA 复核、编辑及保存。面数按写出 STEP 前的 B-Rep 统计。正向偏差为候选顶点到有界面的精确距离最大值，非连续全域上界。反向为稀疏点云筛查值，受网格边长影响。\r\n\r\n## 全组实测\r\n\r\n| 组别 | 输出与重建模式 | 三角面 → 面 | 压缩率 | 正向偏差 mm | 转换秒 | CATIA 实测 |\r\n|---|---|---:|---:|---:|---:|---|\r\n| 1 · 机械闭合件 | Solid · analytic_brep | 564 → 12 | 97.8723% | 2.58641e-14 | 2.5467 | 84,978.761667 mm³ |\r\n| 2 · 开放折弯壳 | Surface · analytic_brep | 24 → 2 | 91.6667% | 0 | 2.1136 | 2,100.000000 mm² |\r\n| 3 · 无孔自由曲面 | Surface · nurbs_fit | 1,120 → 1 | 99.9107% | 1.5099e-14 | 2.5961 | 9,784.633785 mm² |\r\n| 4 · 分离双 CGR 装配 | Solid · analytic_brep | 296 → 9 | 96.9595% | 2.55541e-06 | 7.0420 | 87,539.823182 mm³ |\r\n| 5 · 带圆角及倒角的支架 | Solid · analytic_brep | 1,230 → 20 | 98.3740% | 9.11754e-07 | 11.5324 | 89,759.045625 mm³ |\r\n| 6a · 零间隙贴合装配 | Solid · analytic_brep | 24 → 12 | 50.0000% | 0 | 7.3143 | 29,250.000000 mm³ |\r\n| 6b · 同文件混合件 | Mixed · analytic_brep | 14 → 7 | 50.0000% | 0 | 2.3439 | 18,000.000000 mm³ + 300.000000 mm² |\r\n| 7 · 带孔自由曲面 | Surface · nurbs_fit | 3,008 → 1 | 99.9668% | 5.32907e-15 | 3.7023 | 9,351.892911 mm² |\r\n| 8 · 高密度机械件 | Solid · analytic_brep | 27,384 → 12 | 99.9562% | 0 | 3.8909 | 190,994.686264 mm³ |\r\n\r\n## 回归与双路线对比\r\n\r\n原生入口为 `ConvertLightweightNoUI`，采用共面合并和独立壳 STEP 写出。Python 入口为 `convert`。同一临时来源分别转换，原生路线不进行曲率识别与双向偏差测量。\r\n\r\n| 输入 | Python 面数 / 秒 | Python SPA | 原生面数 / 秒 | 原生 SPA |\r\n|---|---:|---|---:|---|\r\n| 机械 STL | 12 / 2.5467 | 84,978.761667 mm³ | 144 / 1.8966 | 84,980.257007 mm³ |\r\n| 折弯壳 STL | 2 / 2.1136 | 2,100.000000 mm² | 2 / 2.1360 | 2,100.000000 mm² |\r\n| 光顺 STL | 1 / 2.5961 | 9,784.633785 mm² | 560 / 3.3766 | 9,784.286095 mm² |\r\n| 光顺 WRL | 1 / 3.4234 | 9,784.633785 mm² | 560 / 2.6947 | 9,784.286095 mm² |\r\n| 独立底板 CGR | 6 / 6.0174 | 80,000.000000 mm³ | 6 / 4.7032 | 80,000.000000 mm³ |\r\n| 混合 STL | 7 / 2.3439 | 18,000.000000 mm³ + 300.000000 mm² | 7 / 2.0714 | 18,000.000000 mm³ + 300.000000 mm² |\r\n\r\n### 1 · 机械闭合件\r\n\r\n80 × 50 × 20 mm 底板、30 × 20 × 15 mm 凸台和 Ø16 mm 底板通孔。理论体积 89,000 − 1,280π = 84,978.761403 mm³，基准 CATPart 回读 84,978.761403 mm³。Python 体积偏差 0.00000031%，原生偏差 0.00175997%。包围盒 (0, 0, 0) 至 (80, 50, 35) mm。参数 `Cyl_1_Radius_mm`、`Cyl_1_Diameter_mm`、`Cyl_1_Height_mm` 分别为 8、16、20 mm，SPA 直接测得轴长 26.000 mm。Ø4 深 3 mm 的 Pocket 更新后体积 84,941.062555 mm³。由同一副本导出的二进制 STL、OBJ 均重建为 12 面实体，分别回读 84,978.761666 mm³、84,978.761666 mm³。\r\n\r\n### 2 · 开放折弯壳\r\n\r\n理论面积 (40 + 30) × 30 = 2,100 mm²。两路线包围盒均为 (−40, 0, 0) 至 (0, 30, 30) mm，单侧加厚 2 mm 后分别回读 4,080.000000、4,080.000000 mm³。对直角折线强制 surface-fit 且 safety=0.01 mm，识别尖折边后转为 `unified_facet_brep`，保留两平面，回读 2,100.000000 mm²。\r\n\r\n### 3 · 无孔双曲率片\r\n\r\n120 × 80 mm，中心拱高 12 mm，三角面积 9,784.286095 mm²。Python STL 与 WRL 均得到一张 NURBS，候选点最大偏差分别为 1.5099e-14 和 4.29299e-10 mm。STL 的 2 mm 偏置面积 9,594.505570 mm²，2 mm 加厚体积 19,760.866214 mm³。原生分片结果加厚后为 19,751.942749 mm³。\r\n\r\n### 4 · 分离双 CGR 装配\r\n\r\n底板 80 × 50 × 20 mm。圆柱 R10、高 24 mm，位姿为绕 Y 轴旋转 0.4 rad 并平移 (110, 18, 35) mm。预选圆柱单独回读 7,539.823182 mm³。根装配合并为一个 CATPart、两个实体，包围盒 (0, 0, 0) 至 (128.556651, 50, 60.999647) mm。按组件输出分别为 80,000.000000 mm³ 和 7,539.823182 mm³，参考轴长 30 mm。\r\n\r\n## 高压基准与可编辑性\r\n\r\n### 5 · 带圆角、倒角和弧槽的支架\r\n\r\n100 × 60 × 16 mm，四角 R8，后边沿中心 (50, 60) 开 R12 半圆槽。孔心 (24, 28)，直段 R6、高 14 mm，孔口 2 × 45°，大端 R8。顶面非轴对称过渡块为底面积 150.5 mm²、高 3 mm 的六棱锥。解析真值为 `(6000 − (4 − π)×64 − 72π)×16 − 36π×14 − 2π×(36+48+64)/3 + 150.5×3/3`，即 89,759.042968 mm³。\r\n\r\n- OCCT 有效实体共 20 面。实际逐面查得 6 张圆柱面（1 整圆、1 个 180°、4 个 90°）、1 张 45° 锥面及 13 张平面，后者含 6 张局部三角面。整件无回退。前直壁原有 12 段共线分割，重建后外环只有 4 条边。\r\n- CATIA 体积偏差 0.00000296%，满足 0.5%。包围盒 100 × 60 × 19 mm。孔、槽、圆角和锥面轴长分别为 20、22、22、8 mm。在 (48, 18, 16) 做 Ø4 深 3 mm 的 Pocket，更新前后为 89,759.045625 和 89,721.346513 mm³，减少 37.699112 mm³。\r\n\r\n### 6 · 贴合装配与混合件\r\n\r\n- 6a 由本机 CATIA 创建草图和 Pad 后导出两件 CGR。A 为 40 × 30 × 15 mm，B 为 25 × 30 × 15 mm，B 的 X 平移为 40 mm。共有接触面 450 mm²，间隙 0。两个组件各自清洗及重建后装入 compound，合并输出一个 CATPart、两个独立实体。没有非流形错误，实测总体积 29,250 mm³，包围盒 (0, 0, 0) 至 (65, 30, 15) mm。\r\n- 6b 一个 STL 包含 40 × 30 × 15 mm 长方体和 20 × 15 mm 平面片。两路线回读 Mixed，体积 18,000 mm³，开放面积 300 mm²，实体表面积 4,500 mm²，联合包围盒 (0, 0, 0) 至 (75, 30, 15) mm。Python 输出先做 Ø4 深 3 mm 的 Pocket，体积为 17,962.300888 mm³，再在独立 Body 对开放面加厚 2 mm，总体积 18,562.300888 mm³，增量 600.000000 mm³。\r\n\r\n### 7 · 带 Ø24 开孔的自由曲面\r\n\r\n定义为 `z = 12 − x²/600 − 6y²/1600`，x ∈ [−60, 60]、y ∈ [−40, 40]，去除中心半径 12 mm 的圆域。未开孔最高点 12 mm，开孔后在 (±12, 0) 达 11.76 mm。对 `√(1+(x/300)²+(12y/1600)²)` 在矩形减圆域上数值积分得 9,351.892689 mm²，网格面积 9,351.931830 mm²。\r\n\r\n实测 21 × 21 网格达到目标，得到一张有内环的 B-Spline 曲面。OCCT 回读内环为两段 B-Spline 曲线。正向最大候选偏差 5.32907e-15 mm，满足 0.10 mm。CATIA 最高点 11.760000 mm，面积 9,351.892911 mm²。`AddNewOffset(2 mm)` 更新后为 9,159.397024 mm²，`AddNewThickSurface(2 mm)` 更新后为 18,897.711422 mm³。\r\n\r\n### 8 · 高密度机械件与计时\r\n\r\n120 × 80 × 20 mm 块体，4 个 Ø12 贯穿孔，中心 Ø32 高 10 mm 圆台。理论体积 `192000 + π×(256×10 − 4×36×20)` = 190,994.690351 mm³。实测 190,994.686264 mm³，体积偏差 0.00000214%。27,384 → 12 面（7 平面、5 圆柱面），压缩 99.956179%，无回退。偏差计算小于 3 秒，完整转换未超时。\r\n\r\n| 阶段 | 秒 |\r\n|---|---:|\r\n| 顶点聚类、清洗、定向 | 0.141023 |\r\n| 读取、分块、识别、构面及其余 STEP 前操作（差额） | 0.353131 |\r\n| deviation 双向校核 | 0.048283 |\r\n| STEP 写出 | 0.003473 |\r\n| CATIA 导入与参数写入 | 3.344917 |\r\n| 完整转换（含少量调用开销） | 3.890859 |\r\n\r\n离散线性挠度 0.02 mm，角度 0.2 rad。精查 128 个顶点，正向最大值 0 mm。反向采样最大距离 0.486760 mm，判据 4.000000 mm。另在同一 B-Rep 和清洗后网格上对比两版 deviation 函数。v0.1 遍历全部 13,686 个顶点耗时 1.414202 秒，v0.2 同机单次复测 0.036027 秒，约 39.25 倍。精确点数减少至原来的 1/106.92，墙钟时间未达到 100 倍加速。全顶点回查的最大值为 0.0000037083 mm，候选点结果为 0 mm。该差异说明即使候选点为零也应避免宣称全域零误差。\r\n\r\n\r\n## 负向、取消与几何补验\r\n\r\n| 项目 | Python / OCCT | 原生 CATScript |\r\n|---|---|---|\r\n| 空 STL | 文件不存在或为空 | 输入文件为空。 |\r\n| 未知扩展名 | 不支持的输入扩展名 .xyz。 | 不支持的输入扩展名。 |\r\n| 共线退化 STL | 清洗后没有有效三角面，输入网格为空或完全退化。 | 网格为空或完全退化。 |\r\n\r\n- 从终端标准输入分别送入回车、EOF 和未知选项，均报告已取消、退出码 0，未新增文档。通过 `--from-catia` 模拟终端输入 `y surface-fit`、`y facets`、`y per-component`，对应结果为 nurbs_fit、unified_facet_brep、analytic_brep。实际 Alt+F8、文件框、树选择、Esc 和 GSD 手工修剪仍待人工复核。\r\n- 在 WRL 标题字符串嵌入带 `#` 和 rotation 的引号文本，并附真正的行注释，原生路线成功导入，面积 9,784.286095 mm²。\r\n- 合成扰动网格在 0 与 2×10⁻⁶ mm 的相对位移处验证等权质心为 1×10⁻⁶ mm，删除反向重复片及退化片共 2 片。关闭修复后拒绝输入。真实三叉边明确拒绝。将带孔片的对照点云沿 Z 平移 35 mm，反向检查报出“反向采样距离 35.000220 mm 超过 7.256554 mm，疑似鼓包。”。\r\n- 额外生成的 OCCT 小样未作为正式 CATIA 基准。R10 斜切完整圆柱端面采用 z=20+0.3x，重建 3 面实体，偏差 1.89495e-06 mm。R10→R16、高 20 mm 的锥台识别半顶角 16.699244°。跨周期接缝 45° 弧段裁剪面通过拓扑检查。约 229.18° 包角的开放片强制拟合，得到 6 张曲面，缝合后偏差 0.000695919 mm。\r\n\r\n- 另验静态 VRML 嵌套平移、旋转、中心、非均匀缩放、缩放方向、0.001 单位恢复和 DEF/USE，首顶点回读 (11, 17, 30) 与 (−100, 0, 0) mm。\r\n- 附加的相切双圆弧样本由 R12、R5 各 90° 的相切侧壁组成。首次拟合圆弧分界偏移，改用局部种子残差控制内点范围后，自动路线先尝试 NURBS 分片，缝合不合格时转入解析构面。最终识别 2 个 90° 圆柱弧段，半径 12 和 5 mm，候选点偏差 0.00000443 mm。表中正式样件默认模式未触发整件回退。\r\n\r\n## 可双击复核的 CATPart\r\n\r\n全部文件在编辑测试前保存。切除、加厚、偏置在当前结果文档执行后放弃保存，再从下列路径重新打开，核对参数、轴长、包围盒、SPA 数值。文件中的 SourceFile 可能为当次临时来源路径，打开 CATPart 不依赖该临时文件。\r\n\r\n| 文件 | 字节 | 重开实测 | SHA-256 |\r\n|---|---:|---|---|\r\n| [F89_v02_1_MechBlockWithHole.CATPart](机验产物/F89_v02_1_MechBlockWithHole.CATPart) | 65,407 | 84,978.761667 mm³ | `66049ab3ea85f17474c0a44709156adcf53cf08974fcfcf9e804869841526e37` |\r\n| [F89_v02_1_MechBlockWithHole_Native.CATPart](机验产物/F89_v02_1_MechBlockWithHole_Native.CATPart) | 188,855 | 84,980.257007 mm³ | `1231d108e12dc6fbc013e828d49b833d6278ce37157bc2ee8fb3a1ce082e539a` |\r\n| [F89_v02_2_OpenBracketShell.CATPart](机验产物/F89_v02_2_OpenBracketShell.CATPart) | 50,014 | 2,100.000000 mm² | `1434b0b792d5ef73c35a987539450f5787b4701b4b4b0a37f08fe946f9294c61` |\r\n| [F89_v02_3_FreeformHoodPatch.CATPart](机验产物/F89_v02_3_FreeformHoodPatch.CATPart) | 67,630 | 9,784.633785 mm² | `6b3ce983bd676eba031468d296dc223952c574be0b5398194397053ccb052ae9` |\r\n| [F89_v02_4_SupplierAssembly.CATPart](机验产物/F89_v02_4_SupplierAssembly.CATPart) | 63,132 | 87,539.823182 mm³ | `c263909aebc9f19c6d626b1230dd0796a9657514b1684d582b4ac13a3f0dc19a` |\r\n| [F89_v02_5_FilletedBracket.CATPart](机验产物/F89_v02_5_FilletedBracket.CATPart) | 110,440 | 89,759.045625 mm³ | `f326040d359f9ecb4ff8a3cc8e9d254a1ad453702eefbf59e21905e05b270a40` |\r\n| [F89_v02_6a_TouchingAssembly.CATPart](机验产物/F89_v02_6a_TouchingAssembly.CATPart) | 54,977 | 29,250.000000 mm³ | `abb60b9864d4817c3e53e767b59a1c1d9d3e7d43cb76f2c6fec1a25ad62b788a` |\r\n| [F89_v02_6b_MixedSolidAndPatch.CATPart](机验产物/F89_v02_6b_MixedSolidAndPatch.CATPart) | 53,721 | 18,000.000000 mm³ + 300.000000 mm² | `48813513f046c3664c317dd907558affe2b184868c3a04224f8ec2838d707970` |\r\n| [F89_v02_7_FreeformWithCutout.CATPart](机验产物/F89_v02_7_FreeformWithCutout.CATPart) | 73,429 | 9,351.892911 mm² | `6e655af4026132e61fa3e40f2552d7e0ed6d519c4e7e4b8a72f0dc2c981b8201` |\r\n| [F89_v02_8_HighDensityMech.CATPart](机验产物/F89_v02_8_HighDensityMech.CATPart) | 103,249 | 190,994.686264 mm³ | `200e0d5997cf041599a603df52996c796fcba35804c41e1bbb13dc6d228f8bb3` |\r\n\r\n## 原生视图\r\n\r\n在可见 B33 SP4 会话启用结构树与几何同显，设置等轴测视向，在 `ActiveWindow.ActiveViewer` 调用 `Reframe`、`Update` 和 `CaptureToFile`。装配前图为重连后的实际 CATProduct。STL 前图通过临时 VRML97 的 IndexedFaceSet 和 IndexedLineSet 显示源三角面与网格边，在临时 CATProduct 中取图。转换使用原 STL 副本。后图在编辑验证前采自结果 CATPart。BMP 无损转为 PNG，检查解码、尺寸、非空像素、逐像素一致性和结构树。\r\n\r\n### 1 · 机械闭合件\r\n\r\n![机械闭合件 · 输入](机验截图/case1_before.png)\r\n\r\n![机械闭合件 · Python 结果](机验截图/case1_after.png)\r\n\r\n![机械闭合件 · 原生路线结果](机验截图/case1_after_native.png)\r\n\r\n\r\n### 2 · 开放折弯壳\r\n\r\n![开放折弯壳 · 输入](机验截图/case2_before.png)\r\n\r\n![开放折弯壳 · Python 结果](机验截图/case2_after.png)\r\n\r\n\r\n### 3 · 无孔自由曲面\r\n\r\n![无孔自由曲面 · 输入](机验截图/case3_before.png)\r\n\r\n![无孔自由曲面 · Python 结果](机验截图/case3_after.png)\r\n\r\n\r\n### 4 · 分离双 CGR 装配\r\n\r\n![分离双 CGR 装配 · 输入](机验截图/case4_before.png)\r\n\r\n![分离双 CGR 装配 · Python 结果](机验截图/case4_after.png)\r\n\r\n\r\n### 5 · 带圆角及倒角的支架\r\n\r\n![带圆角及倒角的支架 · 输入](机验截图/case5_before.png)\r\n\r\n![带圆角及倒角的支架 · Python 结果](机验截图/case5_after.png)\r\n\r\n\r\n### 6a · 零间隙贴合装配\r\n\r\n![零间隙贴合装配 · 输入](机验截图/case6a_before.png)\r\n\r\n![零间隙贴合装配 · Python 结果](机验截图/case6a_after.png)\r\n\r\n\r\n### 6b · 同文件混合件\r\n\r\n![同文件混合件 · 输入](机验截图/case6b_before.png)\r\n\r\n![同文件混合件 · Python 结果](机验截图/case6b_after.png)\r\n\r\n\r\n### 7 · 带孔自由曲面\r\n\r\n![带孔自由曲面 · 输入](机验截图/case7_before.png)\r\n\r\n![带孔自由曲面 · Python 结果](机验截图/case7_after.png)\r\n\r\n\r\n### 8 · 高密度机械件\r\n\r\n![高密度机械件 · 输入](机验截图/case8_before.png)\r\n\r\n![高密度机械件 · Python 结果](机验截图/case8_after.png)\r\n\r\n## 归档和文件校验\r\n\r\n修改前将 4 份源码、依赖清单和 README 复制到 [v0.1归档](v0.1归档/)，逐一比对 SHA-256。先前的报告、清单、7 份旧产物与 11 张旧图另存于[历史证据](v0.1归档/历史证据/)。源码目录原有的 `源码.7z` 保持原样，未作为 v0.2 入口。\r\n\r\n### v0.1 与 v0.2 对照\r\n\r\n| 文件 | v0.1 归档 SHA-256 | v0.2 实测 SHA-256 |\r\n|---|---|---|\r\n| [F89_CatiaBridge.CATScript](../源码/F89_CatiaBridge.CATScript) · [旧版](v0.1归档/F89_CatiaBridge.CATScript) | `0a0b2abc0539b73727db950f530a2fb0660c2bb50dc7eb28e01523d84a39d4f7` | `13687f9041aaf0bb4e432d6f3da7c83424d4e1533851a2219f26833ffe1d24d8` |\r\n| [F89_LightweightToBRep.py](../源码/F89_LightweightToBRep.py) · [旧版](v0.1归档/F89_LightweightToBRep.py) | `5be3aa032665702498b283a121a3f3e2e4b7c4e4237fa529abb79e07f9bfca02` | `59d0be17bb7e835b1daf26ab1a42fa88cd16f9987c52890760e4937f2dae7213` |\r\n| [F89_LightweightToBRep_Native.CATScript](../源码/F89_LightweightToBRep_Native.CATScript) · [旧版](v0.1归档/F89_LightweightToBRep_Native.CATScript) | `24997e3a07200a4180f7e69bfd1fcc7fa2f1bc676a7ed4728eb9b8af682fecc2` | `6758abe8c50fa13f6bd52f84a0b01ca2495fdb1602fdfdc7a20fb18a5945913a` |\r\n| [F89_StartPython.CATScript](../源码/F89_StartPython.CATScript) · [旧版](v0.1归档/F89_StartPython.CATScript) | `d3029ac9c5481f424adf620f3731cf432d806bf90c9dda076e152d713135533d` | `1b24a1ed8d41875a2a55041c3cfd8e325b04ec42efadda2482205982d85fabce` |\r\n| [README.md](../README.md) · [旧版](v0.1归档/README.md) | `b6995b54ed4cf0450b2f1a2c5c107fc648ce12f5ccd1ed2da631c2b1e97f3d05` | `05d2ad16b902241b9b2ec2a099e03322ce8972450497057359c5809d78eb60c0` |\r\n| [requirements.txt](../源码/requirements.txt) · [旧版](v0.1归档/requirements.txt) | `60f1766b10c8298af18e9de5e23d2332af323d929513060db0b9bd278d138354` | `60f1766b10c8298af18e9de5e23d2332af323d929513060db0b9bd278d138354` |\r\n\r\n### 15 份只读样件\r\n\r\n| 样件 | SHA-256 |\r\n|---|---|\r\n| [F89_BasePlate.cgr](../测试样件/F89_BasePlate.cgr) | `775df3d2f24475bedaadedc9c6420ff3ed91cb6b47ba223a281eaf7bace1ebe2` |\r\n| [F89_CylinderBoss.cgr](../测试样件/F89_CylinderBoss.cgr) | `5815a32a943ac773cc425777e05035992ac3712b59f96e1188d8a7f24ab3f6fa` |\r\n| [F89_FilletedBracket.stl](../测试样件/F89_FilletedBracket.stl) | `a354b034868eb3979f835a5d031fd5c996019bd614bede953237e03c4dd31f33` |\r\n| [F89_FreeformHoodPatch.stl](../测试样件/F89_FreeformHoodPatch.stl) | `f7b1c2c01c63edd639356cab699402fe8a0a4d0da69cbe8ff6d8f479574f1a02` |\r\n| [F89_FreeformHoodPatch.wrl](../测试样件/F89_FreeformHoodPatch.wrl) | `15a8cf19e0d491e1ac51f81ecb0f1267989e59606a0787bec1f6aa38ebc0ac35` |\r\n| [F89_FreeformWithCutout.stl](../测试样件/F89_FreeformWithCutout.stl) | `9f062f39d94fe5dd88dfb2a5beb281c302064b53a4a7647bc4a75242a20e5b2e` |\r\n| [F89_HighDensityMech.stl](../测试样件/F89_HighDensityMech.stl) | `a4edb13d99e57ab02557bb2848f0ebe5dcd2abd6bb1fe57cb9f6dc3c135bba4f` |\r\n| [F89_MechBlockWithHole.CATPart](../测试样件/F89_MechBlockWithHole.CATPart) | `522beae4e6271f115dc780537f8817518e03b362665054fbbbd02a509842de11` |\r\n| [F89_MechBlockWithHole.stl](../测试样件/F89_MechBlockWithHole.stl) | `395fc35d63310468940347db87755bf63df7f081bec14d330edcbd7930916d76` |\r\n| [F89_MixedSolidAndPatch.stl](../测试样件/F89_MixedSolidAndPatch.stl) | `64130c2017fad7f08092166474b477ea6df6aea79f9de0038355588aace2380f` |\r\n| [F89_OpenBracketShell.stl](../测试样件/F89_OpenBracketShell.stl) | `f9e7502cb61314ca90f8de2ce803c86eb7d67e35d8e20b05fbbd7d11d0a358b2` |\r\n| [F89_SupplierAssembly.CATProduct](../测试样件/F89_SupplierAssembly.CATProduct) | `1018dbeaf60a16412a1c2658aaa518ebb184dc37fe83a8ba591b1e0495b97b32` |\r\n| [F89_TouchBlockA.cgr](../测试样件/F89_TouchBlockA.cgr) | `f5ad0d9b61606e60386f9d3b338839bf15c14370a854c427ab96e1d16464d8d0` |\r\n| [F89_TouchBlockB.cgr](../测试样件/F89_TouchBlockB.cgr) | `16dc10a2ddcf6778738585da94ce83fdc11fea2ccda467f851c630ef74e06155` |\r\n| [F89_TouchingAssembly.CATProduct](../测试样件/F89_TouchingAssembly.CATProduct) | `fb1a28936541af7d1862cd46c7c341daee7b7f97849b23e08545c3fd6f322051` |\r\n\r\n## 边界与资料\r\n\r\n混合构面保留未拟合的局部片。若仍无法获得有效拓扑或通过双向校验，可能回退为同域合并的分片 B-Rep。对采样过稀、边界自交、真实非流形、复杂交叠等输入不保证解析重建。参考参数不会恢复驱动历史。原生路线限小型独立网格。多体回读覆盖 STEP 直接导入多实体与混合件。另将两个 20 × 10 × 5 mm 盒体仅以壳形式写入 STEP，桥接后 CATIA 回读“封闭曲面.1”和“封闭曲面.2”两个独立特征，总体积 2,000 mm³、包围盒 50 × 10 × 5 mm。附带旧格式七列圆柱记录，高度缺失时参数为 0 mm，参考轴长 6 mm。任意多块破碎散面的拼接仍受输入拓扑及 STEP 译码器影响。\r\n\r\n已在线查阅 Open CASCADE 官方 [Sewing](https://occt3d.com/dev/doc/refman/html/class_b_rep_builder_a_p_i___sewing.html)、[IncrementalMesh](https://occt3d.com/dev/doc/refman/html/class_b_rep_mesh___incremental_mesh.html) 和 [PointsToBSpline](https://occt3d.com/dev/doc/refman/html/class_geom2d_a_p_i___points_to_b_spline.html) 接口文档，分别用于缝合检查、三角化和二维光滑裁剪。实际调用签名以本机 OCP 7.9.3.1.1 为准。未引入额外上游源码。\r\n\r\n\r\n收尾时 F89 文档和可见窗口均为 0。共享会话在其他任务间隙的原始 Documents.Count 回读为 1，唯一条目为 CATIA 安装目录 B33/win_b64/resources/graphic 下的内置 CATNewScenesStUp.CATfct。该资源无窗口且处于已保存状态，调用 Close 后仍驻留。未达到原始计数 0。未强退或重启共享 CATIA，其他项目随后可继续打开自己的文档。\r\n"
+            "size": 26619,
+            "mtime": "2026-12-24T12:46:34.618Z",
+            "text": "# F89 轻量化数据参数化 v0.3 自动验证\r\n\r\n2026-12-24 · Windows x64 · CATIA V5-6R2023 B33 SP4 · 中文可见会话\r\n\r\n**机验 10 组通过，人工菜单待验。** 第 6 组分贴合装配和混合件两行。主路线 11 个结果均无整件回退。20 份留存 CATPart 逐件重开成功，31 张原生视图见下方。v0.3 尚未发布，现有发布包仍为 v0.2。\r\n\r\n[使用与重打包](../README.md) · [免安装 ZIP](../打包构建/F89_v0.3_免安装.zip) · [人工清单](人工验收清单.md) · [全量 SHA-256](SHA256.txt) · [机验数据](机验数据/) · [重开读数](机验数据/reopened.json)\r\n\r\n## 新样件与归档版对照\r\n\r\n两版分别加载归档和当前的 `F89_LightweightToBRep.py`，向各自的桥接宏交付同一个输入文件。`convert` 计时包括重建、STEP 写入和 CATIA 导入，排除截图、后续编辑与保存。单轮墙钟时间受工作站负载影响。面数以写 STEP 前的 OCCT B-Rep 为准，CATIA 回读转换记录中的面数，另用 SPA 独立测量几何。\r\n\r\n| 样件 | 版本与模式 | 三角片 → 面 | 压缩率 | 平 / 柱 / 锥 / 环 / 球 / 自由 | 正向 / 反向 mm | 转换秒 | 回退 |\r\n|---|---|---:|---:|---|---|---:|---|\r\n| 9 | [v0.2 · analytic_brep](机验数据/v02_9.json) | 6,750 → 3,224 | 52.2370% | 1267 / 9 / 12 / — / — / — | 1.26906e-06 / 0.0169506 | 10.165 | 无 |\r\n| 9 | [v0.3 · hybrid_brep](机验数据/v03_9.json) | 6,750 → 52 | 99.2296% | 19 / 20 / 0 / 4 / 8 / 1 | 0.0229899 / 0.0788331 | 5.422 | 无 |\r\n| 10 | [v0.2 · analytic_brep](机验数据/v02_10.json) | 5,760 → 2,436 | 57.7083% | 138 / 2 / 20 / — / — / — | 4.90153e-06 / 0.0402324 | 7.109 | 无 |\r\n| 10 | [v0.3 · hybrid_brep](机验数据/v03_10.json) | 5,760 → 9 | 99.8438% | 0 / 2 / 0 / 5 / 0 / 2 | 5.82452e-06 / 0.104405 | 10.283 | 无 |\r\n\r\n“—”代表旧版没有该计数。两版的正向值均为候选顶点到有界面的最大距离，v0.3 同时计入自由补丁检查。为可比起见，用相同的点到源三角面距离算法复测归档版重建形体，反向每块最多抽 1,200 点。[同口径复测](机验数据/geometry.json)保留旧版的稀疏点云筛查值。曲面拟合会离开三角片弦线，表中偏差属于抽样值，不能当作连续几何误差上界。\r\n\r\n| 样件 | OCCT 真值 mm³ | v0.2 SPA mm³ | v0.3 SPA mm³ | v0.3 体积误差 | 比旧版再减面 | Pocket 后 mm³ |\r\n|---|---:|---:|---:|---:|---:|---:|\r\n| 9 | 105,381.843386 | 105,253.443938 | 105,387.586397 | 0.0054497% | 98.3871% | 105,353.176388 |\r\n| 10 | 44,429.577201 | 44,271.083873 | 44,429.582777 | 0.0000126% | 99.6305% | 44,394.123384 |\r\n\r\n### Case 9 · 压铸壳体\r\n\r\n[二进制 STL](../测试样件/F89_DieCastHousing.stl) · [真值与包围盒](机验数据/F89_DieCastHousing.json) · [v0.2 对照件](机验产物/F89_v02_9_AB.CATPart) · [v0.3 结果](机验产物/F89_v03_9_DieCastHousing.CATPart)\r\n\r\n- OCCT 以 120 × 90 × 8 mm 底法兰、R2.5 外轮廓滚圆、内腔、四个开孔凸台、R2 根部回转圆角、约 5.71° 拔模壁和 80 × 68 mm 双曲率 Bézier 拱盖构成 52 面真值体。顶点范围 (−60,−45,0) 至 (60,45,29) mm。底部内腔开至 Z=17。凸台中心为 (±49.5,±26)，外半径 5.5 mm，孔半径 3.1 mm。\r\n- 早期试样的凸台根部与外缘相切，出现分叉边界。将凸台内移 0.5 mm 后重新生成正式基准并完整重跑两版。表中没有混用早期结果。OCCT 自适应三角化的线性挠度为 0.065 mm，角度为 0.32 rad，清除极点退化片并量化为 float32。\r\n- 顶盖的 900 个三角片由共边约束和内部点填为一张面。整件保留 4 环面、8 球角、20 圆柱和 19 平面，未降级。XY 偏置 29.25 mm，在 (0,0) 画 Ø4 圆，向下切 3 mm，更新成功。\r\n\r\n### Case 10 · 软胶垫片\r\n\r\n[二进制 STL](../测试样件/F89_RubberGasket.stl) · [真值与包围盒](机验数据/F89_RubberGasket.json) · [v0.2 对照件](机验产物/F89_v02_10_AB.CATPart) · [v0.3 结果](机验产物/F89_v03_10_RubberGasket.CATPart)\r\n\r\n- OCCT 用有理 Bézier 扇区、圆柱和圆环面构造 15 面真值体。外半径 45 mm、孔半径 18 mm，四处 R1.5 过渡，外侧 R2.25 密封筋。上下表面为随方位和径向共同变化的马鞍曲面，峰值幅度 2.1 / 2.25 mm。范围 (−45,−45,−2.25) 至 (45,45,10.25) mm。\r\n- 周向采用 80 个非等距区间，按波峰与倒圆加密，交替三角剖分后量化为 float32。上下面分别由 1,280 片收敛至一张周期 B-Spline，5 环面与 2 圆柱保留。XY 偏置 10.25 mm，在 (29,0) 画 Ø4 圆，向下切 3 mm，更新成功。\r\n- 两件均以 0.0001 mm 缝合，自由边、多重边、丢面均为 0。两道后处理在副本上校验并通过，包含 BRepCheck、闭合正体积、体积漂移和双向抽样。两版均未从真实供应商文件推算真值。[独立基准生成器](复验/benchmarks.py)只使用 OCCT 真值体导出网格，重建不读取真值 JSON。\r\n\r\n## 主路线全量机验\r\n\r\n主路线使用 `convert` 及 `ImportStep`。尺寸为 CATIA 极值点经 SPA 回读的 X × Y × Z 跨度。下表面积为实体表面积或开放面积。第 6b 同时列开放面积和实体表面积。所有 Pocket 为 Ø4、深 3 mm。Offset 与 ThickSurface 均为 2 mm。\r\n\r\n| 组别与数据 | 类型与模式 | 三角片 → 面 | 尺寸 mm | 体积 mm³ | 面积 mm² | 正向 / 反向 mm | 秒 |\r\n|---|---|---:|---|---:|---:|---|---:|\r\n| [1 机械闭合件](机验数据/v03_1.json) | Solid · analytic_brep | 564 → 12 | 80 × 50 × 35 | 84,978.761403 | 15,303.185789 | 2.16103e-14 / 0.00875707 | 1.876 |\r\n| [2 开放折弯壳](机验数据/v03_2.json) | Surface · analytic_brep | 24 → 2 | 40 × 30 × 30 | — | 2,100.000000 | 0 / 1.77636e-15 | 1.975 |\r\n| [3 无孔双曲率片](机验数据/v03_3.json) | Surface · nurbs_fit | 1,120 → 1 | 120 × 80 × 12 | — | 9,784.633785 | 1.5099e-14 / 0.021225 | 1.913 |\r\n| [4 分离双 CGR 装配](机验数据/v03_4.json) | Solid · analytic_brep | 296 → 9 | 128.55665 × 50 × 60.99965 | 87,539.823182 | 15,336.282948 | 2.55541e-06 / 0.00951491 | 4.574 |\r\n| [5 圆角与倒角支架](机验数据/v03_5.json) | Solid · analytic_brep | 1,230 → 20 | 100 × 60 × 19 | 89,759.044617 | 16,910.487927 | 9.11754e-07 / 0.011043 | 2.419 |\r\n| [6a 贴合双实体装配](机验数据/v03_6a.json) | Solid · analytic_brep | 24 → 12 | 65 × 30 × 15 | 29,250.000000 | 7,650.000000 | 0 / 5.40258e-15 | 4.403 |\r\n| [6b 实体与开放面混合](机验数据/v03_6b.json) | Mixed · analytic_brep | 14 → 7 | 75 × 30 × 15 | 18,000.000000 | 300.000000 / 4,500.000000 | 0 / 3.97205e-15 | 1.994 |\r\n| [7 带孔双曲率片](机验数据/v03_7.json) | Surface · nurbs_fit | 3,008 → 1 | 120 × 80 × 11.76 | — | 9,351.892911 | 5.32907e-15 / 0.0164456 | 2.067 |\r\n| [8 高密度机械件](机验数据/v03_8.json) | Solid · analytic_brep | 27,384 → 12 | 120 × 80 × 30 | 190,994.686886 | 30,316.459701 | 0 / 0.00861187 | 2.746 |\r\n| [9 多圆角压铸壳体](机验数据/v03_9.json) | Solid · hybrid_brep | 6,750 → 52 | 120 × 90 × 29.00007 | 105,387.586397 | 34,012.473806 | 0.0229899 / 0.0788331 | 5.422 |\r\n| [10 注塑软胶垫片](机验数据/v03_10.json) | Solid · hybrid_brep | 5,760 → 9 | 90 × 90 × 12.5 | 44,429.582777 | 14,142.686179 | 5.82452e-06 / 0.104405 | 10.283 |\r\n\r\n| 结果件（编辑前） | CATIA 更新实测 | 放弃编辑后重开 |\r\n|---|---|---|\r\n| [F89_v03_1_MechBlockWithHole.CATPart](机验产物/F89_v03_1_MechBlockWithHole.CATPart) | Pocket −37.699112 mm³ | 通过 |\r\n| [F89_v03_2_OpenBracketShell.CATPart](机验产物/F89_v03_2_OpenBracketShell.CATPart) | 加厚后 4,080.000000 mm³ | 通过 |\r\n| [F89_v03_3_FreeformHoodPatch.CATPart](机验产物/F89_v03_3_FreeformHoodPatch.CATPart) | 偏置 9,594.505570 mm²，加厚后 19,760.866214 mm³ | 通过 |\r\n| [F89_v03_4_SupplierAssembly.CATPart](机验产物/F89_v03_4_SupplierAssembly.CATPart) | Pocket −37.699112 mm³ | 通过 |\r\n| [F89_v03_5_FilletedBracket.CATPart](机验产物/F89_v03_5_FilletedBracket.CATPart) | Pocket −37.699112 mm³ | 通过 |\r\n| [F89_v03_6a_TouchingAssembly.CATPart](机验产物/F89_v03_6a_TouchingAssembly.CATPart) | Pocket −37.699112 mm³ | 通过 |\r\n| [F89_v03_6b_MixedSolidAndPatch.CATPart](机验产物/F89_v03_6b_MixedSolidAndPatch.CATPart) | Pocket −37.699112 mm³，加厚后 18,562.300888 mm³ | 通过 |\r\n| [F89_v03_7_FreeformWithCutout.CATPart](机验产物/F89_v03_7_FreeformWithCutout.CATPart) | 偏置 9,159.397024 mm²，加厚后 18,897.711422 mm³ | 通过 |\r\n| [F89_v03_8_HighDensityMech.CATPart](机验产物/F89_v03_8_HighDensityMech.CATPart) | Pocket −37.699112 mm³ | 通过 |\r\n| [F89_v03_9_DieCastHousing.CATPart](机验产物/F89_v03_9_DieCastHousing.CATPart) | Pocket −34.410009 mm³ | 通过 |\r\n| [F89_v03_10_RubberGasket.CATPart](机验产物/F89_v03_10_RubberGasket.CATPart) | Pocket −35.459393 mm³ | 通过 |\r\n\r\n- 第 1 组孔径 16 mm，轴长 26 mm。第 5 组 6 张圆柱、1 张圆锥、7 张聚类平面，六棱锥的 6 个独立三角平面保持原样。第 6b 先切除后另建实体加厚，表中为文档总体积。\r\n- 供应商装配 [两条链接与位姿](机验数据/links_4.json) 和贴合装配 [两条链接与位姿](机验数据/links_6a.json) 均按同目录临时 CGR 完整路径回读，核对预选结果后才转换。旋转圆柱绕 Y 轴 0.4 rad 并平移 (110,18,35) mm，[单件体积](机验数据/single_4.json) 7,539.823182 mm³。贴合件 B 沿 X 平移 40 mm。两套装配还完成了[独立拆件](机验数据/split_4.json)和[贴合拆件](机验数据/split_6a.json)。\r\n- 原始 15 份样件和两份新增样件均在系统临时目录的独立副本上运行。历史原生模型、装配和 CGR 对应 B33 SP4，本轮装配及 CGR 在同版本打开。历史机械 CATPart 作为只读参考保留。STL / WRL 无 CATIA Release。未对旧 Release 作保证。\r\n- STA 连接使用 pywin32 GetActiveObject。本机既有 CATIA 会话无法从当前权限连接，单独启动可见 B33 SP4 完成机验，结束时仅余空白启动文档。核对进程后退出该测试实例，未关闭原有窗口。主路线全组超时 510 秒，原生组 210 秒，对照组 300 秒，隔离 EXE 每次 180 秒，最终逐件复开组 220 秒。未调用交互式 CATMain。\r\n\r\n## 免安装运行时和启动宏\r\n\r\n- 项目 .venv 使用 Python 3.12.7 x64。固定 NumPy 2.5.5、SciPy 1.18.1、trimesh 5.2.2、cadquery-ocp-novtk 7.9.3.1.1、pywin32 312。`pip check` 通过。旧环境中的 pycatia 为归档版保留，主引擎无引用，打包显式排除。\r\n- PyInstaller 6.20.0 onedir 实计 337 个文件、287,841,591 字节（274.51 MiB）。[ZIP](../打包构建/F89_v0.3_免安装.zip) 有 340 项、98,848,118 字节（94.27 MiB）。逐项核对源文件、ZIP 和解压副本。检查 1022 个内嵌模块及文件名，pycatia、tkinter、matplotlib、vtk、PyQt、PySide、pythonwin 和 PyWin32.chm 均未命中。[构建及完整性检查](机验数据/inventory.json)\r\n- 初次冻结缺少 SciPy 的动态 FFT 子模块，已在 spec 显式收集新命名空间。构建钩子仍提示虚拟环境无 conda-meta、旧版 FFT 名称与 _cdflib 不存在。最终源代码、自带 EXE 和隔离 EXE 的自检均成功，关键 OCCT 类、版本和同包桥接可用。\r\n- 最终 ZIP 解压到工作区外的 `%TEMP%\\F89v03_1224\\Final\\Portable F89`，顶层只有三份宏和 runtime。工作目录就在该包，子进程 PATH 仅保留 Windows System32 和 Windows，移除 PYTHON、CONDA、VIRTUAL_ENV、F89 等环境覆盖。以下为实际执行 `--file … --yes` 后的回读。[隔离自检](机验数据/standalone.json)\r\n\r\n| 案例 | 面数 | SPA 体积 mm³ | Pocket 后 mm³ | 重开 | 结果文件 |\r\n|---|---:|---:|---:|---|---|\r\n| [1](机验数据/portable_1.json) | 12 | 84,978.761403 | 84,941.062292 | 通过 | [F89_portable_1_MechBlockWithHole.CATPart](机验产物/F89_portable_1_MechBlockWithHole.CATPart) |\r\n| [9](机验数据/portable_9.json) | 52 | 105,387.586397 | 105,353.176388 | 通过 | [F89_portable_9_DieCastHousing.CATPart](机验产物/F89_portable_9_DieCastHousing.CATPart) |\r\n| [10](机验数据/portable_10.json) | 9 | 44,429.582777 | 44,394.123384 | 通过 | [F89_portable_10_RubberGasket.CATPart](机验产物/F89_portable_10_RubberGasket.CATPart) |\r\n\r\n### 无弹窗接口和兼容性\r\n\r\n- 三份当前 CATScript 通过 ASCII、无 BOM、全 CRLF、首行 `Language=\"VBSCRIPT\"`、无类型选择集与版本常量检查。CATIA ExecuteScript 的 [Probe 回读](机验数据/probes.json) 为启动宏与桥接宏 v0.3、Native v0.2。\r\n- [启动命令明细](机验数据/launch.json) 中真实包、开发目录、旁置 EXE、两级共享引擎、便携及共享 Python、.venv、PATH、记忆与覆盖均命中预期路径。新包优先于旧记忆。缺少运行时或桥接时返回 ERROR。路径单测中除项目和真实整包外，其他布局用临时占位文件验证命令，未执行占位程序。用户记忆通过临时环境重定向模拟，验证结束恢复进程环境。\r\n- B33 实测 `CATSysMacrosSettingCtrl` 不可用，备用 `CATScriptMacrosSettingCtrl` 可用。未注册 F89 的独立会话默认库为空，无覆盖和记忆时 `ResolveLaunchCommand(\"\",False)` 按预期报缺桥接。记忆反查和显式 F89_HOME、F89_PROJECT_DIR、F89_ENGINE_EXE 均通过。实际 Alt+F8 挂库后的首启、一次性手选、持久化写入和真正换机仍需人工确认。\r\n- [旧版 14 项参数与 7/8/9 列圆柱数据](机验数据/legacy.json) 经最终桥接导入，缺失高度补 0，9 列包角读回 45°，新增三项计数补 0。新件三项计数与引擎逐一核对。\r\n- [附加格式与终端回归](机验数据/formats.json) 覆盖二进制 STL、OBJ、WRL、拆分和命令行覆盖。折弯壳强制 surface-fit 识别大于 45° 的折边并回退为 2 面，面积 2,100 mm²。手动选择 facets 得到相同面积。直接回车、EOF、未知选项均取消。\r\n- [负向测试](机验数据/negative.json) 包含两路线的空文件、非法扩展名和共线退化片，以及非流形边、零阈值、空选择、禁修复重复片、冲突模式和取消。前后文档数均为 1。测试实例关闭后，未能连接时给出“无法连接 CATIA，请先启动 CATIA V5，并确保两者使用相同用户和权限。”\r\n- [几何压力测试](机验数据/geometry.json) 中，float32 平面单点抬高 0.03 mm 后主体保留 2,725 / 2,728 片为一个区域。跨缝非均匀 15°、22°、45° 柱段与两组锥段均各成一面。初次非均匀锥段拆片，联合细化轴向与半径后复测通过。\r\n- 单独故障注入将压铸件顶盖移高 0.3 mm，出现 8 条自由边。追溯到 5 个相关区域，仅将问题顶盖 900 片还原，重新缝合为 951 面实体，保留 4 环面和 8 球面。此项为 OCCT 故障测试，不计入真实 A/B 数据。尖锐转折、欠采样和多分支交线仍可能触发局部或整块回退。\r\n\r\n### Native v0.2 回归\r\n\r\n入口 `ConvertLightweightNoUI` 保持原文件哈希，以下直接使用最终宏执行。计时为原生函数返回值。\r\n\r\n| 样件 | 输入 → 输出 | SPA 体积 mm³ / 开放面积 mm² | 秒 | 编辑回读 |\r\n|---|---:|---|---:|---|\r\n| [机械 STL](机验数据/native_1.json) | 564 → 144 | 84,980.257007 / — | 1.305 | Pocket −37.699112 mm³ |\r\n| [折弯壳](机验数据/native_2.json) | 24 → 2 | 0.000000 / 2,100.000000 | 1.453 | 加厚后 4,080.000000 mm³ |\r\n| [曲面 STL](机验数据/native_3.json) | 1120 → 560 | 0.000000 / 9,784.286095 | 2.156 | 偏置 9,602.268741 mm²，加厚后 19,751.942749 mm³ |\r\n| [曲面 WRL](机验数据/native_3w.json) | 1120 → 560 | 0.000000 / 9,784.286095 | 2.141 | 仅转换测量 |\r\n| [底板 CGR](机验数据/native_4c.json) | 12 → 6 | 80,000.000000 / — | 2.656 | 仅转换测量 |\r\n| [混合 STL](机验数据/native_6b.json) | 14 → 7 | 18,000.000000 / 300.000000 | 1.359 | Pocket −37.699112 mm³，加厚后 18,562.300888 mm³ |\r\n\r\n## 三维视图\r\n\r\n全部来自可见会话的 `ActiveWindow.ActiveViewer.CaptureToFile`。源 STL 的坐标和三角索引转为临时 WRL，并额外显示原网格线。装配直接显示已核对链接的副本。结果图临时隐藏检测参考集，CATPart 保存于编辑前。点击图像可看原始尺寸，局部放大图用于比较边界。\r\n\r\n### 9 · 多圆角压铸壳体\r\n\r\n| 源网格 | v0.2 | v0.3 |\r\n|---|---|---|\r\n| ![多圆角压铸壳体 before](机验截图/case9_before.jpg) | ![多圆角压铸壳体 v02](机验截图/case9_v02.jpg) | ![多圆角压铸壳体 after](机验截图/case9_after.jpg) |\r\n| ![多圆角压铸壳体 detail_before](机验截图/case9_detail_before.jpg) | ![多圆角压铸壳体 detail_v02](机验截图/case9_detail_v02.jpg) | ![多圆角压铸壳体 detail_v03](机验截图/case9_detail_v03.jpg) |\r\n\r\n### 10 · 注塑软胶垫片\r\n\r\n| 源网格 | v0.2 | v0.3 |\r\n|---|---|---|\r\n| ![注塑软胶垫片 before](机验截图/case10_before.jpg) | ![注塑软胶垫片 v02](机验截图/case10_v02.jpg) | ![注塑软胶垫片 after](机验截图/case10_after.jpg) |\r\n| ![注塑软胶垫片 detail_before](机验截图/case10_detail_before.jpg) | ![注塑软胶垫片 detail_v02](机验截图/case10_detail_v02.jpg) | ![注塑软胶垫片 detail_v03](机验截图/case10_detail_v03.jpg) |\r\n\r\n### 1 · 机械闭合件\r\n\r\n| 输入 | v0.3 |\r\n|---|---|\r\n| ![机械闭合件 before](机验截图/case1_before.jpg) | ![机械闭合件 after](机验截图/case1_after.jpg) |\r\n\r\nNative v0.2 对照\r\n\r\n![机械闭合件 native](机验截图/case1_native.jpg)\r\n\r\n### 2 · 开放折弯壳\r\n\r\n| 输入 | v0.3 |\r\n|---|---|\r\n| ![开放折弯壳 before](机验截图/case2_before.jpg) | ![开放折弯壳 after](机验截图/case2_after.jpg) |\r\n\r\n### 3 · 无孔双曲率片\r\n\r\n| 输入 | v0.3 |\r\n|---|---|\r\n| ![无孔双曲率片 before](机验截图/case3_before.jpg) | ![无孔双曲率片 after](机验截图/case3_after.jpg) |\r\n\r\n### 4 · 分离双 CGR 装配\r\n\r\n| 输入 | v0.3 |\r\n|---|---|\r\n| ![分离双 CGR 装配 before](机验截图/case4_before.jpg) | ![分离双 CGR 装配 after](机验截图/case4_after.jpg) |\r\n\r\n### 5 · 圆角与倒角支架\r\n\r\n| 输入 | v0.3 |\r\n|---|---|\r\n| ![圆角与倒角支架 before](机验截图/case5_before.jpg) | ![圆角与倒角支架 after](机验截图/case5_after.jpg) |\r\n\r\n### 6a · 贴合双实体装配\r\n\r\n| 输入 | v0.3 |\r\n|---|---|\r\n| ![贴合双实体装配 before](机验截图/case6a_before.jpg) | ![贴合双实体装配 after](机验截图/case6a_after.jpg) |\r\n\r\n### 6b · 实体与开放面混合\r\n\r\n| 输入 | v0.3 |\r\n|---|---|\r\n| ![实体与开放面混合 before](机验截图/case6b_before.jpg) | ![实体与开放面混合 after](机验截图/case6b_after.jpg) |\r\n\r\n### 7 · 带孔双曲率片\r\n\r\n| 输入 | v0.3 |\r\n|---|---|\r\n| ![带孔双曲率片 before](机验截图/case7_before.jpg) | ![带孔双曲率片 after](机验截图/case7_after.jpg) |\r\n\r\n### 8 · 高密度机械件\r\n\r\n| 输入 | v0.3 |\r\n|---|---|\r\n| ![高密度机械件 before](机验截图/case8_before.jpg) | ![高密度机械件 after](机验截图/case8_after.jpg) |\r\n\r\n## 追溯与复验\r\n\r\n- 修改前将 6 份核心文件和 31 份证据逐一复制并比对，完成后再验 37 / 37。[v0.2 哈希清单](v0.2归档/SHA256.txt) · [历史报告](v0.2归档/历史证据/自动验证.md) · [原样件逐项哈希](v0.2归档/原样件SHA256.txt)。15 份原件均与修改前一致。新增两份 STL 与正式测试副本一致。\r\n- [交付件哈希](SHA256.txt)列出脚本、每个运行时文件、样件、构建文件、当前说明、复验程序、JSON、截图及结果件。v0.2 的历史产物与截图已归档至 [v0.2归档/历史证据/](v0.2归档/历史证据/)。逐一核对原件、归档副本与归档清单的 SHA-256 一致后，移除了第 1 至 8 组的 10 份重复 CATPart 和 19 张重复 PNG。当前机验目录仅保留本轮 20 份 CATPart（含第 9、10 组的 v0.2 对照件）和 31 张 JPG 视图。下表所列结果均已逐件重开核对，SourceFile 可指向临时目录，复开不依赖源网格。\r\n- 本轮机器验证覆盖无弹窗入口。实际菜单路径和其他电脑的验证见[21 项人工清单](人工验收清单.md)。\r\n- 已在线查阅 [OCCT MakeFilling](https://dev.opencascade.org/doc/refman/html/class_b_rep_offset_a_p_i___make_filling.html)、[同域合并](https://dev.opencascade.org/doc/refman/html/class_shape_upgrade___unify_same_domain.html)和 [PyInstaller 运行时定位](https://pyinstaller.org/en/stable/runtime-information.html)。本机以已锁定 OCP 类签名与 CATIA 回读为准。启动宏另参照工作区 F88 的默认宏库读取方法。\r\n\r\n| 文件 | SHA-256 |\r\n|---|---|\r\n| README.md | `a989374489fb8f4627b1348b9b24db4bc805dc72ede36ba7ebeb8de5728d0735` |\r\n| 源码/F89_CatiaBridge.CATScript | `7944cfb35b15bb3aedb293d155a8284bca174dd9702780cb7df59c2ba3e59615` |\r\n| 源码/F89_LightweightToBRep.py | `6286a7c74105b35e982ce3b0cb58080d322262f507215198d2feef3491fbfd1f` |\r\n| 源码/F89_LightweightToBRep_Native.CATScript | `6758abe8c50fa13f6bd52f84a0b01ca2495fdb1602fdfdc7a20fb18a5945913a` |\r\n| 源码/F89_StartPython.CATScript | `8ed7ebfe1634a70a3bd364f8f55f6ae1bf3402bee526f686dead61f4e942e80d` |\r\n| 源码/requirements.txt | `574d1e5fc2292806b78b9cbd3a9f1c5fe915ad6002f2628cc81cdf6e774773a3` |\r\n| runtime/F89_Engine/F89_Engine.exe | `7a496261772da4f75b33db97a72ede5e53bcd9fc18a6b78b1fbe5daa88e3be92` |\r\n| 打包构建/build_runtime.ps1 | `ea28f1a37159bdd9a373f8c34c82c3d535e4c5daceab4b6abcb39ce2e6d6ff4c` |\r\n| 打包构建/F89_Engine.spec | `74db13aa7a54d7320d1c52a27218d7741c59d420b6a9aafe25347e4f95c9f0cf` |\r\n| 打包构建/F89_v0.3_免安装.zip | `4cd86da52b5783df1797c93929f4d2ede5fb8353ac90849e647973cce861ff21` |\r\n| 打包构建/portable_zip.py | `f82dee942d3490f7d4d7326bc0cca87db38e445b3d1cb04f9e142be6fc00cf9f` |\r\n| 打包构建/requirements-build.txt | `e392c617cd362c3cd03b6ca663b4b88a35c612e81bf0ca6120a2e57f89bfdf5a` |\r\n| 测试样件/F89_DieCastHousing.stl | `536703cc4994cb288c2f80530fc1aa551a47a0e58617c8bb9e25617866a9c108` |\r\n| 测试样件/F89_RubberGasket.stl | `907568718bf971bdbc1510eaa4abd4cf7c2d052881451dc645e13a95899638a5` |\r\n| 验收记录/v0.2归档/SHA256.txt | `c44ee841c9596ad5ad6443b210f3992ed41c226ed8b32234932b05c998a3c84c` |\r\n| 验收记录/v0.2归档/原样件SHA256.txt | `66d58c52c1f3fef210cc5f24579c13b51ea3bc4a476a85a3a1d8ed302ae2b245` |\r\n\r\n| 留存件 | 重开测值（体积 mm³、面积 mm²） | SHA-256 |\r\n|---|---|---|\r\n| [F89_native_1_MechBlockWithHole.CATPart](机验产物/F89_native_1_MechBlockWithHole.CATPart) | 84,980.257007 / 15,303.241868 | `2250417b3479270144ec7381ebeda2a186cc546f60e8072c5f655f799a953e83` |\r\n| [F89_native_2_OpenBracketShell.CATPart](机验产物/F89_native_2_OpenBracketShell.CATPart) | 0.000000 / 2,100.000000 | `153fcb58314e1434a6e75cd8d2c40ebd82bae1489ac8dd4ed311af9adf36d187` |\r\n| [F89_native_3_FreeformHoodPatch.CATPart](机验产物/F89_native_3_FreeformHoodPatch.CATPart) | 0.000000 / 9,784.286095 | `f5fbe5115d361f1e25c62466da3693518a8aff9263d32c25836bcdd9b08672ce` |\r\n| [F89_native_6b_MixedSolidAndPatch.CATPart](机验产物/F89_native_6b_MixedSolidAndPatch.CATPart) | 18,000.000000 / 300.000000 / 4,500.000000 | `65aa4b2fb346bb745ef5c7b44e8b63e6fadd93e37d2dd0ac3935f4472d6c2284` |\r\n| [F89_portable_10_RubberGasket.CATPart](机验产物/F89_portable_10_RubberGasket.CATPart) | 44,429.582777 / 14,142.686179 | `ea80afff83de9a3d3291888d804d1fe7f96036900b6018be93aa07f57363b1a2` |\r\n| [F89_portable_1_MechBlockWithHole.CATPart](机验产物/F89_portable_1_MechBlockWithHole.CATPart) | 84,978.761403 / 15,303.185789 | `37c000b0685f1418855763c9026bf42f255c1fe6e5a666053eb253dbc6b9056f` |\r\n| [F89_portable_9_DieCastHousing.CATPart](机验产物/F89_portable_9_DieCastHousing.CATPart) | 105,387.586397 / 34,012.473806 | `f7d5eae2b36f2480baa6743fa3c2859ae32494c9990cde9ab3896f2d7b0dd458` |\r\n| [F89_v02_10_AB.CATPart](机验产物/F89_v02_10_AB.CATPart) | 44,271.083873 / 14,096.937396 | `cdf9092f6e2dba39086558762ee115d3f1b91378e48108fe5021d69bcf2a5d2a` |\r\n| [F89_v02_9_AB.CATPart](机验产物/F89_v02_9_AB.CATPart) | 105,253.443938 / 34,010.143039 | `ad1061c61a0c161abbed4a06a031791350d4b3328c66b91a8862a01aa85ccc36` |\r\n| [F89_v03_10_RubberGasket.CATPart](机验产物/F89_v03_10_RubberGasket.CATPart) | 44,429.582777 / 14,142.686179 | `b14419353184e5f5ea3c50c1eb9feb4d55e268a0693c8d325013972d8524bcaa` |\r\n| [F89_v03_1_MechBlockWithHole.CATPart](机验产物/F89_v03_1_MechBlockWithHole.CATPart) | 84,978.761403 / 15,303.185789 | `8c1691bb381fdf1166d594d4752c57b1b52c78de7cc7b6c11b6cd9855e8eb458` |\r\n| [F89_v03_2_OpenBracketShell.CATPart](机验产物/F89_v03_2_OpenBracketShell.CATPart) | 0.000000 / 2,100.000000 | `69bdb69399441e196fd0c5ffe0ab37029d97c901414e11a201d7c497ecbf2875` |\r\n| [F89_v03_3_FreeformHoodPatch.CATPart](机验产物/F89_v03_3_FreeformHoodPatch.CATPart) | 0.000000 / 9,784.633785 | `b94df29d3bc8a4b0316b560656ce46f2e696c6639eb75f57a83ef488e37fc39b` |\r\n| [F89_v03_4_SupplierAssembly.CATPart](机验产物/F89_v03_4_SupplierAssembly.CATPart) | 87,539.823182 / 15,336.282948 | `12c9a85826b2e2554d0fc53dddfc93a53de9cd2286fa7139176a4475dd05d07b` |\r\n| [F89_v03_5_FilletedBracket.CATPart](机验产物/F89_v03_5_FilletedBracket.CATPart) | 89,759.044617 / 16,910.487927 | `3784ebdc2bc623b1a2ff42bbea04dd3bca9b04b3d7be68306cf6d0ddf74b1b0d` |\r\n| [F89_v03_6a_TouchingAssembly.CATPart](机验产物/F89_v03_6a_TouchingAssembly.CATPart) | 29,250.000000 / 7,650.000000 | `542a5fd8b32ca20b98252a5ba45186c369595e0a411e9ccf5166e5e95600d689` |\r\n| [F89_v03_6b_MixedSolidAndPatch.CATPart](机验产物/F89_v03_6b_MixedSolidAndPatch.CATPart) | 18,000.000000 / 300.000000 / 4,500.000000 | `77369859b7845f998fe36597ac467766937ce7cbaff92dcc5840d3c9bab5cc11` |\r\n| [F89_v03_7_FreeformWithCutout.CATPart](机验产物/F89_v03_7_FreeformWithCutout.CATPart) | 0.000000 / 9,351.892911 | `6e3907f8d5da4d8945db33a41ac35381b567fe5e2ea952000f8f4e4d61a391bc` |\r\n| [F89_v03_8_HighDensityMech.CATPart](机验产物/F89_v03_8_HighDensityMech.CATPart) | 190,994.686886 / 30,316.459701 | `987929fa6834f1c96a01105709fbd527d2e812c2a60d3030b139b942b7c83463` |\r\n| [F89_v03_9_DieCastHousing.CATPart](机验产物/F89_v03_9_DieCastHousing.CATPart) | 105,387.586397 / 34,012.473806 | `ea54bd26df9ef47c4d88343e178d2a96e4d505529ffe8db79c9b4764f89134c9` |\r\n\r\n[复验脚本与顺序](复验/README.md) · [机验最终读数](机验数据/reopened.json)\r\n"
           }
         ],
         "machineOutputs": [
           {
-            "name": "F89_v02_1_MechBlockWithHole_Native.CATPart",
-            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验产物/F89_v02_1_MechBlockWithHole_Native.CATPart",
-            "size": 188855,
-            "mtime": "2026-12-22T17:23:02.249Z"
+            "name": "F89_native_1_MechBlockWithHole.CATPart",
+            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验产物/F89_native_1_MechBlockWithHole.CATPart",
+            "size": 187601,
+            "mtime": "2026-12-24T12:09:21.190Z"
           },
           {
-            "name": "F89_v02_1_MechBlockWithHole.CATPart",
-            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验产物/F89_v02_1_MechBlockWithHole.CATPart",
-            "size": 65407,
-            "mtime": "2026-12-22T17:34:33.727Z"
+            "name": "F89_native_2_OpenBracketShell.CATPart",
+            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验产物/F89_native_2_OpenBracketShell.CATPart",
+            "size": 48726,
+            "mtime": "2026-12-24T12:09:25.946Z"
           },
           {
-            "name": "F89_v02_2_OpenBracketShell.CATPart",
-            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验产物/F89_v02_2_OpenBracketShell.CATPart",
-            "size": 50014,
-            "mtime": "2026-12-22T17:35:04.385Z"
+            "name": "F89_native_3_FreeformHoodPatch.CATPart",
+            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验产物/F89_native_3_FreeformHoodPatch.CATPart",
+            "size": 480985,
+            "mtime": "2026-12-24T12:09:31.260Z"
           },
           {
-            "name": "F89_v02_3_FreeformHoodPatch.CATPart",
-            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验产物/F89_v02_3_FreeformHoodPatch.CATPart",
-            "size": 67630,
-            "mtime": "2026-12-22T17:35:25.350Z"
+            "name": "F89_native_6b_MixedSolidAndPatch.CATPart",
+            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验产物/F89_native_6b_MixedSolidAndPatch.CATPart",
+            "size": 52411,
+            "mtime": "2026-12-24T12:09:45.107Z"
           },
           {
-            "name": "F89_v02_4_SupplierAssembly.CATPart",
-            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验产物/F89_v02_4_SupplierAssembly.CATPart",
-            "size": 63132,
-            "mtime": "2026-12-22T17:39:58.883Z"
+            "name": "F89_portable_1_MechBlockWithHole.CATPart",
+            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验产物/F89_portable_1_MechBlockWithHole.CATPart",
+            "size": 63425,
+            "mtime": "2026-12-24T12:15:36.423Z"
           },
           {
-            "name": "F89_v02_5_FilletedBracket.CATPart",
-            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验产物/F89_v02_5_FilletedBracket.CATPart",
-            "size": 110440,
-            "mtime": "2026-12-22T17:34:24.999Z"
+            "name": "F89_portable_10_RubberGasket.CATPart",
+            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验产物/F89_portable_10_RubberGasket.CATPart",
+            "size": 503200,
+            "mtime": "2026-12-24T12:15:59.300Z"
           },
           {
-            "name": "F89_v02_6a_TouchingAssembly.CATPart",
-            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验产物/F89_v02_6a_TouchingAssembly.CATPart",
-            "size": 54977,
-            "mtime": "2026-12-22T17:36:25.849Z"
+            "name": "F89_portable_9_DieCastHousing.CATPart",
+            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验产物/F89_portable_9_DieCastHousing.CATPart",
+            "size": 355490,
+            "mtime": "2026-12-24T12:15:45.195Z"
           },
           {
-            "name": "F89_v02_6b_MixedSolidAndPatch.CATPart",
-            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验产物/F89_v02_6b_MixedSolidAndPatch.CATPart",
-            "size": 53721,
-            "mtime": "2026-12-22T17:36:44.566Z"
+            "name": "F89_v02_10_AB.CATPart",
+            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验产物/F89_v02_10_AB.CATPart",
+            "size": 1920258,
+            "mtime": "2026-12-24T12:05:59.688Z"
           },
           {
-            "name": "F89_v02_7_FreeformWithCutout.CATPart",
-            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验产物/F89_v02_7_FreeformWithCutout.CATPart",
-            "size": 73429,
-            "mtime": "2026-12-22T17:37:02.431Z"
+            "name": "F89_v02_9_AB.CATPart",
+            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验产物/F89_v02_9_AB.CATPart",
+            "size": 2662958,
+            "mtime": "2026-12-24T12:05:51.949Z"
           },
           {
-            "name": "F89_v02_8_HighDensityMech.CATPart",
-            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验产物/F89_v02_8_HighDensityMech.CATPart",
-            "size": 103249,
-            "mtime": "2026-12-22T17:37:27.821Z"
+            "name": "F89_v03_1_MechBlockWithHole.CATPart",
+            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验产物/F89_v03_1_MechBlockWithHole.CATPart",
+            "size": 63410,
+            "mtime": "2026-12-24T12:14:11.361Z"
+          },
+          {
+            "name": "F89_v03_10_RubberGasket.CATPart",
+            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验产物/F89_v03_10_RubberGasket.CATPart",
+            "size": 503185,
+            "mtime": "2026-12-24T12:14:06.992Z"
+          },
+          {
+            "name": "F89_v03_2_OpenBracketShell.CATPart",
+            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验产物/F89_v03_2_OpenBracketShell.CATPart",
+            "size": 49095,
+            "mtime": "2026-12-24T12:14:16.082Z"
+          },
+          {
+            "name": "F89_v03_3_FreeformHoodPatch.CATPart",
+            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验产物/F89_v03_3_FreeformHoodPatch.CATPart",
+            "size": 66715,
+            "mtime": "2026-12-24T12:14:20.148Z"
+          },
+          {
+            "name": "F89_v03_4_SupplierAssembly.CATPart",
+            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验产物/F89_v03_4_SupplierAssembly.CATPart",
+            "size": 61981,
+            "mtime": "2026-12-24T12:14:46.734Z"
+          },
+          {
+            "name": "F89_v03_5_FilletedBracket.CATPart",
+            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验产物/F89_v03_5_FilletedBracket.CATPart",
+            "size": 109329,
+            "mtime": "2026-12-24T12:14:24.681Z"
+          },
+          {
+            "name": "F89_v03_6a_TouchingAssembly.CATPart",
+            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验产物/F89_v03_6a_TouchingAssembly.CATPart",
+            "size": 54091,
+            "mtime": "2026-12-24T12:15:08.508Z"
+          },
+          {
+            "name": "F89_v03_6b_MixedSolidAndPatch.CATPart",
+            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验产物/F89_v03_6b_MixedSolidAndPatch.CATPart",
+            "size": 52777,
+            "mtime": "2026-12-24T12:14:29.133Z"
+          },
+          {
+            "name": "F89_v03_7_FreeformWithCutout.CATPart",
+            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验产物/F89_v03_7_FreeformWithCutout.CATPart",
+            "size": 72444,
+            "mtime": "2026-12-24T12:14:33.298Z"
+          },
+          {
+            "name": "F89_v03_8_HighDensityMech.CATPart",
+            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验产物/F89_v03_8_HighDensityMech.CATPart",
+            "size": 103330,
+            "mtime": "2026-12-24T12:14:38.303Z"
+          },
+          {
+            "name": "F89_v03_9_DieCastHousing.CATPart",
+            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验产物/F89_v03_9_DieCastHousing.CATPart",
+            "size": 355475,
+            "mtime": "2026-12-24T12:13:53.988Z"
           }
         ],
         "machineScreenshots": [
           {
-            "name": "case1_after_native.png",
-            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case1_after_native.png",
-            "size": 20417,
-            "mtime": "2026-12-22T17:37:45.691Z"
+            "name": "case1_after.jpg",
+            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case1_after.jpg",
+            "size": 64649,
+            "mtime": "2026-12-24T12:14:11.507Z"
           },
           {
-            "name": "case1_after.png",
-            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case1_after.png",
-            "size": 30518,
-            "mtime": "2026-12-22T17:37:45.635Z"
+            "name": "case1_before.jpg",
+            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case1_before.jpg",
+            "size": 65298,
+            "mtime": "2026-12-24T12:06:16.037Z"
           },
           {
-            "name": "case1_before.png",
-            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case1_before.png",
-            "size": 24456,
-            "mtime": "2026-12-22T17:37:45.736Z"
+            "name": "case1_native.jpg",
+            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case1_native.jpg",
+            "size": 60526,
+            "mtime": "2026-12-24T12:09:21.340Z"
           },
           {
-            "name": "case2_after.png",
-            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case2_after.png",
-            "size": 24728,
-            "mtime": "2026-12-22T17:37:45.798Z"
+            "name": "case10_after.jpg",
+            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case10_after.jpg",
+            "size": 72607,
+            "mtime": "2026-12-24T12:14:07.161Z"
           },
           {
-            "name": "case2_before.png",
-            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case2_before.png",
-            "size": 22718,
-            "mtime": "2026-12-22T17:37:45.859Z"
+            "name": "case10_before.jpg",
+            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case10_before.jpg",
+            "size": 120182,
+            "mtime": "2026-12-24T12:05:33.246Z"
           },
           {
-            "name": "case3_after.png",
-            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case3_after.png",
-            "size": 50276,
-            "mtime": "2026-12-22T17:37:45.925Z"
+            "name": "case10_detail_before.jpg",
+            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case10_detail_before.jpg",
+            "size": 366374,
+            "mtime": "2026-12-24T12:16:08.618Z"
           },
           {
-            "name": "case3_before.png",
-            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case3_before.png",
-            "size": 91185,
-            "mtime": "2026-12-22T17:37:45.997Z"
+            "name": "case10_detail_v02.jpg",
+            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case10_detail_v02.jpg",
+            "size": 412729,
+            "mtime": "2026-12-24T12:16:10.230Z"
           },
           {
-            "name": "case4_after.png",
-            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case4_after.png",
-            "size": 30427,
-            "mtime": "2026-12-22T17:40:33.157Z"
+            "name": "case10_detail_v03.jpg",
+            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case10_detail_v03.jpg",
+            "size": 112052,
+            "mtime": "2026-12-24T12:16:11.832Z"
           },
           {
-            "name": "case4_before.png",
-            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case4_before.png",
-            "size": 24262,
-            "mtime": "2026-12-22T17:40:33.221Z"
+            "name": "case10_v02.jpg",
+            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case10_v02.jpg",
+            "size": 143003,
+            "mtime": "2026-12-24T12:05:59.800Z"
           },
           {
-            "name": "case5_after.png",
-            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case5_after.png",
-            "size": 43880,
-            "mtime": "2026-12-22T17:37:46.058Z"
+            "name": "case2_after.jpg",
+            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case2_after.jpg",
+            "size": 60596,
+            "mtime": "2026-12-24T12:14:16.242Z"
           },
           {
-            "name": "case5_before.png",
-            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case5_before.png",
-            "size": 35144,
-            "mtime": "2026-12-22T17:37:46.122Z"
+            "name": "case2_before.jpg",
+            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case2_before.jpg",
+            "size": 61701,
+            "mtime": "2026-12-24T12:06:17.280Z"
           },
           {
-            "name": "case6a_after.png",
-            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case6a_after.png",
-            "size": 26129,
-            "mtime": "2026-12-22T17:37:46.184Z"
+            "name": "case3_after.jpg",
+            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case3_after.jpg",
+            "size": 63878,
+            "mtime": "2026-12-24T12:14:20.313Z"
           },
           {
-            "name": "case6a_before.png",
-            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case6a_before.png",
-            "size": 21413,
-            "mtime": "2026-12-22T17:37:46.246Z"
+            "name": "case3_before.jpg",
+            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case3_before.jpg",
+            "size": 131926,
+            "mtime": "2026-12-24T12:06:18.536Z"
           },
           {
-            "name": "case6b_after.png",
-            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case6b_after.png",
-            "size": 26569,
-            "mtime": "2026-12-22T17:37:46.307Z"
+            "name": "case4_after.jpg",
+            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case4_after.jpg",
+            "size": 66454,
+            "mtime": "2026-12-24T12:14:46.905Z"
           },
           {
-            "name": "case6b_before.png",
-            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case6b_before.png",
-            "size": 20892,
-            "mtime": "2026-12-22T17:37:46.370Z"
+            "name": "case4_before.jpg",
+            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case4_before.jpg",
+            "size": 59851,
+            "mtime": "2026-12-24T12:14:42.074Z"
           },
           {
-            "name": "case7_after.png",
-            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case7_after.png",
-            "size": 53559,
-            "mtime": "2026-12-22T17:37:46.436Z"
+            "name": "case5_after.jpg",
+            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case5_after.jpg",
+            "size": 87686,
+            "mtime": "2026-12-24T12:14:24.891Z"
           },
           {
-            "name": "case7_before.png",
-            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case7_before.png",
-            "size": 118937,
-            "mtime": "2026-12-22T17:37:46.504Z"
+            "name": "case5_before.jpg",
+            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case5_before.jpg",
+            "size": 76778,
+            "mtime": "2026-12-24T12:06:19.803Z"
           },
           {
-            "name": "case8_after.png",
-            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case8_after.png",
-            "size": 41032,
-            "mtime": "2026-12-22T17:37:46.571Z"
+            "name": "case6a_after.jpg",
+            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case6a_after.jpg",
+            "size": 61346,
+            "mtime": "2026-12-24T12:15:08.672Z"
           },
           {
-            "name": "case8_before.png",
-            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case8_before.png",
-            "size": 47053,
-            "mtime": "2026-12-22T17:37:46.641Z"
+            "name": "case6a_before.jpg",
+            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case6a_before.jpg",
+            "size": 62570,
+            "mtime": "2026-12-24T12:15:04.015Z"
+          },
+          {
+            "name": "case6b_after.jpg",
+            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case6b_after.jpg",
+            "size": 65285,
+            "mtime": "2026-12-24T12:14:29.306Z"
+          },
+          {
+            "name": "case6b_before.jpg",
+            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case6b_before.jpg",
+            "size": 57147,
+            "mtime": "2026-12-24T12:06:21.052Z"
+          },
+          {
+            "name": "case7_after.jpg",
+            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case7_after.jpg",
+            "size": 64987,
+            "mtime": "2026-12-24T12:14:33.453Z"
+          },
+          {
+            "name": "case7_before.jpg",
+            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case7_before.jpg",
+            "size": 135770,
+            "mtime": "2026-12-24T12:06:22.303Z"
+          },
+          {
+            "name": "case8_after.jpg",
+            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case8_after.jpg",
+            "size": 83244,
+            "mtime": "2026-12-24T12:14:38.498Z"
+          },
+          {
+            "name": "case8_before.jpg",
+            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case8_before.jpg",
+            "size": 137222,
+            "mtime": "2026-12-24T12:06:23.662Z"
+          },
+          {
+            "name": "case9_after.jpg",
+            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case9_after.jpg",
+            "size": 130160,
+            "mtime": "2026-12-24T12:13:54.120Z"
+          },
+          {
+            "name": "case9_before.jpg",
+            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case9_before.jpg",
+            "size": 116440,
+            "mtime": "2026-12-24T12:05:32.019Z"
+          },
+          {
+            "name": "case9_detail_before.jpg",
+            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case9_detail_before.jpg",
+            "size": 295094,
+            "mtime": "2026-12-24T12:16:03.746Z"
+          },
+          {
+            "name": "case9_detail_v02.jpg",
+            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case9_detail_v02.jpg",
+            "size": 302937,
+            "mtime": "2026-12-24T12:16:05.347Z"
+          },
+          {
+            "name": "case9_detail_v03.jpg",
+            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case9_detail_v03.jpg",
+            "size": 154406,
+            "mtime": "2026-12-24T12:16:07.038Z"
+          },
+          {
+            "name": "case9_v02.jpg",
+            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/机验截图/case9_v02.jpg",
+            "size": 139894,
+            "mtime": "2026-12-24T12:05:52.052Z"
           }
         ],
         "manualDocument": {
           "name": "人工验收清单.md",
           "path": "02_功能项目/F89_轻量化数据参数化/验收记录/人工验收清单.md",
-          "size": 3149,
-          "mtime": "2026-12-23T15:04:09.637Z",
-          "text": "# F89 v0.2 人工验收清单\n\n在 CATIA V5-6R2023 B33 SP4 中使用独立临时副本。装配连同两个同名配套 CGR 一起复制，核查引用路径。各用例从干净副本开始。请在“实测结果”栏填写版本、结果、异常提示和新增文档数。另存到独立位置，放弃关闭会丢失该文档中其他未保存的编辑。\n\n| 样件及版本 | 菜单入口 | 选择或输入 | 预期结果 | 实测结果 |\n|---|---|---|---|---|\n| [机械件 STL](../测试样件/F89_MechBlockWithHole.stl) · v0.2 | Alt+F8 → F89_StartPython.CATScript | 浏览文件并输入 `y` | 新建实体，直径 16 mm、高 20 mm、轴长 26 mm，可另存重开 | ok |\n| 机械件 STL · v0.2 | Alt+F8 → F89_StartPython.CATScript | 分别取消文件框、在终端直接回车、发送 EOF | 均不生成新文档，终端取消时可正常退出 | ok |\n| [供应商装配](../测试样件/F89_SupplierAssembly.CATProduct) · v0.2 | Alt+F8 → F89_StartPython.CATScript | 未预选时选择 Yes 后按 Esc，另两次分别点 Cancel 和 No 后取消浏览 | 三次均安全退出，原装配不变 | ok |\n| 供应商装配 · v0.2 | Alt+F8 → F89_StartPython.CATScript | 树中只选圆柱并输入 `y` | 单件保留平移和绕 Y 的旋转，轴随组件倾斜 | ok |\n| [贴合装配](../测试样件/F89_TouchingAssembly.CATProduct) · v0.2 | Alt+F8 → F89_StartPython.CATScript | 同时预选 A 和 B，输入 `y` | 一个 CATPart、两个贴合实体，无非流形错误，总体积 29,250 mm³ | ok |\n| 贴合装配 · v0.2 | Alt+F8 → F89_StartPython.CATScript | 预选根装配并输入 `y per-component` | 两个独立 CATPart，第二件 X 起点为 40 mm | ok |\n| [带孔曲面](../测试样件/F89_FreeformWithCutout.stl) · v0.2 | Alt+F8 → F89_StartPython.CATScript | 输入 `y surface-fit`，在 GSD 中偏置 2 mm 并用相交平面修剪 | 孔保留，光顺边界，偏置及修剪可预览、更新 | ok |\n| [折弯壳](../测试样件/F89_OpenBracketShell.stl) · v0.2 | Alt+F8 → F89_StartPython.CATScript | 输入 `y facets` | 终端显示 unified_facet_brep，保持折线、面积 2,100 mm² | ok |\n| [机加支架](../测试样件/F89_FilletedBracket.stl) · v0.2 | Alt+F8 → F89_StartPython.CATScript | 输入 `y`，检查检测集，在顶面做凹槽 | 四圆角、半圆槽、通孔和倒角均保留，实体更新成功 | ok |\n| [混合件](../测试样件/F89_MixedSolidAndPatch.stl) · v0.2 | Alt+F8 → F89_StartPython.CATScript | 输入 `y` 后分别选择实体与独立开放面 | 参数为 Mixed，实体可切除，开放面可加厚 | ok |\n| 机械件 STL · v0.2 | Alt+F8 → F89_LightweightToBRep_Native.CATScript | 选择 ASCII STL，在确认框点 OK | 生成实体，结果显示压缩率与耗时，转换参数可查 | ok |\n| 机械件 STL · v0.2 | Alt+F8 → F89_LightweightToBRep_Native.CATScript | 第一次取消文件框，第二次选文件后取消确认框 | 均不生成结果或修改输入 | ok |\n| 混合件 · v0.2 | Alt+F8 → F89_LightweightToBRep_Native.CATScript | 选择 ASCII STL 并点 OK | 混合结果保留实体与独立面，分别可选 | ok |\n\r\n"
+          "size": 6237,
+          "mtime": "2026-12-24T13:00:35.717Z",
+          "text": "# F89 v0.3 人工验收清单\r\n\r\n[机验报告](自动验证.md) · [使用说明](../README.md) · [免安装压缩包](../打包构建/F89_v0.3_免安装.zip)\r\n\r\n在 CATIA V5-6R2023 B33 SP4 中使用独立临时副本。装配连同两个同名配套 CGR 一起复制，核查引用路径。各用例从干净副本开始。请在“实测结果”栏填写版本、结果、异常提示和新增文档数。另存到独立位置，放弃关闭会丢失该文档中其他未保存的编辑。\r\n\r\n| 样件及版本 | 菜单入口 | 选择或输入 | 预期结果 | 实测结果 |\r\n|---|---|---|---|---|\r\n| [机械件 STL](../测试样件/F89_MechBlockWithHole.stl) · v0.3 | Alt+F8 → F89_StartPython.CATScript | 浏览文件并输入 `y` | 新建实体，直径 16 mm、高 20 mm、轴长 26 mm，可另存重开 | 用户确认验收通过（v0.3） |\r\n| 机械件 STL · v0.3 | Alt+F8 → F89_StartPython.CATScript | 分别取消文件框、在终端直接回车、发送 EOF | 均不生成新文档，终端取消时可正常退出 | 用户确认验收通过（v0.3） |\r\n| [供应商装配](../测试样件/F89_SupplierAssembly.CATProduct) · v0.3 | Alt+F8 → F89_StartPython.CATScript | 未预选时选择 Yes 后按 Esc，另两次分别点 Cancel 和 No 后取消浏览 | 三次均安全退出，原装配不变 | 用户确认验收通过（v0.3） |\r\n| 供应商装配 · v0.3 | Alt+F8 → F89_StartPython.CATScript | 树中只选圆柱并输入 `y` | 单件保留平移和绕 Y 的旋转，轴随组件倾斜 | 用户确认验收通过（v0.3） |\r\n| [贴合装配](../测试样件/F89_TouchingAssembly.CATProduct) · v0.3 | Alt+F8 → F89_StartPython.CATScript | 同时预选 A 和 B，输入 `y` | 一个 CATPart、两个贴合实体，无非流形错误，总体积 29,250 mm³ | 用户确认验收通过（v0.3） |\r\n| 贴合装配 · v0.3 | Alt+F8 → F89_StartPython.CATScript | 预选根装配并输入 `y per-component` | 两个独立 CATPart，第二件 X 起点为 40 mm | 用户确认验收通过（v0.3） |\r\n| [带孔曲面](../测试样件/F89_FreeformWithCutout.stl) · v0.3 | Alt+F8 → F89_StartPython.CATScript | 输入 `y surface-fit`，在 GSD 中偏置 2 mm 并用相交平面修剪 | 孔保留，光顺边界，偏置及修剪可预览、更新 | 用户确认验收通过（v0.3） |\r\n| [折弯壳](../测试样件/F89_OpenBracketShell.stl) · v0.3 | Alt+F8 → F89_StartPython.CATScript | 输入 `y facets` | 终端显示 unified_facet_brep，保持折线、面积 2,100 mm² | 用户确认验收通过（v0.3） |\r\n| [机加支架](../测试样件/F89_FilletedBracket.stl) · v0.3 | Alt+F8 → F89_StartPython.CATScript | 输入 `y`，检查检测集，在顶面做凹槽 | 四圆角、半圆槽、通孔和倒角均保留，实体更新成功 | 用户确认验收通过（v0.3） |\r\n| [混合件](../测试样件/F89_MixedSolidAndPatch.stl) · v0.3 | Alt+F8 → F89_StartPython.CATScript | 输入 `y` 后分别选择实体与独立开放面 | 参数为 Mixed，实体可切除，开放面可加厚 | 用户确认验收通过（v0.3） |\r\n| 机械件 STL · v0.2 | Alt+F8 → F89_LightweightToBRep_Native.CATScript | 选择 ASCII STL，在确认框点 OK | 生成实体，结果显示压缩率与耗时，转换参数可查 | 用户确认验收通过（v0.3） |\r\n| 机械件 STL · v0.2 | Alt+F8 → F89_LightweightToBRep_Native.CATScript | 第一次取消文件框，第二次选文件后取消确认框 | 均不生成结果或修改输入 | 用户确认验收通过（v0.3） |\r\n| 混合件 · v0.2 | Alt+F8 → F89_LightweightToBRep_Native.CATScript | 选择 ASCII STL 并点 OK | 混合结果保留实体与独立面，分别可选 | 用户确认验收通过（v0.3） |\r\n| 另一台 Windows x64 电脑 · v0.3 | Alt+F8 → Macro libraries → Directories | 解压整包，仅挂载本版本，保持无系统 Python，运行启动宏选机械件并输入 `y` | 记录 B33 宏库能否首次直接命中包内 EXE，是否需要手选。成功后得到 12 面实体 | 用户确认验收通过（v0.3） |\r\n| 运行时兜底 · v0.3 | Alt+F8 → F89_StartPython.CATScript | 在独立试验目录仅放三份宏，隐藏其他库且使用干净测试账户，选机械件，在定位 EXE 窗口点取消 | 仅问一次，安全退出，无新文档及新记忆 | 用户确认验收通过（v0.3） |\r\n| 运行时记忆 · v0.3 | 同上 | 同样环境中手选另一目录的有效 F89_Engine.exe，输入 `y`，再次运行 | 首次记录到用户目录，第二次自动复用。核对 `%LOCALAPPDATA%\\CATIA_F89\\runtime_path.txt` | 用户确认验收通过（v0.3） |\r\n| 同包优先 · v0.3 | 同上 | 在有旧记忆的测试账户中挂载含新运行时的整包，清除测试用引擎覆盖 | 本包引擎优先，版本参数 v0.3。默认宏库为空时另验 `F89_HOME` 指向本包 | 用户确认验收通过（v0.3） |\r\n| [压铸壳体](../测试样件/F89_DieCastHousing.stl) · v0.3 | 启动宏 → y → Part Design → Pocket | 核对四凸台、通孔、拱盖和球角，在 XY 偏置 29.25 mm 平面、原点建 Ø4 圆，向下切 3 mm 并更新 | 单实体，52 面，4 环面、8 球面、1 自由补丁，切除后体积约 105353.18 mm³，可另存重开 | 用户确认验收通过（v0.3） |\r\n| 压铸壳体 · v0.3 | 启动宏 → 终端 | 选择同一副本后直接回车，另一次在文件框取消 | 无新实体或文档，源件未写入 | 用户确认验收通过（v0.3） |\r\n| [软胶垫片](../测试样件/F89_RubberGasket.stl) · v0.3 | 启动宏 → y → Part Design → Pocket | 核对中心孔、密封凸筋及上下马鞍面，在 XY 偏置 10.25 mm 平面、(29,0) 建 Ø4 圆，向下切 3 mm | 单实体，9 面，5 环面和 2 自由补丁，切后约 44394.12 mm³，更新及另存重开成功 | 用户确认验收通过（v0.3） |\r\n| 软胶垫片 · v0.3 | 启动宏 → 终端 | 首次取消文件，另一次选择文件后在终端输入 `n` | 无新增文档，无源文件改动 | 用户确认验收通过（v0.3） |\r\n\r\n每项记录实际电脑、CATIA Release、是否弹出额外窗口、原始提示和结果。历史签认保留在 [v0.2 清单](v0.2归档/历史证据/人工验收清单.md)，本轮人工结果单独登记。\r\n"
         },
         "manualChecklist": [
           {
             "index": 1,
-            "label": "[机械件 STL](../测试样件/F89_MechBlockWithHole.stl) · v0.2",
+            "label": "[机械件 STL](../测试样件/F89_MechBlockWithHole.stl) · v0.3",
             "detail": "Alt+F8 → F89_StartPython.CATScript · 浏览文件并输入 `y`",
             "expected": "新建实体，直径 16 mm、高 20 mm、轴长 26 mm，可另存重开",
-            "actual": "ok",
+            "actual": "用户确认验收通过（v0.3）",
             "passed": true
           },
           {
             "index": 2,
-            "label": "机械件 STL · v0.2",
+            "label": "机械件 STL · v0.3",
             "detail": "Alt+F8 → F89_StartPython.CATScript · 分别取消文件框、在终端直接回车、发送 EOF",
             "expected": "均不生成新文档，终端取消时可正常退出",
-            "actual": "ok",
+            "actual": "用户确认验收通过（v0.3）",
             "passed": true
           },
           {
             "index": 3,
-            "label": "[供应商装配](../测试样件/F89_SupplierAssembly.CATProduct) · v0.2",
+            "label": "[供应商装配](../测试样件/F89_SupplierAssembly.CATProduct) · v0.3",
             "detail": "Alt+F8 → F89_StartPython.CATScript · 未预选时选择 Yes 后按 Esc，另两次分别点 Cancel 和 No 后取消浏览",
             "expected": "三次均安全退出，原装配不变",
-            "actual": "ok",
+            "actual": "用户确认验收通过（v0.3）",
             "passed": true
           },
           {
             "index": 4,
-            "label": "供应商装配 · v0.2",
+            "label": "供应商装配 · v0.3",
             "detail": "Alt+F8 → F89_StartPython.CATScript · 树中只选圆柱并输入 `y`",
             "expected": "单件保留平移和绕 Y 的旋转，轴随组件倾斜",
-            "actual": "ok",
+            "actual": "用户确认验收通过（v0.3）",
             "passed": true
           },
           {
             "index": 5,
-            "label": "[贴合装配](../测试样件/F89_TouchingAssembly.CATProduct) · v0.2",
+            "label": "[贴合装配](../测试样件/F89_TouchingAssembly.CATProduct) · v0.3",
             "detail": "Alt+F8 → F89_StartPython.CATScript · 同时预选 A 和 B，输入 `y`",
             "expected": "一个 CATPart、两个贴合实体，无非流形错误，总体积 29,250 mm³",
-            "actual": "ok",
+            "actual": "用户确认验收通过（v0.3）",
             "passed": true
           },
           {
             "index": 6,
-            "label": "贴合装配 · v0.2",
+            "label": "贴合装配 · v0.3",
             "detail": "Alt+F8 → F89_StartPython.CATScript · 预选根装配并输入 `y per-component`",
             "expected": "两个独立 CATPart，第二件 X 起点为 40 mm",
-            "actual": "ok",
+            "actual": "用户确认验收通过（v0.3）",
             "passed": true
           },
           {
             "index": 7,
-            "label": "[带孔曲面](../测试样件/F89_FreeformWithCutout.stl) · v0.2",
+            "label": "[带孔曲面](../测试样件/F89_FreeformWithCutout.stl) · v0.3",
             "detail": "Alt+F8 → F89_StartPython.CATScript · 输入 `y surface-fit`，在 GSD 中偏置 2 mm 并用相交平面修剪",
             "expected": "孔保留，光顺边界，偏置及修剪可预览、更新",
-            "actual": "ok",
+            "actual": "用户确认验收通过（v0.3）",
             "passed": true
           },
           {
             "index": 8,
-            "label": "[折弯壳](../测试样件/F89_OpenBracketShell.stl) · v0.2",
+            "label": "[折弯壳](../测试样件/F89_OpenBracketShell.stl) · v0.3",
             "detail": "Alt+F8 → F89_StartPython.CATScript · 输入 `y facets`",
             "expected": "终端显示 unified_facet_brep，保持折线、面积 2,100 mm²",
-            "actual": "ok",
+            "actual": "用户确认验收通过（v0.3）",
             "passed": true
           },
           {
             "index": 9,
-            "label": "[机加支架](../测试样件/F89_FilletedBracket.stl) · v0.2",
+            "label": "[机加支架](../测试样件/F89_FilletedBracket.stl) · v0.3",
             "detail": "Alt+F8 → F89_StartPython.CATScript · 输入 `y`，检查检测集，在顶面做凹槽",
             "expected": "四圆角、半圆槽、通孔和倒角均保留，实体更新成功",
-            "actual": "ok",
+            "actual": "用户确认验收通过（v0.3）",
             "passed": true
           },
           {
             "index": 10,
-            "label": "[混合件](../测试样件/F89_MixedSolidAndPatch.stl) · v0.2",
+            "label": "[混合件](../测试样件/F89_MixedSolidAndPatch.stl) · v0.3",
             "detail": "Alt+F8 → F89_StartPython.CATScript · 输入 `y` 后分别选择实体与独立开放面",
             "expected": "参数为 Mixed，实体可切除，开放面可加厚",
-            "actual": "ok",
+            "actual": "用户确认验收通过（v0.3）",
             "passed": true
           },
           {
@@ -10532,7 +12178,7 @@
             "label": "机械件 STL · v0.2",
             "detail": "Alt+F8 → F89_LightweightToBRep_Native.CATScript · 选择 ASCII STL，在确认框点 OK",
             "expected": "生成实体，结果显示压缩率与耗时，转换参数可查",
-            "actual": "ok",
+            "actual": "用户确认验收通过（v0.3）",
             "passed": true
           },
           {
@@ -10540,7 +12186,7 @@
             "label": "机械件 STL · v0.2",
             "detail": "Alt+F8 → F89_LightweightToBRep_Native.CATScript · 第一次取消文件框，第二次选文件后取消确认框",
             "expected": "均不生成结果或修改输入",
-            "actual": "ok",
+            "actual": "用户确认验收通过（v0.3）",
             "passed": true
           },
           {
@@ -10548,7 +12194,71 @@
             "label": "混合件 · v0.2",
             "detail": "Alt+F8 → F89_LightweightToBRep_Native.CATScript · 选择 ASCII STL 并点 OK",
             "expected": "混合结果保留实体与独立面，分别可选",
-            "actual": "ok",
+            "actual": "用户确认验收通过（v0.3）",
+            "passed": true
+          },
+          {
+            "index": 14,
+            "label": "另一台 Windows x64 电脑 · v0.3",
+            "detail": "Alt+F8 → Macro libraries → Directories · 解压整包，仅挂载本版本，保持无系统 Python，运行启动宏选机械件并输入 `y`",
+            "expected": "记录 B33 宏库能否首次直接命中包内 EXE，是否需要手选。成功后得到 12 面实体",
+            "actual": "用户确认验收通过（v0.3）",
+            "passed": true
+          },
+          {
+            "index": 15,
+            "label": "运行时兜底 · v0.3",
+            "detail": "Alt+F8 → F89_StartPython.CATScript · 在独立试验目录仅放三份宏，隐藏其他库且使用干净测试账户，选机械件，在定位 EXE 窗口点取消",
+            "expected": "仅问一次，安全退出，无新文档及新记忆",
+            "actual": "用户确认验收通过（v0.3）",
+            "passed": true
+          },
+          {
+            "index": 16,
+            "label": "运行时记忆 · v0.3",
+            "detail": "同上 · 同样环境中手选另一目录的有效 F89_Engine.exe，输入 `y`，再次运行",
+            "expected": "首次记录到用户目录，第二次自动复用。核对 `%LOCALAPPDATA%\\CATIA_F89\\runtime_path.txt`",
+            "actual": "用户确认验收通过（v0.3）",
+            "passed": true
+          },
+          {
+            "index": 17,
+            "label": "同包优先 · v0.3",
+            "detail": "同上 · 在有旧记忆的测试账户中挂载含新运行时的整包，清除测试用引擎覆盖",
+            "expected": "本包引擎优先，版本参数 v0.3。默认宏库为空时另验 `F89_HOME` 指向本包",
+            "actual": "用户确认验收通过（v0.3）",
+            "passed": true
+          },
+          {
+            "index": 18,
+            "label": "[压铸壳体](../测试样件/F89_DieCastHousing.stl) · v0.3",
+            "detail": "启动宏 → y → Part Design → Pocket · 核对四凸台、通孔、拱盖和球角，在 XY 偏置 29.25 mm 平面、原点建 Ø4 圆，向下切 3 mm 并更新",
+            "expected": "单实体，52 面，4 环面、8 球面、1 自由补丁，切除后体积约 105353.18 mm³，可另存重开",
+            "actual": "用户确认验收通过（v0.3）",
+            "passed": true
+          },
+          {
+            "index": 19,
+            "label": "压铸壳体 · v0.3",
+            "detail": "启动宏 → 终端 · 选择同一副本后直接回车，另一次在文件框取消",
+            "expected": "无新实体或文档，源件未写入",
+            "actual": "用户确认验收通过（v0.3）",
+            "passed": true
+          },
+          {
+            "index": 20,
+            "label": "[软胶垫片](../测试样件/F89_RubberGasket.stl) · v0.3",
+            "detail": "启动宏 → y → Part Design → Pocket · 核对中心孔、密封凸筋及上下马鞍面，在 XY 偏置 10.25 mm 平面、(29,0) 建 Ø4 圆，向下切 3 mm",
+            "expected": "单实体，9 面，5 环面和 2 自由补丁，切后约 44394.12 mm³，更新及另存重开成功",
+            "actual": "用户确认验收通过（v0.3）",
+            "passed": true
+          },
+          {
+            "index": 21,
+            "label": "软胶垫片 · v0.3",
+            "detail": "启动宏 → 终端 · 首次取消文件，另一次选择文件后在终端输入 `n`",
+            "expected": "无新增文档，无源文件改动",
+            "actual": "用户确认验收通过（v0.3）",
             "passed": true
           }
         ],
@@ -10556,28 +12266,34 @@
           {
             "name": "发布记录.md",
             "path": "02_功能项目/F89_轻量化数据参数化/验收记录/发布记录.md",
-            "size": 661,
-            "mtime": "2026-12-23T15:04:09.705Z"
+            "size": 2687,
+            "mtime": "2026-12-24T13:00:36.225Z"
           },
           {
             "name": "人工验收清单.md",
             "path": "02_功能项目/F89_轻量化数据参数化/验收记录/人工验收清单.md",
-            "size": 3149,
-            "mtime": "2026-12-23T15:04:09.637Z"
+            "size": 6237,
+            "mtime": "2026-12-24T13:00:35.717Z"
           },
           {
             "name": "自动验证.md",
             "path": "02_功能项目/F89_轻量化数据参数化/验收记录/自动验证.md",
-            "size": 22448,
-            "mtime": "2026-12-22T17:44:10.208Z"
+            "size": 26619,
+            "mtime": "2026-12-24T12:46:34.618Z"
+          },
+          {
+            "name": "SHA256.txt",
+            "path": "02_功能项目/F89_轻量化数据参数化/验收记录/SHA256.txt",
+            "size": 62139,
+            "mtime": "2026-12-24T12:46:34.621Z"
           }
         ],
         "releaseReadme": {
           "name": "README.md",
           "path": "03_发布包/F89_轻量化数据参数化/README.md",
-          "size": 8214,
-          "mtime": "2026-12-23T15:04:09.699Z",
-          "text": "# F89 轻量化数据参数化 v0.2\n\n将供应商网格或装配中的 CGR 重建为可继续切除、偏置或加厚的 CATPart。适用于 Windows 和 CATIA V5-6R2023 B33 SP4。输出保留 B-Rep、转换记录和检测出的参考几何，无法还原原设计树。输入文件与原装配保持不变。检查结果后请另存为独立的 CATPart，放弃关闭会丢失该文档中其他未保存的编辑。\n\n[机验报告和截图](验收记录/自动验证.md) · [可双击复查的 CATPart](验收记录/机验产物/) · [人工验收清单](验收记录/人工验收清单.md) · [测试样件](测试样件/)\n\n## F89_StartPython.CATScript\n\nv0.2，菜单入口 `CATMain`。适用文档为 All。独立文件可从空会话启动，预选组件需要活动 CATProduct。首次使用先按下一节配置项目环境。\n\n1. 按 **Alt+F8**，进入 **Macro libraries → Directories**，添加本项目的[源码目录](源码/)。选中 [F89_StartPython.CATScript](源码/F89_StartPython.CATScript) 并运行。宏从项目的 `.venv` 异步启动终端。移动项目后请在启动 CATIA 前把环境变量 `F89_PROJECT_DIR` 设为项目根目录。\n2. 在文件框选取独立 CGR、STL、WRL 或 OBJ，例如[机械件 STL](测试样件/F89_MechBlockWithHole.stl)。也可以先在装配树预选 CGR 或子装配。活动装配没有预选时，“Select CGR components?” 中 Yes 进入树选择，No 打开文件框，Cancel 退出。树选择可按 Esc 取消。\n3. 在终端核对来源和“转换？[y/N]”提示。输入 `y` 按默认模式生成，`y surface-fit` 优先拟合开放片，`y facets` 直接使用分片面，`y per-component` 按组件分开输出。可以组合模式与拆分选项。回车、EOF、未知选项或互斥模式会取消。查看终端结果后按 Enter 关闭终端。\n4. 在新 CATPart 检查 `F89_ConversionInfo`、几何和尺寸。机械件应有 Ø16 mm、直段高 20 mm 的孔和长 26 mm 的参考轴。按需要另存。\n\n## F89_LightweightToBRep.py\n\nv0.2，主路线。依赖 Python 3.12、[固定版本依赖清单](源码/requirements.txt)及同目录的[桥接宏](源码/F89_CatiaBridge.CATScript)。在项目目录执行以下命令配置新环境。已有本项目环境可直接运行 `pip check`。\n\n```powershell\npy -3.12 -m venv .venv\n& \".\\.venv\\Scripts\\python.exe\" -m pip install -r \".\\源码\\requirements.txt\"\n& \".\\.venv\\Scripts\\python.exe\" -m pip check\n```\n\n保持 CATIA 运行。以下命令从项目根目录执行，`--yes` 用于已经核过来源和参数的无交互转换。\n\n```powershell\n& \".\\.venv\\Scripts\\python.exe\" -B -X utf8 \".\\源码\\F89_LightweightToBRep.py\" --file \".\\测试样件\\F89_FilletedBracket.stl\" --tolerance 1e-5 --safety 0.20\n& \".\\.venv\\Scripts\\python.exe\" -B -X utf8 \".\\源码\\F89_LightweightToBRep.py\" --file \".\\测试样件\\F89_FreeformWithCutout.stl\" --mode surface-fit --yes\n& \".\\.venv\\Scripts\\python.exe\" -B -X utf8 \".\\源码\\F89_LightweightToBRep.py\" --selected --per-component --yes\n```\n\n[Python 源码](源码/F89_LightweightToBRep.py)提供 `convert(source=..., app=...)` 与 `convert(app=..., selected=True, per_component=True)`。STL 支持文本及二进制，STL、OBJ 坐标按 mm 解释。静态 VRML97 支持嵌套 Transform、IndexedFaceSet 和 DEF/USE。CATIA 导出 CGR 的 0.001 包裹缩放会被还原。\n\n| 参数 | 行为与边界 |\n|---|---|\n| `--selected`、`--per-component` | 读取预选组件的装配位姿。默认先分别清洗、重建，再合为一个 CATPart。拆分时每个组件一个 CATPart。相贴实体不做布尔并集。单个网格内的非连通块也分别重建。 |\n| `--tolerance` | 正数，默认 0.00001 mm。按簇质心合并近点，过大会消除小间隙。 |\n| `--no-repair` | 默认删除重复、反向重合、退化片及符合严格面积与重叠条件的小碎片。关闭后遇到重复或退化面会报错。真实非流形边需先修复。 |\n| `--mode auto` | 识别平面、完整或至少 45° 的圆柱弧段、斜切端口、半顶角 5°–80° 的圆锥。平面边界去共线点，非解析局部可保留三角片。 |\n| `--mode surface-fit` | 开放片优先拟合，按 21、35、51 的网格加密。内孔反向裁剪，光滑段采用 B-Spline，尖角分段。大包角按法向分片。尖折边或拟合不合格时回退。 |\n| `--mode facets` | 直接缝合三角面并合并同域面。大网格会显著增加耗时和 STEP 大小。 |\n| `--safety` | 正数，默认 0.20 mm，曲面拟合取它与 0.10 mm 的较小值。全部源顶点参与粗筛，最多 128 个候选点加 64 个边界点做精确距离检查，反向最多 4,000 点筛查异常鼓包。报告值是候选点最大值，无法作为全域误差上界。 |\n\n缝合按 0.0001、0.001、0.01、0.05 mm 依次尝试。终端 JSON 的 `fallbacks` 记录降级原因，`checks` 记录精确检查数量、反向采样值及耗时。对稀疏网格、近切交线、交叠壳体、非单值曲面等，请额外复核尺寸与拓扑。若一个 STL 中的两个部件已经共用整条边或整面，可能无法恢复原始组件身份，宜保留独立组件输入。\n\n## F89_CatiaBridge.CATScript\n\nv0.2，由 Python 通过 `SystemService.ExecuteScript` 调用，无弹窗。负责导出 CGR、读取位姿、导入 AP214 STEP，保留原有实体并尝试封闭独立闭壳。开放面整理在 `F89_Reconstructed_Surface`，类型分为 Solid、Surface、Mixed。机验接口 `MeasureResult` 的前两项为实体体积和面积，含开放面时第二项为开放面面积，Mixed 的第三项为实体表面积。`MeasureBounds` 汇总所有结果几何。\n\n`F89_ConversionInfo` 记录来源、脚本版本、模式、输入三角面、输出面、压缩率、检测数量、`RepairedDefects` 与候选点偏差。圆柱有半径、直径、高度、包角，圆锥有半顶角和高度。`F89_DetectedFeatures` 中的中心点位于轴向起点，参考轴从 −3 mm 延伸到实际高度加 3 mm。旧七列圆柱没有高度，按高度 0 处理。参考参数不驱动导入几何。通过启动宏转换后检查并另存。\n\n## F89_LightweightToBRep_Native.CATScript\n\nv0.2，独立[原生宏](源码/F89_LightweightToBRep_Native.CATScript)，入口 `CATMain` 和 `ConvertLightweightNoUI(sourcePath, \"\")`。适用 All，依赖 CATIA 的 STEP 导入和 CGR 导出，无需 Python。首次按上方步骤添加目录库。Alt+F8 运行宏，选[开放折弯壳](测试样件/F89_OpenBracketShell.stl)或[机械件](测试样件/F89_MechBlockWithHole.stl)，核对路径后点 OK。文件框和确认框均可取消。核对结果及参数后另存。\n\n该路线支持不超过 5,000 个三角面的独立 ASCII STL、简单 CATIA WRL 和 CGR。按连通壳区分开放面与实体，共面判定为法向点积大于 0.9999985 且面距小于 0.001 mm，简化直边、正交化 STEP 局部坐标，并保护引号内的 `#`。保留多边形孔和分片曲面，不做圆锥、圆柱和 NURBS 拟合或双向距离验证。自动入口返回文档名、类型、三角面数、输出面数、压缩百分比及耗时，失败返回 `ERROR|` 和诊断。装配预选、带空间变换的 WRL、二进制 STL 和大网格使用 Python 路线。\n\n## 样件与 CGR 排查\n\n- [供应商装配](测试样件/F89_SupplierAssembly.CATProduct)需连同[底板](测试样件/F89_BasePlate.cgr)及[圆柱](测试样件/F89_CylinderBoss.cgr)复制。[贴合装配](测试样件/F89_TouchingAssembly.CATProduct)需连同[块 A](测试样件/F89_TouchBlockA.cgr)和[块 B](测试样件/F89_TouchBlockB.cgr)复制。打开副本后核实实际链接指向副本。\n- [机加支架](测试样件/F89_FilletedBracket.stl)、[混合件](测试样件/F89_MixedSolidAndPatch.stl)、[带孔自由曲面](测试样件/F89_FreeformWithCutout.stl)和[高密度机械件](测试样件/F89_HighDensityMech.stl)用例详见[自动验证](验收记录/自动验证.md)。\n- 若导出的 WRL 无可用网格，先确认组件已加载，再检查 **Tools → Options → Infrastructure → CGR Management → Optimize cgr for large assembly visualization**。如已开启，可关闭后重新加载组件并重试。请在独立临时副本上操作。\r\n"
+          "size": 10698,
+          "mtime": "2026-12-24T13:00:36.217Z",
+          "text": "﻿# F89 轻量化数据参数化 v0.3\n\n把供应商的 STL、OBJ、静态 WRL 或装配中的 CGR 转成可在 CATIA V5 继续切除、加厚和偏置的 CATPart。输入以毫米解释，源文件和原装配不写回。转换后的 B-Rep 可继续建模，检测参数供尺寸复核，无法恢复原设计历史。\n\n[下载本地免安装包](打包构建/F89_v0.3_免安装.zip) · [机验报告与三维截图](验收记录/自动验证.md) · [人工验收清单](验收记录/人工验收清单.md) · [结果件](验收记录/机验产物/) · [交付哈希](验收记录/SHA256.txt)\n\n## 整包拷贝和首次使用\n\n1. 在装有 CATIA V5、可使用 STEP 导入和相应建模工作台的 Windows x64 电脑上，将 ZIP **全部解压到同一目录**。包内含三份 CATScript 和 `runtime\\F89_Engine\\`。保留 EXE 旁的 `_internal`，无需安装 Python、Anaconda、pycatia 或另配 PATH。已在本机 B33 SP4 验证，跨电脑和其他 Release 仍需实测。\n2. 启动 CATIA，按 **Alt+F8 → Macro libraries → Directories → Add**，加入含三份宏的解压目录。在开发机使用[源码目录](源码/)。同一会话建议只挂载一个 F89 版本。选择 `F89_StartPython.CATScript` 运行。\n3. 在文件框选择[机械件副本](测试样件/F89_MechBlockWithHole.stl)，核对终端来源，输入 `y` 并回车。预期得到 12 面实体、Ø16 mm 通孔、20 mm 直段和 26 mm 参考轴。核实后用 **文件 → 另存为** 保存新的 CATPart。关闭时放弃保存会一并丢失该文档中的其他未保存编辑。\n4. 若运行时定位失败，按提示从解压目录选取 `runtime\\F89_Engine\\F89_Engine.exe`。本机 B33 的默认宏库列表可能为空，工具也支持在启动 CATIA **之前** 将 `F89_HOME` 设为解压目录。两进程需处于同一用户、桌面会话和权限级别。\n\n## F89_StartPython.CATScript\n\n[启动宏](源码/F89_StartPython.CATScript) v0.3，入口 `CATMain`，适用于 All。文件模式可从空会话启动。在 CATProduct 树中预选 CGR 实例或根装配可保留位姿。无预选时，`Select CGR components?` 的 Yes 进入选择，No 浏览文件，Cancel 或选择时按 Esc 退出。文件框取消也安全退出。\n\n终端提示“转换？[y/N]”。`y` 自动重建，`y surface-fit` 优先拟合开放片，`y facets` 直接缝合并合并同域面，`y per-component` 按组件输出，可组合一个模式和拆分选项。直接回车、EOF、未知选项或互斥模式均取消。生成后按 Enter 关闭终端，CATPart 留在 CATIA 中。首选浏览 [Case 9 压铸壳体](测试样件/F89_DieCastHousing.stl) 或 [Case 10 密封垫片](测试样件/F89_RubberGasket.stl) 检查曲面和圆角。\n\n**查找顺序**。宏目录 D 先看 `F89_HOME`、`F89_PROJECT_DIR`，再读宏设置控制器返回的目录，兼容根目录和源码子目录。P 为 D 的父目录，G 为 P 的父目录。目标目录必须有桥接宏。明确配置的 `F89_ENGINE_EXE` 可指定引擎文件。未指定时依次检查下列位置。\n\n| 顺序 | 运行时位置 |\n|---|---|\n| 1 | `D\\runtime\\F89_Engine\\F89_Engine.exe`、`D\\F89_Engine\\F89_Engine.exe`、`D\\F89_Engine.exe`、`P\\runtime\\F89_Engine\\F89_Engine.exe` |\n| 2 | 仍然有效的 `%LOCALAPPDATA%\\CATIA_F89\\runtime_path.txt`。新包内的 EXE 优先于旧记忆 |\n| 3 | D、P 下依次检查 `python\\python.exe` 和 `runtime\\python\\python.exe` |\n| 4 | P、G 下的 `_runtime\\F89_Engine\\F89_Engine.exe`，然后两处的 `_runtime\\python\\python.exe` |\n| 5 | D、P 下的 `.venv\\Scripts\\python.exe`，再检查 PATH 中的实际 python.exe，跳过 WindowsApps 占位程序 |\n| 6 | 仅交互入口弹一次 `F89 - locate F89_Engine.exe or python.exe`。选中有效文件后记录路径，取消即退出 |\n\nPython 路径均要求 D 中有配套的 `F89_LightweightToBRep.py`。本包只附冻结引擎。宏库列表为空时，可从显式引擎位置、记忆路径或人工所选 EXE 反查桥接目录。若同时挂载多个版本且 CATIA 没有返回当前路径，建议显式设置 `F89_HOME` 并移除过时的引擎覆盖。`ResolveLaunchCommand(dir, False)` 仅返回命令或错误，不启动、不弹窗。\n\n## F89_LightweightToBRep.py 与 F89_Engine.exe\n\n[主引擎](源码/F89_LightweightToBRep.py) v0.3。由 pywin32 直接连接已运行的 CATIA。独立转换需要 NumPy、SciPy、trimesh 和 OCCT，宏负责选取对象，Python 负责几何重建。`--self-check` 只检查库、版本及桥接位置，不连接 CATIA。\n\n在解压目录执行下面的 PowerShell 命令。`--yes` 用于已核实来源的无交互运行。\n\n```powershell\n& \".\\runtime\\F89_Engine\\F89_Engine.exe\" --self-check\n& \".\\runtime\\F89_Engine\\F89_Engine.exe\" --file \"$env:TEMP\\F89_DieCastHousing.stl\" --yes\n& \".\\runtime\\F89_Engine\\F89_Engine.exe\" --selected --per-component\n```\n\n第二条命令要求事先在临时目录准备同名 STL 副本。`--bridge-dir`、`F89_BRIDGE_DIR` 可优先指定桥接目录，随后检查 EXE 当前目录、父目录、祖父目录、祖父目录下的源码和 PyInstaller 内部目录。源码态检查脚本所在目录及其源码子目录。找不到时列出尝试过的路径。\n\n| 选项 | 行为和限制 |\n|---|---|\n| `--file` / `--selected` | 二选一。支持 ASCII 和二进制 STL、OBJ、静态 VRML97、CGR。CGR 经临时装配导出 WRL，恢复 CATIA 的 0.001 比例 |\n| `--per-component` | 分别清洗和重建每个组件，可输出多个文档。合并模式保留贴合实体，不做布尔并集 |\n| `--tolerance` | 默认 0.00001 mm。近点按质心合并，过大的容差可能吞掉间隙 |\n| `--no-repair` | 遇重复或退化面片时报错。默认执行有限清理，拒绝真实非流形边 |\n| `--mode auto` | 大面优先生长，用加权法向、点距、连续转向与局部 SVD 控制合并。圆柱弧段支持从 15° 起识别，圆锥使用原顶点细化轴向。识别圆环面与球角，球面将极轴避开补丁中心 |\n| `--mode surface-fit` | 开放片优先按 21、35、51 级加密拟合。闭合件保留解析面和残余补面路径。显著尖折边保留折线 |\n| `--mode facets` | 直接缝合分片并合并同域面。高密度模型的 STEP 文件和耗时可能大幅增加 |\n| `--safety` | 默认 0.20 mm。正向精查最多 128 个候选顶点加 64 个边界点，反向最多 1,200 个离散点测到网格三角面的距离。仅为采样误差，不能证明全域公差 |\n\n闭合件的剩余三角片按约 32° 的邻接角分区。过大包角沿法向分扇区。共用边界链采用直线、圆弧或 C2 样条。无孔补丁优先以真实三维边和内部点约束 Filling。双同轴圆环采用周期 B-Spline，其他孔形尝试二次趋势与 RBF 拟合再裁剪。解析周期面按自身参数域处理接缝，最终校核缝合拓扑。失败优先定位原区域并局部降级，无法恢复时才回退到整块分片。`checks` 列出补面与后处理检查，`fallbacks` 列出降级原因。\n\n球面覆盖极点、环面缺少有效断面、交叠壳、极稀疏网格、深度折返或复杂孔链仍可能导致局部碎面。圆角半径、薄壁和密封面请用原始尺寸复核。自由曲面与相邻面约束位置连续，未保证处处相切。\n\n## F89_CatiaBridge.CATScript\n\n[桥接宏](源码/F89_CatiaBridge.CATScript) v0.3，由引擎用 `SystemService.ExecuteScript` 调用。与启动宏同库，无需直接运行。`SelectedSources` 读取装配位姿，`ExportCgr` 导出临时模型，`ImportStep` 导入 AP214 并整理 Solid、Surface 和 Mixed。开放面位于 `F89_Reconstructed_Surface`。三维测量用 `MeasureResult` 与 `MeasureBounds`，仅在验证副本上执行编辑测试入口。\n\n`F89_ConversionInfo` 保留来源、压缩率、模式、修复数与偏差等参数，新增 `DetectedTori`、`DetectedSpheres`、`DetectedFreeformPatches`。旧 7/8/9 列圆柱记录和带标记的 CYL/CONE 仍可读取。`F89_DetectedFeatures` 的参考轴从轴向起点前 3 mm 延伸至终点后 3 mm。终端 JSON 的 `tori`、`spheres` 给出检测参数。核对后另存。\n\n## F89_LightweightToBRep_Native.CATScript\n\n[纯宏入口](源码/F89_LightweightToBRep_Native.CATScript) 保持 v0.2 和原哈希，适用 All。首次加库同上，Alt+F8 运行 `CATMain`，选[机械件](测试样件/F89_MechBlockWithHole.stl)或[折弯壳](测试样件/F89_OpenBracketShell.stl)的副本，核对路径后点 OK，检查结果并另存。文件框和确认框均可取消。机验使用 `ConvertLightweightNoUI(sourcePath, \"\")`。\n\n仅支持不超过 5,000 三角片的独立 ASCII STL、简单 CATIA WRL 和 CGR，保留多边形孔和分片曲面。二进制 STL、装配预选、曲面拟合和大网格应使用主引擎。\n\n## 开发和重打包\n\n在项目根目录用 Python 3.12 x64 建立本项目专用 `.venv`。已有环境可跳过第一条命令。打包使用[构建脚本](打包构建/build_runtime.ps1)、[规格文件](打包构建/F89_Engine.spec)、[构建依赖](打包构建/requirements-build.txt)和[运行依赖](源码/requirements.txt)。`-Clean` 清理临时构建缓存，重新生成项目内同名运行时。运行中的引擎需先退出。\n\n```powershell\npy -3.12 -m venv .venv\npowershell -NoProfile -ExecutionPolicy Bypass -File \".\\打包构建\\build_runtime.ps1\" -Clean\n& \".\\.venv\\Scripts\\python.exe\" -B -X utf8 \".\\源码\\F89_LightweightToBRep.py\" --self-check\n& \".\\.venv\\Scripts\\python.exe\" -B -X utf8 \".\\打包构建\\portable_zip.py\"\n```\n\n构建结束自动执行 pip check 和冻结自检。最后一条用[打包校验脚本](打包构建/portable_zip.py)逐文件核对 ZIP。打包产物为 [F89_Engine.exe](runtime/F89_Engine/F89_Engine.exe) 及同目录依赖。使用者复制完整 ZIP 即可。\n\n## 装配与验收\n\n- [分离装配](测试样件/F89_SupplierAssembly.CATProduct)配套[底板](测试样件/F89_BasePlate.cgr)和[圆柱](测试样件/F89_CylinderBoss.cgr)。[贴合装配](测试样件/F89_TouchingAssembly.CATProduct)配套[块 A](测试样件/F89_TouchBlockA.cgr)和[块 B](测试样件/F89_TouchBlockB.cgr)。复制完整文件组并核对引用路径。若导出为空，检查组件加载和 Tools → Options → Infrastructure → CGR Management 下的 Optimize cgr for large assembly visualization。\n- [全部样件](测试样件/)按只读管理。[机验数据](验收记录/机验数据/)含 SPA、尺寸、编辑及重开记录。[v0.2 归档清单](验收记录/v0.2归档/SHA256.txt)和[原样件哈希](验收记录/v0.2归档/原样件SHA256.txt)用于历史比对。\n- 当前为项目内 v0.3 验收件，未写入发布目录。历史发布记录仍对应当时版本。\r\n"
         }
       },
       "pendingManualSupplement": false,
@@ -10793,6 +12509,21 @@
           }
         ],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [
           {
             "name": "F90_AsymmetricFlangeChannel.CATPart",
@@ -11157,6 +12888,21 @@
           }
         ],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [
           {
             "name": "F91_AssemblyPositioning.CATProduct",
@@ -11540,6 +13286,21 @@
           }
         ],
         "publishedScripts": [],
+        "sourceRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": []
+        },
+        "publishedRuntime": {
+          "exists": false,
+          "path": null,
+          "fileCount": 0,
+          "totalBytes": 0,
+          "executables": [],
+          "matchesSource": true
+        },
         "samples": [
           {
             "name": "F92_BentFoamStrip_Ruled.CATPart",
@@ -12691,5 +14452,5 @@
     }
   ],
   "createdAt": "2026-12-06T05:22:55.505Z",
-  "updatedAt": "2026-12-23T15:04:09.732Z"
+  "updatedAt": "2026-12-24T13:00:36.288Z"
 }

@@ -1,0 +1,38 @@
+{
+  "measure": [
+    84978.7614034051,
+    15303.1857894892
+  ],
+  "parameters": {
+    "SourceFile": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F89v03_1224\\Final\\inputs\\F89_MechBlockWithHole.stl",
+    "SourceFormat": "STL",
+    "ReconstructionMode": "analytic_brep",
+    "OutputType": "Solid",
+    "InputTriangles": "564",
+    "OutputFaces": "12",
+    "FaceReductionPct": "97.87",
+    "DetectedPlanes": "11",
+    "DetectedCylinders": "1",
+    "MaxDeviation_mm": "0",
+    "DetectedCones": "0",
+    "RepairedDefects": "0",
+    "SolidCount": "1",
+    "SurfaceCount": "0",
+    "DetectedTori": "0",
+    "DetectedSpheres": "0",
+    "DetectedFreeformPatches": "0",
+    "ScriptVersion": "v0.3",
+    "Cyl_1_Radius_mm": "3mm",
+    "Cyl_1_Diameter_mm": "6mm",
+    "Cyl_1_Arc_deg": "360",
+    "Cyl_1_Height_mm": "0mm",
+    "Cyl_2_Radius_mm": "4mm",
+    "Cyl_2_Diameter_mm": "8mm",
+    "Cyl_2_Arc_deg": "360",
+    "Cyl_2_Height_mm": "12mm",
+    "Cyl_3_Radius_mm": "5mm",
+    "Cyl_3_Diameter_mm": "10mm",
+    "Cyl_3_Arc_deg": "45",
+    "Cyl_3_Height_mm": "20mm"
+  }
+}

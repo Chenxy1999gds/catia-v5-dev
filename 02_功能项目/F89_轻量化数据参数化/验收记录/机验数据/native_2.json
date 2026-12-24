@@ -1,0 +1,66 @@
+{
+  "document": "F89_Native.CATPart",
+  "OutputType": "Surface",
+  "InputTriangles": 24,
+  "OutputFaces": 2,
+  "FaceReductionPct": 91.6666666666667,
+  "total_s": 1.453125,
+  "spa": {
+    "measure": [
+      0.0,
+      2100.0
+    ],
+    "parameters": {
+      "SourceFile": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F89v03_1224\\inputs\\F89_OpenBracketShell.stl",
+      "SourceFormat": "STL",
+      "ReconstructionMode": "native_planar_brep",
+      "OutputType": "Surface",
+      "InputTriangles": "24",
+      "OutputFaces": "2",
+      "FaceReductionPct": "91.666666667",
+      "DetectedPlanes": "2",
+      "DetectedCylinders": "0",
+      "MaxDeviation_mm": "0",
+      "DetectedCones": "0",
+      "RepairedDefects": "0",
+      "SolidCount": "0",
+      "SurfaceCount": "1",
+      "ScriptVersion": "v0.2"
+    },
+    "bounds": [
+      -40.0,
+      0.0,
+      0.0,
+      0.0,
+      30.0,
+      30.0
+    ]
+  },
+  "thick_volume": 4080.0,
+  "reopened": {
+    "measure": [
+      0.0,
+      2100.0
+    ],
+    "parameters": {
+      "SourceFile": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F89v03_1224\\inputs\\F89_OpenBracketShell.stl",
+      "SourceFormat": "STL",
+      "ReconstructionMode": "native_planar_brep",
+      "OutputType": "Surface",
+      "InputTriangles": "24",
+      "OutputFaces": "2",
+      "FaceReductionPct": "91.666666667",
+      "DetectedPlanes": "2",
+      "DetectedCylinders": "0",
+      "MaxDeviation_mm": "0",
+      "DetectedCones": "0",
+      "RepairedDefects": "0",
+      "SolidCount": "0",
+      "SurfaceCount": "1",
+      "ScriptVersion": "v0.2"
+    }
+  },
+  "sha256": "153fcb58314e1434a6e75cd8d2c40ebd82bae1489ac8dd4ed311af9adf36d187",
+  "file": "F89_native_2_OpenBracketShell.CATPart",
+  "pass": true
+}

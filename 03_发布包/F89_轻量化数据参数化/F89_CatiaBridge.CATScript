@@ -1,5 +1,5 @@
 Language="VBSCRIPT"
-Const SCRIPT_VERSION = "v0.2"
+Const SCRIPT_VERSION = "v0.3"
 
 Function Probe(unused)
     Probe = SCRIPT_VERSION
@@ -398,7 +398,8 @@ Sub PreparePart(doc, label, values, features, ByRef stage)
     Set params = part.Parameters.RootParameterSet.ParameterSets.CreateSet("F89_ConversionInfo").DirectParameters
     names = Array("SourceFile", "SourceFormat", "ReconstructionMode", "OutputType", "InputTriangles", _
         "OutputFaces", "FaceReductionPct", "DetectedPlanes", "DetectedCylinders", "MaxDeviation_mm", _
-        "DetectedCones", "RepairedDefects", "SolidCount", "SurfaceCount")
+        "DetectedCones", "RepairedDefects", "SolidCount", "SurfaceCount", _
+        "DetectedTori", "DetectedSpheres", "DetectedFreeformPatches")
     For i = 0 To UBound(names)
         If i > UBound(values) Then
             Set p = params.CreateInteger(names(i), 0)

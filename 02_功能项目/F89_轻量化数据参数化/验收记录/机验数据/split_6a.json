@@ -1,0 +1,226 @@
+[
+  {
+    "InputTriangles": 12,
+    "OutputFaces": 6,
+    "DetectedPlanes": 6,
+    "DetectedCylinders": 0,
+    "DetectedCones": 0,
+    "DetectedTori": 0,
+    "DetectedSpheres": 0,
+    "DetectedFreeformPatches": 0,
+    "RepairedDefects": 0,
+    "boundary_edges": 0,
+    "non_manifold": 0,
+    "solids": 1,
+    "surfaces": 0,
+    "deviation_s": 0.0012789000029442832,
+    "clean_s": 0.0009943999903043732,
+    "cylinders": [],
+    "cones": [],
+    "tori": [],
+    "spheres": [],
+    "fallbacks": [],
+    "checks": [
+      {
+        "patch_attempts": [],
+        "before_postprocess": {
+          "reverse_mm": 5.4025784115714076e-15,
+          "reverse_limit_mm": 0.2,
+          "reverse_samples": 36,
+          "cloud_mm": 10.0,
+          "cloud_limit_mm": 100.0,
+          "candidates": 8,
+          "deviation_s": 0.0018823000136762857
+        },
+        "sewing": "缝合 0.0001 mm，自由边 0，多重边 0，丢面 0",
+        "patches": 0,
+        "planes": 6,
+        "local_facets": 0,
+        "postprocess": [
+          {
+            "step": "FixSmallFace",
+            "accepted": true,
+            "mm": 0.0,
+            "volume": 17999.999999999996,
+            "reverse": 5.4025784115714076e-15,
+            "check_s": 0.0015851000061957166,
+            "tolerance": 0.001
+          },
+          {
+            "step": "UnifySameDomain",
+            "accepted": true,
+            "mm": 0.0,
+            "volume": 17999.999999999996,
+            "reverse": 5.4025784115714076e-15,
+            "check_s": 0.002757399997790344,
+            "tolerance": 0.001
+          }
+        ],
+        "reverse_mm": 5.4025784115714076e-15,
+        "reverse_limit_mm": 0.2,
+        "reverse_samples": 36,
+        "cloud_mm": 10.0,
+        "cloud_limit_mm": 100.0,
+        "candidates": 8,
+        "deviation_s": 0.0012789000029442832
+      }
+    ],
+    "OutputType": "Solid",
+    "FaceReductionPct": 50.0,
+    "MaxDeviation_mm": 0.0,
+    "ReconstructionMode": "analytic_brep",
+    "SourceFile": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F89v03_1224\\Final\\inputs\\F89_TouchBlockA.cgr",
+    "SourceFormat": "CGR",
+    "step_s": 0.003162299995892681,
+    "before_step_s": 3.129889200004982,
+    "document": "F89_TouchBlockA.1.CATPart",
+    "import_s": 1.2200642000098014,
+    "total_s": 4.355743000007351,
+    "spa": {
+      "measure": [
+        18000.0,
+        4500.0
+      ],
+      "parameters": {
+        "SourceFile": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F89v03_1224\\Final\\inputs\\F89_TouchBlockA.cgr",
+        "SourceFormat": "CGR",
+        "ReconstructionMode": "analytic_brep",
+        "OutputType": "Solid",
+        "InputTriangles": "12",
+        "OutputFaces": "6",
+        "FaceReductionPct": "50",
+        "DetectedPlanes": "6",
+        "DetectedCylinders": "0",
+        "MaxDeviation_mm": "0",
+        "DetectedCones": "0",
+        "RepairedDefects": "0",
+        "SolidCount": "1",
+        "SurfaceCount": "0",
+        "DetectedTori": "0",
+        "DetectedSpheres": "0",
+        "DetectedFreeformPatches": "0",
+        "ScriptVersion": "v0.3"
+      },
+      "bounds": [
+        0.0,
+        0.0,
+        0.0,
+        40.0,
+        30.0,
+        15.0
+      ]
+    }
+  },
+  {
+    "InputTriangles": 12,
+    "OutputFaces": 6,
+    "DetectedPlanes": 6,
+    "DetectedCylinders": 0,
+    "DetectedCones": 0,
+    "DetectedTori": 0,
+    "DetectedSpheres": 0,
+    "DetectedFreeformPatches": 0,
+    "RepairedDefects": 0,
+    "boundary_edges": 0,
+    "non_manifold": 0,
+    "solids": 1,
+    "surfaces": 0,
+    "deviation_s": 0.0011539999977685511,
+    "clean_s": 0.0004981000092811882,
+    "cylinders": [],
+    "cones": [],
+    "tori": [],
+    "spheres": [],
+    "fallbacks": [],
+    "checks": [
+      {
+        "patch_attempts": [],
+        "before_postprocess": {
+          "reverse_mm": 8.881784197001252e-16,
+          "reverse_limit_mm": 0.2,
+          "reverse_samples": 36,
+          "cloud_mm": 8.333333333333329,
+          "cloud_limit_mm": 78.10249675906654,
+          "candidates": 8,
+          "deviation_s": 0.0017950000037671998
+        },
+        "sewing": "缝合 0.0001 mm，自由边 0，多重边 0，丢面 0",
+        "patches": 0,
+        "planes": 6,
+        "local_facets": 0,
+        "postprocess": [
+          {
+            "step": "FixSmallFace",
+            "accepted": true,
+            "mm": 0.0,
+            "volume": 11249.999999999998,
+            "reverse": 8.881784197001252e-16,
+            "check_s": 0.001858799994806759,
+            "tolerance": 0.001
+          },
+          {
+            "step": "UnifySameDomain",
+            "accepted": true,
+            "mm": 0.0,
+            "volume": 11249.999999999998,
+            "reverse": 8.881784197001252e-16,
+            "check_s": 0.00159200000052806,
+            "tolerance": 0.001
+          }
+        ],
+        "reverse_mm": 8.881784197001252e-16,
+        "reverse_limit_mm": 0.2,
+        "reverse_samples": 36,
+        "cloud_mm": 8.333333333333329,
+        "cloud_limit_mm": 78.10249675906654,
+        "candidates": 8,
+        "deviation_s": 0.0011539999977685511
+      }
+    ],
+    "OutputType": "Solid",
+    "FaceReductionPct": 50.0,
+    "MaxDeviation_mm": 0.0,
+    "ReconstructionMode": "analytic_brep",
+    "SourceFile": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F89v03_1224\\Final\\inputs\\F89_TouchBlockB.cgr",
+    "SourceFormat": "CGR",
+    "step_s": 0.0026082999975187704,
+    "before_step_s": 3.1330630000011297,
+    "document": "F89_TouchBlockB.1.CATPart",
+    "import_s": 1.3786443999997573,
+    "total_s": 5.734397399995942,
+    "spa": {
+      "measure": [
+        11250.0,
+        3150.0
+      ],
+      "parameters": {
+        "SourceFile": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F89v03_1224\\Final\\inputs\\F89_TouchBlockB.cgr",
+        "SourceFormat": "CGR",
+        "ReconstructionMode": "analytic_brep",
+        "OutputType": "Solid",
+        "InputTriangles": "12",
+        "OutputFaces": "6",
+        "FaceReductionPct": "50",
+        "DetectedPlanes": "6",
+        "DetectedCylinders": "0",
+        "MaxDeviation_mm": "0",
+        "DetectedCones": "0",
+        "RepairedDefects": "0",
+        "SolidCount": "1",
+        "SurfaceCount": "0",
+        "DetectedTori": "0",
+        "DetectedSpheres": "0",
+        "DetectedFreeformPatches": "0",
+        "ScriptVersion": "v0.3"
+      },
+      "bounds": [
+        40.0,
+        0.0,
+        0.0,
+        65.0,
+        30.0,
+        15.0
+      ]
+    }
+  }
+]

@@ -1,0 +1,445 @@
+{
+  "InputTriangles": 6750,
+  "OutputFaces": 3224,
+  "DetectedPlanes": 1267,
+  "DetectedCylinders": 9,
+  "DetectedCones": 12,
+  "RepairedDefects": 0,
+  "boundary_edges": 0,
+  "non_manifold": 0,
+  "solids": 1,
+  "surfaces": 0,
+  "deviation_s": 0.4073404999944614,
+  "clean_s": 0.026936900001601316,
+  "cylinders": [
+    {
+      "center": [
+        49.5,
+        26.0,
+        0.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "radius": 3.100000014113351,
+      "height": 15.0,
+      "arc_deg": 360.0,
+      "diameter": 6.200000028226702
+    },
+    {
+      "center": [
+        -49.5,
+        26.0,
+        0.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "radius": 3.100000014113351,
+      "height": 15.0,
+      "arc_deg": 360.0,
+      "diameter": 6.200000028226702
+    },
+    {
+      "center": [
+        -49.5,
+        -26.0,
+        0.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "radius": 3.100000014113351,
+      "height": 15.0,
+      "arc_deg": 360.0,
+      "diameter": 6.200000028226702
+    },
+    {
+      "center": [
+        49.5,
+        -26.0,
+        0.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "radius": 3.100000014113351,
+      "height": 15.0,
+      "arc_deg": 360.0,
+      "diameter": 6.200000028226702
+    },
+    {
+      "center": [
+        49.5,
+        26.0,
+        10.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "radius": 5.499999761767946,
+      "height": 5.0,
+      "arc_deg": 360.0,
+      "diameter": 10.999999523535893
+    },
+    {
+      "center": [
+        -49.5,
+        26.0,
+        10.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "radius": 5.499999761767946,
+      "height": 5.0,
+      "arc_deg": 360.0,
+      "diameter": 10.999999523535893
+    },
+    {
+      "center": [
+        -49.5,
+        -26.0,
+        10.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "radius": 5.499999761767946,
+      "height": 5.0,
+      "arc_deg": 360.0,
+      "diameter": 10.999999523535893
+    },
+    {
+      "center": [
+        -57.50000017670883,
+        -42.5,
+        2.499998869611854
+      ],
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "radius": 2.4999988544631084,
+      "height": 85.0,
+      "arc_deg": 90.00002995645974,
+      "diameter": 4.999997708926217
+    },
+    {
+      "center": [
+        49.5,
+        -26.0,
+        10.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "radius": 5.499999761767946,
+      "height": 5.0,
+      "arc_deg": 360.0,
+      "diameter": 10.999999523535893
+    }
+  ],
+  "cones": [
+    {
+      "center": [
+        49.49999989369646,
+        25.999997109589653,
+        8.217988258294005
+      ],
+      "axis": [
+        6.5047267317798506e-09,
+        1.8169665705336513e-07,
+        -0.9999999999999836
+      ],
+      "half_angle_deg": 67.50001879406865,
+      "height": 0.12010246954010995,
+      "radius": 6.592015726626417
+    },
+    {
+      "center": [
+        49.49999991868804,
+        26.000000262954554,
+        8.381965797251631
+      ],
+      "axis": [
+        7.648266241047955e-09,
+        -2.412300026399805e-08,
+        -0.9999999999999996
+      ],
+      "half_angle_deg": 58.50003403634572,
+      "height": 0.16397890352093722,
+      "radius": 6.324429283291714
+    },
+    {
+      "center": [
+        49.49999987207422,
+        -25.99999704363277,
+        8.217988284928593
+      ],
+      "axis": [
+        7.827984924529592e-09,
+        -1.8573709081870504e-07,
+        -0.9999999999999827
+      ],
+      "half_angle_deg": 67.50001879406848,
+      "height": 0.1201025239808488,
+      "radius": 6.592015662324727
+    },
+    {
+      "center": [
+        -49.50000010630354,
+        25.999997109589653,
+        8.217988258294005
+      ],
+      "axis": [
+        6.504726731779875e-09,
+        1.8169665699785398e-07,
+        -0.9999999999999833
+      ],
+      "half_angle_deg": 67.50001879406861,
+      "height": 0.12010246954010917,
+      "radius": 6.592015726626418
+    },
+    {
+      "center": [
+        -49.50000008131196,
+        26.00000026295455,
+        8.38196579725163
+      ],
+      "axis": [
+        7.648266241047752e-09,
+        -2.4123000041953446e-08,
+        -0.9999999999999998
+      ],
+      "half_angle_deg": 58.50003403634577,
+      "height": 0.16397890352093453,
+      "radius": 6.324429283291717
+    },
+    {
+      "center": [
+        49.500000027352705,
+        -26.000002446728544,
+        8.097887590390345
+      ],
+      "axis": [
+        -9.314129768892562e-10,
+        8.009426369359751e-08,
+        -0.9999999999999969
+      ],
+      "half_angle_deg": 76.49992128916813,
+      "height": 0.07326524886328373,
+      "radius": 6.881963691743919
+    },
+    {
+      "center": [
+        49.500000044654556,
+        26.000002536605464,
+        8.097887611473718
+      ],
+      "axis": [
+        -1.5206304244525736e-09,
+        -8.315783417423006e-08,
+        -0.9999999999999966
+      ],
+      "half_angle_deg": 76.49992128916801,
+      "height": 0.07326529196495554,
+      "radius": 6.881963603925839
+    },
+    {
+      "center": [
+        -49.500000080558806,
+        -26.0000001529426,
+        8.381965736540812
+      ],
+      "axis": [
+        7.573813602041974e-09,
+        1.376861435975485e-08,
+        -0.9999999999999998
+      ],
+      "half_angle_deg": 58.500034036345795,
+      "height": 0.16397877953058637,
+      "radius": 6.324429382362902
+    },
+    {
+      "center": [
+        -49.499999972647316,
+        -26.000002446728544,
+        8.097887590390345
+      ],
+      "axis": [
+        -9.314129768892734e-10,
+        8.009426366584194e-08,
+        -0.9999999999999968
+      ],
+      "half_angle_deg": 76.49992128916811,
+      "height": 0.07326524886328334,
+      "radius": 6.881963691743918
+    },
+    {
+      "center": [
+        -49.50000012792578,
+        -25.99999704363277,
+        8.217988284928593
+      ],
+      "axis": [
+        7.827984924529592e-09,
+        -1.8573709081870504e-07,
+        -0.9999999999999827
+      ],
+      "half_angle_deg": 67.50001879406848,
+      "height": 0.1201025239808488,
+      "radius": 6.592015662324727
+    },
+    {
+      "center": [
+        -49.49999995534545,
+        26.00000253660546,
+        8.097887611473716
+      ],
+      "axis": [
+        -1.5206304244525598e-09,
+        -8.315783406320776e-08,
+        -0.9999999999999964
+      ],
+      "half_angle_deg": 76.49992128916803,
+      "height": 0.07326529196495399,
+      "radius": 6.881963603925842
+    },
+    {
+      "center": [
+        49.49999991944121,
+        -26.0000001529426,
+        8.381965736540812
+      ],
+      "axis": [
+        7.573813602041942e-09,
+        1.376861435975485e-08,
+        -0.9999999999999999
+      ],
+      "half_angle_deg": 58.50003403634581,
+      "height": 0.16397877953058637,
+      "radius": 6.324429382362903
+    }
+  ],
+  "fallbacks": [],
+  "checks": [
+    {
+      "reverse_mm": 8.289886743630596,
+      "reverse_limit_mm": 30.015771217033066,
+      "candidates": 128,
+      "deviation_s": 0.4073404999944614
+    }
+  ],
+  "OutputType": "Solid",
+  "FaceReductionPct": 52.23703703703704,
+  "MaxDeviation_mm": 1.2690560108180324e-06,
+  "ReconstructionMode": "analytic_brep",
+  "SourceFile": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F89v03_1224\\inputs\\F89_DieCastHousing.stl",
+  "SourceFormat": "STL",
+  "step_s": 0.5155577999976231,
+  "before_step_s": 4.868128200003412,
+  "document": "F89_Reconstructed.CATPart",
+  "import_s": 4.781156500001089,
+  "total_s": 10.164941800001543,
+  "spa": {
+    "measure": [
+      105253.443937822,
+      34010.1430387447
+    ],
+    "parameters": {
+      "SourceFile": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F89v03_1224\\inputs\\F89_DieCastHousing.stl",
+      "SourceFormat": "STL",
+      "ReconstructionMode": "analytic_brep",
+      "OutputType": "Solid",
+      "InputTriangles": "6750",
+      "OutputFaces": "3224",
+      "FaceReductionPct": "52.237037037",
+      "DetectedPlanes": "1267",
+      "DetectedCylinders": "9",
+      "MaxDeviation_mm": "0.000001269",
+      "DetectedCones": "12",
+      "RepairedDefects": "0",
+      "SolidCount": "1",
+      "SurfaceCount": "0",
+      "ScriptVersion": "v0.2",
+      "Cyl_1_Radius_mm": "3.1mm",
+      "Cyl_1_Diameter_mm": "6.2mm",
+      "Cyl_1_Arc_deg": "360",
+      "Cyl_1_Height_mm": "15mm",
+      "Cyl_2_Radius_mm": "3.1mm",
+      "Cyl_2_Diameter_mm": "6.2mm",
+      "Cyl_2_Arc_deg": "360",
+      "Cyl_2_Height_mm": "15mm",
+      "Cyl_3_Radius_mm": "3.1mm",
+      "Cyl_3_Diameter_mm": "6.2mm",
+      "Cyl_3_Arc_deg": "360",
+      "Cyl_3_Height_mm": "15mm",
+      "Cyl_4_Radius_mm": "3.1mm",
+      "Cyl_4_Diameter_mm": "6.2mm",
+      "Cyl_4_Arc_deg": "360",
+      "Cyl_4_Height_mm": "15mm",
+      "Cyl_5_Radius_mm": "5.5mm",
+      "Cyl_5_Diameter_mm": "11mm",
+      "Cyl_5_Arc_deg": "360",
+      "Cyl_5_Height_mm": "5mm",
+      "Cyl_6_Radius_mm": "5.5mm",
+      "Cyl_6_Diameter_mm": "11mm",
+      "Cyl_6_Arc_deg": "360",
+      "Cyl_6_Height_mm": "5mm",
+      "Cyl_7_Radius_mm": "5.5mm",
+      "Cyl_7_Diameter_mm": "11mm",
+      "Cyl_7_Arc_deg": "360",
+      "Cyl_7_Height_mm": "5mm",
+      "Cyl_8_Radius_mm": "2.5mm",
+      "Cyl_8_Diameter_mm": "5mm",
+      "Cyl_8_Arc_deg": "90.000029956",
+      "Cyl_8_Height_mm": "85mm",
+      "Cyl_9_Radius_mm": "5.5mm",
+      "Cyl_9_Diameter_mm": "11mm",
+      "Cyl_9_Arc_deg": "360",
+      "Cyl_9_Height_mm": "5mm",
+      "Cone_1_HalfAngle_deg": "67.500018794",
+      "Cone_1_Height_mm": "0.12mm",
+      "Cone_2_HalfAngle_deg": "58.500034036",
+      "Cone_2_Height_mm": "0.164mm",
+      "Cone_3_HalfAngle_deg": "67.500018794",
+      "Cone_3_Height_mm": "0.12mm",
+      "Cone_4_HalfAngle_deg": "67.500018794",
+      "Cone_4_Height_mm": "0.12mm",
+      "Cone_5_HalfAngle_deg": "58.500034036",
+      "Cone_5_Height_mm": "0.164mm",
+      "Cone_6_HalfAngle_deg": "76.499921289",
+      "Cone_6_Height_mm": "0.073mm",
+      "Cone_7_HalfAngle_deg": "76.499921289",
+      "Cone_7_Height_mm": "0.073mm",
+      "Cone_8_HalfAngle_deg": "58.500034036",
+      "Cone_8_Height_mm": "0.164mm",
+      "Cone_9_HalfAngle_deg": "76.499921289",
+      "Cone_9_Height_mm": "0.073mm",
+      "Cone_10_HalfAngle_deg": "67.500018794",
+      "Cone_10_Height_mm": "0.12mm",
+      "Cone_11_HalfAngle_deg": "76.499921289",
+      "Cone_11_Height_mm": "0.073mm",
+      "Cone_12_HalfAngle_deg": "58.500034036",
+      "Cone_12_Height_mm": "0.164mm"
+    }
+  }
+}

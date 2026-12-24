@@ -1,0 +1,278 @@
+{
+  "InputTriangles": 5760,
+  "OutputFaces": 9,
+  "DetectedPlanes": 0,
+  "DetectedCylinders": 2,
+  "DetectedCones": 0,
+  "DetectedTori": 5,
+  "DetectedSpheres": 0,
+  "DetectedFreeformPatches": 2,
+  "RepairedDefects": 0,
+  "boundary_edges": 0,
+  "non_manifold": 0,
+  "solids": 1,
+  "surfaces": 0,
+  "deviation_s": 1.4009911000030115,
+  "clean_s": 0.021437000003061257,
+  "cylinders": [
+    {
+      "center": [
+        -1.0592145787371265e-15,
+        0.0,
+        1.5
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "radius": 17.999999886397696,
+      "height": 5.0,
+      "arc_deg": 360.0,
+      "diameter": 35.99999977279539
+    },
+    {
+      "center": [
+        1.129828883828523e-15,
+        0.0,
+        1.5
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "radius": 44.99999972227706,
+      "height": 5.0,
+      "arc_deg": 360.0,
+      "diameter": 89.99999944455412
+    }
+  ],
+  "cones": [],
+  "tori": [
+    {
+      "center": [
+        2.9595230263748906e-14,
+        3.0185388834804466e-14,
+        7.999999934509366
+      ],
+      "axis": [
+        7.429232981686732e-17,
+        -6.886120875319404e-17,
+        1.0
+      ],
+      "major": 41.24999993556114,
+      "minor": 2.250000025069018
+    },
+    {
+      "center": [
+        9.15994869091503e-14,
+        -9.288329900575776e-14,
+        1.4999989151813293
+      ],
+      "axis": [
+        -8.387004258218734e-16,
+        8.423686696839419e-16,
+        1.0
+      ],
+      "major": 43.500000965471905,
+      "minor": 1.4999988372874997
+    },
+    {
+      "center": [
+        2.1668594558441424e-14,
+        -2.2273002142932592e-14,
+        1.5000002677635826
+      ],
+      "axis": [
+        4.798094896338952e-16,
+        -4.91858254799265e-16,
+        1.0
+      ],
+      "major": 19.500000184674814,
+      "minor": 1.5000002838054656
+    },
+    {
+      "center": [
+        1.896426772596365e-14,
+        1.3641615703353855e-14,
+        6.499999495703693
+      ],
+      "axis": [
+        -3.689276858582499e-16,
+        -3.6561388483480255e-16,
+        1.0
+      ],
+      "major": 19.500000371222463,
+      "minor": 1.500000495345899
+    },
+    {
+      "center": [
+        -6.178167419669899e-14,
+        4.666190143465544e-15,
+        6.5000008482789955
+      ],
+      "axis": [
+        -5.21661952630142e-16,
+        -6.382134110347822e-17,
+        1.0
+      ],
+      "major": 43.500000778917794,
+      "minor": 1.4999990488355452
+    }
+  ],
+  "spheres": [],
+  "fallbacks": [],
+  "checks": [
+    {
+      "patch_attempts": [
+        {
+          "method": "annular",
+          "triangles": 1280,
+          "forward": 3.25616759325116e-06,
+          "reverse": 0.08661849952661202
+        },
+        {
+          "method": "annular",
+          "triangles": 1280,
+          "forward": 5.824516497133993e-06,
+          "reverse": 0.09288131038740761
+        }
+      ],
+      "before_postprocess": {
+        "reverse_mm": 0.10440508599296837,
+        "reverse_limit_mm": 0.2,
+        "reverse_samples": 1200,
+        "cloud_mm": 1.749373526649979,
+        "cloud_limit_mm": 10.0,
+        "candidates": 128,
+        "deviation_s": 1.637121699997806
+      },
+      "sewing": "缝合 0.0001 mm，自由边 0，多重边 0，丢面 0",
+      "patches": 2,
+      "planes": 0,
+      "local_facets": 0,
+      "postprocess": [
+        {
+          "step": "FixSmallFace",
+          "accepted": true,
+          "mm": 1.932256771443991e-06,
+          "volume": 44429.57638232045,
+          "reverse": 0.10440508599296837,
+          "check_s": 1.631318799991277,
+          "tolerance": 0.0010231324449942929
+        },
+        {
+          "step": "UnifySameDomain",
+          "accepted": true,
+          "mm": 1.932256771443991e-06,
+          "volume": 44429.57638232045,
+          "reverse": 0.10440508599296837,
+          "check_s": 1.6309488999977475,
+          "tolerance": 0.0010231324449942929
+        }
+      ],
+      "reverse_mm": 0.10440508599296837,
+      "reverse_limit_mm": 0.2,
+      "reverse_samples": 1200,
+      "cloud_mm": 1.749373526649979,
+      "cloud_limit_mm": 10.0,
+      "candidates": 128,
+      "deviation_s": 1.4009911000030115
+    }
+  ],
+  "OutputType": "Solid",
+  "FaceReductionPct": 99.84375,
+  "MaxDeviation_mm": 5.824516497133993e-06,
+  "ReconstructionMode": "hybrid_brep",
+  "SourceFile": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F89v03_1224\\Final\\inputs\\F89_RubberGasket.stl",
+  "SourceFormat": "STL",
+  "step_s": 0.007367600002908148,
+  "before_step_s": 8.654452899994794,
+  "document": "F89_Reconstructed.CATPart",
+  "import_s": 1.4102073999965796,
+  "total_s": 10.08654019999085,
+  "spa": {
+    "measure": [
+      44429.5827773449,
+      14142.6861790948
+    ],
+    "parameters": {
+      "SourceFile": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F89v03_1224\\Final\\inputs\\F89_RubberGasket.stl",
+      "SourceFormat": "STL",
+      "ReconstructionMode": "hybrid_brep",
+      "OutputType": "Solid",
+      "InputTriangles": "5760",
+      "OutputFaces": "9",
+      "FaceReductionPct": "99.84375",
+      "DetectedPlanes": "0",
+      "DetectedCylinders": "2",
+      "MaxDeviation_mm": "0.000005825",
+      "DetectedCones": "0",
+      "RepairedDefects": "0",
+      "SolidCount": "1",
+      "SurfaceCount": "0",
+      "DetectedTori": "5",
+      "DetectedSpheres": "0",
+      "DetectedFreeformPatches": "2",
+      "ScriptVersion": "v0.3",
+      "Cyl_1_Radius_mm": "18mm",
+      "Cyl_1_Diameter_mm": "36mm",
+      "Cyl_1_Arc_deg": "360",
+      "Cyl_1_Height_mm": "5mm",
+      "Cyl_2_Radius_mm": "45mm",
+      "Cyl_2_Diameter_mm": "90mm",
+      "Cyl_2_Arc_deg": "360",
+      "Cyl_2_Height_mm": "5mm"
+    },
+    "bounds": [
+      -44.9999998027589,
+      -44.999999722277,
+      -2.24999935211601,
+      44.9999998027591,
+      44.999999722277,
+      10.249999959578
+    ]
+  },
+  "pocket": [
+    44429.5827773449,
+    44394.1233840105
+  ],
+  "reopened": {
+    "measure": [
+      44429.5827773449,
+      14142.6861790948
+    ],
+    "parameters": {
+      "SourceFile": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F89v03_1224\\Final\\inputs\\F89_RubberGasket.stl",
+      "SourceFormat": "STL",
+      "ReconstructionMode": "hybrid_brep",
+      "OutputType": "Solid",
+      "InputTriangles": "5760",
+      "OutputFaces": "9",
+      "FaceReductionPct": "99.84375",
+      "DetectedPlanes": "0",
+      "DetectedCylinders": "2",
+      "MaxDeviation_mm": "0.000005825",
+      "DetectedCones": "0",
+      "RepairedDefects": "0",
+      "SolidCount": "1",
+      "SurfaceCount": "0",
+      "DetectedTori": "5",
+      "DetectedSpheres": "0",
+      "DetectedFreeformPatches": "2",
+      "ScriptVersion": "v0.3",
+      "Cyl_1_Radius_mm": "18mm",
+      "Cyl_1_Diameter_mm": "36mm",
+      "Cyl_1_Arc_deg": "360",
+      "Cyl_1_Height_mm": "5mm",
+      "Cyl_2_Radius_mm": "45mm",
+      "Cyl_2_Diameter_mm": "90mm",
+      "Cyl_2_Arc_deg": "360",
+      "Cyl_2_Height_mm": "5mm"
+    }
+  },
+  "sha256": "ea80afff83de9a3d3291888d804d1fe7f96036900b6018be93aa07f57363b1a2",
+  "file": "F89_portable_10_RubberGasket.CATPart",
+  "pass": true
+}

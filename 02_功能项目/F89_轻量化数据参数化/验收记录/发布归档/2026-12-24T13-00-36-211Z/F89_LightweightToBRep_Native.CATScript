@@ -1,0 +1,891 @@
+Language="VBSCRIPT"
+Const SCRIPT_VERSION = "v0.2"
+Const LIMIT = 5000
+
+Sub CATMain()
+    Dim path, result
+    path = CATIA.FileSelectionBox("F89 - select ASCII STL, CATIA WRL or CGR", "*.stl;*.wrl;*.cgr", 0)
+    If path = "" Then Exit Sub
+    If MsgBox(path & vbCrLf & "Create an editable CATPart?", vbOKCancel, "F89 " & SCRIPT_VERSION) <> vbOK Then Exit Sub
+    result = ConvertLightweightNoUI(path, "")
+    MsgBox result, vbInformation, "F89 " & SCRIPT_VERSION
+End Sub
+
+Function ConvertLightweightNoUI(sourcePath, outPartOrReportInfo)
+    Dim fs, folder, prior, result, problem, started
+    started = Timer
+    Set fs = CreateObject("Scripting.FileSystemObject")
+    folder = fs.BuildPath(fs.GetSpecialFolder(2), "F89_" & fs.GetTempName())
+    prior = CATIA.DisplayFileAlerts
+    On Error Resume Next
+    CATIA.DisplayFileAlerts = False
+    If Err.Number = 0 Then fs.CreateFolder folder
+    If Err.Number = 0 Then result = RunConversion(fs, folder, sourcePath)
+    If Err.Number <> 0 Then problem = Err.Description
+    Err.Clear
+    If fs.FolderExists(folder) Then fs.DeleteFolder folder, True
+    If Err.Number <> 0 Then problem = problem & " / cleanup: " & Err.Description
+    CATIA.DisplayFileAlerts = prior
+    On Error GoTo 0
+    If problem <> "" Then
+        ConvertLightweightNoUI = "ERROR|" & problem
+    Else
+        ConvertLightweightNoUI = result & "|" & NumberText((Timer - started + 86400) - 86400 * Int((Timer - started + 86400) / 86400))
+    End If
+End Function
+
+Function RunConversion(fs, folder, path)
+    Dim ext, inputPath, data, file, vertices, vmap, faces, normals, raw, i, status
+    Dim count, solid, groups, stepFile, info, result, kind
+    ext = LCase(fs.GetExtensionName(path))
+    If ext <> "stl" And ext <> "wrl" And ext <> "cgr" Then Err.Raise 513, , ChrW(19981) & ChrW(25903) & ChrW(25345) & ChrW(30340) & ChrW(36755) & ChrW(20837) & ChrW(25193) & ChrW(23637) & ChrW(21517) & ChrW(12290)
+    If Not fs.FileExists(path) Then Err.Raise 513, , ChrW(36755) & ChrW(20837) & ChrW(25991) & ChrW(20214) & ChrW(19981) & ChrW(23384) & ChrW(22312) & ChrW(12290)
+    Set file = fs.GetFile(path)
+    If file.Size = 0 Then Err.Raise 513, , ChrW(36755) & ChrW(20837) & ChrW(25991) & ChrW(20214) & ChrW(20026) & ChrW(31354) & ChrW(12290)
+    inputPath = path
+    If ext = "cgr" Then
+        inputPath = fs.BuildPath(folder, "source.wrl")
+        status = ExportCgr(path, inputPath)
+        If status <> "OK" Then Err.Raise 513, , status
+    End If
+    If Not fs.FileExists(inputPath) Then Err.Raise 513, , CgrGuide()
+    Set file = fs.OpenTextFile(inputPath, 1)
+    data = file.ReadAll
+    file.Close
+    Set vertices = CreateObject("Scripting.Dictionary")
+    Set vmap = CreateObject("Scripting.Dictionary")
+    Set faces = CreateObject("Scripting.Dictionary")
+    Set normals = CreateObject("Scripting.Dictionary")
+    If ext = "stl" Then
+        raw = ParseStl(data, vertices, vmap, faces, normals)
+    Else
+        raw = ParseWrl(data, vertices, vmap, faces, normals)
+    End If
+    If faces.Count = 0 Then
+        If ext = "cgr" Then Err.Raise 513, , CgrGuide()
+        Err.Raise 513, , ChrW(32593) & ChrW(26684) & ChrW(20026) & ChrW(31354) & ChrW(25110) & ChrW(23436) & ChrW(20840) & ChrW(36864) & ChrW(21270) & ChrW(12290)
+    End If
+    Set groups = BuildGroups(vertices, faces, normals, solid)
+    stepFile = fs.BuildPath(folder, "F89_Native.stp")
+    WriteStepFile fs, stepFile, vertices, groups, solid
+    Dim solidCount, surfaceCount
+    solidCount = 0
+    For i = 0 To solid.Count-1
+        If solid(i) Then solidCount = solidCount + 1
+    Next
+    surfaceCount = solid.Count - solidCount
+    kind = "Mixed"
+    If surfaceCount = 0 Then kind = "Solid"
+    If solidCount = 0 Then kind = "Surface"
+    info = Array(path, UCase(ext), "native_planar_brep", kind, raw, groups.Count, _
+        100 * (1 - groups.Count / raw), groups.Count, 0, 0, 0, raw - faces.Count, solidCount, surfaceCount)
+    result = ImportStep(stepFile, "F89_Native", info, "")
+    If Left(result, 6) = "ERROR|" Then Err.Raise 513, , Mid(result, 7)
+    RunConversion = result & "|" & kind & "|" & raw & "|" & groups.Count & "|" & NumberText(info(6))
+End Function
+
+Function CgrGuide()
+    CgrGuide = "CGR exported no mesh. Check Tools > Options > Infrastructure > CGR Management > Optimize cgr for large assembly visualization."
+End Function
+
+Function Re(pattern)
+    Set Re = New RegExp
+    Re.Pattern = pattern
+    Re.Global = True
+    Re.IgnoreCase = True
+End Function
+
+Function Num(value)
+    Num = CDbl(Replace(value, ".", Mid(CStr(1.5), 2, 1)))
+End Function
+
+Function RegisterPoint(x, y, z, vertices, vmap)
+    Dim key
+    key = Round(x * 100000) & "," & Round(y * 100000) & "," & Round(z * 100000)
+    If Not vmap.Exists(key) Then
+        vmap.Add key, vertices.Count
+        vertices.Add vertices.Count, Array(x, y, z)
+    End If
+    RegisterPoint = vmap(key)
+End Function
+
+Function ParseStl(data, vertices, vmap, faces, normals)
+    Dim matches, match, n, ids(2), count
+    If LCase(Left(LTrim(data), 5)) <> "solid" Or InStr(data, Chr(0)) > 0 Then
+        Err.Raise 513, , ChrW(20108) & ChrW(36827) & ChrW(21046) & ChrW(32) & ChrW(83) & ChrW(84) & ChrW(76) & ChrW(32) & ChrW(35831) & ChrW(20351) & ChrW(29992) & ChrW(32) & ChrW(80) & ChrW(121) & ChrW(116) & ChrW(104) & ChrW(111) & ChrW(110) & ChrW(32) & ChrW(36335) & ChrW(32447) & ChrW(12290)
+    End If
+    Set matches = Re("\bvertex\s+([+\-0-9.e]+)\s+([+\-0-9.e]+)\s+([+\-0-9.e]+)").Execute(data)
+    If matches.Count Mod 3 <> 0 Then Err.Raise 513, , "Malformed ASCII STL."
+    count = matches.Count \ 3
+    If count > LIMIT Then Err.Raise 513, , ChrW(36229) & ChrW(36807) & ChrW(32) & ChrW(53) & ChrW(48) & ChrW(48) & ChrW(48) & ChrW(32) & ChrW(20010) & ChrW(19977) & ChrW(35282) & ChrW(38754) & ChrW(65292) & ChrW(35831) & ChrW(20351) & ChrW(29992) & ChrW(32) & ChrW(80) & ChrW(121) & ChrW(116) & ChrW(104) & ChrW(111) & ChrW(110) & ChrW(32) & ChrW(36335) & ChrW(32447) & ChrW(12290)
+    For Each match In matches
+        ids(n) = RegisterPoint(Num(match.SubMatches(0)), Num(match.SubMatches(1)), Num(match.SubMatches(2)), vertices, vmap)
+        If n = 2 Then AddTriangle Array(ids(0), ids(1), ids(2)), vertices, faces, normals
+        n = (n + 1) Mod 3
+    Next
+    ParseStl = count
+End Function
+
+Function StripComments(data)
+    Dim pattern
+    ' The first alternative consumes complete quoted fields including escaped
+    ' quotes. Replace only the second alternative (comments) with nothing.
+    Set pattern = Re("(""(?:[^""\\]|\\.)*"")|#[^\r\n]*")
+    StripComments = pattern.Replace(data, "$1")
+End Function
+
+Function SimpleRing(ids, vertices)
+    Dim result, i, count, x, y, z, u, v, w, h
+    Set result = CreateObject("Scripting.Dictionary")
+    count = UBound(ids) + 1
+    For i = 0 To count - 1
+        x = vertices(ids((i+count-1) Mod count))
+        y = vertices(ids(i))
+        z = vertices(ids((i+1) Mod count))
+        u = Subtract(y,x)
+        v = Subtract(z,y)
+        w = Subtract(z,x)
+        h = Cross(u,w)
+        If Dot(u,v) <= .999961923 * Sqr(Dot(u,u)*Dot(v,v)) Or Dot(h,h) > .00000001 * Dot(w,w) Then
+            result.Add result.Count, ids(i)
+        End If
+    Next
+    If result.Count >= 3 Then
+        SimpleRing = result.Items
+    Else
+        SimpleRing = ids
+    End If
+End Function
+
+Function Orthogonal(v, normal)
+    Dim k, i, unit
+    k = Dot(v,normal) / Dot(normal,normal)
+    For i = 0 To 2
+        v(i) = v(i) - k*normal(i)
+    Next
+    unit = Sqr(Dot(v,v))
+    If unit < .0000000001 Then Err.Raise 513, , "Invalid plane reference direction."
+    Orthogonal = Array(v(0)/unit, v(1)/unit, v(2)/unit)
+End Function
+
+Sub FindShells(vertices, faces, edges, ByRef component, ByRef closed, ByRef flip)
+    Dim i, j, head, tail, queue, id, f, key, link, adj, volume, shell
+    Set component = CreateObject("Scripting.Dictionary")
+    Set closed = CreateObject("Scripting.Dictionary")
+    Set flip = CreateObject("Scripting.Dictionary")
+    ReDim queue(faces.Count-1)
+    For i = 0 To faces.Count-1
+        If Not component.Exists(i) Then
+            head = 0
+            tail = 0
+            queue(0) = i
+            shell = closed.Count
+            closed.Add shell, True
+            component.Add i, shell
+            volume = 0
+            Do While head <= tail
+                id = queue(head)
+                f = faces(id)
+                volume = volume + Dot(vertices(f(0)), Cross(vertices(f(1)), vertices(f(2)))) / 6
+                For j = 0 To 2
+                    key = EdgeKey(f(j), f((j+1) Mod 3))
+                    link = edges(key)
+                    adj = link(2)
+                    If adj = id Then adj = link(1)
+                    If adj < 0 Then
+                        closed(shell) = False
+                    ElseIf Not component.Exists(adj) Then
+                        component.Add adj, shell
+                        tail = tail + 1
+                        queue(tail) = adj
+                    End If
+                Next
+                head = head + 1
+            Loop
+            flip.Add shell, closed(shell) And volume < 0
+        End If
+    Next
+End Sub
+
+
+Function ParseWrl(data, vertices, vmap, faces, normals)
+    Dim matches, block, pts, idx, pointIds, temporaryIds(), i, index, count, length, scale, a, b, c
+    Dim definitions, coordinate, uses, pointList, def
+    Set definitions = CreateObject("Scripting.Dictionary")
+    If InStr(data, "#VRML V2.0") = 0 Then Err.Raise 513, , "Expected VRML97."
+    data = StripComments(data)
+    data = Re("""(?:[^""\\]|\\.)*""").Replace(data, " ")
+    ' CATIA supplies coordinates in mm under its single 0.001 export scale.
+    ' For general nested transforms and reused Coordinate nodes use Python.
+    If Re("\b(translation|rotation|center|scaleOrientation)\b").Test(data) Then
+        Err.Raise 513, , "WRL includes spatial transforms. Use the Python route."
+    End If
+    Set matches = Re("\bscale\s+([+\-0-9.e]+)\s+([+\-0-9.e]+)\s+([+\-0-9.e]+)").Execute(data)
+    For Each block In matches
+        For i = 0 To 2
+            scale = Num(block.SubMatches(i))
+            If scale <> .001 And scale <> 1 Then Err.Raise 513, , "WRL scale requires the Python route."
+        Next
+    Next
+    Set matches = Re("\bIndexedFaceSet\s*\{([\s\S]*?)\bcoordIndex\s*\[([^\]]*)\]").Execute(data)
+    For Each block In matches
+        coordinate = block.SubMatches(0)
+        Set uses = Re("\bcoord\s+USE\s+([^\s{}]+)").Execute(coordinate)
+        If uses.Count > 0 Then
+            If Not definitions.Exists(uses(0).SubMatches(0)) Then Err.Raise 513, , "Undefined WRL Coordinate."
+            pointIds = definitions(uses(0).SubMatches(0))
+        Else
+            Set pointList = Re("\bpoint\s*\[([^\]]*)\]").Execute(coordinate)
+            If pointList.Count = 0 Then Err.Raise 513, , "Missing WRL Coordinate."
+            Set pts = Re("[+\-]?(?:\d+\.?\d*|\.\d+)(?:e[+\-]?\d+)?").Execute(pointList(0).SubMatches(0))
+            If pts.Count Mod 3 <> 0 Or pts.Count = 0 Then Err.Raise 513, , "WRL Coordinate is malformed."
+            ReDim temporaryIds(pts.Count \ 3 - 1)
+            For i = 0 To UBound(temporaryIds)
+                temporaryIds(i) = RegisterPoint(Num(pts(i*3).Value), Num(pts(i*3+1).Value), Num(pts(i*3+2).Value), vertices, vmap)
+            Next
+            pointIds = temporaryIds
+            Set def = Re("\bcoord\s+DEF\s+([^\s{}]+)").Execute(coordinate)
+            If def.Count > 0 Then definitions(def(0).SubMatches(0)) = pointIds
+        End If
+        Set idx = Re("-?\d+").Execute(block.SubMatches(1))
+        length = 0
+        For Each index In idx
+            i = CLng(index.Value)
+            If i = -1 Then
+                length = 0
+            Else
+                If i < 0 Or i > UBound(pointIds) Then Err.Raise 513, , "WRL index out of range."
+                c = pointIds(i)
+                If length = 0 Then a = c
+                If length > 1 Then
+                    count = count + 1
+                    If count > LIMIT Then Err.Raise 513, , ChrW(36229) & ChrW(36807) & ChrW(32) & ChrW(53) & ChrW(48) & ChrW(48) & ChrW(48) & ChrW(32) & ChrW(20010) & ChrW(19977) & ChrW(35282) & ChrW(38754) & ChrW(65292) & ChrW(35831) & ChrW(20351) & ChrW(29992) & ChrW(32) & ChrW(80) & ChrW(121) & ChrW(116) & ChrW(104) & ChrW(111) & ChrW(110) & ChrW(32) & ChrW(36335) & ChrW(32447) & ChrW(12290)
+                    AddTriangle Array(a, b, c), vertices, faces, normals
+                End If
+                b = c
+                length = length + 1
+            End If
+        Next
+    Next
+    ParseWrl = count
+End Function
+
+Function Subtract(a, b)
+    Subtract = Array(a(0)-b(0), a(1)-b(1), a(2)-b(2))
+End Function
+
+Function Cross(a, b)
+    Cross = Array(a(1)*b(2)-a(2)*b(1), a(2)*b(0)-a(0)*b(2), a(0)*b(1)-a(1)*b(0))
+End Function
+
+Function Dot(a, b)
+    Dot = a(0)*b(0) + a(1)*b(1) + a(2)*b(2)
+End Function
+
+Sub AddTriangle(ids, vertices, faces, normals)
+    Dim normal, length, i
+    normal = Cross(Subtract(vertices(ids(1)), vertices(ids(0))), Subtract(vertices(ids(2)), vertices(ids(0))))
+    length = Sqr(Dot(normal, normal))
+    If length < .0000000001 Then Exit Sub
+    For i = 0 To 2
+        normal(i) = normal(i) / length
+    Next
+    normals.Add faces.Count, normal
+    faces.Add faces.Count, ids
+End Sub
+
+Function EdgeKey(a, b)
+    If a < b Then
+        EdgeKey = a & "," & b
+    Else
+        EdgeKey = b & "," & a
+    End If
+End Function
+
+Function BuildGroups(vertices, faces, normals, ByRef solid)
+    Dim edges, face, i, j, a, b, key, packed, free, groups, taken, queue, head, tail
+    Dim origin, normal, region, nextId, record, chosen, volume, needFlip, ring, other, reverse
+    Set edges = CreateObject("Scripting.Dictionary")
+    Set taken = CreateObject("Scripting.Dictionary")
+    Set groups = CreateObject("Scripting.Dictionary")
+    volume = 0
+    For i = 0 To faces.Count - 1
+        face = faces(i)
+        volume = volume + Dot(vertices(face(0)), Cross(vertices(face(1)), vertices(face(2)))) / 6
+        For j = 0 To 2
+            a = face(j)
+            b = face((j + 1) Mod 3)
+            key = EdgeKey(a, b)
+            If edges.Exists(key) Then
+                packed = edges(key)
+                If packed(2) >= 0 Then Err.Raise 513, , "Non-manifold edge or duplicate facet."
+                If packed(0) = a Then Err.Raise 513, , "Inconsistent winding. Use the Python route."
+                packed(2) = i
+                edges(key) = packed
+            Else
+                edges.Add key, Array(a, i, -1)
+            End If
+        Next
+    Next
+    Dim component, flip
+    FindShells vertices, faces, edges, component, solid, flip
+    ReDim queue(faces.Count - 1)
+    For i = 0 To faces.Count - 1
+        If Not taken.Exists(i) Then
+            needFlip = flip(component(i))
+            Set region = CreateObject("Scripting.Dictionary")
+            head = 0
+            tail = 0
+            queue(0) = i
+            taken.Add i, True
+            face = faces(i)
+            origin = vertices(face(0))
+            normal = normals(i)
+            Do While head <= tail
+                chosen = queue(head)
+                face = faces(chosen)
+                For j = 0 To 2
+                    a = face(j)
+                    b = face((j + 1) Mod 3)
+                    key = EdgeKey(a, b)
+                    If region.Exists(key) Then
+                        region.Remove key
+                    ElseIf needFlip Then
+                        region.Add key, Array(b, a)
+                    Else
+                        region.Add key, Array(a, b)
+                    End If
+                    packed = edges(key)
+                    nextId = packed(2)
+                    If nextId = chosen Then nextId = packed(1)
+                    If nextId >= 0 And Not taken.Exists(nextId) Then
+                        If Dot(normal, normals(nextId)) > .9999985 Then
+                            other = faces(nextId)
+                            If Abs(Dot(normal, Subtract(vertices(other(0)), origin))) < .001 And _
+                                Abs(Dot(normal, Subtract(vertices(other(1)), origin))) < .001 And _
+                                Abs(Dot(normal, Subtract(vertices(other(2)), origin))) < .001 Then
+                                tail = tail + 1
+                                queue(tail) = nextId
+                                taken.Add nextId, True
+                            End If
+                        End If
+                    End If
+                Next
+                head = head + 1
+            Loop
+            If needFlip Then normal = Array(-normal(0), -normal(1), -normal(2))
+            groups.Add groups.Count, Array(normal, ExtractRings(region, vertices, normal), component(i))
+        End If
+    Next
+    Set BuildGroups = groups
+End Function
+
+Function ExtractRings(region, vertices, normal)
+    Dim nextPoint, packed, rings, a, b, start, ring, score, greatest, outer, i
+    Set nextPoint = CreateObject("Scripting.Dictionary")
+    Set rings = CreateObject("Scripting.Dictionary")
+    For Each packed In region.Items
+        If nextPoint.Exists(packed(0)) Then Err.Raise 513, , "Branched planar boundary."
+        nextPoint.Add packed(0), packed(1)
+    Next
+    greatest = -1
+    Do While nextPoint.Count > 0
+        packed = nextPoint.Keys
+        start = packed(0)
+        a = start
+        Set ring = CreateObject("Scripting.Dictionary")
+        score = 0
+        Do
+            If Not nextPoint.Exists(a) Then Err.Raise 513, , "Unclosed planar boundary."
+            b = nextPoint(a)
+            nextPoint.Remove a
+            ring.Add ring.Count, a
+            score = score + Dot(normal, Cross(vertices(a), vertices(b)))
+            a = b
+        Loop Until a = start
+        If Abs(score) > greatest Then
+            greatest = Abs(score)
+            outer = rings.Count
+        End If
+        rings.Add rings.Count, SimpleRing(ring.Items, vertices)
+    Loop
+    packed = rings(0)
+    rings(0) = rings(outer)
+    rings(outer) = packed
+    ExtractRings = rings.Items
+End Function
+
+Function Emit(file, ByRef n, entity)
+    n = n + 1
+    Emit = "#" & n
+    file.WriteLine Emit & "=" & entity & ";"
+End Function
+
+Function RealText(value)
+    Dim s
+    s = UCase(NumberText(value))
+    If InStr(s, ".") = 0 Then
+        If InStr(s, "E") = 0 Then
+            s = s & "."
+        Else
+            s = Replace(s, "E", ".E")
+        End If
+    End If
+    RealText = s
+End Function
+
+Function TupleText(a)
+    TupleText = "(" & RealText(a(0)) & "," & RealText(a(1)) & "," & RealText(a(2)) & ")"
+End Function
+
+Sub WriteStepFile(fs, path, vertices, groups, solid)
+    Dim file, n, app, prodctx, prod, form, defctx, definition, defshape, length, angle, steradian, uncert, context
+    Dim points, vpoints, edges, key, p, cp, vp, a, b, direction, vector, line, edge, orientation, edgeRefs
+    Dim bounds, rings, ring, group, faceRefs, geometry, normal, axis, plane, faces, shell, model, rep, i, j
+    Set file = fs.CreateTextFile(path, False, False)
+    file.WriteLine "ISO-10303-21;"
+    file.WriteLine "HEADER;"
+    file.WriteLine "FILE_DESCRIPTION(('F89 Native B-Rep'),'2;1');"
+    file.WriteLine "FILE_NAME('F89_Native','',(''),(''),'F89','F89','');"
+    file.WriteLine "FILE_SCHEMA(('AUTOMOTIVE_DESIGN'));"
+    file.WriteLine "ENDSEC;"
+    file.WriteLine "DATA;"
+    app = Emit(file, n, "APPLICATION_CONTEXT('automotive design')")
+    prodctx = Emit(file, n, "PRODUCT_CONTEXT(''," & app & ",'mechanical')")
+    prod = Emit(file, n, "PRODUCT('F89_Native','F89_Native','',(" & prodctx & "))")
+    form = Emit(file, n, "PRODUCT_DEFINITION_FORMATION('',''," & prod & ")")
+    defctx = Emit(file, n, "PRODUCT_DEFINITION_CONTEXT('part definition'," & app & ",'design')")
+    definition = Emit(file, n, "PRODUCT_DEFINITION('design',''," & form & "," & defctx & ")")
+    defshape = Emit(file, n, "PRODUCT_DEFINITION_SHAPE('',''," & definition & ")")
+    length = Emit(file, n, "(LENGTH_UNIT()NAMED_UNIT(*)SI_UNIT(.MILLI.,.METRE.))")
+    angle = Emit(file, n, "(NAMED_UNIT(*)PLANE_ANGLE_UNIT()SI_UNIT($,.RADIAN.))")
+    steradian = Emit(file, n, "(NAMED_UNIT(*)SI_UNIT($,.STERADIAN.)SOLID_ANGLE_UNIT())")
+    uncert = Emit(file, n, "UNCERTAINTY_MEASURE_WITH_UNIT(LENGTH_MEASURE(0.00001)," & length & ",'distance_accuracy_value','')")
+    context = Emit(file, n, "(GEOMETRIC_REPRESENTATION_CONTEXT(3)GLOBAL_UNCERTAINTY_ASSIGNED_CONTEXT((" & _
+        uncert & "))GLOBAL_UNIT_ASSIGNED_CONTEXT((" & length & "," & angle & "," & steradian & "))REPRESENTATION_CONTEXT('',''))")
+    Set points = CreateObject("Scripting.Dictionary")
+    Set vpoints = CreateObject("Scripting.Dictionary")
+    Set edges = CreateObject("Scripting.Dictionary")
+    For Each key In vertices.Keys
+        cp = Emit(file, n, "CARTESIAN_POINT(''," & TupleText(vertices(key)) & ")")
+        vp = Emit(file, n, "VERTEX_POINT(''," & cp & ")")
+        points.Add key, cp
+        vpoints.Add key, vp
+    Next
+    ReDim faceRefs(groups.Count - 1)
+    For i = 0 To groups.Count - 1
+        group = groups(i)
+        normal = group(0)
+        rings = group(1)
+        ReDim bounds(UBound(rings))
+        For j = 0 To UBound(rings)
+            ring = rings(j)
+            ReDim edgeRefs(UBound(ring))
+            For p = 0 To UBound(ring)
+                a = ring(p)
+                b = ring((p + 1) Mod (UBound(ring) + 1))
+                key = EdgeKey(a, b)
+                If Not edges.Exists(key) Then
+                    If a < b Then
+                        axis = Subtract(vertices(b), vertices(a))
+                        cp = points(a)
+                        vp = vpoints(a) & "," & vpoints(b)
+                    Else
+                        axis = Subtract(vertices(a), vertices(b))
+                        cp = points(b)
+                        vp = vpoints(b) & "," & vpoints(a)
+                    End If
+                    direction = Emit(file, n, "DIRECTION(''," & TupleText(axis) & ")")
+                    vector = Emit(file, n, "VECTOR(''," & direction & ",1.)")
+                    line = Emit(file, n, "LINE(''," & cp & "," & vector & ")")
+                    edge = Emit(file, n, "EDGE_CURVE(''," & vp & "," & line & ",.T.)")
+                    edges.Add key, edge
+                End If
+                orientation = ".F."
+                If a < b Then orientation = ".T."
+                edgeRefs(p) = Emit(file, n, "ORIENTED_EDGE('',*,*," & edges(key) & "," & orientation & ")")
+            Next
+            edge = Emit(file, n, "EDGE_LOOP('',(" & Join(edgeRefs, ",") & "))")
+            If j = 0 Then
+                bounds(j) = Emit(file, n, "FACE_OUTER_BOUND(''," & edge & ",.T.)")
+                axis = Emit(file, n, "DIRECTION(''," & TupleText(Orthogonal(Subtract(vertices(ring(1)), vertices(ring(0))), normal)) & ")")
+                direction = Emit(file, n, "DIRECTION(''," & TupleText(normal) & ")")
+                geometry = Emit(file, n, "AXIS2_PLACEMENT_3D(''," & points(ring(0)) & "," & direction & "," & axis & ")")
+                plane = Emit(file, n, "PLANE(''," & geometry & ")")
+            Else
+                bounds(j) = Emit(file, n, "FACE_BOUND(''," & edge & ",.T.)")
+            End If
+        Next
+        faceRefs(i) = Emit(file, n, "ADVANCED_FACE('',(" & Join(bounds, ",") & ")," & plane & ",.T.)")
+    Next
+    Dim members, models, repKind, anyOpen, anyClosed
+    ReDim models(solid.Count-1)
+    For i = 0 To solid.Count-1
+        Set members = CreateObject("Scripting.Dictionary")
+        For j = 0 To groups.Count-1
+            group = groups(j)
+            If group(2) = i Then members.Add members.Count, faceRefs(j)
+        Next
+        If solid(i) Then
+            anyClosed = True
+            shell = Emit(file, n, "CLOSED_SHELL('',(" & Join(members.Items, ",") & "))")
+            models(i) = Emit(file, n, "MANIFOLD_SOLID_BREP(''," & shell & ")")
+        Else
+            anyOpen = True
+            shell = Emit(file, n, "OPEN_SHELL('',(" & Join(members.Items, ",") & "))")
+            models(i) = Emit(file, n, "SHELL_BASED_SURFACE_MODEL('',(" & shell & "))")
+        End If
+    Next
+    repKind = "SHAPE_REPRESENTATION"
+    If Not anyOpen Then repKind = "ADVANCED_BREP_SHAPE_REPRESENTATION"
+    If Not anyClosed Then repKind = "MANIFOLD_SURFACE_SHAPE_REPRESENTATION"
+    rep = Emit(file, n, repKind & "('',(" & Join(models,",") & ")," & context & ")")
+    key = Emit(file, n, "SHAPE_DEFINITION_REPRESENTATION(" & defshape & "," & rep & ")")
+    file.WriteLine "ENDSEC;"
+    file.WriteLine "END-ISO-10303-21;"
+    file.Close
+End Sub
+
+Function NumberText(value)
+    NumberText = Replace(CStr(value), Mid(CStr(1.5), 2, 1), ".")
+End Function
+
+Function ImportStep(path, label, values, features)
+    Dim prior, doc, problem, stage
+    prior = CATIA.DisplayFileAlerts
+    Set doc = Nothing
+    On Error Resume Next
+    CATIA.DisplayFileAlerts = False
+    Set doc = CATIA.Documents.Open(path)
+    If Err.Number = 0 Then
+        If TypeName(doc) <> "PartDocument" Then
+            If TypeName(CATIA.ActiveDocument) = "PartDocument" And InStr(1, CATIA.ActiveWindow.Caption, ".stp", 1) > 0 Then
+                Set doc = CATIA.ActiveDocument
+            Else
+                Err.Raise 513, , "STEP import did not activate a CATPart."
+            End If
+        End If
+    End If
+    If Err.Number = 0 Then PreparePart doc, label, values, features, stage
+    If Err.Number <> 0 Then problem = stage & ": " & Err.Description
+    Err.Clear
+    If problem <> "" And Not doc Is Nothing Then doc.Close
+    If Err.Number <> 0 Then problem = problem & " / close: " & Err.Description
+    CATIA.DisplayFileAlerts = prior
+    On Error GoTo 0
+    If problem = "" Then
+        ImportStep = doc.Name
+    Else
+        ImportStep = "ERROR|" & problem
+    End If
+End Function
+
+Sub CollectPartSurfaces(part, shapes)
+    Dim i
+    For i = 1 To part.HybridBodies.Count
+        CollectSurfaces part.HybridBodies.Item(i), shapes
+    Next
+End Sub
+
+Sub CollectSurfaces(container, shapes)
+    Dim i, shape
+    For i = 1 To container.HybridShapes.Count
+        Set shape = container.HybridShapes.Item(i)
+        shapes.Add CStr(shapes.Count), shape
+    Next
+    For i = 1 To container.HybridBodies.Count
+        CollectSurfaces container.HybridBodies.Item(i), shapes
+    Next
+End Sub
+
+Function ResultSurface(doc)
+    Set ResultSurface = doc.Part.HybridBodies.Item("F89_Reconstructed_Surface").HybridShapes.Item(1)
+End Function
+
+Function OutputSurfaces(part)
+    Dim group, result, i
+    Set result = CreateObject("Scripting.Dictionary")
+    For Each group In part.HybridBodies
+        If group.Name = "F89_Reconstructed_Surface" Then
+            For i = 1 To group.HybridShapes.Count
+                result.Add result.Count, group.HybridShapes.Item(i)
+            Next
+        End If
+    Next
+    Set OutputSurfaces = result
+End Function
+
+Sub RemoveTrial(doc, obj)
+    Dim sel
+    Set sel = doc.Selection
+    sel.Clear
+    sel.Add obj
+    sel.Delete
+    sel.Clear
+End Sub
+
+Function IsOpenShell(doc, source)
+    Dim part, group, boundary
+    Set part = doc.Part
+    Set group = part.HybridBodies.Add()
+    IsOpenShell = False
+    On Error Resume Next
+    Set boundary = part.HybridShapeFactory.AddNewBoundaryOfSurface(part.CreateReferenceFromObject(source))
+    If Err.Number = 0 Then group.AppendHybridShape boundary
+    If Err.Number = 0 Then part.UpdateObject boundary
+    If Err.Number = 0 Then IsOpenShell = part.IsUpToDate(boundary)
+    Err.Clear
+    On Error GoTo 0
+    RemoveTrial doc, group
+End Function
+
+Function CloseOne(doc, source)
+    Dim part, body, feature, before
+    Set part = doc.Part
+    CloseOne = False
+    before = SolidVolume(doc)
+    Set body = part.Bodies.Add()
+    part.InWorkObject = body
+    On Error Resume Next
+    Set feature = part.ShapeFactory.AddNewCloseSurface(part.CreateReferenceFromObject(source))
+    If Err.Number = 0 Then part.UpdateObject feature
+    If Err.Number = 0 Then CloseOne = SolidVolume(doc) > before
+    Err.Clear
+    On Error GoTo 0
+    If Not CloseOne Then RemoveTrial doc, body
+End Function
+
+Sub OrganizeGeometry(doc, values, ByRef stage)
+    Dim part, shapes, opened, item, group, output, source, hsf, p, body, sel, count, i, solids, domains, index
+    Set part = doc.Part
+    Set hsf = part.HybridShapeFactory
+    solids = 0
+    Set shapes = CreateObject("Scripting.Dictionary")
+    Set opened = CreateObject("Scripting.Dictionary")
+    stage = "collect surface sets"
+    CollectPartSurfaces part, shapes
+    For i = 1 To part.Bodies.Count
+        Set body = part.Bodies.Item(i)
+        stage = "inspect body " & i
+        If body.Shapes.Count > 0 Then solids = solids + 1
+        If body.Shapes.Count = 0 And shapes.Count = 0 Then CollectSurfaces body, shapes
+    Next
+    stage = "test shell topology"
+    For Each item In shapes.Items
+        If values(3) = "Surface" Then
+            opened.Add opened.Count, item
+        ElseIf IsOpenShell(doc, item) Then
+            opened.Add opened.Count, item
+        ElseIf CloseOne(doc, item) Then
+            solids = solids + 1
+        Else
+            opened.Add opened.Count, item
+        End If
+    Next
+    stage = "collect open faces"
+    If opened.Count > 0 Then
+        Set group = part.HybridBodies.Add()
+        group.Name = "F89_Reconstructed_Surface"
+        Set source = JoinSurfaces(doc, opened)
+        If opened.Count = 1 Then
+            Set output = hsf.AddNewExtract(part.CreateReferenceFromObject(source))
+        Else
+            Set output = source
+        End If
+        group.AppendHybridShape output
+        output.Name = "F89_Surface"
+        part.UpdateObject output
+        ' A translator may deliver individual faces instead of a sewn shell.
+        ' Split the joined domains before attempting any missing solids.
+        If UBound(values) >= 12 Then
+            If CLng(values(12)) > solids And opened.Count > 1 Then
+                Dim sourceSet, openIndex, openDatum, closedDatum
+                Set sourceSet = part.HybridBodies.Add()
+                sourceSet.Name = "F89_SourceShell"
+                openIndex = 0
+                domains = hsf.AddNewDatums(part.CreateReferenceFromObject(output))
+                For index = LBound(domains) To UBound(domains)
+                    Set item = domains(index)
+                    sourceSet.AppendHybridShape item
+                    part.UpdateObject item
+                    closedDatum = False
+                    If Not IsOpenShell(doc, item) Then closedDatum = CloseOne(doc, item)
+                    If closedDatum Then
+                        solids = solids + 1
+                    Else
+                        openIndex = openIndex + 1
+                        Set openDatum = hsf.AddNewExtract(part.CreateReferenceFromObject(item))
+                        group.AppendHybridShape openDatum
+                        openDatum.Name = "F89_Surface_" & openIndex
+                        part.UpdateObject openDatum
+                    End If
+                Next
+                Set sel = doc.Selection
+                sel.Clear
+                sel.Add sourceSet
+                sel.VisProperties.SetShow 1
+                sel.Clear
+                If values(3) = "Mixed" And openIndex = 0 Then Err.Raise 513, , "Missing open domain."
+                RemoveTrial doc, output
+            End If
+        End If
+    ElseIf values(3) <> "Solid" Then
+        Err.Raise 513, , "STEP contains no open surface."
+    End If
+    If shapes.Count > 0 Then
+        Set sel = doc.Selection
+        sel.Clear
+        For Each p In shapes.Items
+            sel.Add p
+        Next
+        sel.VisProperties.SetShow 1
+        sel.Clear
+    End If
+    stage = "verify solid count"
+    If values(3) <> "Surface" Then
+        If SolidVolume(doc) <= 0 Then Err.Raise 513, , "No measurable solid after STEP import."
+        If UBound(values) >= 12 Then
+            If CLng(values(12)) > solids Then Err.Raise 513, , "One or more solid shells could not be closed."
+        End If
+    End If
+End Sub
+
+Sub WriteLength(params, key, value)
+    Dim dimension
+    Set dimension = params.CreateDimension(key, "LENGTH", 0)
+    dimension.ValuateFromString NumberText(value) & "mm"
+End Sub
+
+Sub PreparePart(doc, label, values, features, ByRef stage)
+    Dim part, hsf, fields, coordinates, point, axis, line, names, params, i, p, r, featureSet
+    Dim key, ncyl, ncone, offset, kind, height, size, arc
+    stage = "organize imported shells"
+    Set part = doc.Part
+    Set hsf = part.HybridShapeFactory
+    OrganizeGeometry doc, values, stage
+    stage = "write conversion parameters"
+    doc.Product.PartNumber = label
+    Set params = part.Parameters.RootParameterSet.ParameterSets.CreateSet("F89_ConversionInfo").DirectParameters
+    names = Array("SourceFile", "SourceFormat", "ReconstructionMode", "OutputType", "InputTriangles", _
+        "OutputFaces", "FaceReductionPct", "DetectedPlanes", "DetectedCylinders", "MaxDeviation_mm", _
+        "DetectedCones", "RepairedDefects", "SolidCount", "SurfaceCount")
+    For i = 0 To UBound(names)
+        If i > UBound(values) Then
+            Set p = params.CreateInteger(names(i), 0)
+        Else
+            Select Case i
+                Case 0, 1, 2, 3
+                    Set p = params.CreateString(names(i), CStr(values(i)))
+                Case 6, 9
+                    Set p = params.CreateReal(names(i), CDbl(values(i)))
+                Case Else
+                    Set p = params.CreateInteger(names(i), CLng(values(i)))
+            End Select
+        End If
+    Next
+    Set p = params.CreateString("ScriptVersion", SCRIPT_VERSION)
+    stage = "write feature geometry"
+    Set featureSet = part.HybridBodies.Add()
+    featureSet.Name = "F89_DetectedFeatures"
+    If Len(features) > 0 Then
+        fields = Split(Replace(features, vbCr, ""), vbLf)
+        For i = 0 To UBound(fields)
+            coordinates = Split(Trim(fields(i)), " ")
+            offset = 0
+            kind = "CYL"
+            If coordinates(0) = "CYL" Or coordinates(0) = "CONE" Then
+                kind = coordinates(0)
+                offset = 1
+            End If
+            For r = offset To UBound(coordinates)
+                coordinates(r) = CDbl(Replace(coordinates(r), ".", Mid(CStr(1.5), 2, 1)))
+            Next
+            height = 0
+            arc = 360
+            size = coordinates(offset+6)
+            If UBound(coordinates) >= offset+7 Then height = coordinates(offset+7)
+            If UBound(coordinates) >= offset+8 Then arc = coordinates(offset+8)
+            If kind = "CYL" Then
+                ncyl = ncyl + 1
+                key = "Cyl_" & ncyl
+                WriteLength params, key & "_Radius_mm", size
+                WriteLength params, key & "_Diameter_mm", 2*size
+                Set p = params.CreateReal(key & "_Arc_deg", arc)
+            Else
+                ncone = ncone + 1
+                key = "Cone_" & ncone
+                Set p = params.CreateReal(key & "_HalfAngle_deg", size)
+            End If
+            WriteLength params, key & "_Height_mm", height
+            Set point = hsf.AddNewPointCoord(coordinates(offset), coordinates(offset+1), coordinates(offset+2))
+            featureSet.AppendHybridShape point
+            point.Name = key & "_Center"
+            Set axis = hsf.AddNewDirectionByCoord(coordinates(offset+3), coordinates(offset+4), coordinates(offset+5))
+            Set line = hsf.AddNewLinePtDir(part.CreateReferenceFromObject(point), axis, -3, height + 3, False)
+            featureSet.AppendHybridShape line
+            line.Name = key & "_Axis"
+        Next
+    End If
+    part.Update
+End Sub
+
+
+
+Function JoinSurfaces(doc, shapes)
+    Dim part, hsf, a, items, join, i
+    If shapes.Count = 0 Then Err.Raise 513, , "STEP contains no imported surface."
+    Set part = doc.Part
+    Set hsf = part.HybridShapeFactory
+    items = shapes.Items
+    If shapes.Count = 1 Then
+        Set JoinSurfaces = items(0)
+        Exit Function
+    End If
+    Set join = hsf.AddNewJoin(part.CreateReferenceFromObject(items(0)), part.CreateReferenceFromObject(items(1)))
+    For i = 2 To UBound(items)
+        join.AddElement part.CreateReferenceFromObject(items(i))
+    Next
+    join.SetConnex 0
+    Set JoinSurfaces = join
+End Function
+
+Function SolidVolume(doc)
+    Dim part, body, i, measure, value
+    Set part = doc.Part
+    SolidVolume = 0
+    On Error Resume Next
+    For i = 1 To part.Bodies.Count
+        Set body = part.Bodies.Item(i)
+        Err.Clear
+        Set measure = doc.GetWorkbench("SPAWorkbench").GetMeasurable(part.CreateReferenceFromObject(body))
+        If Err.Number = 0 Then value = measure.Volume
+        If Err.Number = 0 Then SolidVolume = SolidVolume + value * 1000000000
+    Next
+    Err.Clear
+    On Error GoTo 0
+End Function
+
+Function ExportCgr(path, destination)
+    Dim temp, prior, problem, fs
+    Set temp = Nothing
+    prior = CATIA.DisplayFileAlerts
+    On Error Resume Next
+    CATIA.DisplayFileAlerts = False
+    Set temp = CATIA.Documents.Add("Product")
+    If Err.Number = 0 Then temp.Product.Products.AddComponentsFromFiles Array(path), "All"
+    If Err.Number = 0 Then temp.ExportData destination, "wrl"
+    If Err.Number <> 0 Then problem = Err.Description
+    Err.Clear
+    If Not temp Is Nothing Then temp.Close
+    If Err.Number <> 0 Then problem = problem & " / close: " & Err.Description
+    CATIA.DisplayFileAlerts = prior
+    On Error GoTo 0
+    If problem = "" Then
+        ExportCgr = "OK"
+    Else
+        ExportCgr = "ERROR|" & problem
+    End If
+End Function
+Function Probe(unused)
+    Probe = SCRIPT_VERSION
+End Function

@@ -1,0 +1,74 @@
+{
+  "python": "3.12.7 | packaged by Anaconda, Inc. | (main, Oct  4 2024, 13:17:27) [MSC v.1929 64 bit (AMD64)]",
+  "pyinstaller": "6.20.0",
+  "pip_check": "No broken requirements found.",
+  "sources": {
+    "version": "v0.3",
+    "frozen": false,
+    "executable": "E:\\CATIA Developent\\02_功能项目\\F89_轻量化数据参数化\\.venv\\Scripts\\python.exe",
+    "bridge_dir": "E:\\CATIA Developent\\02_功能项目\\F89_轻量化数据参数化\\源码",
+    "bridge_exists": true,
+    "libraries": {
+      "numpy": "2.5.5",
+      "scipy": "1.18.1",
+      "trimesh": "5.2.2",
+      "cadquery-ocp-novtk": "7.9.3.1.1",
+      "pywin32": "312"
+    },
+    "ocp": {
+      "BRepBuilderAPI_Sewing": true,
+      "BRepOffsetAPI_MakeFilling": true,
+      "Geom_ToroidalSurface": true,
+      "Geom_SphericalSurface": true,
+      "ShapeFix_FixSmallFace": true,
+      "ShapeUpgrade_UnifySameDomain": true,
+      "STEPControl_Writer": true
+    }
+  },
+  "frozen": {
+    "version": "v0.3",
+    "frozen": true,
+    "executable": "E:\\CATIA Developent\\02_功能项目\\F89_轻量化数据参数化\\runtime\\F89_Engine\\F89_Engine.exe",
+    "bridge_dir": "E:\\CATIA Developent\\02_功能项目\\F89_轻量化数据参数化\\源码",
+    "bridge_exists": true,
+    "libraries": {
+      "numpy": "2.5.5",
+      "scipy": "1.18.1",
+      "trimesh": "5.2.2",
+      "cadquery-ocp-novtk": "7.9.3.1.1",
+      "pywin32": "312"
+    },
+    "ocp": {
+      "BRepBuilderAPI_Sewing": true,
+      "BRepOffsetAPI_MakeFilling": true,
+      "Geom_ToroidalSurface": true,
+      "Geom_SphericalSurface": true,
+      "ShapeFix_FixSmallFace": true,
+      "ShapeUpgrade_UnifySameDomain": true,
+      "STEPControl_Writer": true
+    }
+  },
+  "archive_count": 37,
+  "originals_verified": 15,
+  "runtime_files": 337,
+  "runtime_bytes": 287841591,
+  "runtime_sha256": "7a496261772da4f75b33db97a72ede5e53bcd9fc18a6b78b1fbe5daa88e3be92",
+  "zip_members": 340,
+  "zip_sha256": "4cd86da52b5783df1797c93929f4d2ede5fb8353ac90849e647973cce861ff21",
+  "zip_bytes": 98848118,
+  "modules": 1022,
+  "excluded": [
+    "pycatia",
+    "tkinter",
+    "_tkinter",
+    "matplotlib",
+    "vtk",
+    "vtkmodules",
+    "pyqt",
+    "pyside",
+    "pythonwin",
+    "pywin32.chm"
+  ],
+  "forbidden_hits": [],
+  "extracted_verified": true
+}

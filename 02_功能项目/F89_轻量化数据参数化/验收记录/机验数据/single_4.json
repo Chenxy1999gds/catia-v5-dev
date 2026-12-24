@@ -1,0 +1,133 @@
+{
+  "InputTriangles": 284,
+  "OutputFaces": 3,
+  "DetectedPlanes": 2,
+  "DetectedCylinders": 1,
+  "DetectedCones": 0,
+  "DetectedTori": 0,
+  "DetectedSpheres": 0,
+  "DetectedFreeformPatches": 0,
+  "RepairedDefects": 0,
+  "boundary_edges": 0,
+  "non_manifold": 0,
+  "solids": 1,
+  "surfaces": 0,
+  "deviation_s": 0.023297199993976392,
+  "clean_s": 0.001814499992178753,
+  "cylinders": [
+    {
+      "center": [
+        109.99999999999999,
+        17.999999999999986,
+        35.00000000000001
+      ],
+      "axis": [
+        0.3894183423086509,
+        -0.0,
+        0.9210609940028848
+      ],
+      "radius": 10.00000053907943,
+      "height": 24.000000000000014,
+      "arc_deg": 360.0,
+      "diameter": 20.00000107815886
+    }
+  ],
+  "cones": [],
+  "tori": [],
+  "spheres": [],
+  "fallbacks": [],
+  "checks": [
+    {
+      "patch_attempts": [],
+      "before_postprocess": {
+        "reverse_mm": 4.120169106470549e-06,
+        "reverse_limit_mm": 0.2,
+        "reverse_samples": 574,
+        "cloud_mm": 3.1311589212115956,
+        "cloud_limit_mm": 48.03170048692842,
+        "candidates": 128,
+        "deviation_s": 0.025404699990758672
+      },
+      "sewing": "缝合 0.0001 mm，自由边 0，多重边 0，丢面 0",
+      "patches": 0,
+      "planes": 2,
+      "local_facets": 0,
+      "postprocess": [
+        {
+          "step": "FixSmallFace",
+          "accepted": true,
+          "mm": 2.5554101145854084e-06,
+          "volume": 7539.822910557268,
+          "reverse": 4.120169106470549e-06,
+          "check_s": 0.02340140000160318,
+          "tolerance": 0.001
+        },
+        {
+          "step": "UnifySameDomain",
+          "accepted": true,
+          "mm": 2.5554101145854084e-06,
+          "volume": 7539.822910557268,
+          "reverse": 0.009514914987875314,
+          "check_s": 0.0241295000014361,
+          "tolerance": 0.001
+        }
+      ],
+      "reverse_mm": 0.009514914987875314,
+      "reverse_limit_mm": 0.2,
+      "reverse_samples": 566,
+      "cloud_mm": 2.954031961493454,
+      "cloud_limit_mm": 48.03170048692842,
+      "candidates": 128,
+      "deviation_s": 0.023297199993976392
+    }
+  ],
+  "OutputType": "Solid",
+  "FaceReductionPct": 98.94366197183099,
+  "MaxDeviation_mm": 2.5554101145854084e-06,
+  "ReconstructionMode": "analytic_brep",
+  "SourceFile": "CATProduct",
+  "SourceFormat": "CGR",
+  "step_s": 0.0026254999975208193,
+  "before_step_s": 1.6874754000018584,
+  "document": "F89_Reconstructed.CATPart",
+  "import_s": 1.332539099996211,
+  "total_s": 3.0226554999971995,
+  "spa": {
+    "measure": [
+      7539.82318152639,
+      2136.28294763643
+    ],
+    "parameters": {
+      "SourceFile": "CATProduct",
+      "SourceFormat": "CGR",
+      "ReconstructionMode": "analytic_brep",
+      "OutputType": "Solid",
+      "InputTriangles": "284",
+      "OutputFaces": "3",
+      "FaceReductionPct": "98.943661972",
+      "DetectedPlanes": "2",
+      "DetectedCylinders": "1",
+      "MaxDeviation_mm": "0.000002555",
+      "DetectedCones": "0",
+      "RepairedDefects": "0",
+      "SolidCount": "1",
+      "SurfaceCount": "0",
+      "DetectedTori": "0",
+      "DetectedSpheres": "0",
+      "DetectedFreeformPatches": "0",
+      "ScriptVersion": "v0.3",
+      "Cyl_1_Radius_mm": "10mm",
+      "Cyl_1_Diameter_mm": "20mm",
+      "Cyl_1_Arc_deg": "360",
+      "Cyl_1_Height_mm": "24mm"
+    },
+    "bounds": [
+      100.789389563448,
+      7.999999460921,
+      31.1058163669895,
+      128.556650651966,
+      28.000000539079,
+      60.999647489083
+    ]
+  }
+}

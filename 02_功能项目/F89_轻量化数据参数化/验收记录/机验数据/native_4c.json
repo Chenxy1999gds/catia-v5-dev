@@ -1,0 +1,39 @@
+{
+  "document": "F89_Native.CATPart",
+  "OutputType": "Solid",
+  "InputTriangles": 12,
+  "OutputFaces": 6,
+  "FaceReductionPct": 50.0,
+  "total_s": 2.65625,
+  "spa": {
+    "measure": [
+      80000.0,
+      13200.0
+    ],
+    "parameters": {
+      "SourceFile": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F89v03_1224\\inputs\\F89_BasePlate.cgr",
+      "SourceFormat": "CGR",
+      "ReconstructionMode": "native_planar_brep",
+      "OutputType": "Solid",
+      "InputTriangles": "12",
+      "OutputFaces": "6",
+      "FaceReductionPct": "50",
+      "DetectedPlanes": "6",
+      "DetectedCylinders": "0",
+      "MaxDeviation_mm": "0",
+      "DetectedCones": "0",
+      "RepairedDefects": "0",
+      "SolidCount": "1",
+      "SurfaceCount": "0",
+      "ScriptVersion": "v0.2"
+    },
+    "bounds": [
+      0.0,
+      0.0,
+      0.0,
+      80.0,
+      50.0,
+      20.0
+    ]
+  }
+}

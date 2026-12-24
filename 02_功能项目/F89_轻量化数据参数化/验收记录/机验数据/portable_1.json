@@ -1,0 +1,171 @@
+{
+  "InputTriangles": 564,
+  "OutputFaces": 12,
+  "DetectedPlanes": 11,
+  "DetectedCylinders": 1,
+  "DetectedCones": 0,
+  "DetectedTori": 0,
+  "DetectedSpheres": 0,
+  "DetectedFreeformPatches": 0,
+  "RepairedDefects": 0,
+  "boundary_edges": 0,
+  "non_manifold": 0,
+  "solids": 1,
+  "surfaces": 0,
+  "deviation_s": 0.049421799994888715,
+  "clean_s": 0.0026816000026883557,
+  "cylinders": [
+    {
+      "center": [
+        20.000000000000004,
+        25.000000000000018,
+        0.0
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "radius": 8.0,
+      "height": 20.0,
+      "arc_deg": 360.0,
+      "diameter": 16.0
+    }
+  ],
+  "cones": [],
+  "tori": [],
+  "spheres": [],
+  "fallbacks": [],
+  "checks": [
+    {
+      "patch_attempts": [],
+      "before_postprocess": {
+        "reverse_mm": 0.0086871622190898,
+        "reverse_limit_mm": 0.2,
+        "reverse_samples": 594,
+        "cloud_mm": 6.666666666666667,
+        "cloud_limit_mm": 114.38446027306998,
+        "candidates": 128,
+        "deviation_s": 0.05446210000081919
+      },
+      "sewing": "缝合 0.0001 mm，自由边 0，多重边 0，丢面 0",
+      "patches": 0,
+      "planes": 11,
+      "local_facets": 0,
+      "postprocess": [
+        {
+          "step": "FixSmallFace",
+          "accepted": true,
+          "mm": 2.161031364628563e-14,
+          "volume": 84978.76140340505,
+          "reverse": 0.0086871622190898,
+          "check_s": 0.05795330001274124,
+          "tolerance": 0.001
+        },
+        {
+          "step": "UnifySameDomain",
+          "accepted": true,
+          "mm": 2.161031364628563e-14,
+          "volume": 84978.76140340505,
+          "reverse": 0.008757069472653681,
+          "check_s": 0.05078259999572765,
+          "tolerance": 0.001
+        }
+      ],
+      "reverse_mm": 0.008757069472653681,
+      "reverse_limit_mm": 0.2,
+      "reverse_samples": 586,
+      "cloud_mm": 6.666666666666667,
+      "cloud_limit_mm": 114.38446027306998,
+      "candidates": 128,
+      "deviation_s": 0.049421799994888715
+    }
+  ],
+  "OutputType": "Solid",
+  "FaceReductionPct": 97.87234042553192,
+  "MaxDeviation_mm": 2.161031364628563e-14,
+  "ReconstructionMode": "analytic_brep",
+  "SourceFile": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F89v03_1224\\Final\\inputs\\F89_MechBlockWithHole.stl",
+  "SourceFormat": "STL",
+  "step_s": 0.005196400001295842,
+  "before_step_s": 0.26714240000001155,
+  "document": "F89_Reconstructed.CATPart",
+  "import_s": 1.3643676999927266,
+  "total_s": 1.6517172000021674,
+  "spa": {
+    "measure": [
+      84978.7614034051,
+      15303.1857894892
+    ],
+    "parameters": {
+      "SourceFile": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F89v03_1224\\Final\\inputs\\F89_MechBlockWithHole.stl",
+      "SourceFormat": "STL",
+      "ReconstructionMode": "analytic_brep",
+      "OutputType": "Solid",
+      "InputTriangles": "564",
+      "OutputFaces": "12",
+      "FaceReductionPct": "97.872340426",
+      "DetectedPlanes": "11",
+      "DetectedCylinders": "1",
+      "MaxDeviation_mm": "2.161031365e-014",
+      "DetectedCones": "0",
+      "RepairedDefects": "0",
+      "SolidCount": "1",
+      "SurfaceCount": "0",
+      "DetectedTori": "0",
+      "DetectedSpheres": "0",
+      "DetectedFreeformPatches": "0",
+      "ScriptVersion": "v0.3",
+      "Cyl_1_Radius_mm": "8mm",
+      "Cyl_1_Diameter_mm": "16mm",
+      "Cyl_1_Arc_deg": "360",
+      "Cyl_1_Height_mm": "20mm"
+    },
+    "bounds": [
+      0.0,
+      0.0,
+      0.0,
+      80.0,
+      50.0,
+      35.0
+    ]
+  },
+  "axis_mm": 26.0,
+  "pocket": [
+    84978.7614034051,
+    84941.062291562
+  ],
+  "reopened": {
+    "measure": [
+      84978.7614034051,
+      15303.1857894892
+    ],
+    "parameters": {
+      "SourceFile": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F89v03_1224\\Final\\inputs\\F89_MechBlockWithHole.stl",
+      "SourceFormat": "STL",
+      "ReconstructionMode": "analytic_brep",
+      "OutputType": "Solid",
+      "InputTriangles": "564",
+      "OutputFaces": "12",
+      "FaceReductionPct": "97.872340426",
+      "DetectedPlanes": "11",
+      "DetectedCylinders": "1",
+      "MaxDeviation_mm": "2.161031365e-014",
+      "DetectedCones": "0",
+      "RepairedDefects": "0",
+      "SolidCount": "1",
+      "SurfaceCount": "0",
+      "DetectedTori": "0",
+      "DetectedSpheres": "0",
+      "DetectedFreeformPatches": "0",
+      "ScriptVersion": "v0.3",
+      "Cyl_1_Radius_mm": "8mm",
+      "Cyl_1_Diameter_mm": "16mm",
+      "Cyl_1_Arc_deg": "360",
+      "Cyl_1_Height_mm": "20mm"
+    }
+  },
+  "sha256": "37c000b0685f1418855763c9026bf42f255c1fe6e5a666053eb253dbc6b9056f",
+  "file": "F89_portable_1_MechBlockWithHole.CATPart",
+  "pass": true
+}

@@ -1,0 +1,142 @@
+{
+  "InputTriangles": 24,
+  "OutputFaces": 2,
+  "DetectedPlanes": 2,
+  "DetectedCylinders": 0,
+  "DetectedCones": 0,
+  "DetectedTori": 0,
+  "DetectedSpheres": 0,
+  "DetectedFreeformPatches": 0,
+  "RepairedDefects": 0,
+  "boundary_edges": 14,
+  "non_manifold": 0,
+  "solids": 0,
+  "surfaces": 1,
+  "deviation_s": 0.0010978000063914806,
+  "clean_s": 0.00046640000073239207,
+  "cylinders": [],
+  "cones": [],
+  "tori": [],
+  "spheres": [],
+  "fallbacks": [],
+  "checks": [
+    {
+      "patch_attempts": [],
+      "before_postprocess": {
+        "reverse_mm": 1.7763568394002505e-15,
+        "reverse_limit_mm": 0.2,
+        "reverse_samples": 12,
+        "cloud_mm": 3.333333333333333,
+        "cloud_limit_mm": 44.721359549995796,
+        "candidates": 20,
+        "deviation_s": 0.0022719999979017302
+      },
+      "sewing": "缝合 0.0001 mm，自由边 6，多重边 0，丢面 0",
+      "patches": 0,
+      "planes": 2,
+      "local_facets": 0,
+      "postprocess": [
+        {
+          "step": "FixSmallFace",
+          "accepted": true,
+          "mm": 0.0,
+          "volume": 0.0,
+          "reverse": 1.7763568394002505e-15,
+          "check_s": 0.0014557999966200441,
+          "tolerance": 0.001
+        },
+        {
+          "step": "UnifySameDomain",
+          "accepted": true,
+          "mm": 0.0,
+          "volume": 0.0,
+          "reverse": 1.7763568394002505e-15,
+          "check_s": 0.001323499993304722,
+          "tolerance": 0.001
+        }
+      ],
+      "reverse_mm": 1.7763568394002505e-15,
+      "reverse_limit_mm": 0.2,
+      "reverse_samples": 12,
+      "cloud_mm": 3.333333333333333,
+      "cloud_limit_mm": 44.721359549995796,
+      "candidates": 20,
+      "deviation_s": 0.0010978000063914806
+    }
+  ],
+  "OutputType": "Surface",
+  "FaceReductionPct": 91.66666666666666,
+  "MaxDeviation_mm": 0.0,
+  "ReconstructionMode": "analytic_brep",
+  "SourceFile": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F89v03_1224\\Final\\inputs\\F89_OpenBracketShell.stl",
+  "SourceFormat": "STL",
+  "step_s": 0.0028279999969527125,
+  "before_step_s": 0.012547999998787418,
+  "document": "F89_Reconstructed.CATPart",
+  "import_s": 1.9599559999915073,
+  "total_s": 1.975339399999939,
+  "spa": {
+    "measure": [
+      0.0,
+      2100.0
+    ],
+    "parameters": {
+      "SourceFile": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F89v03_1224\\Final\\inputs\\F89_OpenBracketShell.stl",
+      "SourceFormat": "STL",
+      "ReconstructionMode": "analytic_brep",
+      "OutputType": "Surface",
+      "InputTriangles": "24",
+      "OutputFaces": "2",
+      "FaceReductionPct": "91.666666667",
+      "DetectedPlanes": "2",
+      "DetectedCylinders": "0",
+      "MaxDeviation_mm": "0",
+      "DetectedCones": "0",
+      "RepairedDefects": "0",
+      "SolidCount": "0",
+      "SurfaceCount": "1",
+      "DetectedTori": "0",
+      "DetectedSpheres": "0",
+      "DetectedFreeformPatches": "0",
+      "ScriptVersion": "v0.3"
+    },
+    "bounds": [
+      -40.0,
+      0.0,
+      0.0,
+      0.0,
+      30.0,
+      30.0
+    ]
+  },
+  "thick_volume": 4080.0,
+  "reopened": {
+    "measure": [
+      0.0,
+      2100.0
+    ],
+    "parameters": {
+      "SourceFile": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F89v03_1224\\Final\\inputs\\F89_OpenBracketShell.stl",
+      "SourceFormat": "STL",
+      "ReconstructionMode": "analytic_brep",
+      "OutputType": "Surface",
+      "InputTriangles": "24",
+      "OutputFaces": "2",
+      "FaceReductionPct": "91.666666667",
+      "DetectedPlanes": "2",
+      "DetectedCylinders": "0",
+      "MaxDeviation_mm": "0",
+      "DetectedCones": "0",
+      "RepairedDefects": "0",
+      "SolidCount": "0",
+      "SurfaceCount": "1",
+      "DetectedTori": "0",
+      "DetectedSpheres": "0",
+      "DetectedFreeformPatches": "0",
+      "ScriptVersion": "v0.3"
+    }
+  },
+  "sha256": "69bdb69399441e196fd0c5ffe0ab37029d97c901414e11a201d7c497ecbf2875",
+  "file": "F89_v03_2_OpenBracketShell.CATPart",
+  "pass": true
+}

@@ -1,0 +1,69 @@
+{
+  "document": "F89_Native.CATPart",
+  "OutputType": "Solid",
+  "InputTriangles": 564,
+  "OutputFaces": 144,
+  "FaceReductionPct": 74.468085106383,
+  "total_s": 1.3046875,
+  "spa": {
+    "measure": [
+      84980.2570073004,
+      15303.2418676659
+    ],
+    "parameters": {
+      "SourceFile": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F89v03_1224\\inputs\\F89_MechBlockWithHole.stl",
+      "SourceFormat": "STL",
+      "ReconstructionMode": "native_planar_brep",
+      "OutputType": "Solid",
+      "InputTriangles": "564",
+      "OutputFaces": "144",
+      "FaceReductionPct": "74.468085106",
+      "DetectedPlanes": "144",
+      "DetectedCylinders": "0",
+      "MaxDeviation_mm": "0",
+      "DetectedCones": "0",
+      "RepairedDefects": "0",
+      "SolidCount": "1",
+      "SurfaceCount": "0",
+      "ScriptVersion": "v0.2"
+    },
+    "bounds": [
+      0.0,
+      0.0,
+      0.0,
+      80.0,
+      50.0,
+      35.0
+    ]
+  },
+  "pocket": [
+    84980.2570073004,
+    84942.5578954573
+  ],
+  "reopened": {
+    "measure": [
+      84980.2570073004,
+      15303.2418676659
+    ],
+    "parameters": {
+      "SourceFile": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F89v03_1224\\inputs\\F89_MechBlockWithHole.stl",
+      "SourceFormat": "STL",
+      "ReconstructionMode": "native_planar_brep",
+      "OutputType": "Solid",
+      "InputTriangles": "564",
+      "OutputFaces": "144",
+      "FaceReductionPct": "74.468085106",
+      "DetectedPlanes": "144",
+      "DetectedCylinders": "0",
+      "MaxDeviation_mm": "0",
+      "DetectedCones": "0",
+      "RepairedDefects": "0",
+      "SolidCount": "1",
+      "SurfaceCount": "0",
+      "ScriptVersion": "v0.2"
+    }
+  },
+  "sha256": "2250417b3479270144ec7381ebeda2a186cc546f60e8072c5f655f799a953e83",
+  "file": "F89_native_1_MechBlockWithHole.CATPart",
+  "pass": true
+}
