@@ -1,0 +1,1308 @@
+Language="VBSCRIPT"
+Const SCRIPT_VERSION = "v0.1"
+Const DESIGN_MODE = 2
+Const GROUP_NAMES = "01_Added_Green|02_Deleted_Red|03_Changed_Yellow|04_Unchanged_Gray|05_Changed_OldGhost"
+Const PI = 3.14159265358979
+
+Function ProbeVersion()
+    ProbeVersion = SCRIPT_VERSION
+End Function
+
+Function Map()
+    Set Map = CreateObject("Scripting.Dictionary")
+End Function
+
+Function Failure(code, info)
+    Failure = "ERR|code=" & code & "|msg=" & info
+End Function
+
+Sub AbortRun(code, info)
+    Err.Raise 513, "F55", Failure(code, info)
+End Sub
+
+Function DocPath(d)
+    On Error Resume Next
+    DocPath = d.Name
+    If Len(d.Path) > 0 Then DocPath = d.FullName
+End Function
+
+Function InSession(src)
+    Dim d, key
+    Set InSession = Nothing
+    For Each d In CATIA.Documents
+        key = DocPath(d)
+        If UCase(Left(src,4)) = "DOC:" Then key = "DOC:" & d.Name
+        If StrComp(key, src, 1) = 0 Then
+            Set InSession = d
+            Exit Function
+        End If
+    Next
+End Function
+
+Function AbsolutePath(s)
+    AbsolutePath = (Mid(s,2,2) = ":\" Or Left(s,2) = "\\")
+End Function
+
+Function SourcePath(fs, src)
+    On Error Resume Next
+    Dim d, p
+    SourcePath = ""
+    If UCase(Left(src,4)) = "DOC:" Then
+        Set d = InSession(src)
+        If d Is Nothing Then Exit Function
+        If TypeName(d) <> "ProductDocument" Then Exit Function
+        If LCase(Left(d.Name,12)) = "f55_compare_" Then Exit Function
+        SourcePath = DocPath(d)
+    Else
+        If Not AbsolutePath(src) Then Exit Function
+        If LCase(fs.GetExtensionName(src)) <> "catproduct" Then Exit Function
+        p = fs.GetAbsolutePathName(src)
+        If fs.FileExists(p) And Err.Number = 0 Then SourcePath = p
+    End If
+End Function
+
+Function ValidNumber(v)
+    On Error Resume Next
+    ValidNumber = False
+    If Not IsNumeric(v) Then Exit Function
+    If CDbl(v) >= 0 And Err.Number = 0 Then ValidNumber = True
+End Function
+
+Function Validate(fs, a, b, mode, mt, vt, dt, cm, dest)
+    Dim x,y
+    x = SourcePath(fs,a)
+    y = SourcePath(fs,b)
+    Validate = Failure("OLD_SOURCE","Expected an open assembly or absolute CATProduct path")
+    If x = "" Then Exit Function
+    Validate = Failure("NEW_SOURCE","Expected an open assembly or absolute CATProduct path")
+    If y = "" Then Exit Function
+    Validate = Failure("SAME_SOURCE","Choose two different assemblies")
+    If StrComp(x,y,1) = 0 Then Exit Function
+    Validate = Failure("MATCH_MODE","Use SMART PATH or PARTNUMBER")
+    If mode <> "SMART" And mode <> "PATH" And mode <> "PARTNUMBER" Then Exit Function
+    Validate = Failure("TOLERANCE","Tolerances must be nonnegative numbers")
+    If Not (ValidNumber(mt) And ValidNumber(vt) And ValidNumber(dt)) Then Exit Function
+    Validate = Failure("COLOR_MODE","Use 1 2 or 3")
+    If CStr(cm) <> "1" And CStr(cm) <> "2" And CStr(cm) <> "3" Then Exit Function
+    Validate = Failure("OUTPUT_PATH","Choose an existing writable absolute folder")
+    If Not AbsolutePath(dest) Or Not fs.FolderExists(dest) Then Exit Function
+    Validate = ""
+End Function
+
+Function Two(n)
+    Two = Right("0" & n,2)
+End Function
+
+Function Stamp()
+    Dim t
+    t = Now
+    Stamp = Year(t) & Two(Month(t)) & Two(Day(t)) & "_" & Two(Hour(t)) & Two(Minute(t)) & Two(Second(t))
+End Function
+
+Function ShortName(fs, p)
+    ShortName = Left(fs.GetBaseName(p),36)
+End Function
+
+Function RunAssemblyDiff(oldSource, newSource, matchMode, massTolKg, volTolCm3, distTolMm, colorMode, outputRoot)
+    On Error Resume Next
+    Dim fs, why, mode, opt, alerts, orig, result, desc, num, k, obj
+    Set fs = CreateObject("Scripting.FileSystemObject")
+    mode = UCase(Trim(matchMode))
+    why = Validate(fs,oldSource,newSource,mode,massTolKg,volTolCm3,distTolMm,colorMode,outputRoot)
+    If Err.Number <> 0 Then
+        RunAssemblyDiff = Failure("INPUT","Invalid input type")
+        Exit Function
+    End If
+    If why <> "" Then
+        RunAssemblyDiff = why
+        Exit Function
+    End If
+    Set opt = Map()
+    opt.Add "old", oldSource
+    opt.Add "new", newSource
+    opt.Add "mode", mode
+    opt.Add "mt", CDbl(massTolKg)
+    opt.Add "vt", CDbl(volTolCm3)
+    opt.Add "dt", CDbl(distTolMm)
+    opt.Add "cm", CInt(colorMode)
+    opt.Add "root", outputRoot
+    opt.Add "stage", "LOAD_FAILED"
+    opt.Add "folder", ""
+    opt.Add "owned", Map()
+    Set orig = Nothing
+    If CATIA.Windows.Count > 0 Then Set orig = CATIA.ActiveDocument
+    alerts = CATIA.DisplayFileAlerts
+    CATIA.DisplayFileAlerts = False
+    Err.Clear
+    result = ExecuteDiff(fs,opt)
+    num = Err.Number
+    desc = Err.Description
+    Err.Clear
+    If num <> 0 Or Left(result,3) <> "OK|" Then
+        result = Failure(opt("stage"),"CATIA or file operation failed " & num)
+        If Left(desc,4) = "ERR|" Then result = desc
+        If opt.Exists("scene") Then opt("scene").Close
+    End If
+    For Each k In opt("owned").Keys
+        Set obj = opt("owned")(k)
+        obj.Close
+    Next
+    If Left(result,3) = "OK|" Then
+        opt("scene").Activate
+    Else
+        If Not orig Is Nothing Then orig.Activate
+        If Len(opt("folder")) > 0 Then fs.DeleteFolder opt("folder"), True
+    End If
+    CATIA.DisplayFileAlerts = alerts
+    RunAssemblyDiff = result
+End Function
+
+Function LoadSource(opt,src)
+    Dim d
+    Set d = InSession(src)
+    If d Is Nothing Then
+        Set d = CATIA.Documents.Open(src)
+        If StrComp(DocPath(d),src,1) <> 0 Then AbortRun "LOAD_FAILED","Document name conflict in session"
+        opt("owned").Add src,d
+    End If
+    If TypeName(d) <> "ProductDocument" Then AbortRun "LOAD_FAILED","ProductDocument required"
+    d.Activate
+    d.Product.ApplyWorkMode DESIGN_MODE
+    Set LoadSource = d
+End Function
+
+Sub CloseOwned(opt,key)
+    If opt("owned").Exists(key) Then
+        opt("owned")(key).Close
+        opt("owned").Remove key
+    End If
+End Sub
+
+Function ExecuteDiff(fs,opt)
+    Dim a,b,d,folder,tag,ts,base,ims,scene,counts,rows,roll,summary,report,delta,oldp,newp,n
+    oldp = SourcePath(fs,opt("old"))
+    newp = SourcePath(fs,opt("new"))
+    tag = ShortName(fs,oldp) & "_vs_" & ShortName(fs,newp)
+    ts = Stamp()
+    opt.Add "time",ts
+    opt.Add "tag",tag
+    opt("stage") = "OUTPUT_PATH"
+    base = fs.BuildPath(opt("root"),"F55_AssemblyDiff_" & tag & "_" & ts)
+    folder = base
+    n = 0
+    Do While fs.FolderExists(folder)
+        n = n + 1
+        folder = base & "_" & n
+    Loop
+    fs.CreateFolder folder
+    opt("folder") = folder
+    ims = folder & "\images"
+    fs.CreateFolder ims
+    opt("stage") = "LOAD_FAILED"
+    Set d = LoadSource(opt,opt("old"))
+    Set a = Snapshot(d,ims & "\old_before.jpg",False)
+    If UCase(Left(opt("old"),4)) <> "DOC:" And AbsolutePath(newp) Then CacheConflicts fs,opt,a,newp
+    Set d = Nothing
+    CloseOwned opt,opt("old")
+    Set d = LoadSource(opt,opt("new"))
+    Set b = Snapshot(d,ims & "\new_before.jpg",opt("cm") = 3)
+    Set d = Nothing
+    opt("stage") = "MATCH_FAILED"
+    Set rows = Map()
+    Set roll = Map()
+    counts = MatchAll(a,b,opt,rows,roll)
+    delta = CogDistance(a,b)
+    Set summary = SummaryRows(a,b,opt,counts,delta)
+    opt("stage") = "SCENE_FAILED"
+    Set scene = BuildScene(fs,opt,a,b)
+    CloseOwned opt,opt("new")
+    scene.Activate
+    Shoot scene,ims & "\compare_colored_iso.jpg",False,False
+    Shoot scene,ims & "\compare_colored_alt.jpg",True,True
+    opt("stage") = "REPORT_FAILED"
+    WriteCsv folder & "\bom_diff_raw.csv",rows
+    WriteCsv folder & "\bom_rollup_raw.csv",roll
+    report = ExportReview(opt,summary,rows,roll)
+    ExecuteDiff = "OK|added=" & counts(0) & "|deleted=" & counts(1) & "|changed=" & counts(2) & "|unchanged=" & counts(3) & _
+        "|oldMass=" & Num(a("m")) & "|newMass=" & Num(b("m")) & "|dMass=" & Num(b("m")-a("m")) & "|dCog=" & Num(delta) & _
+        "|scene=" & scene.Name & "|report=" & report & "|csv=" & folder & "\bom_diff_raw.csv"
+End Function
+
+' Position columns are X,Y,Z axes followed by translation. Compose parent * child.
+Function Compose(t,u)
+    Dim m(11),i,j
+    For i = 0 To 9 Step 3
+        For j = 0 To 2
+            m(i+j) = t(j)*u(i) + t(3+j)*u(i+1) + t(6+j)*u(i+2)
+            If i = 9 Then m(i+j) = m(i+j) + t(9+j)
+        Next
+    Next
+    Compose = m
+End Function
+
+Function Distance(x,y)
+    Distance = Sqr((x(0)-y(0))^2 + (x(1)-y(1))^2 + (x(2)-y(2))^2)
+End Function
+
+Function CogDistance(x,y)
+    CogDistance = "N/A"
+    If x("valid") And y("valid") Then CogDistance = Distance(x("c"),y("c"))
+End Function
+
+Function Degrees(x,y)
+    Dim i,z
+    z = -1
+    For i = 0 To 8
+        z = z + x(i)*y(i)
+    Next
+    z = z/2
+    If z >= 1 Then
+        Degrees = 0
+    ElseIf z <= -1 Then
+        Degrees = 180
+    Else
+        Degrees = (PI/2 - Atn(z/Sqr(1-z*z)))*180/PI
+    End If
+End Function
+
+Function TextOf(p,k)
+    On Error Resume Next
+    TextOf = ""
+    Select Case k
+        Case "rev": TextOf = p.Revision
+        Case "nom": TextOf = p.Nomenclature
+        Case "def": TextOf = p.Definition
+    End Select
+End Function
+
+Sub Measure(p,r)
+    On Error Resume Next
+    Dim an,xyz(2),m,v,w
+    Set an = p.Analyze
+    m = an.Mass
+    v = an.Volume
+    w = an.WetArea
+    If Err.Number <> 0 Or v <= 0 Then Exit Sub
+    r("m") = CDbl(m)
+    r("v") = CDbl(v)/1000
+    r("w") = CDbl(w)/100
+    ' B33: instance Analyze already returns root coordinates in mm.
+    an.GetGravityCenter xyz
+    If Err.Number <> 0 Or IsEmpty(xyz(0)) Then Exit Sub
+    r("c") = xyz
+    r("valid") = True
+End Sub
+
+Function BlankLeaf()
+    Dim r,k
+    Set r = Map()
+    For Each k In Array("pn","path","name","parent","rev","nom","def","src","cache","why","how","state")
+        r.Add k,""
+    Next
+    For Each k In Array("m","v","w")
+        r.Add k,0
+    Next
+    For Each k In Array("dc","dp","dr")
+        r.Add k,""
+    Next
+    r.Add "valid",False
+    r.Add "mate",-1
+    r.Add "c",Array("N/A","N/A","N/A")
+    Set BlankLeaf = r
+End Function
+
+' Read visible instance overrides only in mode 3. Leave body/face colors alone.
+Sub ReadOverride(doc,node,r)
+    On Error Resume Next
+    Dim sel,vis,saved,i,k,flag,red,green,blue
+    Set sel = doc.Selection
+    Set saved = Map()
+    For i = 1 To sel.Count2
+        saved.Add i,sel.Item2(i).Value
+    Next
+    If Err.Number <> 0 Then Exit Sub
+    sel.Clear
+    sel.Add node
+    Set vis = sel.VisProperties
+    vis.GetVisibleInheritance 2,flag
+    If flag = 1 Then
+        vis.GetVisibleColor red,green,blue
+        If Err.Number = 0 Then r.Add "rgb",Array(red,green,blue)
+    End If
+    sel.Clear
+    For Each k In saved.Keys
+        sel.Add saved(k)
+    Next
+End Sub
+
+Sub Traverse(p,parent,t,items,rootDoc,readColors)
+    Dim i,node,u(11),g,ref,doc,r,rel
+    For i = 1 To p.Products.Count
+        Set node = p.Products.Item(i)
+        node.Position.GetComponents u
+        g = Compose(t,u)
+        rel = node.Name
+        If parent <> "" Then rel = parent & "/" & rel
+        If node.Products.Count > 0 Then
+            Traverse node,rel,g,items,rootDoc,readColors
+        Else
+            Set ref = node.ReferenceProduct
+            Set doc = ref.Parent
+            If TypeName(doc) = "PartDocument" Then
+                Set r = BlankLeaf()
+                r("pn") = ref.PartNumber
+                r("name") = node.Name
+                r("path") = rel
+                r("parent") = parent
+                r("src") = DocPath(doc)
+                r("rev") = TextOf(ref,"rev")
+                r("nom") = TextOf(ref,"nom")
+                r("def") = TextOf(ref,"def")
+                r.Add "t",g
+                r.Add "pos",Array(g(9),g(10),g(11))
+                r.Add "saved",doc.Saved
+                If readColors Then ReadOverride rootDoc,node,r
+                Measure node,r
+                items.Add items.Count,r
+            End If
+        End If
+    Next
+End Sub
+
+Function Snapshot(d,path,readColors)
+    Dim bag,items,pns,r,i,j,c(2),xyz,m,v,weight
+    Set bag = Map()
+    Set items = Map()
+    Set pns = Map()
+    Traverse d.Product,"",Array(1,0,0,0,1,0,0,0,1,0,0,0),items,d,readColors
+    If items.Count = 0 Then AbortRun "EMPTY_ASM","No leaf parts in assembly"
+    m = 0
+    v = 0
+    weight = 0
+    For i = 0 To items.Count-1
+        Set r = items(i)
+        pns(r("pn")) = True
+        m = m + r("m")
+        v = v + r("v")
+        If r("valid") Then
+            xyz = r("c")
+            weight = weight + r("m")
+            For j = 0 To 2
+                c(j) = c(j) + xyz(j)*r("m")
+            Next
+        End If
+    Next
+    For j = 0 To 2
+        If weight > 0 Then
+            c(j) = c(j)/weight
+        Else
+            c(j) = "N/A"
+        End If
+    Next
+    bag.Add "items",items
+    bag.Add "pns",pns
+    bag.Add "path",DocPath(d)
+    bag.Add "root",d.Product.PartNumber & " / " & TextOf(d.Product,"rev")
+    bag.Add "m",m
+    bag.Add "v",v
+    bag.Add "c",c
+    bag.Add "valid",(weight > 0)
+    Shoot d,path,False,True
+    Set Snapshot = bag
+End Function
+
+' Exact keys first, then the shortest remaining edge per part number.
+Function KeyOf(r)
+    KeyOf = r("pn") & Chr(1) & r("parent") & Chr(1) & r("name")
+End Function
+
+Function Anchor(r)
+    If r("valid") Then
+        Anchor = r("c")
+    Else
+        Anchor = r("pos")
+    End If
+End Function
+
+Sub PairItems(a,b,i,j,how)
+    a(i)("mate") = j
+    b(j)("mate") = i
+    a(i)("how") = how
+End Sub
+
+Sub PairNearest(a,b,lefts,rights)
+    Dim i,j,x,y,best,dist,ai,bj,tie,order
+    Do
+        ai = -1
+        For Each i In lefts.Keys
+            Set x = a(i)
+            For Each j In rights.Keys
+                Set y = b(j)
+                dist = Distance(Anchor(x),Anchor(y))
+                tie = x("name") & Chr(1) & y("name")
+                If ai < 0 Or dist < best Or (dist = best And StrComp(tie,order,0) < 0) Then
+                    ai = i
+                    bj = j
+                    best = dist
+                    order = tie
+                End If
+            Next
+        Next
+        If ai < 0 Then Exit Do
+        PairItems a,b,ai,bj,"PARTNUMBER"
+        lefts.Remove ai
+        rights.Remove bj
+    Loop
+End Sub
+
+Function Buckets(items)
+    Dim groups,i,pn
+    Set groups = Map()
+    For i = 0 To items.Count-1
+        If items(i)("mate") < 0 Then
+            pn = items(i)("pn")
+            If Not groups.Exists(pn) Then groups.Add pn,Map()
+            groups(pn).Add i,True
+        End If
+    Next
+    Set Buckets = groups
+End Function
+
+Sub PairAll(a,b,mode)
+    Dim index,i,k,x,y
+    Set index = Map()
+    If mode <> "PARTNUMBER" Then
+        For i = 0 To b.Count-1
+            k = KeyOf(b(i))
+            If Not index.Exists(k) Then index.Add k,i
+        Next
+        For i = 0 To a.Count-1
+            k = KeyOf(a(i))
+            If index.Exists(k) Then
+                PairItems a,b,i,index(k),"PATH"
+                index.Remove k
+            End If
+        Next
+    End If
+    If mode = "PATH" Then Exit Sub
+    Set x = Buckets(a)
+    Set y = Buckets(b)
+    For Each k In x.Keys
+        If y.Exists(k) Then PairNearest a,b,x(k),y(k)
+    Next
+End Sub
+
+Sub Classify(x,y,opt)
+    Dim why,dc,dp,dr
+    why = ""
+    dc = CogDistance(x,y)
+    dp = Distance(x("pos"),y("pos"))
+    dr = Degrees(x("t"),y("t"))
+    If x("rev") <> y("rev") Then why = why & (ChrW(29256) & ChrW(26412) & ChrW(21464) & ChrW(26356) & ChrW(12289))
+    If Abs(x("m")-y("m")) > opt("mt") Or Abs(x("v")-y("v")) > opt("vt") Or Abs(x("w")-y("w")) > 0.1 Then why = why & (ChrW(20960) & ChrW(20309) & "/" & ChrW(36136) & ChrW(37327) & ChrW(21464) & ChrW(26356) & ChrW(12289))
+    If IsNumeric(dc) Then
+        If dc > opt("dt") Then why = why & (ChrW(36136) & ChrW(24515) & ChrW(20559) & ChrW(31227) & ChrW(12289))
+    End If
+    If dp > opt("dt") Or dr > 0.05 Then why = why & (ChrW(20301) & ChrW(23039) & ChrW(20559) & ChrW(31227) & ChrW(12289))
+    If x("parent") <> y("parent") Then why = why & (ChrW(23618) & ChrW(32423) & ChrW(21464) & ChrW(26356) & ChrW(12289))
+    x("dc") = dc
+    x("dp") = dp
+    x("dr") = dr
+    If why = "" Then
+        x("state") = 3
+    Else
+        x("state") = 2
+        x("why") = Left(why,Len(why)-1)
+    End If
+    y("state") = x("state")
+End Sub
+
+Function MatchAll(oldBag,newBag,opt,rows,roll)
+    Dim a,b,i,j,x,y,n(3),idx,pns,pn,none
+    Set a = oldBag("items")
+    Set b = newBag("items")
+    Set none = BlankLeaf()
+    Set pns = Map()
+    PairAll a,b,opt("mode")
+    For i = 0 To 3
+        n(i) = 0
+    Next
+    For i = 0 To a.Count-1
+        Set x = a(i)
+        j = x("mate")
+        If j < 0 Then
+            x("state") = 1
+        Else
+            Classify x,b(j),opt
+        End If
+        RollItem pns,x,0
+    Next
+    For j = 0 To b.Count-1
+        Set y = b(j)
+        If y("mate") < 0 Then y("state") = 0
+        RollItem pns,y,1
+    Next
+    rows.Add 0,DetailHeader()
+    For Each idx In Array(1,0,2,3)
+        If idx = 0 Then
+            For j = 0 To b.Count-1
+                Set y = b(j)
+                If y("mate") < 0 Then
+                    rows.Add rows.Count,Detail(rows.Count,idx,none,y)
+                    n(idx) = n(idx)+1
+                End If
+            Next
+        Else
+            For i = 0 To a.Count-1
+                Set x = a(i)
+                If x("state") = idx Then
+                    Set y = none
+                    If x("mate") >= 0 Then Set y = b(x("mate"))
+                    rows.Add rows.Count,Detail(rows.Count,idx,x,y)
+                    n(idx) = n(idx)+1
+                End If
+            Next
+        End If
+    Next
+    roll.Add 0,RollHeader()
+    For Each pn In pns.Keys
+        roll.Add roll.Count,RollRow(roll.Count,pn,pns(pn))
+    Next
+    MatchAll = n
+End Function
+
+Function Num(v)
+    If IsNumeric(v) Then
+        Num = Replace(CStr(Round(CDbl(v),9)),",",".")
+    Else
+        Num = CStr(v)
+    End If
+End Function
+
+Function Pct(x,y)
+    Pct = "N/A"
+    If x <> 0 Then Pct = Round(100*(y-x)/x,6)
+End Function
+
+Function StateLabel(i)
+    StateLabel = Array((ChrW(26032) & ChrW(22686)),(ChrW(21024) & ChrW(38500)),(ChrW(21464) & ChrW(26356)),(ChrW(26410) & ChrW(21464) & ChrW(26356)))(i)
+End Function
+
+Function DetailHeader()
+    DetailHeader = Array((ChrW(24207) & ChrW(21495)),(ChrW(29366) & ChrW(24577)),(ChrW(21464) & ChrW(26356) & ChrW(21407) & ChrW(22240)),(ChrW(21305) & ChrW(37197) & ChrW(26041) & ChrW(24335)),(ChrW(20214) & ChrW(21495)),(ChrW(26087) & ChrW(23454) & ChrW(20363) & ChrW(36335) & ChrW(24452)),(ChrW(26032) & ChrW(23454) & ChrW(20363) & ChrW(36335) & ChrW(24452)),(ChrW(26087) & ChrW(29256) & ChrW(26412)),(ChrW(26032) & ChrW(29256) & ChrW(26412)), _
+        (ChrW(26087) & ChrW(21517) & ChrW(31216)),(ChrW(26032) & ChrW(21517) & ChrW(31216)),(ChrW(26087) & ChrW(25551) & ChrW(36848)),(ChrW(26032) & ChrW(25551) & ChrW(36848)),(ChrW(26087) & ChrW(36136) & ChrW(37327) & " kg"),(ChrW(26032) & ChrW(36136) & ChrW(37327) & " kg"),(ChrW(916) & ChrW(36136) & ChrW(37327) & " kg"),(ChrW(916) & ChrW(36136) & ChrW(37327) & " %"), _
+        (ChrW(26087) & ChrW(20307) & ChrW(31215) & " cm" & ChrW(179)),(ChrW(26032) & ChrW(20307) & ChrW(31215) & " cm" & ChrW(179)),(ChrW(916) & ChrW(20307) & ChrW(31215) & " cm" & ChrW(179)),(ChrW(916) & ChrW(20307) & ChrW(31215) & " %"),(ChrW(26087) & ChrW(34920) & ChrW(38754) & ChrW(31215) & " cm" & ChrW(178)),(ChrW(26032) & ChrW(34920) & ChrW(38754) & ChrW(31215) & " cm" & ChrW(178)),(ChrW(916) & ChrW(34920) & ChrW(38754) & ChrW(31215) & " cm" & ChrW(178)),(ChrW(916) & ChrW(34920) & ChrW(38754) & ChrW(31215) & " %"), _
+        (ChrW(26087) & ChrW(36136) & ChrW(24515) & " X mm"),(ChrW(26087) & ChrW(36136) & ChrW(24515) & " Y mm"),(ChrW(26087) & ChrW(36136) & ChrW(24515) & " Z mm"),(ChrW(26032) & ChrW(36136) & ChrW(24515) & " X mm"),(ChrW(26032) & ChrW(36136) & ChrW(24515) & " Y mm"),(ChrW(26032) & ChrW(36136) & ChrW(24515) & " Z mm"), _
+        (ChrW(916) & "CoG mm"),(ChrW(916) & "Pos mm"),(ChrW(916) & "Rot " & ChrW(176)),(ChrW(35780) & ChrW(23457) & ChrW(22791) & ChrW(27880)),(ChrW(26087) & ChrW(28304) & ChrW(25991) & ChrW(20214)),(ChrW(26032) & ChrW(28304) & ChrW(25991) & ChrW(20214)),(ChrW(26087) & ChrW(20840) & ChrW(23616) & ChrW(30697) & ChrW(38453)),(ChrW(26032) & ChrW(20840) & ChrW(23616) & ChrW(30697) & ChrW(38453)))
+End Function
+
+Function TransformText(r)
+    Dim a,i
+    TransformText = ""
+    If Not r.Exists("t") Then Exit Function
+    a = r("t")
+    For i = 0 To 11
+        a(i) = Num(a(i))
+    Next
+    TransformText = Join(a," ")
+End Function
+
+Function Detail(i,idx,x,y)
+    Dim u,v,pn
+    u = x("c")
+    v = y("c")
+    pn = x("pn")
+    If idx = 0 Then pn = y("pn")
+    Detail = Array(i,StateLabel(idx),x("why"),x("how"),pn,x("path"),y("path"),x("rev"),y("rev"), _
+        x("nom"),y("nom"),x("def"),y("def"),x("m"),y("m"),y("m")-x("m"),Pct(x("m"),y("m")), _
+        x("v"),y("v"),y("v")-x("v"),Pct(x("v"),y("v")),x("w"),y("w"),y("w")-x("w"),Pct(x("w"),y("w")), _
+        u(0),u(1),u(2),v(0),v(1),v(2),x("dc"),x("dp"),x("dr"),"",x("src"),y("src"),TransformText(x),TransformText(y))
+End Function
+
+Sub RollItem(pns,r,side)
+    Dim pn,bag,k,versions
+    pn = r("pn")
+    If Not pns.Exists(pn) Then
+        Set bag = Map()
+        For Each k In Array("q0","q1","m0","m1")
+            bag.Add k,0
+        Next
+        bag.Add "r0",Map()
+        bag.Add "r1",Map()
+        bag.Add "changed",False
+        pns.Add pn,bag
+    End If
+    Set bag = pns(pn)
+    bag("q" & side) = bag("q" & side)+1
+    bag("m" & side) = bag("m" & side)+r("m")
+    Set versions = bag("r" & side)
+    versions(r("rev")) = True
+    If r("state") = 2 Then bag("changed") = True
+End Sub
+
+Function RollHeader()
+    RollHeader = Array((ChrW(24207) & ChrW(21495)),(ChrW(20214) & ChrW(21495)),("BOM " & ChrW(29366) & ChrW(24577)),(ChrW(26087) & ChrW(29256) & ChrW(26412)),(ChrW(26032) & ChrW(29256) & ChrW(26412)),(ChrW(26087) & ChrW(25968) & ChrW(37327)),(ChrW(26032) & ChrW(25968) & ChrW(37327)),(ChrW(916) & ChrW(25968) & ChrW(37327)),(ChrW(26087) & ChrW(21333) & ChrW(20214) & " kg"),(ChrW(26032) & ChrW(21333) & ChrW(20214) & " kg"),(ChrW(916) & ChrW(21333) & ChrW(20214) & " kg"),(ChrW(26087) & ChrW(24635) & ChrW(36136) & ChrW(37327) & " kg"),(ChrW(26032) & ChrW(24635) & ChrW(36136) & ChrW(37327) & " kg"),(ChrW(916) & ChrW(24635) & ChrW(36136) & ChrW(37327) & " kg"))
+End Function
+
+Function RollRow(i,pn,r)
+    Dim q,t,m,n,x,y,s
+    q = r("q0")
+    t = r("q1")
+    m = r("m0")
+    n = r("m1")
+    x = 0
+    y = 0
+    If q > 0 Then x = m/q
+    If t > 0 Then y = n/t
+    If q = 0 Then
+        s = (ChrW(26032) & ChrW(22686) & ChrW(26009) & ChrW(21495))
+    ElseIf t = 0 Then
+        s = (ChrW(21024) & ChrW(38500) & ChrW(26009) & ChrW(21495))
+    ElseIf q <> t Then
+        s = (ChrW(25968) & ChrW(37327) & ChrW(21464) & ChrW(26356))
+    ElseIf r("changed") Then
+        s = (ChrW(29256) & ChrW(26412) & ChrW(12289) & ChrW(20960) & ChrW(20309) & ChrW(25110) & ChrW(20301) & ChrW(32622) & ChrW(21464) & ChrW(26356))
+    Else
+        s = (ChrW(26410) & ChrW(21464) & ChrW(26356))
+    End If
+    RollRow = Array(i,pn,s,Join(r("r0").Keys,"/"),Join(r("r1").Keys,"/"),q,t,t-q,x,y,y-x,m,n,n-m)
+End Function
+
+' Cache only copies. B33 rejects two different references with the same PartNumber.
+Function Isolate(fs,opt,r)
+    Dim src,cache,cp,path,n,base,idx,existing
+    src = r("src")
+    If Not opt.Exists("cached") Then opt.Add "cached",Map()
+    If opt("cached").Exists(src) Then
+        Isolate = opt("cached")(src)
+        Exit Function
+    End If
+    If Not fs.FileExists(src) Or Not r("saved") Then AbortRun "LOAD_FAILED","Save conflicting part edits before comparison"
+    cache = opt("folder") & "\scene_cache"
+    If Not fs.FolderExists(cache) Then fs.CreateFolder cache
+    n = opt("cached").Count
+    Do
+        n = n + 1
+        idx = "OLD_" & n & "_"
+        base = idx & fs.GetFileName(src)
+        Set existing = InSession("DOC:" & base)
+    Loop Until existing Is Nothing
+    path = cache & "\" & base
+    Set cp = CATIA.Documents.NewFrom(src)
+    opt("owned").Add path,cp
+    cp.SaveAs path
+    CloseOwned opt,path
+    Set cp = CATIA.Documents.Open(path)
+    opt("owned").Add path,cp
+    cp.Product.PartNumber = idx & r("pn")
+    cp.Save
+    CloseOwned opt,path
+    opt("cached").Add src,path
+    Isolate = path
+End Function
+
+Sub CacheConflicts(fs,opt,bag,target)
+    Dim i,r,dir,src,other
+    dir = fs.GetParentFolderName(target)
+    For i = 0 To bag("items").Count-1
+        Set r = bag("items")(i)
+        src = r("src")
+        other = fs.BuildPath(dir,fs.GetFileName(src))
+        If StrComp(src,other,1) <> 0 And fs.FileExists(other) Then
+            r("cache") = Isolate(fs,opt,r)
+        End If
+    Next
+End Sub
+
+Function RefDocument(fs,opt,scene,r)
+    Dim d,path
+    path = r("src")
+    If r("cache") <> "" Then path = r("cache")
+    Set d = InSession(path)
+    If d Is Nothing Then
+        Set d = CATIA.Documents.Open(path)
+        If StrComp(DocPath(d),path,1) <> 0 Then AbortRun "LOAD_FAILED","Part name conflict in session"
+        opt("owned").Add path,d
+        scene.Activate
+    End If
+    Set RefDocument = d
+End Function
+
+Sub PutLeaf(fs,opt,scene,grp,r,idx)
+    Dim d,p,ref,mat(11),t,k,vis,sel,node,desired,used,rgb,opacity,visible
+    Set d = RefDocument(fs,opt,scene,r)
+    Set ref = grp.ReferenceProduct
+    Set p = ref.Products.AddExternalComponent(d)
+    desired = r("name")
+    Set used = opt("used")(idx)
+    If used.Exists(desired) Then desired = desired & "_" & ref.Products.Count
+    Do While used.Exists(desired)
+        desired = desired & "_"
+    Loop
+    used.Add desired,True
+    If p.Name <> desired Then p.Name = desired
+    t = r("t")
+    For k = 0 To 11
+        mat(k) = CDbl(t(k))
+    Next
+    p.Position.SetComponents mat
+    Set node = grp.Products.Item(ref.Products.Count)
+    Set sel = scene.Selection
+    sel.Clear
+    sel.Add node
+    Set vis = sel.VisProperties
+    opacity = 255
+    visible = 0
+    Select Case idx
+        Case 0
+            rgb = Array(46,204,113)
+        Case 1
+            rgb = Array(231,76,60)
+        Case 2
+            rgb = Array(241,196,15)
+        Case 3
+            If opt("cm") <> 3 Then
+                rgb = Array(190,195,200)
+                opacity = 90
+            ElseIf r.Exists("rgb") Then
+                rgb = r("rgb")
+            End If
+        Case 4
+            rgb = Array(100,149,237)
+            opacity = 65
+            If opt("cm") <> 2 Then visible = 1
+    End Select
+    If IsArray(rgb) Then vis.SetRealColor rgb(0),rgb(1),rgb(2),1
+    vis.SetRealOpacity opacity,1
+    vis.SetShow visible
+    sel.Clear
+End Sub
+
+Function BuildScene(fs,opt,a,b)
+    Dim scene,groups,labels,i,r,idx,newRefs,grp,sel,k
+    Set newRefs = Map()
+    For i = 0 To b("items").Count-1
+        Set r = b("items")(i)
+        newRefs(r("pn")) = r("src")
+    Next
+    For i = 0 To a("items").Count-1
+        Set r = a("items")(i)
+        If r("state") <> 3 And r("cache") = "" Then
+            If newRefs.Exists(r("pn")) Then
+                If StrComp(newRefs(r("pn")),r("src"),1) <> 0 Then r("cache") = Isolate(fs,opt,r)
+            End If
+        End If
+    Next
+    Set scene = CATIA.Documents.Add("Product")
+    opt.Add "scene",scene
+    scene.Product.PartNumber = "F55_Compare_" & opt("tag")
+    Set groups = Map()
+    opt.Add "used",Map()
+    labels = Split(GROUP_NAMES,"|")
+    For i = 0 To 4
+        Set grp = scene.Product.Products.AddNewProduct(labels(i))
+        grp.Name = labels(i)
+        groups.Add i,grp
+        opt("used").Add i,Map()
+    Next
+    For i = 0 To b("items").Count-1
+        Set r = b("items")(i)
+        idx = r("state")
+        PutLeaf fs,opt,scene,groups(idx),r,idx
+    Next
+    For i = 0 To a("items").Count-1
+        Set r = a("items")(i)
+        idx = r("state")
+        If idx = 2 Then idx = 4
+        If idx <> 3 Then PutLeaf fs,opt,scene,groups(idx),r,idx
+    Next
+    Set sel = scene.Selection
+    sel.Clear
+    sel.Add groups(4)
+    If opt("cm") = 2 Then
+        sel.VisProperties.SetShow 0
+    Else
+        sel.VisProperties.SetShow 1
+    End If
+    sel.Clear
+    scene.Product.Update
+    For Each k In opt("owned").Keys
+        If k <> opt("new") Then CloseOwned opt,k
+    Next
+    scene.Activate
+    Set BuildScene = scene
+End Function
+
+Sub Shoot(d,path,alt,restore)
+    On Error Resume Next
+    Dim w,viewer,layout,cam,saved,dir(2),up(2),num,fs
+    Dim oldDir(2),oldUp(2),oldOrigin(2),oldZoom,oldFocus,proj
+    d.Activate
+    Set w = CATIA.ActiveWindow
+    Set viewer = w.ActiveViewer
+    layout = w.Layout
+    Set saved = viewer.Viewpoint3D
+    saved.GetSightDirection oldDir
+    saved.GetUpDirection oldUp
+    saved.GetOrigin oldOrigin
+    proj = saved.ProjectionMode
+    oldFocus = saved.FocusDistance
+    If proj = 1 Then oldZoom = saved.Zoom
+    w.Layout = 1
+    Set cam = viewer.Viewpoint3D
+    dir(0) = -1
+    dir(1) = 1
+    dir(2) = -1
+    If alt Then
+        dir(0) = 1
+        dir(1) = -1
+    End If
+    up(0) = 0
+    up(1) = 0
+    up(2) = 1
+    cam.PutSightDirection dir
+    cam.PutUpDirection up
+    viewer.Viewpoint3D = cam
+    viewer.Reframe
+    viewer.Update
+    viewer.CaptureToFile 5,path
+    num = Err.Number
+    Err.Clear
+    w.Layout = layout
+    If restore Then
+        saved.PutSightDirection oldDir
+        saved.PutUpDirection oldUp
+        saved.FocusDistance = oldFocus
+        If proj = 1 Then saved.Zoom = oldZoom
+        saved.PutOrigin oldOrigin
+        viewer.Viewpoint3D = saved
+    End If
+    viewer.Update
+    If Err.Number <> 0 Then num = Err.Number
+    Set fs = CreateObject("Scripting.FileSystemObject")
+    On Error GoTo 0
+    If num <> 0 Or Not fs.FileExists(path) Then AbortRun "CAPTURE_FAILED","3D capture failed " & num
+End Sub
+
+Function Metric(title,x,y)
+    Metric = Array(title,x,y,y-x,Pct(x,y))
+End Function
+
+Function SummaryRows(a,b,opt,n,dc)
+    Dim s,x,y,i,axis
+    Set s = Map()
+    s.Add 0,Array((ChrW(35013) & ChrW(37197) & ChrW(35774) & ChrW(21464) & ChrW(35780) & ChrW(23457) & "  /  F55    ") & SCRIPT_VERSION & "    " & opt("time"))
+    s.Add 1,Array((ChrW(26087) & ChrW(29256)),a("path") & "    [" & a("root") & "]")
+    s.Add 2,Array((ChrW(26032) & ChrW(29256)),b("path") & "    [" & b("root") & "]")
+    s.Add 3,Array((ChrW(36816) & ChrW(34892) & ChrW(29615) & ChrW(22659)),"CATIA B" & CATIA.SystemConfiguration.Release & " SP" & CATIA.SystemConfiguration.ServicePack & _
+        "    /    " & opt("mode") & ("    /    " & ChrW(30528) & ChrW(33394) & ChrW(27169) & ChrW(24335) & " ") & opt("cm"))
+    s.Add 4,Array((ChrW(21028) & ChrW(23450) & ChrW(23481) & ChrW(24046)),Num(opt("mt")) & " kg    /    " & Num(opt("vt")) & (" cm" & ChrW(179) & "    /    ") & Num(opt("dt")) & (" mm    /    0.1 cm" & ChrW(178) & "    /    0.05" & ChrW(176)))
+    s.Add 5,Array((ChrW(25972) & ChrW(26426) & ChrW(25351) & ChrW(26631)),(ChrW(26087) & ChrW(29256)),(ChrW(26032) & ChrW(29256)),(ChrW(21464) & ChrW(21270) & ChrW(37327)),(ChrW(21464) & ChrW(21270) & ChrW(29575) & " %"))
+    s.Add 6,Metric((ChrW(23454) & ChrW(20363) & ChrW(25968)),a("items").Count,b("items").Count)
+    s.Add 7,Metric((ChrW(21807) & ChrW(19968) & ChrW(20214) & ChrW(21495) & ChrW(25968)),a("pns").Count,b("pns").Count)
+    s.Add 8,Metric((ChrW(24635) & ChrW(36136) & ChrW(37327) & " kg"),a("m"),b("m"))
+    s.Add 9,Metric((ChrW(24635) & ChrW(20307) & ChrW(31215) & " cm" & ChrW(179)),a("v"),b("v"))
+    x = a("c")
+    y = b("c")
+    For i = 0 To 2
+        axis = (ChrW(36136) & ChrW(24515) & " ") & Mid("XYZ",i+1,1) & " mm"
+        If IsNumeric(dc) Then
+            s.Add s.Count,Array(axis,x(i),y(i),y(i)-x(i),"")
+        Else
+            s.Add s.Count,Array(axis,x(i),y(i),"N/A","")
+        End If
+    Next
+    s.Add 13,Array((ChrW(25972) & ChrW(26426) & " " & ChrW(916) & "CoG mm"),"","",dc,"")
+    s.Add 14,Array((ChrW(23454) & ChrW(20363) & ChrW(20998) & ChrW(31867)),(ChrW(26032) & ChrW(22686)),(ChrW(21024) & ChrW(38500)),(ChrW(21464) & ChrW(26356)),(ChrW(26410) & ChrW(21464) & ChrW(26356)))
+    s.Add 15,Array((ChrW(25968) & ChrW(37327)),n(0),n(1),n(2),n(3))
+    s.Add 16,Array((ChrW(35270) & ChrW(22270) & ChrW(22270) & ChrW(20363)),(ChrW(32511) & " / " & ChrW(26032) & ChrW(29256)),(ChrW(32418) & " / " & ChrW(26087) & ChrW(29256)),(ChrW(40644) & " / " & ChrW(26032) & ChrW(29256)),(ChrW(27973) & ChrW(28784) & " / " & ChrW(27169) & ChrW(24335) & " 3 " & ChrW(21407) & ChrW(33394)))
+    s.Add 17,Array((ChrW(26087) & ChrW(29256) & ChrW(34394) & ChrW(24433)),(ChrW(28129) & ChrW(34013) & ChrW(32043) & ChrW(20026) & ChrW(21464) & ChrW(26356) & ChrW(21069) & ChrW(20301) & ChrW(32622) & ChrW(65292) & ChrW(27169) & ChrW(24335) & " 2 " & ChrW(26174) & ChrW(31034) & ChrW(12290) & ChrW(32570) & ChrW(22833) & ChrW(36136) & ChrW(24515) & ChrW(35760) & ChrW(20026) & " N/A" & ChrW(65292) & ChrW(30334) & ChrW(20998) & ChrW(27604) & ChrW(20197) & ChrW(26087) & ChrW(29256) & ChrW(20026) & ChrW(22522) & ChrW(20934) & ChrW(12290)))
+    Set SummaryRows = s
+End Function
+
+Function DisplayValue(v)
+    If VarType(v) = 8 Then
+        DisplayValue = v
+    Else
+        DisplayValue = Num(v)
+    End If
+End Function
+
+Sub WriteText(path,txt)
+    Dim stream
+    Set stream = CreateObject("ADODB.Stream")
+    stream.Type = 2
+    stream.Charset = "utf-8"
+    stream.Open
+    stream.WriteText txt
+    stream.SaveToFile path,2
+    stream.Close
+End Sub
+
+Sub WriteCsv(path,rows)
+    Dim i,j,row,lines(),q,v
+    ReDim lines(rows.Count-1)
+    q = Chr(34)
+    For i = 0 To rows.Count-1
+        row = rows(i)
+        For j = 0 To UBound(row)
+            v = DisplayValue(row(j))
+            If VarType(row(j)) = 8 And Len(v) > 0 Then
+                If InStr("=+-@" & vbTab & vbCr,Left(v,1)) > 0 Then v = "'" & v
+            End If
+            row(j) = q & Replace(v,q,q & q) & q
+        Next
+        lines(i) = Join(row,",")
+    Next
+    WriteText path,Join(lines,vbCrLf) & vbCrLf
+End Sub
+
+Function Esc(v)
+    Dim s
+    s = Replace(DisplayValue(v),"&","&amp;")
+    Esc = Replace(Replace(s,"<","&lt;"),">","&gt;")
+End Function
+
+Function PictureNames()
+    PictureNames = Array("old_before.jpg","new_before.jpg","compare_colored_iso.jpg","compare_colored_alt.jpg")
+End Function
+
+Function Captions()
+    Captions = Array(("01    " & ChrW(26087) & ChrW(29256) & ChrW(21407) & ChrW(22987) & ChrW(35013) & ChrW(37197)),("02    " & ChrW(26032) & ChrW(29256) & ChrW(21407) & ChrW(22987) & ChrW(35013) & ChrW(37197)),("03    " & ChrW(24046) & ChrW(24322) & ChrW(23545) & ChrW(27604) & " / " & ChrW(31561) & ChrW(36724) & ChrW(27979)),("04    " & ChrW(24046) & ChrW(24322) & ChrW(23545) & ChrW(27604) & " / " & ChrW(21453) & ChrW(35270) & ChrW(35282)))
+End Function
+
+Function HtmlTable(rows,summary)
+    Dim i,j,r,tag,bits(),s,attr
+    ReDim bits(rows.Count-1)
+    For i = 0 To rows.Count-1
+        r = rows(i)
+        tag = "td"
+        If i = 0 Or (summary And (i = 5 Or i = 14)) Then tag = "th"
+        s = "<tr>"
+        For j = 0 To UBound(r)
+            attr = ""
+            If summary And j = UBound(r) And j < 4 Then attr = " colspan=" & (5-j)
+            If summary And i = 16 And j > 0 Then attr = " class=c" & (j-1)
+            If Not summary And j = 1 And i > 0 And UBound(r) > 20 Then attr = " class=c" & LabelIndex(r(j))
+            s = s & "<" & tag & attr & ">" & Esc(r(j)) & "</" & tag & ">"
+        Next
+        bits(i) = s & "</tr>"
+    Next
+    HtmlTable = "<div><table>" & Join(bits,vbCrLf) & "</table></div>"
+End Function
+
+Sub WriteHtml(path,summary,rows,roll)
+    Dim s,images,caps,i
+    images = PictureNames()
+    caps = Captions()
+    s = ("<!doctype html><html lang='zh-CN'><meta charset='utf-8'><title>F55 " & ChrW(35780) & ChrW(23457) & ChrW(27719) & ChrW(24635) & "</title><style>") & _
+        "body{font:14px 'Microsoft YaHei',sans-serif;color:#153247;margin:3%}div{overflow:auto}table{border-collapse:collapse;width:100%}" & _
+        "td,th{border:1px solid #d7e1ea;padding:8px;white-space:nowrap}th{background:#173b54;color:white;text-align:left}" & _
+        "tr:nth-child(even){background:#eef4f8}.c0{background:#2ecc71}.c1{background:#e74c3c}.c2{background:#f1c40f}.c3{background:#bec3c8}" & _
+        ("section{display:grid;grid-template-columns:1fr 1fr;gap:12px}figure{margin:12px 0}img{width:100%}</style><body><h1>" & ChrW(35780) & ChrW(23457) & ChrW(27719) & ChrW(24635) & "</h1>") & HtmlTable(summary,True) & "<section>"
+    For i = 0 To 3
+        s = s & "<figure><h3>" & caps(i) & "</h3><img src='images/" & images(i) & "'></figure>"
+    Next
+    WriteText path,s & ("</section><h2>BOM" & ChrW(24046) & ChrW(24322) & ChrW(26126) & ChrW(32454) & "</h2>") & HtmlTable(rows,False) & ("<h2>" & ChrW(20214) & ChrW(21495) & "BOM" & ChrW(27719) & ChrW(24635) & "</h2>") & HtmlTable(roll,False) & "</body></html>"
+End Sub
+
+Function LabelIndex(s)
+    Dim i
+    For i = 0 To 3
+        If StateLabel(i) = s Then LabelIndex = i
+    Next
+End Function
+
+Function Swatch(i)
+    Swatch = Array(46+204*256+113*65536,231+76*256+60*65536,241+196*256+15*65536,190+195*256+200*65536)(i)
+End Function
+
+Sub Band(rng)
+    rng.Interior.Color = 23+59*256+84*65536
+    rng.Font.Color = 16777215
+    rng.Font.Bold = True
+End Sub
+
+Sub FillCells(ws,rows)
+    Dim i,j,r,target,block,n,bulk(),isSummary
+    n = UBound(rows(0))+1
+    isSummary = (ws.Name = (ChrW(35780) & ChrW(23457) & ChrW(27719) & ChrW(24635)))
+    If isSummary Then n = 5
+    ReDim bulk(rows.Count-1,n-1)
+    Set block = ws.Range(ws.Cells(1,1),ws.Cells(rows.Count,n))
+    block.Font.Name = "Microsoft YaHei"
+    block.Font.Size = 10
+    block.RowHeight = 22
+    block.VerticalAlignment = -4108
+    For i = 0 To rows.Count-1
+        r = rows(i)
+        If i Mod 2 = 1 Then ws.Range(ws.Cells(i+1,1),ws.Cells(i+1,n)).Interior.Color = 16249070
+        For j = 0 To UBound(r)
+            If VarType(r(j)) = 8 Then
+                bulk(i,j) = r(j)
+            Else
+                bulk(i,j) = Round(CDbl(r(j)),9)
+            End If
+            If isSummary Then
+                Set target = ws.Cells(i+1,j+1)
+                If VarType(r(j)) = 8 Then target.NumberFormat = "@"
+                target.Value2 = bulk(i,j)
+            End If
+        Next
+    Next
+    If Not isSummary Then
+        If n > 20 Then
+            ws.Range("B:M").NumberFormat = "@"
+            ws.Range("AI:AM").NumberFormat = "@"
+        Else
+            ws.Range("B:E").NumberFormat = "@"
+        End If
+        block.Value2 = bulk
+    End If
+    Band ws.Range(ws.Cells(1,1),ws.Cells(1,n))
+End Sub
+
+Sub FillList(xl,ws,rows,detail)
+    Dim i,n,r,block,col
+    FillCells ws,rows
+    n = UBound(rows(0))+1
+    Set block = ws.Range(ws.Cells(1,1),ws.Cells(rows.Count,n))
+    block.AutoFilter
+    block.Columns.AutoFit
+    For i = 1 To n
+        Set col = ws.Columns(i)
+        If col.ColumnWidth < 14 Then col.ColumnWidth = 14
+        If col.ColumnWidth > 56 Then col.ColumnWidth = 56
+    Next
+    If detail Then
+        ws.Columns(35).ColumnWidth = 30
+        For i = 1 To rows.Count-1
+            r = rows(i)
+            ws.Cells(i+1,2).Interior.Color = Swatch(LabelIndex(r(1)))
+        Next
+    End If
+    ws.Activate
+    xl.ActiveWindow.SplitRow = 1
+    xl.ActiveWindow.FreezePanes = True
+    xl.ActiveWindow.DisplayGridlines = False
+    xl.ActiveWindow.Zoom = 85
+End Sub
+
+Sub FillOverview(xl,ws,summary,folder)
+    Dim i,j,r,pic,labels,imgs,area
+    ws.Activate
+    xl.ActiveWindow.DisplayGridlines = False
+    xl.ActiveWindow.Zoom = 80
+    ws.Range("A:E").ColumnWidth = 28
+    FillCells ws,summary
+    ws.Range("A1:E1").Merge
+    ws.Range("B2:E5").Merge True
+    ws.Range("B18:E18").Merge
+    ws.Range("A1").Font.Size = 15
+    ws.Rows(1).RowHeight = 34
+    ws.Range("B2:E2").WrapText = True
+    ws.Range("B3:E3").WrapText = True
+    ws.Rows(2).RowHeight = 42
+    ws.Rows(3).RowHeight = 42
+    If ws.Cells(2,2).Value2 <> summary(1)(1) Or ws.Cells(3,2).Value2 <> summary(2)(1) Then Err.Raise 514
+    Band ws.Range("A6:E6")
+    Band ws.Range("A15:E15")
+    For i = 0 To 3
+        ws.Cells(17,i+2).Interior.Color = Swatch(i)
+    Next
+    imgs = PictureNames()
+    labels = Captions()
+    For i = 0 To 3
+        r = 20 + (i \ 2)*2
+        j = 1 + (i Mod 2)*3
+        Set area = ws.Range(ws.Cells(r,j),ws.Cells(r,j+1))
+        area.Merge
+        area.RowHeight = 22
+        ws.Cells(r,j).Value2 = labels(i)
+        Band area
+        Set area = ws.Range(ws.Cells(r+1,j),ws.Cells(r+1,j+1))
+        area.RowHeight = 160
+        Set pic = ws.Shapes.AddPicture(folder & "\images\" & imgs(i),False,True,area.Left,area.Top+4,-1,-1)
+        pic.LockAspectRatio = -1
+        pic.Width = area.Width-4
+        If pic.Height > 152 Then pic.Height = 152
+        pic.Left = area.Left+(area.Width-pic.Width)/2
+        pic.Top = area.Top+(160-pic.Height)/2
+    Next
+    ws.PageSetup.Orientation = 2
+    ws.PageSetup.Zoom = False
+    ws.PageSetup.FitToPagesWide = 1
+    ws.PageSetup.FitToPagesTall = 1
+End Sub
+
+Sub ExcelBook(xl,wb,path,folder,summary,rows,roll)
+    Dim a,b,c
+    xl.Visible = False
+    xl.DisplayAlerts = False
+    xl.ScreenUpdating = False
+    Set wb = xl.Workbooks.Add(-4167)
+    Set c = wb.Worksheets(1)
+    Set b = wb.Worksheets.Add
+    Set a = wb.Worksheets.Add
+    a.Name = (ChrW(35780) & ChrW(23457) & ChrW(27719) & ChrW(24635))
+    b.Name = ("BOM" & ChrW(24046) & ChrW(24322) & ChrW(26126) & ChrW(32454))
+    c.Name = (ChrW(20214) & ChrW(21495) & "BOM" & ChrW(27719) & ChrW(24635))
+    FillList xl,b,rows,True
+    FillList xl,c,roll,False
+    FillOverview xl,a,summary,folder
+    wb.SaveAs path,51
+End Sub
+
+Function ExportReview(opt,summary,rows,roll)
+    On Error Resume Next
+    Dim xl,wb,path,base,num,fs
+    Set xl = Nothing
+    Set wb = Nothing
+    base = opt("folder") & "\Assembly_Diff_Report_" & opt("time")
+    path = base & ".xlsx"
+    Set xl = CreateObject("Excel.Application")
+    If Err.Number = 0 Then ExcelBook xl,wb,path,opt("folder"),summary,rows,roll
+    num = Err.Number
+    If Not wb Is Nothing Then wb.Close False
+    Set wb = Nothing
+    If Not xl Is Nothing Then xl.Quit
+    Set xl = Nothing
+    On Error GoTo 0
+    Set fs = CreateObject("Scripting.FileSystemObject")
+    If num <> 0 Or Not fs.FileExists(path) Then
+        If fs.FileExists(path) Then fs.DeleteFile path
+        path = base & ".html"
+        WriteHtml path,summary,rows,roll
+    End If
+    ExportReview = path
+End Function
+
+' Interactive calls are confined to this section.
+Sub Explain(result)
+    Dim s,code
+    code = Split(Split(result,"|")(1),"=")(1)
+    Select Case code
+        Case "OLD_SOURCE": s = (ChrW(35831) & ChrW(26816) & ChrW(26597) & ChrW(26087) & ChrW(29256) & ChrW(35013) & ChrW(37197) & ChrW(30340) & ChrW(36335) & ChrW(24452) & ChrW(12289) & ChrW(25991) & ChrW(20214) & ChrW(31867) & ChrW(22411) & ChrW(25110) & ChrW(25991) & ChrW(26723) & ChrW(21517) & ChrW(12290))
+        Case "NEW_SOURCE": s = (ChrW(35831) & ChrW(26816) & ChrW(26597) & ChrW(26032) & ChrW(29256) & ChrW(35013) & ChrW(37197) & ChrW(30340) & ChrW(36335) & ChrW(24452) & ChrW(12289) & ChrW(25991) & ChrW(20214) & ChrW(31867) & ChrW(22411) & ChrW(25110) & ChrW(25991) & ChrW(26723) & ChrW(21517) & ChrW(12290))
+        Case "SAME_SOURCE": s = (ChrW(35831) & ChrW(36873) & ChrW(21462) & ChrW(20004) & ChrW(20010) & ChrW(19981) & ChrW(21516) & ChrW(30340) & ChrW(35013) & ChrW(37197) & ChrW(65292) & ChrW(19981) & ChrW(33021) & ChrW(19982) & ChrW(33258) & ChrW(36523) & ChrW(23545) & ChrW(27604) & ChrW(12290))
+        Case "TOLERANCE": s = (ChrW(19977) & ChrW(39033) & ChrW(23481) & ChrW(24046) & ChrW(39035) & ChrW(20026) & ChrW(38750) & ChrW(36127) & ChrW(25968) & ChrW(65292) & ChrW(35831) & ChrW(29992) & ChrW(33521) & ChrW(25991) & ChrW(36887) & ChrW(21495) & ChrW(20998) & ChrW(38548) & ChrW(12290))
+        Case "MATCH_MODE": s = (ChrW(21305) & ChrW(37197) & ChrW(27169) & ChrW(24335) & ChrW(39035) & ChrW(20026) & " SMART" & ChrW(12289) & "PATH " & ChrW(25110) & " PARTNUMBER" & ChrW(12290))
+        Case "COLOR_MODE": s = (ChrW(30528) & ChrW(33394) & ChrW(26041) & ChrW(26696) & ChrW(39035) & ChrW(20026) & " 1" & ChrW(12289) & "2 " & ChrW(25110) & " 3" & ChrW(12290))
+        Case "OUTPUT_PATH": s = (ChrW(35831) & ChrW(20351) & ChrW(29992) & ChrW(24050) & ChrW(23384) & ChrW(22312) & ChrW(19988) & ChrW(21487) & ChrW(20889) & ChrW(30340) & ChrW(32477) & ChrW(23545) & ChrW(30446) & ChrW(24405) & ChrW(65292) & ChrW(24182) & ChrW(26816) & ChrW(26597) & ChrW(36335) & ChrW(24452) & ChrW(38271) & ChrW(24230) & ChrW(12290))
+        Case "EMPTY_ASM": s = (ChrW(35013) & ChrW(37197) & ChrW(20013) & ChrW(27809) & ChrW(26377) & ChrW(21487) & ChrW(23545) & ChrW(27604) & ChrW(30340) & ChrW(38646) & ChrW(20214) & ChrW(12290))
+        Case "LOAD_FAILED": s = (ChrW(35831) & ChrW(26816) & ChrW(26597) & ChrW(35013) & ChrW(37197) & ChrW(38142) & ChrW(25509) & ChrW(12289) & ChrW(26410) & ChrW(20445) & ChrW(23384) & ChrW(30340) & ChrW(38646) & ChrW(20214) & ChrW(21450) & ChrW(21516) & ChrW(21517) & ChrW(25991) & ChrW(26723) & ChrW(20914) & ChrW(31361) & ChrW(12290))
+        Case Else: s = (ChrW(23545) & ChrW(27604) & ChrW(26410) & ChrW(23436) & ChrW(25104) & ChrW(65292) & ChrW(35831) & ChrW(26816) & ChrW(26597) & ChrW(35774) & ChrW(35745) & ChrW(27169) & ChrW(24335) & ChrW(12289) & ChrW(35270) & ChrW(22270) & ChrW(12289) & ChrW(38646) & ChrW(20214) & ChrW(38142) & ChrW(25509) & ChrW(21450) & ChrW(36755) & ChrW(20986) & ChrW(30446) & ChrW(24405) & ChrW(12290))
+    End Select
+    MsgBox s & vbCrLf & result,48,"F55 " & SCRIPT_VERSION
+End Sub
+
+Function IndexOK(v,n)
+    On Error Resume Next
+    IndexOK = False
+    If Not IsNumeric(v) Then Exit Function
+    If CDbl(v) >= 1 And CDbl(v) <= n And CDbl(v) = Fix(CDbl(v)) Then IndexOK = True
+End Function
+
+Sub CATMain()
+    Dim fs,docs,d,s,a,b,p,txt,t,cm,dest,mode,why,title,sourceMode,defaultDir,result,preview,dialog,windows,w,pass,shown
+    Set fs = CreateObject("Scripting.FileSystemObject")
+    Set docs = Map()
+    title = ("F55  " & ChrW(35013) & ChrW(37197) & ChrW(24046) & ChrW(24322) & ChrW(35780) & ChrW(23457) & "  ") & SCRIPT_VERSION
+    txt = ""
+    Set windows = Map()
+    For Each w In CATIA.Windows
+        windows(LCase(w.Caption)) = True
+    Next
+    For pass = 1 To 2
+        For Each d In CATIA.Documents
+            If TypeName(d) = "ProductDocument" And LCase(Left(d.Name,12)) <> "f55_compare_" Then
+                shown = windows.Exists(LCase(d.Name)) Or windows.Exists(LCase(fs.GetBaseName(d.Name)))
+                If (pass = 1 And shown) Or (pass = 2 And Not shown) Then
+                    docs.Add docs.Count+1,d
+                    txt = txt & docs.Count & ". " & d.Name & vbCrLf
+                End If
+            End If
+        Next
+    Next
+    s = "PATH"
+    If docs.Count >= 2 Then
+        s = UCase(Trim(InputBox((ChrW(36755) & ChrW(20837) & ChrW(26087) & ChrW(29256) & "," & ChrW(26032) & ChrW(29256) & ChrW(32534) & ChrW(21495) & ChrW(65292) & ChrW(25110) & ChrW(36755) & ChrW(20837) & " PATH " & ChrW(25351) & ChrW(23450) & ChrW(30913) & ChrW(30424) & ChrW(36335) & ChrW(24452) & ChrW(12290)) & vbCrLf & txt,title,"1,2")))
+        If s = "" Then Exit Sub
+    End If
+    If s = "PATH" Then
+        sourceMode = ("B / " & ChrW(30913) & ChrW(30424) & ChrW(36335) & ChrW(24452))
+        p = ""
+        If docs.Count = 1 Then p = DocPath(docs(1))
+        a = Trim(InputBox((ChrW(26087) & ChrW(29256) & " .CATProduct " & ChrW(32477) & ChrW(23545) & ChrW(36335) & ChrW(24452)),title,p))
+        If a = "" Then Exit Sub
+        b = Trim(InputBox((ChrW(26032) & ChrW(29256) & " .CATProduct " & ChrW(32477) & ChrW(23545) & ChrW(36335) & ChrW(24452)),title))
+        If b = "" Then Exit Sub
+    Else
+        sourceMode = ("A / " & ChrW(24050) & ChrW(25171) & ChrW(24320) & ChrW(35013) & ChrW(37197))
+        p = Split(s,",")
+        If UBound(p) <> 1 Then
+            MsgBox (ChrW(35831) & ChrW(29992) & ChrW(33521) & ChrW(25991) & ChrW(36887) & ChrW(21495) & ChrW(20998) & ChrW(38548) & ChrW(20004) & ChrW(20010) & ChrW(32534) & ChrW(21495) & ChrW(12290)),48,title
+            Exit Sub
+        End If
+        If Not IndexOK(p(0),docs.Count) Or Not IndexOK(p(1),docs.Count) Then
+            MsgBox (ChrW(32534) & ChrW(21495) & ChrW(26080) & ChrW(25928) & ChrW(65292) & ChrW(35831) & ChrW(26816) & ChrW(26597) & ChrW(21015) & ChrW(34920) & ChrW(12290)),48,title
+            Exit Sub
+        End If
+        a = "DOC:" & docs(CLng(p(0))).Name
+        b = "DOC:" & docs(CLng(p(1))).Name
+    End If
+    defaultDir = fs.GetSpecialFolder(2).Path
+    why = Validate(fs,a,b,"SMART",0,0,0,1,defaultDir)
+    If why <> "" Then
+        Explain why
+        Exit Sub
+    End If
+    mode = UCase(Trim(InputBox((ChrW(21305) & ChrW(37197) & ChrW(27169) & ChrW(24335) & " SMART / PATH / PARTNUMBER"),title,"SMART")))
+    If mode = "" Then Exit Sub
+    s = Trim(InputBox((ChrW(20381) & ChrW(27425) & ChrW(36755) & ChrW(20837) & ChrW(36136) & ChrW(37327) & " kg" & ChrW(12289) & ChrW(20307) & ChrW(31215) & " cm" & ChrW(179) & ChrW(12289) & ChrW(36136) & ChrW(24515) & ChrW(19982) & ChrW(24179) & ChrW(31227) & " mm " & ChrW(30340) & ChrW(23481) & ChrW(24046) & ChrW(12290)),title,"0.0001,0.01,0.1"))
+    If s = "" Then Exit Sub
+    t = Split(s,",")
+    If UBound(t) <> 2 Then
+        Explain Failure("TOLERANCE","Three numbers required")
+        Exit Sub
+    End If
+    cm = Trim(InputBox((ChrW(30528) & ChrW(33394) & ChrW(26041) & ChrW(26696) & "  1 " & ChrW(22235) & ChrW(33394) & " / 2 " & ChrW(26174) & ChrW(31034) & ChrW(26087) & ChrW(29256) & ChrW(34394) & ChrW(24433) & " / 3 " & ChrW(26410) & ChrW(21464) & ChrW(26356) & ChrW(20445) & ChrW(30041) & ChrW(21407) & ChrW(33394)),title,"1"))
+    If cm = "" Then Exit Sub
+    dialog = (ChrW(36873) & ChrW(25321) & ChrW(24050) & ChrW(23384) & ChrW(22312) & ChrW(30340) & ChrW(36755) & ChrW(20986) & ChrW(26681) & ChrW(30446) & ChrW(24405))
+    p = fs.GetParentFolderName(SourcePath(fs,b))
+    If p <> "" Then
+        defaultDir = p
+    Else
+        dialog = dialog & (ChrW(65288) & ChrW(26032) & ChrW(29256) & ChrW(23578) & ChrW(26410) & ChrW(20445) & ChrW(23384) & ChrW(65292) & ChrW(40664) & ChrW(35748) & ChrW(31995) & ChrW(32479) & ChrW(20020) & ChrW(26102) & ChrW(30446) & ChrW(24405) & ChrW(65289))
+    End If
+    dest = Trim(InputBox(dialog,title,defaultDir))
+    If dest = "" Then Exit Sub
+    why = Validate(fs,a,b,mode,t(0),t(1),t(2),cm,dest)
+    If why <> "" Then
+        Explain why
+        Exit Sub
+    End If
+    preview = (ChrW(21482) & ChrW(35835) & ChrW(39044) & ChrW(35272) & "  /  ") & sourceMode & vbCrLf & (ChrW(26087) & ChrW(29256) & "  ") & SourcePath(fs,a) & vbCrLf & _
+        (ChrW(26032) & ChrW(29256) & "  ") & SourcePath(fs,b) & vbCrLf & (ChrW(21305) & ChrW(37197) & "  ") & mode & vbCrLf & (ChrW(23481) & ChrW(24046) & " kg / cm" & ChrW(179) & " / mm  ") & s & vbCrLf & _
+        (ChrW(34920) & ChrW(38754) & ChrW(31215) & " 0.1 cm" & ChrW(178) & ChrW(65292) & ChrW(26059) & ChrW(36716) & " 0.05" & ChrW(176)) & vbCrLf & (ChrW(30528) & ChrW(33394) & "  ") & cm & "  " & Array((ChrW(22235) & ChrW(33394)),(ChrW(22235) & ChrW(33394) & ChrW(21450) & ChrW(26087) & ChrW(29256) & ChrW(34394) & ChrW(24433)),(ChrW(26410) & ChrW(21464) & ChrW(26356) & ChrW(20445) & ChrW(30041) & ChrW(21407) & ChrW(33394)))(CInt(cm)-1) & _
+        vbCrLf & (ChrW(36755) & ChrW(20986) & "  ") & dest & vbCrLf & (ChrW(19981) & ChrW(20250) & ChrW(25913) & ChrW(20889) & ChrW(21407) & ChrW(35013) & ChrW(37197) & ChrW(25110) & ChrW(21407) & ChrW(38646) & ChrW(20214) & ChrW(12290) & ChrW(30830) & ChrW(23450) & ChrW(21518) & ChrW(26032) & ChrW(24314) & ChrW(29420) & ChrW(31435) & ChrW(22330) & ChrW(26223) & ChrW(24182) & ChrW(23548) & ChrW(20986) & ChrW(25253) & ChrW(21578) & ChrW(12290))
+    If MsgBox(preview,1+64+256,title) <> 1 Then Exit Sub
+    result = RunAssemblyDiff(a,b,mode,t(0),t(1),t(2),cm,dest)
+    If Left(result,4) = "ERR|" Then
+        Explain result
+    Else
+        MsgBox (ChrW(23545) & ChrW(27604) & ChrW(23436) & ChrW(25104) & ChrW(12290) & ChrW(22330) & ChrW(26223) & ChrW(23578) & ChrW(26410) & ChrW(20445) & ChrW(23384) & ChrW(65292) & ChrW(35831) & ChrW(20445) & ChrW(30041) & ChrW(20851) & ChrW(32852) & ChrW(38646) & ChrW(20214) & ChrW(21450) & ChrW(32531) & ChrW(23384) & ChrW(30446) & ChrW(24405) & ChrW(12290)) & vbCrLf & _
+            (ChrW(26032) & ChrW(22686) & " / " & ChrW(21024) & ChrW(38500) & " / " & ChrW(21464) & ChrW(26356) & " / " & ChrW(26410) & ChrW(21464) & ChrW(26356) & "  ") & CountText(result) & vbCrLf & (ChrW(25253) & ChrW(21578) & "  ") & Split(Split(result,"|report=")(1),"|csv=")(0),64,title
+    End If
+End Sub
+
+Function CountText(result)
+    Dim i,s,parts
+    parts = Split(result,"|")
+    s = ""
+    For i = 1 To 4
+        If i > 1 Then s = s & " / "
+        s = s & Split(parts(i),"=")(1)
+    Next
+    CountText = s
+End Function
