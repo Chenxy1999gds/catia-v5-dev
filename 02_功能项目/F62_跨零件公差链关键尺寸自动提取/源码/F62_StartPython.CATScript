@@ -1,0 +1,217 @@
+Language="VBSCRIPT"
+Const SCRIPT_VERSION = "v0.1"
+Const TITLE = "F62 - Start Python"
+
+Sub CATMain()
+    Dim sel
+    Dim doc, resolved, fields, shell
+    If CATIA.Documents.Count = 0 Or CATIA.Windows.Count = 0 Then
+        MsgBox "Open a CATPart or CATProduct.", vbInformation, TITLE
+        Exit Sub
+    End If
+    Set doc = CATIA.ActiveDocument
+    If TypeName(doc) <> "PartDocument" And TypeName(doc) <> "ProductDocument" Then
+        MsgBox "Activate a CATProduct or CATPart first.", vbInformation, TITLE
+        Exit Sub
+    End If
+    Set sel = doc.Selection
+    resolved = ResolveLaunchCommand("", True)
+    If Left(resolved, 3) <> "OK|" Then
+        If resolved <> "ERROR|Cancelled" Then MsgBox Mid(resolved, 7), vbExclamation, TITLE & " " & SCRIPT_VERSION
+        Exit Sub
+    End If
+    fields = Split(resolved, "|", 3)
+    On Error Resume Next
+    Set shell = CreateObject("WScript.Shell")
+    shell.Run fields(2), 1, False
+    If Err.Number <> 0 Then MsgBox "Could not start F62: " & Err.Description, vbExclamation, TITLE
+End Sub
+
+' Non-interactive compatibility entry. Return before the engine requests COM.
+Function LaunchF62(overrideDir, extraArgs)
+    Dim resolved, fields, shell
+    resolved = ResolveLaunchCommand(overrideDir, False)
+    If Left(resolved, 3) <> "OK|" Then
+        LaunchF62 = Mid(resolved, 7)
+        Exit Function
+    End If
+    fields = Split(resolved, "|", 3)
+    LaunchF62 = ""
+    fields(2) = fields(2) & " " & CStr(extraArgs)
+    On Error Resume Next
+    Set shell = CreateObject("WScript.Shell")
+    shell.Run fields(2), 1, False
+    If Err.Number <> 0 Then LaunchF62 = "Could not start F62: " & Err.Description
+End Function
+
+Function Quote(value)
+    Quote = Chr(34) & value & Chr(34)
+End Function
+
+Function Probe(unused)
+    Probe = SCRIPT_VERSION
+End Function
+
+Function MacroFolder(fs, folder)
+    Dim d
+    MacroFolder = ""
+    If folder = "" Then Exit Function
+    For Each d In Array(folder, fs.BuildPath(folder, ChrW(28304) & ChrW(30721)))
+        If fs.FileExists(fs.BuildPath(d, "F62_CatiaBridge.CATScript")) Then
+            MacroFolder = fs.GetAbsolutePathName(d)
+            Exit Function
+        End If
+    Next
+End Function
+
+Function LibraryFolder(fs)
+    Dim libs, d, found, ctrl
+    LibraryFolder = ""
+    On Error Resume Next
+    Set ctrl = CATIA.SettingControllers.Item("CATSysMacrosSettingCtrl")
+    If Err.Number <> 0 Then
+        Err.Clear
+        Set ctrl = CATIA.SettingControllers.Item("CATScriptMacrosSettingCtrl")
+    End If
+    libs = ctrl.GetDefaultMacroLibraries()
+    If Err.Number <> 0 Then Exit Function
+    For Each d In libs
+        found = MacroFolder(fs, CStr(d))
+        If found <> "" Then LibraryFolder = found : Exit Function
+    Next
+End Function
+
+Function Launch(fs, exe, folder)
+    Dim script, tail, leaf
+    Launch = ""
+    If exe = "" Then Exit Function
+    If Not fs.FileExists(exe) Then Exit Function
+    leaf = LCase(fs.GetFileName(exe))
+    If leaf = "python.exe" And InStr(1, exe, "\WindowsApps\", 1) > 0 Then Exit Function
+    tail = " --from-catia --bridge-dir " & Quote(folder)
+    If leaf = "f62_engine.exe" Then
+        Launch = "OK|exe|" & Quote(exe) & tail
+    ElseIf leaf = "python.exe" Then
+        script = fs.BuildPath(folder, "F62_ToleranceStackup.py")
+        If fs.FileExists(script) Then Launch = "OK|python|" & Quote(exe) & " -B -X utf8 " & Quote(script) & tail
+    End If
+End Function
+
+Function ReadMemory(fs, file)
+    Dim stream
+    On Error Resume Next
+    ReadMemory = ""
+    If Not fs.FileExists(file) Then Exit Function
+    Set stream = fs.OpenTextFile(file, 1, False, -1)
+    If Not stream.AtEndOfStream Then ReadMemory = Trim(stream.ReadLine)
+    stream.Close
+    If fs.FileExists(ReadMemory) Then Exit Function
+    Err.Clear
+    Set stream = CreateObject("ADODB.Stream")
+    stream.Type = 2
+    stream.Charset = "utf-8"
+    stream.Open
+    stream.LoadFromFile file
+    ReadMemory = Trim(Replace(Replace(stream.ReadText, vbCr, ""), vbLf, ""))
+    stream.Close
+End Function
+
+Sub Remember(fs, file, value)
+    Dim folder, stream
+    On Error Resume Next
+    folder = fs.GetParentFolderName(file)
+    If Not fs.FolderExists(folder) Then fs.CreateFolder folder
+    Set stream = fs.CreateTextFile(file, True, True)
+    stream.WriteLine value
+    stream.Close
+End Sub
+
+Function ResolveLaunchCommand(overrideDir, allowPrompt)
+    Dim fs, shell, env, d, parent, grand, home, chosen, result, config, candidate, subpath, paths
+    Set fs = CreateObject("Scripting.FileSystemObject")
+    Set shell = CreateObject("WScript.Shell")
+    Set env = shell.Environment("PROCESS")
+    config = env.Item("LOCALAPPDATA")
+    If config <> "" Then config = fs.BuildPath(config, "CATIA_F62\runtime_path.txt")
+    home = CStr(overrideDir)
+    If home = "" Then home = env.Item("F62_HOME")
+    If home = "" Then home = env.Item("F62_PROJECT_DIR")
+    If home <> "" Then
+        d = MacroFolder(fs, home)
+    Else
+        d = LibraryFolder(fs)
+        If d = "" Then
+            For Each candidate In Array(env.Item("F62_ENGINE_EXE"), ReadMemory(fs, config))
+                d = FolderFromEngine(fs, CStr(candidate))
+                If d <> "" Then Exit For
+            Next
+        End If
+    End If
+    ResolveLaunchCommand = "ERROR|F62_CatiaBridge.CATScript missing. Add the F62 directory to macro libraries or set F62_HOME."
+    If d = "" Then
+        If Not allowPrompt Or home <> "" Then Exit Function
+        chosen = ChooseEngine()
+        If chosen = "" Then ResolveLaunchCommand = "ERROR|Cancelled" : Exit Function
+        d = FolderFromEngine(fs, chosen)
+        If d = "" Then Exit Function
+        result = Launch(fs, chosen, d)
+        If result = "" Then Exit Function
+        If config <> "" Then Remember fs, config, chosen
+        ResolveLaunchCommand = result
+        Exit Function
+    End If
+    parent = fs.GetParentFolderName(d)
+    grand = fs.GetParentFolderName(parent)
+    If parent = "" Then parent = d
+    If grand = "" Then grand = parent
+    paths = Array(env.Item("F62_ENGINE_EXE"), fs.BuildPath(d, "runtime\F62_Engine\F62_Engine.exe"), _
+        fs.BuildPath(d, "F62_Engine\F62_Engine.exe"), fs.BuildPath(d, "F62_Engine.exe"), _
+        fs.BuildPath(parent, "runtime\F62_Engine\F62_Engine.exe"), _
+        fs.BuildPath(parent, "F62_Engine\F62_Engine.exe"), fs.BuildPath(parent, "F62_Engine.exe"), ReadMemory(fs, config), _
+        fs.BuildPath(d, "python\python.exe"), fs.BuildPath(d, "runtime\python\python.exe"), _
+        fs.BuildPath(parent, "python\python.exe"), fs.BuildPath(parent, "runtime\python\python.exe"), _
+        fs.BuildPath(d, "_runtime\F62_Engine\F62_Engine.exe"), _
+        fs.BuildPath(parent, "_runtime\F62_Engine\F62_Engine.exe"), fs.BuildPath(grand, "_runtime\F62_Engine\F62_Engine.exe"), _
+        fs.BuildPath(d, "_runtime\python\python.exe"), _
+        fs.BuildPath(parent, "_runtime\python\python.exe"), fs.BuildPath(grand, "_runtime\python\python.exe"), _
+        fs.BuildPath(d, ".venv\Scripts\python.exe"), fs.BuildPath(parent, ".venv\Scripts\python.exe"))
+    For Each candidate In paths
+        result = Launch(fs, CStr(candidate), d)
+        If result <> "" Then ResolveLaunchCommand = result : Exit Function
+    Next
+    If fs.FileExists(fs.BuildPath(d, "F62_ToleranceStackup.py")) Then
+        For Each subpath In Split(env.Item("PATH"), ";")
+            candidate = Trim(Replace(subpath, Chr(34), ""))
+            If candidate <> "" And InStr(1, candidate, "\WindowsApps", 1) = 0 Then
+                If fs.FolderExists(candidate) Then
+                    result = Launch(fs, fs.BuildPath(candidate, "python.exe"), d)
+                    If result <> "" Then ResolveLaunchCommand = result : Exit Function
+                End If
+            End If
+        Next
+    End If
+    ResolveLaunchCommand = "ERROR|No compatible F62_Engine.exe or python.exe with a local F62 script."
+    If Not allowPrompt Then Exit Function
+    chosen = ChooseEngine()
+    If chosen = "" Then ResolveLaunchCommand = "ERROR|Cancelled" : Exit Function
+    result = Launch(fs, chosen, d)
+    If result = "" Then Exit Function
+    If config <> "" Then Remember fs, config, chosen
+    ResolveLaunchCommand = result
+End Function
+
+Function ChooseEngine()
+    ChooseEngine = CATIA.FileSelectionBox("F62 - locate F62_Engine.exe or python.exe", "*.exe", 0)
+End Function
+
+Function FolderFromEngine(fs, exe)
+    Dim root, rel, found
+    FolderFromEngine = ""
+    If exe = "" Then Exit Function
+    If Not fs.FileExists(exe) Then Exit Function
+    root = fs.GetParentFolderName(exe)
+    For Each rel In Array(".", "..", "..\..")
+        found = MacroFolder(fs, fs.BuildPath(root, rel))
+        If found <> "" Then FolderFromEngine = found : Exit Function
+    Next
+End Function

@@ -1,0 +1,35 @@
+{
+  "start": "InclinedArm.1",
+  "end": "SensorStop.1",
+  "gap": [
+    [
+      "InclinedArm.1",
+      "Tip"
+    ],
+    [
+      "SensorStop.1",
+      "Gap"
+    ]
+  ],
+  "links": [
+    {
+      "id": "Arm_L",
+      "part": "InclinedArm.1",
+      "name": "ArmLength",
+      "axis": "X"
+    },
+    {
+      "id": "Arm_H",
+      "part": "InclinedArm.1",
+      "name": "ArmHeight",
+      "axis": "Z"
+    },
+    {
+      "id": "Stop",
+      "part": "SensorStop.1",
+      "name": "StopHeight",
+      "axis": "Z",
+      "sign": -1
+    }
+  ]
+}

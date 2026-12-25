@@ -9553,7 +9553,7 @@
       "quarter": "Q3",
       "excelStatus": "待评估",
       "excelNotes": "",
-      "status": "pending_machine_verify",
+      "status": "released",
       "version": "v0.1",
       "userRequirement": "",
       "lastError": "",
@@ -9563,19 +9563,40 @@
         "agyConversationTitle": "[F62] 跨零件公差链（1D/3D Stack-up）关键尺寸自动提取",
         "agyRunState": null,
         "cospanJobId": "codex-261225151548-955c2f",
-        "cospanSessionId": null,
+        "cospanSessionId": "01a2adc5-cafd-7200-ab7f-71d5f9328ce7",
         "planMarkdown": "# F62 跨零件公差链（1D/3D Stack-up）关键尺寸自动提取 · v0.1 立项与实施验收方案\n\n> 规划负责：Antigravity（Gemini 4 Neon Extra High） · 执行与机验委派：Codex via Cospan（`--model astra --effort xhigh`，GPT-6.3-Astra XHigh）\n\n## 1. 需求对齐与元数据判定\n\n| 字段 | 确认值 | 说明 |\n|---|---|---|\n| 功能编号与名称 | `F62` 跨零件公差链（1D/3D Stack-up）关键尺寸自动提取 | 首次立项，目标版本 `v0.1` |\n| 业务模块 | `校核与质量分析` | 已核对，无需迁移模块 |\n| 适用文档 | `CATProduct` / `CATPart` | 支持跨零件装配公差链与单零件多特征链 |\n| 项目目录 | `02_功能项目/F62_跨零件公差链关键尺寸自动提取/` | 目录名去除 Windows 非法字符 `/` |\n| 技术路线 | `Python` + CATIA 桥接 `.CATScript` + PyInstaller `--onedir` 免安装引擎 | 沿用工作区 F88/F89 成熟架构 |\n| 核心机制 | 按指定装配配合链路径自动提取各组成环零件特征的名义尺寸与上下偏差，直接导入 Excel 公差分析模板计算极值法（WC）与方和根法（RSS）累积公差，并支持 3D 矢量投影、统计过程能力（$C_p/C_{pk}$/PPM）及蒙特卡洛仿真 | 兼顾 1D 轴向链与 3D 空间矢量链 |\n\n### 参考项目与 API 核对（已在线查阅）\n\n- **上游参考**：`evereux/pycatia`（[pycatia.readthedocs.io](https://pycatia.readthedocs.io)）+ `scipy` / `openpyxl`（Excel）。评估状态：**已在线查阅**。\n- **核心 CATIA V5 Automation API 映射**：\n  1. `Parameters` / `RealParam`（`pycatia.knowledge_interfaces.real_param`）：读取 `Value`、`MaximumTolerance`、`MinimumTolerance`（注：CATIA V5 COM 中 `RealParam` 上下偏差存在 IS 单位“米/弧度”与显示单位“毫米/度”差异，开发阶段将在本机 V5-6R2023 B33 实机探针标定并统一换算为 `mm`/`deg`）。\n  2. `Dimension.GetTolerances`（`pycatia.cat_tps_interfaces.dimension_3d.Dimension3D.get_2d_annot()` → `DrawingDimension.get_tolerances()`）：若零件含 3D FTA 标注且具备许可，提取 7 元组数值上下偏差；无 FTA 时优雅降级不报错。\n  3. `Connections(\"CATIAConstraints\")` & `Constraint.GetConstraintElement(1|2)`：递归解析装配配合约束（接触/偏移/同轴/角度/固定），构建组件实例级配合图并读取 `Offset`/`Angle` 约束尺寸与公差。\n  4. `Product.Position.GetComponents` & `SPAWorkbench.GetMeasurable`：从根装配向下累积 4×3 世界变换矩阵（按完整实例路径区分同件多实例），精确测量装配中实际 3D 端面/轴/点与封闭环真实间隙，自动求取空间方向灵敏度 $\\alpha_i = \\vec{u}_i \\cdot \\vec{n}$ 并执行**代数名义和 vs 3D 实测间隙闭环校验**。\n- **架构决策（为何不将 `pycatia` 直接打包入运行时）**：参考 F88/F89 实测经验，Python COM 侧直接调用 CATIA `ByRef Variant` 数组方法（`GetComponents`、`GetMinimumDistancePoints`、`GetTolerances`）易受类型库版本差异影响，且 `pycatia` 全量依赖臃肿。因此采用 **CATIA 进程内轻量化桥接宏 `F62_CatiaBridge.CATScript`（经 `SystemService.ExecuteScript` 调用）+ Python 引擎（`pywin32` + `numpy` + `scipy` + `openpyxl`）**，打包为 `runtime/F62_Engine/F62_Engine.exe`，既无 `ByRef` 编组风险又保证终端用户免装 Python/Anaconda/Excel。\n\n---\n\n## 2. 工程场景与算法规格\n\n### 2.1 四类典型使用场景\n\n1. **跨零件 1D 线性公差链（`CATProduct`）**\n   - **输入**：打开的 `CATProduct`，指定封闭环两端特征（或起点/终点实例）与分析方向（`X`/`Y`/`Z`/自动法向/自定义矢量）。\n   - **配合链提取**：\n     - **自动配合链寻路模式（`--auto-chain`）**：遍历活跃的 `CATIAConstraints` 构建装配配合图，用最短路径搜索找出起点到终点的实际组成环序列，自动忽略禁用约束与无关零件。\n     - **显式/预选组成环模式（`--chain-config` / 树预选）**：支持无约束装配或从多条并联配合路径中指定基准传递路径。\n   - **四级尺寸与公差提取优先级**：`Parameters (Length/Angle)` → `FTA 3D Dimension3D.Get2dAnnot().GetTolerances` → `装配 Offset/Angle Constraint.Dimension` → `SPAWorkbench 3D 几何测量`。\n   - **未标注公差处理**：完整支持对称、双边不对称与单边偏置公差；对未赋公差（`ES=EI=0`）尺寸按策略回退 **ISO 2768-1（f/m/c）** 并在 Excel 中以琥珀色高亮标记来源，或选 `none` 保留 0 并告警。\n2. **跨零件 3D 矢量 / 斜向投影与蒙特卡洛分析（`CATProduct`，`--mode 3d`）**\n   - 通过 `Product.Position.GetComponents` 累积旋转矩阵，将局部特征方向映射至全局装配坐标系，自动计算倾斜件灵敏度 $\\alpha_i = \\vec{u}_i \\cdot \\vec{n}_{\\text{dir}}$（如 $\\cos 30^\\circ, \\sin 30^\\circ$）及 X/Y/Z 分量分解。\n   - 通过 `numpy` + `scipy.stats` 执行固定种子可复现的 **50,000 次 3D 矢量蒙特卡洛仿真**（支持正态分布按 $3\\sigma \\cdot C_{pk,i}$ 抽样），输出 3D 矢量均值、标准差、0.135%/99.865% 分位数、直方图分箱及超差 PPM。\n3. **单零件多特征尺寸链（`CATPart`）**\n   - 直接读取单个 `CATPart` 的特征/草图参数链或 FTA 3D 标注，导出同等结构的 Excel 公差分析模板。\n4. **非破坏性 3D 公差链可视化辅助（可选 `--viz-part-out`）**\n   - **严禁修改源 `CATProduct` / `CATPart` 几何**。可选新建独立可视化零件（如 `F62_Stackup_Viz.CATPart`），在 3D 空间绘制各组成环路径矢量（增环蓝色、减环橙色、封闭环红/绿色）并写入 `F62_Stackup_Results` 知识工程结果参数，便于工程师直观检查方向与正负号，并支持 3D 视图前后对比截图。\n\n### 2.2 公差链数学模型（ASME Y14.5 / ISO 标准）\n\n对第 $i$ 个组成环（名义 $L_i$、上偏差 $ES_i$、下偏差 $EI_i$、灵敏度 $\\alpha_i$、过程能力 $C_{pk,i}$ 默认 `1.0` 对应标准 $3\\sigma$）：\n- 环中值 $M_i = L_i + \\dfrac{ES_i + EI_i}{2}$，半公差 $T_i = \\dfrac{ES_i - EI_i}{2}$\n- 封闭环名义值 $L_0 = \\sum_i \\alpha_i L_i$，封闭环中值 $\\mu_0 = \\sum_i \\alpha_i M_i$\n- **闭环校验**：计算 $\\Delta_{\\text{closure}} = |L_0 - G_{\\text{3D,SPA}}|$，阈值 `0.01 mm` 以内判 `PASS`，否则标 `WARN`\n- **极值法（WC）**：$T_{\\text{WC}} = \\sum_i |\\alpha_i| T_i$，$G_{\\max,\\text{WC}} = \\mu_0 + T_{\\text{WC}}$，$G_{\\min,\\text{WC}} = \\mu_0 - T_{\\text{WC}}$\n- **方和根法（RSS）**：$T_{\\text{RSS}} = \\sqrt{\\sum_i (\\alpha_i T_i / C_{pk,i})^2}$，同时输出修正系数 $C_f = 1.5$ 的 Modified RSS 参考值；总标准差 $\\sigma_{\\text{total}} = T_{\\text{RSS}} / 3$\n- **公差贡献度（Pareto）**：$c_{i,\\text{WC}} = \\dfrac{|\\alpha_i| T_i}{T_{\\text{WC}}}$，$c_{i,\\text{RSS}} = \\dfrac{(\\alpha_i T_i / C_{pk,i})^2}{\\sum_j (\\alpha_j T_j / C_{pk,j})^2}$\n- **过程能力与不良率（`scipy.stats.norm`）**：给定上下规格限 `[LSL, USL]` 时计算 $C_p = \\dfrac{\\text{USL} - \\text{LSL}}{6\\sigma_{\\text{total}}}$、$C_{pk} = \\min\\!\\left(\\dfrac{\\text{USL}-\\mu_0}{3\\sigma_{\\text{total}}}, \\dfrac{\\mu_0-\\text{LSL}}{3\\sigma_{\\text{total}}}\\right)$、良率与预期不良率 **PPM**。\n\n### 2.3 Excel 公差分析模板输出（`openpyxl` 实时公式）\n\n导出 `.xlsx` 包含最多 4 张结构化工作表（支持 `--template <existing.xlsx>` 无损注入已有企业模板）：\n1. **`公差链总览_Summary`**：文档/装配元信息、分析方向与规格限、**3D SPA 实测 vs 代数闭环校验**、WC / RSS / Modified RSS / $C_p$ / $C_{pk}$ / PPM 实时 Excel 公式汇总卡片、以及内嵌 **公差贡献度 Pareto 柱状图**。\n2. **`组成环明细_Stackup`**：交互式工程明细表，含 `M_i`、`T_i`、`α·L`、`α·M`、`|α|·T`、`(α·T/Cpk)^2`、`WC%`、`RSS%` 全部原生 Excel 公式；工程师在 Excel 中直接修改任意偏差或 `α`，结果与图表自动重算。未标注公差回退行以琥珀色标示。\n3. **`装配配合与提取日志_Trace`**：完整组件实例清单（含 4×3 世界矩阵）、`CATIAConstraints` 约束图明细（含禁用/失效告警）、全部候选 `Parameters` / `FTA` 原始读数与单位换算记录、SPA 3D 测量点坐标。\n4. **`3D矢量与蒙特卡洛_3D_MC`**（3D 模式启用）：X/Y/Z 分量分解、空间欧氏/径向偏差、50,000 次蒙特卡洛统计指标与 20 区间分布直方图数据表。\n\n---\n\n## 3. 交付目录与文件规划\n\n项目目录：`02_功能项目/F62_跨零件公差链关键尺寸自动提取/`\n\n| 路径 | 职责与规范 |\n|---|---|\n| `源码/F62_StartPython.CATScript` | `v0.1`，ASCII/无 BOM/CRLF，`Language=\"VBSCRIPT\"`，`Const SCRIPT_VERSION = \"v0.1\"`，无类型 `Dim sel`。`CATMain` 交互入口 + 无弹窗 `LaunchF62` / `ResolveLaunchCommand` / `Probe`。按 `runtime\\F62_Engine\\F62_Engine.exe` → 记忆路径 → `.venv` → `PATH` 顺序定位引擎。 |\n| `源码/F62_CatiaBridge.CATScript` | `v0.1`，同上编码规范。无弹窗桥接：`Probe`、`InspectActiveDocument`、`ScanAssemblyTree`、`ScanAssemblyConstraints`、`ScanPartParametersAndFTA`、`MeasureElements`、`ReadSelection`、`BuildChainVisualizationPart`、`CaptureView`（使用 `ActiveWindow.ActiveViewer.CaptureToFile`）。 |\n| `源码/F62_ToleranceStackup.py` | `VERSION = \"v0.1\"`。支持 `--self-check`、`--from-catia`（交互预览 + 确认/取消安全退出）以及全套无弹窗 CLI 参数（`--doc`、`--chain-config`、`--auto-chain`、`--mode`、`--direction`、`--general-tol`、`--lsl/--usl/--cpk`、`--mc-samples/--mc-seed`、`--template`、`--output`、`--json-out`、`--viz-part-out`、`--yes`）。 |\n| `源码/requirements.txt` | 固定 `numpy`、`scipy`、`openpyxl`、`pywin32` 版本。 |\n| `打包构建/build_runtime.ps1`、`F62_Engine.spec`、`portable_zip.py`、`requirements-build.txt` | 独立 `.venv` + PyInstaller `--onedir` 构建 `runtime/F62_Engine/F62_Engine.exe`（排除 `pycatia`/`tkinter`/`matplotlib`/`vtk`/`PyQt`/`*.chm`），自动跑 `pip check` 与冻结 `--self-check`，并将两份 `.CATScript`、中文 `README.md` 与完整 `runtime/F62_Engine/` 打入 `打包构建/F62_v0.1_免安装.zip`（逐文件校验 SHA-256）。 |\n| `README.md` | 完整中文使用手册：免安装整包解压与首次加宏库、各宏入口与版本、交互确认/取消流程、CLI 参数表、Excel 模板列与公式说明、自定义模板用法、重打包命令与样件清单。 |\n| `测试样件/` | 只读基准样件（见第 4 节）。 |\n| `验收记录/` | `自动验证.md`（嵌入 3D 截图）、`SHA256.txt`、`机验产物/`（关键 `.CATPart` 副本与 `.xlsx` 报告，不纳入 `03_发布包/`）、`机验截图/`、`机验数据/`（JSON 回读）。 |\n\n---\n\n## 4. 基准样件与可重复 CATIA 实机验收用例\n\n所有测试样件均以只读基准件存放于 `测试样件/`，每轮机验必须**连同全部装配依赖复制到系统独立临时目录并核对链接指向临时副本**后再在 CATIA V5-6R2023 B33 上执行无弹窗入口（设置严格超时，绝不触发 `MsgBox`/`InputBox`/`SelectElement*`）。\n\n### 基准样件清单（B33 原生参数化生成）\n\n1. **样件组 1 · 1D 轴向跨零件装配**：`F62_1D_AxialStackup.CATProduct` + 5 零件（`F62_Housing.CATPart` $80^{+0.15}_{-0.05}$ 增环、`F62_Spacer.CATPart` $15^{\\pm 0.05}$ 减环、`F62_GearHub.CATPart` $42^{0}_{-0.10}$ 减环、`F62_EndCap.CATPart` $20^{+0.08}_{-0.04}$ 减环、装配 `Gasket_Offset` 约束 $1.5^{\\pm 0.05}$ 增环，以及无关干扰件 `F62_UnrelatedBracket.CATPart`）。\n   - **解析真值**：名义间隙 $L_0 = 4.500\\text{ mm}$，中值 $\\mu_0 = 4.580\\text{ mm}$；$T_{\\text{WC}} = 0.310\\text{ mm}$（$[4.270, 4.890]\\text{ mm}$）；$T_{\\text{RSS}} = \\sqrt{0.0211} \\approx 0.145258\\text{ mm}$（$[4.434742, 4.725258]\\text{ mm}$）；在 `LSL=4.300, USL=4.900` 下 WC 不合格而 RSS 合格，可精确核验 $C_p / C_{pk} /$ PPM。\n2. **样件组 2 · 3D 倾斜多轴装配**：`F62_3D_AngledBracketAsm.CATProduct` + 3 零件（`F62_BaseBlock.CATPart`、`F62_InclinedArm.CATPart` 空间旋转 $30^\\circ$ 且含长度 $60^{\\pm 0.12}$ 与厚度 $12^{\\pm 0.06}$、`F62_SensorStop.CATPart`）。验证世界位姿变换、自动计算 $\\sin 30^\\circ = 0.5$ / $\\cos 30^\\circ \\approx 0.866025$ 灵敏度、3D 矢量分量及 50,000 次蒙特卡洛结果。\n3. **样件组 3 · 单零件多特征链与回退**：`F62_SinglePart_StepBlock.CATPart`（3 段阶梯尺寸，其中 2 处带显式 CATIA 公差，1 处刻意留空为 `0/0`），验证单 `CATPart` 模式、ISO 2768-m 回退与 `none` 告警差异，以及 FTA 探针兼容。\n4. **样件组 4 · 自定义 Excel 模板**：`F62_CustomTemplate_Sample.xlsx`（含企业封面页与自定义样式），验证 `--template` 注入不破坏既有工作表。\n\n### 7 项可重复自动验收用例\n\n| 用例 | 验证内容 | 通过标准 |\n|---|---|---|\n| **Case 0** | B33 单位实机探针 + `.CATScript` 字节审计 + 启动路径解析单测 | 明确记录 B33 `RealParam` 公差单位换算实证；脚本 100% 无 BOM/全 CRLF/首行 `Language=\"VBSCRIPT\"`/无类型选择集；`Probe` 与 `ResolveLaunchCommand(dir, False)` 全路径命中预期。 |\n| **Case 1** | 1D 跨零件装配自动配合链提取（临时副本） | 链接核对指向临时副本；自动配合链忽略 `F62_UnrelatedBracket`；5 环参数、偏差、符号精确匹配；SPA 实测间隙 `4.500 mm` 且闭环误差 `< 0.001 mm`；WC/RSS/$C_p$/$C_{pk}$/PPM 与理论真值误差 `< 1e-5`；留存 `F62_1D_Stackup_Viz.CATPart` 及转换前后 3D 截图。 |\n| **Case 2** | 3D 倾斜装配矢量投影与蒙特卡洛（临时副本） | 世界矩阵变换准确；灵敏度自动命中 $\\sin 30^\\circ$/$\\cos 30^\\circ$（误差 `< 1e-5`）；3D X/Y/Z 分量与 SPA 闭环一致；50,000 次固定种子 MC 与解析 RSS 偏差 `< 2%`；留存 `F62_3D_Stackup_Viz.CATPart` 及前后 3D 截图。 |\n| **Case 3** | 单 `CATPart` 模式 + ISO 2768-m 回退 + FTA 兼容探针 | 单零件成功提取 3 环；`iso2768-m` 正确补齐未标注环并标黄，`none` 保留 0 并告警；FTA 存在时读 `GetTolerances`，无许可/无标注时优雅跳过无报错。 |\n| **Case 4** | Excel 公式完整性 + 图表 + 自定义模板注入 | 4 张表结构与内嵌 Pareto 图表完整；核心单元格均含有效原生 Excel 公式（若本机 Excel COM 可用则重算回读，否则另用独立校验器验证公式与 Python 结果误差 `< 1e-6`）；`--template` 保留原封面页与格式无损。 |\n| **Case 5** | 负向与边界用例 | 空选择、断开配合链、无效路径、交互取消/EOF、CATIA 未启动均返回明确错误码与中文提示，无崩溃、无多余遗留文档。 |\n| **Case 6** | 脱离工作区纯净环境免安装 ZIP 实机验证 | 将 `打包构建/F62_v0.1_免安装.zip` 解压至 `%TEMP%` 独立目录，清零 `PYTHON*`/`CONDA*`/`VIRTUAL_ENV`/`F62_*` 并将 `PATH` 仅留 `System32;Windows`；执行 `F62_Engine.exe --self-check` 及 Case 1 / Case 2 CATIA 实机验证全部通过；核对 ZIP/脚本/EXE 的 SHA-256。 |\n\n---\n\n## 5. 发布与后续流转\n\n1. 本方案确认后，状态流转至 `implementing`，通过 Cospan（`--model astra --effort xhigh`）委派 Codex 实现、打包并完成全部 CATIA 实机验证（绑定 `--cospan-job` 实时跟踪）。\n2. Antigravity 独立复核脚本字节格式、SHA-256、Excel 产物、留存 `.CATPart`、3D 截图与 `验收记录/自动验证.md` 后，执行 `record-machine-verify F62 --pass` 自动发布至 `03_发布包/F62_跨零件公差链关键尺寸自动提取/`、镜像 `runtime/`、刷新首页与索引、推送 GitHub 并上传 `F62_v0.1_Portable_Win64.zip` 至 GitHub Releases。\n3. 最后通过 `show F62 --json` 回读版本、交付路径、SHA-256、Git 与 Release 链接回执向用户汇报。\n",
         "planUpdatedAt": "2026-12-24T16:12:56.324Z",
         "planApprovedAt": "2026-12-25T15:15:35.560Z",
-        "machineVerifiedAt": null,
-        "machineVerifySummary": null,
+        "machineVerifiedAt": "2026-12-25T15:54:31.229Z",
+        "machineVerifySummary": "CATIA V5-6R2023 B33 SP4 实机自动验证 Case 0-6 全部通过（含 1D/3D 装配、单零件回退、Excel 16.0 独立重算最大误差 3.55e-15、50,000 次蒙特卡洛、3 份可视化 CATPart 重开与脱离工作区免安装 ZIP 纯净复验），报告见 验收记录/自动验证.md",
         "manualVerifiedAt": null,
         "manualVerifyNote": null,
-        "releasedAt": null,
+        "releasedAt": "2026-12-25T15:54:31.633Z",
         "portableRelease": null,
         "planVersion": "v0.1",
-        "machineFingerprint": null,
-        "manualFingerprint": null
+        "machineFingerprint": "[[\"F62_CatiaBridge.CATScript\",\"CC76E8B2D92336AF2470CBDC76E0C2392E87B31586A31C770D986E462171AD9C\"],[\"F62_StartPython.CATScript\",\"0EAB8A59145E058271C29F4BB1FB9DF31BFF1D784CC7C672269BE578D114685A\"],[\"F62_ToleranceStackup.py\",\"C353051B57A30730E7EC3EDF9DE88BDC6832AB27162322583E6A9049BDADAEA2\"]]",
+        "manualFingerprint": null,
+        "releaseVersion": "v0.1",
+        "releaseFiles": [
+          {
+            "name": "F62_CatiaBridge.CATScript",
+            "path": "03_发布包/F62_跨零件公差链关键尺寸自动提取/F62_CatiaBridge.CATScript",
+            "version": "v0.1",
+            "sha256": "CC76E8B2D92336AF2470CBDC76E0C2392E87B31586A31C770D986E462171AD9C"
+          },
+          {
+            "name": "F62_StartPython.CATScript",
+            "path": "03_发布包/F62_跨零件公差链关键尺寸自动提取/F62_StartPython.CATScript",
+            "version": "v0.1",
+            "sha256": "0EAB8A59145E058271C29F4BB1FB9DF31BFF1D784CC7C672269BE578D114685A"
+          },
+          {
+            "name": "F62_ToleranceStackup.py",
+            "path": "03_发布包/F62_跨零件公差链关键尺寸自动提取/F62_ToleranceStackup.py",
+            "version": "v0.1",
+            "sha256": "C353051B57A30730E7EC3EDF9DE88BDC6832AB27162322583E6A9049BDADAEA2"
+          }
+        ]
       },
       "manualChecks": {},
       "history": [
@@ -9641,12 +9662,30 @@
           "toStatus": "pending_machine_verify",
           "version": "v0.1",
           "note": "源码、样件与免安装引擎构建完成，开始本机 CATIA V5-6R2023 实机自动验证"
+        },
+        {
+          "at": "2026-12-25T15:54:31.230Z",
+          "actor": "agy",
+          "action": "machine-pass",
+          "fromStatus": "pending_machine_verify",
+          "toStatus": "pending_manual_verify",
+          "version": "v0.1",
+          "note": "CATIA V5-6R2023 B33 SP4 实机自动验证 Case 0-6 全部通过（含 1D/3D 装配、单零件回退、Excel 16.0 独立重算最大误差 3.55e-15、50,000 次蒙特卡洛、3 份可视化 CATPart 重开与脱离工作区免安装 ZIP 纯净复验），报告见 验收记录/自动验证.md"
+        },
+        {
+          "at": "2026-12-25T15:54:31.639Z",
+          "actor": "user",
+          "action": "release",
+          "fromStatus": "pending_manual_verify",
+          "toStatus": "released",
+          "version": "v0.1",
+          "note": "CATIA V5-6R2023 B33 SP4 实机自动验证 Case 0-6 全部通过（含 1D/3D 装配、单零件回退、Excel 16.0 独立重算最大误差 3.55e-15、50,000 次蒙特卡洛、3 份可视化 CATPart 重开与脱离工作区免安装 ZIP 纯净复验），报告见 验收记录/自动验证.md"
         }
       ],
       "artifacts": {
         "name": "跨零件公差链关键尺寸自动提取",
         "projectFolder": "F62_跨零件公差链关键尺寸自动提取",
-        "releaseFolder": null,
+        "releaseFolder": "F62_跨零件公差链关键尺寸自动提取",
         "sourceScripts": [
           {
             "name": "F62_CatiaBridge.CATScript",
@@ -9673,7 +9712,35 @@
             "version": "v0.1"
           }
         ],
-        "publishedScripts": [],
+        "publishedScripts": [
+          {
+            "name": "F62_CatiaBridge.CATScript",
+            "path": "03_发布包/F62_跨零件公差链关键尺寸自动提取/F62_CatiaBridge.CATScript",
+            "size": 15477,
+            "mtime": "2026-12-25T15:54:31.635Z",
+            "sha256": "CC76E8B2D92336AF2470CBDC76E0C2392E87B31586A31C770D986E462171AD9C",
+            "version": "v0.1",
+            "matchesSource": true
+          },
+          {
+            "name": "F62_StartPython.CATScript",
+            "path": "03_发布包/F62_跨零件公差链关键尺寸自动提取/F62_StartPython.CATScript",
+            "size": 8914,
+            "mtime": "2026-12-25T15:54:31.636Z",
+            "sha256": "0EAB8A59145E058271C29F4BB1FB9DF31BFF1D784CC7C672269BE578D114685A",
+            "version": "v0.1",
+            "matchesSource": true
+          },
+          {
+            "name": "F62_ToleranceStackup.py",
+            "path": "03_发布包/F62_跨零件公差链关键尺寸自动提取/F62_ToleranceStackup.py",
+            "size": 42800,
+            "mtime": "2026-12-25T15:54:31.637Z",
+            "sha256": "C353051B57A30730E7EC3EDF9DE88BDC6832AB27162322583E6A9049BDADAEA2",
+            "version": "v0.1",
+            "matchesSource": true
+          }
+        ],
         "sourceRuntime": {
           "exists": true,
           "path": "02_功能项目/F62_跨零件公差链关键尺寸自动提取/runtime",
@@ -9690,12 +9757,21 @@
           ]
         },
         "publishedRuntime": {
-          "exists": false,
-          "path": null,
-          "fileCount": 0,
-          "totalBytes": 0,
-          "executables": [],
-          "matchesSource": false
+          "exists": true,
+          "path": "03_发布包/F62_跨零件公差链关键尺寸自动提取/runtime",
+          "fileCount": 230,
+          "totalBytes": 127990538,
+          "executables": [
+            {
+              "name": "F62_Engine.exe",
+              "relPath": "F62_Engine/F62_Engine.exe",
+              "path": "03_发布包/F62_跨零件公差链关键尺寸自动提取/runtime/F62_Engine/F62_Engine.exe",
+              "size": 9424908,
+              "sha256": "7D2784A4532633FFB9E1B9203115354F64EF8684E41E0CC3445E2CCF2DA77F3E",
+              "matchesSource": true
+            }
+          ],
+          "matchesSource": true
         },
         "portablePackages": [
           {
@@ -9789,7 +9865,15 @@
             "text": "# F62 跨零件公差链关键尺寸自动提取 v0.1\r\n\r\n适用于 CATIA V5 的结构工程师。打开 CATProduct，指定间隙两端的零件，程序从启用的装配约束寻找最短配合路径，用 SPA 量出两端真实最小距离，再与组成环代数和核对。单 CATPart 可按参数序列分析。输出带公式和贡献度图表的 Excel、可选 JSON 及独立 CATPart。工具不保存或改写输入文档。\r\n\r\n## 首次使用\r\n\r\n1. Windows x64 上把免安装 ZIP **完整解压**到可写目录。两份宏、README.md 及 `runtime\\F62_Engine\\` 必须同级，保留 EXE 旁的 `_internal`。无须另装 Python、Anaconda、pycatia 或 Excel。需要运行可见 CATIA、已加载的设计模式零件和 SPA 测量权限。FTA 仅在可读时参与。以同一用户和权限级别操作，建议只开一个 CATIA 会话。\r\n2. 打开装配或零件的工作副本。按 Alt+F8，选择“宏库”，类型选“目录”，添加解压根目录。开发环境添加项目的 `源码`。选择 `F62_StartPython.CATScript` 运行，勿直接运行桥接宏。\r\n3. 若 CATIA 默认库列表没有该目录，首次手选解压包中的 `runtime\\F62_Engine\\F62_Engine.exe`。也可在启动 CATIA 前设置 `F62_HOME` 为解压根目录。若已设置 `F62_ENGINE_EXE`，换包时先核对该值。\r\n4. 初次试用建议用下方轴向样件，在终端选 a，依次填 `GearHub.1`、`EndCap.1`、`-`、`1d`、`X`、`4.3`、`4.9`、`-`、`y`。检查 5 环、4.500 mm 间隙及 WC 不合格的结果。看到“导出 Excel 分析报告？[y/N]”再输入 y 和新建 xlsx 全路径。可视化件与报告同名。N、直接回车、未知菜单项或 EOF 均取消，分析临时文件自动清理。已生成文件不覆盖，写入前检查各目录和扩展名。若后续生成可视化件失败，先前写出的报告仍可用。\r\n5. 结果件保留在 CATIA，核对后自行关闭或另存。源装配不需要保存。菜单挂库、首次手选及确认和取消可按以上步骤人工复核。\r\n\r\n## F62_StartPython.CATScript\r\n\r\nv0.1，交互入口 `CATMain`，只接受 PartDocument 或 ProductDocument。以非阻塞方式启动 `--from-catia --bridge-dir \"宏目录\"`。无弹窗接口有 `Probe(unused)`、`ResolveLaunchCommand(overrideDir,False)` 和 `LaunchF62(overrideDir,extraArgs)`。解析返回 `OK|exe|命令`、`OK|python|命令` 或 `ERROR|原因`。\r\n\r\n宏目录 D 取显式覆盖、F62_HOME、F62_PROJECT_DIR、CATSysMacrosSettingCtrl 或备用 CATScriptMacrosSettingCtrl 默认库，最后由指定或记忆引擎反查桥接所在目录。支持项目根下的“源码”。P、G 分别为父、祖父目录。查找顺序如下。\r\n\r\n1. F62_ENGINE_EXE。\r\n2. 先 D 后 P，依次试 `runtime\\F62_Engine\\F62_Engine.exe`、`F62_Engine\\F62_Engine.exe`、`F62_Engine.exe`。\r\n3. `%LOCALAPPDATA%\\CATIA_F62\\runtime_path.txt`。只有上面均未命中时才使用旧记忆。\r\n4. D、P 内的 `python\\python.exe` 和 `runtime\\python\\python.exe`，再试 D、P、G 的 `_runtime\\F62_Engine\\F62_Engine.exe` 与 `_runtime\\python\\python.exe`。\r\n5. D、P 的 `.venv\\Scripts\\python.exe` 及 PATH 中真实 python.exe，跳过 WindowsApps。所有解释器备选均要求宏目录含同版 Python 源文件。\r\n6. 仅允许交互时弹一次文件选择框。选中有效引擎后记忆，取消返回 `ERROR|Cancelled`。\r\n\r\n## F62_CatiaBridge.CATScript\r\n\r\nv0.1，无交互的 CATIA 内部接口。由引擎通过 SystemService.ExecuteScript 调用。Probe 返回版本、Release、SP。ProbeUnits 对活动文档导出含原始单位的快照。InspectDocument 逐层写入根起算路径、矩阵、可见性、配合和每份引用零件的参数及 FTA。ReadSelection 读取已有选择。MeasureGeometry 处理点、直线、轴、平面、指定面和最近点。BuildVisualizationPart 创建独立结果。CaptureView 激活窗口后按等轴测或 front 取景，B33 使用原生无损 BMP 再以 Windows WIA 转 PNG。传输采用 UTF-8 TSV，浮点按小数点编码。\r\n\r\nB33 的 Length.Value 及 SPA 长度为 mm，Length 和装配偏置的偏差以 m 返回，乘 1000。Angle.Value 为度，偏差按弧度换算。RealParam 原值无量纲。FTA 数值型线性标注的七元组第 5、6 项按 mm 读取。无许可、无标注或读取失败写入 Trace。存在预选时保留原选择，可见性无法独立查询时记 unknown。装配约束启用状态取 IsInactive 的反值。坐标按局部 X、Y、Z 三根基向量和原点排列，逐层合成。\r\n\r\n## F62_ToleranceStackup.py 与 F62_Engine.exe\r\n\r\nv0.1，Python 负责搜索、统计、输出和终端交互。源码使用 Python 3.12 x64、pywin32、numpy、scipy 和 openpyxl。免安装包只需运行 runtime 下的 EXE。所有 --doc 指定的文档均须已打开。\r\n\r\n| 参数 | 用法 |\r\n|---|---|\r\n| --self-check | 输出严格 JSON，不连接 CATIA |\r\n| --from-catia | 显示候选和配合，选择 a 自动、c 配置或 s 树预选。s 按顺序选参数，逐环指定正负和封闭端特征 |\r\n| --doc | CATIA 文档名，省略取活动文档 |\r\n| --chain-config | UTF-8 JSON，给定 links 或给自动链补充几何端点 |\r\n| --auto-chain | 以 BFS 取启用配合最短路径。路径外零件不参与。端点可取首尾预选 |\r\n| --start-part / --end-part | 完整路径或唯一的实例名、零件号。重复实例必须用路径 |\r\n| --mode | 1d 默认要求同轴，3d 计算三分量和仿真 |\r\n| --direction | auto 从最近点推断正间隙方向，或 X、Y、Z、dx,dy,dz。零间隙指定轴 |\r\n| --general-tol | iso2768-f、iso2768-m（默认）、iso2768-c、none |\r\n| --lsl / --usl | mm，任一可留空。不设规格时不判定能力 |\r\n| --cpk | 各环默认过程能力 1，必须大于 0 |\r\n| --mc-samples / --mc-seed | 默认 50000 次，种子 2026062 |\r\n| --template | 外部 xlsx，例如样件封面。保留其他工作表，重建同名 F62 分析表。先备份含特殊绘图、切片器或扩展对象的模板，openpyxl 未必能无损往返 |\r\n| --output / --json-out | 分别指定新的 .xlsx 和 .json 文件，不指定则仅输出摘要 |\r\n| --viz-part-out | 新 .CATPart 路径。1D 采用平行错层尺寸线与灰色界线，3D 给出空间矢量和横向辅助线。蓝增橙减，闭环校验正常且 WC 未失败为绿，否则红 |\r\n| --bridge-dir | 宏目录。默认从发布根或源码目录查找 |\r\n| --yes | 无弹窗 CLI 写盘确认，未提供时只可预览 |\r\n\r\n### 可复现实例\r\n\r\n在项目根执行以下 PowerShell。先将整个测试样件目录复制到临时目录，打开对应副本并核对链接。将下例的配置和模板路径改为副本位置。免安装包不含基准样件，可使用相同参数指定自己的数据。\r\n\r\n```powershell\r\n$exe = \".\\runtime\\F62_Engine\\F62_Engine.exe\"\r\n& $exe --self-check\r\n& $exe --doc F62_1D_AxialStackup.CATProduct --auto-chain --start-part GearHub.1 --end-part EndCap.1 --direction X --lsl 4.3 --usl 4.9 --output axial.xlsx --viz-part-out axial.CATPart --yes\r\n& $exe --doc F62_3D_AngledBracketAsm.CATProduct --auto-chain --chain-config .\\测试样件\\F62_3D.json --mode 3d --direction Z --lsl 4.7 --usl 5.3 --template .\\测试样件\\F62_CustomTemplate_Sample.xlsx --output arm.xlsx --json-out arm.json --yes\r\n& $exe --doc F62_SinglePart_StepBlock.CATPart --chain-config .\\测试样件\\F62_Single.json --general-tol iso2768-m --output steps.xlsx --yes\r\n```\r\n\r\n自动链未指定 links 时，从两端的 Gap 特征沿各约束的具名接触面依次测量同件跨度，按数值匹配尺寸，优先唯一带偏差的参数。偏置作为独立一环。多个候选、分支有多条等长路径、非具名拓扑面或复杂多轴设计，请核对 Trace 并明确填写配置。BFS 取首条最短路径，不能据此推断设计意图。非零约束状态会记录告警，请先解决装配异常。\r\n\r\n配置的 gap 为两个 `[实例,特征名]`，特征支持 `ref:` 加 Part 内部 Reference 名。links 每项给出 part、name（完整参数路径或唯一简名）、可选 id、axis（局部 X/Y/Z 或数组）、world（true 指世界轴）、sign（±1）、cpk。constraint 指定配合名，measure 采用与 gap 相同的结构，inspect 可附加单点、平面或轴探针。按参数、FTA、装配尺寸、SPA 匹配，方向缺省时有测量则采用最近点向量，否则用分析轴。角度需明确 radius_mm 并按弧长线性化，无量纲实数需 mm_per_unit。轴向和参与尺寸必须由工程师核对，3D 为固定方向的独立长度传播，不模拟接触重分配或姿态漂移。\r\n\r\n### 报告解读\r\n\r\n- **公差链总览_Summary** 的 B5、B6 为规格限，B7:B11 对比 SPA 实测与代数闭合，误差上限 0.010 mm。B12:B26 为 WC、RSS 和 1.5 倍修正 RSS 的上下限及判定。B27:B34 为 Cp、Z、Cpk、尾概率、良率和 PPM。柱状图按 RSS 方差占比动态降序。\r\n- **组成环明细_Stackup** 共 22 列。A:H 追踪来源及方向，I:L 为灵敏度及尺寸偏差，M:O 为中值、半公差与过程能力，P:U 为名义、中值、极值、方差贡献及两种占比，V 为配合。α 是世界方向与分析轴点积。WC 半宽累加 |α|T，RSS 半宽取 (αT/Cpk_i)² 之和的平方根。中值偏移参与上下界和能力计算。蓝图上未标注的 0/0 按 ISO 2768-1:1989 表 1 处理，限普通线性尺寸，排除倒角、圆角及角度。小于 0.5 mm、超表或 none 保留零并告警。琥珀行需工程师确认。\r\n- **装配配合与提取日志_Trace** 留存矩阵、引用、启用状态、参数原值、换算、FTA、SPA 最近点和告警。\r\n- **3D矢量与蒙特卡洛_3D_MC** 仅 3D 模式生成。给出 X/Y/Z 分量、投影、欧氏长度、径向长度的统计及各 20 个区间频数。三者以同一对规格限作数值对照，工程判定使用投影。原始日志和仿真是生成时快照，改变输入后重新运行引擎。明细与总览公式可在 Excel 重算。\r\n\r\n### 重建与项目资料\r\n\r\n```powershell\r\npy -3.12-64 -m venv .venv\r\npowershell -NoProfile -ExecutionPolicy Bypass -File .\\打包构建\\build_runtime.ps1 -Clean\r\n.\\.venv\\Scripts\\python.exe -B .\\打包构建\\portable_zip.py\r\n```\r\n\r\n以下链接在开发项目内可用。免安装整包只提供运行文件及本说明。\r\n\r\n- [轴向装配](测试样件/F62_1D_AxialStackup.CATProduct)、[配置](测试样件/F62_1D.json)、[壳体](测试样件/F62_Housing.CATPart)、[垫圈](测试样件/F62_Spacer.CATPart)、[轮毂](测试样件/F62_GearHub.CATPart)、[端盖](测试样件/F62_EndCap.CATPart)、[支架](测试样件/F62_UnrelatedBracket.CATPart)、[轴向报告](验收记录/机验产物/F62_v01_1D_AxialStackup_Report.xlsx)\r\n- [倾斜装配](测试样件/F62_3D_AngledBracketAsm.CATProduct)、[配置](测试样件/F62_3D.json)、[基座](测试样件/F62_BaseBlock.CATPart)、[斜臂](测试样件/F62_InclinedArm.CATPart)、[限位](测试样件/F62_SensorStop.CATPart)、[空间报告](验收记录/机验产物/F62_v01_3D_AngledBracket_Report.xlsx)\r\n- [阶梯件](测试样件/F62_SinglePart_StepBlock.CATPart)、[配置](测试样件/F62_Single.json)、[阶梯报告](验收记录/机验产物/F62_v01_SinglePart_Report.xlsx)、[企业模板](测试样件/F62_CustomTemplate_Sample.xlsx)\r\n- [自动验证](验收记录/自动验证.md)、[哈希清单](验收记录/SHA256.txt)、[样件生成](验收记录/复验/build_benchmarks.py)、[复验程序](验收记录/复验/verify.py)\r\n"
           }
         ],
-        "machineReports": [],
+        "machineReports": [
+          {
+            "name": "自动验证.md",
+            "path": "02_功能项目/F62_跨零件公差链关键尺寸自动提取/验收记录/自动验证.md",
+            "size": 18994,
+            "mtime": "2026-12-25T15:52:32.718Z",
+            "text": "# F62 跨零件公差链关键尺寸自动提取 v0.1 自动验证\r\n\r\n**2026-12-25，上海时间。Case 0–6 全部通过。** 轴向样件的最坏情况低于下限 0.030 mm，统计法合格。该差异是样件的预期结果。涉及可互换性保证时应按最坏情况复核，不能用 RSS 合格替代 WC 合格。\r\n\r\n[使用说明及人工菜单操作](../README.md) · [全量 SHA-256](SHA256.txt) · [逐文件清单](交付清单.md) · [免安装 ZIP](../打包构建/F62_v0.1_免安装.zip)\r\n\r\n## 试验环境与隔离\r\n\r\n- Windows 11 24H2 x64，10.0.26100.9711。CATIA V5-6R2023 B33 SP4 中文可见桌面会话，SystemConfiguration 返回 Release 33、ServicePack 4。独立测试进程 PID 53524。Excel 16.0 Build 20625，使用 DispatchEx 单独启动。测试结束已退出自建实例。\r\n- Python 3.12.7 x64，基解释器为 Anaconda 分发，项目 .venv 独立。numpy 2.5.5、scipy 1.18.1、openpyxl 3.1.5、pywin32 312。PyInstaller 6.20.0 和 hooks-contrib 2026.11。构建方式为 onedir、console、无 UPX。pip check、版本钉选、冻结自检、禁用模块和源码泄漏检查通过。\r\n- 原件为 B33 SP4 新建并保存，已在同版打开。生成器先在一次性目录创建实体、参数、基准、真实配合和 FTA，然后归档同级文件。原始绝对路径失效后，CATIA 从装配副本所在目录解析链接。正式测试先复制整个样件目录，逐件核对路径及哈希。1D 每轮 5 个引用，3D 每轮 3 个引用。各 Case JSON 的 copied_links 或 units.links、base_hashes 可追溯。未修改或保存基准件。\r\n- 验收脚本对每组使用 900 秒外层超时，生成样件 240 秒。引擎对普通 CATIA 调用设 90 秒，对绘制设 180 秒。复验程序直接执行桥接宏设 120 秒，分析子进程最长 360 秒。未触发 MsgBox、InputBox、SelectElement 或文件选择框。开关副本检查文档数，七组均为初始 0、结束 0。\r\n- 初次核查发现可视化件在更新几何之前设置显示属性会丢失颜色。最终版先更新再赋色，复开后读取线条 RGB。Excel 图表也显式启用横纵坐标标签。修正后重新构建并复跑，所有记录均绑定下方最终哈希。\r\n\r\n## 用例结果\r\n\r\n| 用例与原始记录 | 预期 | 最终实测 | 结果 |\r\n|---|---|---|---|\r\n| [0 单位、宏、路径](机验数据/Case0.json) | 两宏合规，返回 v0.1，明确 CATIA 原始单位及运行优先级 | 桥接 v0.1、33、4。启动宏 217 个 CRLF，桥接宏 478 个。27 条定位记录，含有效引擎与候选占位文件 | 通过 |\r\n| [1 轴向自动链](机验数据/Case1.json) | 5 环，不抓旁支，SPA 4.500，闭合误差 <0.001 mm，解析误差 <1e-5 | SPA 4.500，误差 0。所有数值断言最大差 3.531e-14。WC FAIL、RSS PASS | 通过 |\r\n| [2 倾斜装配](机验数据/Case2.json) | α 为 0.5、0.8660254，误差 <1e-5，闭合误差 <0.001 mm，MC 相对差 <2% | 0.500000、0.866025404。SPA 5.000，闭合误差 4.2633e-14 mm，MC 相对差 0.524618% | 通过 |\r\n| [3 阶梯件](机验数据/Case3.json) | 三环，8 mm 段 m 级 ±0.200，none 保留零并告警，验证 FTA | 45.000 mm，闭合误差 0。WC 半宽 0.300 对 0.100。FTA 读到七元组，另测 FTA 与 SPA 降级选取 | 通过 |\r\n| [4 Excel](机验数据/Case4.json) | 四张分析表、22 列、企业封面、图表和实时公式，重算误差 <1e-6 | 三份报告含 93、69、69 个公式。Excel 独立重算最大误差 3.553e-15。K2 修改后 B12 和 E20 联动，恢复后回到初值 | 通过 |\r\n| [5 边界](机验数据/Case5.json) | 错误返回非零，取消不落盘，无残留 | 选择空或断链 E5，缺文档 E4，缺配置 E3。回车、EOF、未知菜单、最终 N、确认处回车及 EOF 均取消。零 CNEXT 时 E4，未写文件 | 通过 |\r\n| [6 纯净子进程](机验数据/Case6.json) | 工作区外完整解压，清除依赖环境后自检、实机重跑 1 和 2 | 233 个成员逐项一致。两次 summary 与 links 全等，结果件重开、颜色、参数和哈希检查通过 | 通过 |\r\n\r\n### Case 0 的单位证据\r\n\r\n| 探针 | Value / 显示 | 原始 EI / ES | 计算采用的 EI / ES |\r\n|---|---|---|---|\r\n| Housing 的 Cavity，Length | 80 / 80mm | −0.00005 / 0.00015 | −0.050 / 0.150 mm |\r\n| StepA，Length | 25 / 25mm | −0.00004 / 0.0001 | −0.040 / 0.100 mm |\r\n| Gasket_Offset，Constraint.Dimension | 1.5 | −0.00005 / 0.00005 | −0.050 / 0.050 mm |\r\n| UnitlessRatio，RealParam | 2 / 2 | −0.02 / 0.03 | 无量纲，保持原值 |\r\n| ProbeAngle，Angle | 30 / 30deg | −0.001 / 0.002 | −0.057296° / 0.114592° |\r\n| FTA_Span，Dimension3D | 25 | −0.05 / 0.15 | −0.050 / 0.150 mm |\r\n\r\n长度和偏置的 Value 直接取 mm，偏差由 m 乘 1000。角度的 Value 取度，偏差按 rad 乘 180/π。无量纲与角度进入线性链时分别要求明确比例和半径。样件中的真实非语义 FTA 线性标注由两点支撑，Get2dAnnot().GetTolerances 读回 `[1, \"TOL_NUM2\", \"\", \"\", 0.15, -0.05, 0]`。数值字段按 mm 取用。其余件无标注时逐件记日志。该试验未覆盖缺少 FTA 许可证的机器或标注仅有文字的情况。\r\n\r\n两宏均通过 releaser.mjs 的 validateCATScript、ASCII 字节、无 BOM、全 CRLF、首行、版本和无类型 Dim sel 检查。CATIA 原生 ExecuteScript 调用了 Probe、ProbeUnits、InspectDocument、MeasureGeometry、ReadSelection、BuildVisualizationPart、CaptureView、ResolveLaunchCommand 和 LaunchF62。路径矩阵使用独立临时目录及占位文件验证查找顺序，不执行占位文件。按序移除高优先级候选，验证显式引擎、D/P 六个 EXE、旧记忆、便携 Python、D/P/G 的 _runtime、虚拟环境、真实 PATH、跳过 WindowsApps、HOME、PROJECT_DIR 和记忆反查。只在独立测试进程临时设置变量，finally 恢复。真实引擎另以 --self-check 及解压目录实机用例验证。\r\n\r\n## 轴向链计算与三维复核\r\n\r\n[F62_1D_AxialStackup.CATProduct](../测试样件/F62_1D_AxialStackup.CATProduct) 使用 Fix、重合及距离约束。启用的 Ground、Seat_contact、Hub_contact、Gasket_Offset、Side_mount 均为状态 0。停用 Off_shortcut 不参图。程序由 GearHub.1 到 EndCap.1 找到经 Spacer.1、Housing.1 的最短路径。独立侧支架不入链。配置只给端点和附加轴探针，未给组成环名单或尺寸数值。\r\n\r\n| 自动顺序 | 数据来源 | α | L (mm) | ES (mm) | EI (mm) |\r\n|---|---|---:|---:|---:|---:|\r\n| GearHub Width | CATIA_Param | −1 | 42 | 0 | −0.100 |\r\n| Spacer Thickness | CATIA_Param | −1 | 15 | 0.050 | −0.050 |\r\n| Housing Cavity | CATIA_Param | +1 | 80 | 0.150 | −0.050 |\r\n| Gasket_Offset | Asm_Constraint | +1 | 1.5 | 0.050 | −0.050 |\r\n| EndCap Reach | CATIA_Param | −1 | 20 | 0.080 | −0.040 |\r\n\r\n世界坐标下的最近点为 (57, 0, 0) 与 (61.5, 0, 0) mm，两个 Gap 基准平面分别与轮毂右端、端盖鼻部起始面重合。采用 GetMeasurableInContext 和对应 InContext 距离、最近点接口，避免混用两零件局部坐标。单件使用 GetMeasurable、GetMinimumDistance 及 GetMinimumDistancePoints。\r\n\r\n| 指标 | 理论值 | 实测 |\r\n|---|---:|---:|\r\n| 名义 / 中值 (mm) | 4.500 / 4.580 | 4.500 / 4.580 |\r\n| WC 半宽及区间 (mm) | 0.310，4.270–4.890 | 0.310，4.270–4.890 |\r\n| RSS 半宽及区间 (mm) | √0.0211，4.434742–4.725258 | 0.145258390，4.434742–4.725258 |\r\n| Modified RSS 半宽 (mm) | 1.5√0.0211 | 0.217887586 |\r\n| σ (mm) | √0.0211 / 3 | 0.0484194635 |\r\n| Cp / Cpk | 0.30 / √0.0211，0.28 / √0.0211 | 2.065285172 / 1.927599494 |\r\n| 不良 PPM | 独立 erfc 双尾计算 0.0036927603 | 0.0036927603 |\r\n\r\nLSL 4.300、USL 4.900 mm，各环 Cpk_i 为 1.0。两种贡献率之和均为 1。红色表示最坏情况超规，闭合误差为零。1D 尺寸线沿横向错层，灰线指向实际端点。\r\n\r\n[轴向 Excel](机验产物/F62_v01_1D_AxialStackup_Report.xlsx) · [轴向结果 CATPart](机验产物/F62_v01_1D_Stackup_Viz.CATPart)\r\n\r\n![轴向装配，分析前](机验截图/1D_before.png)\r\n\r\n![轴向组成环及实测间隙](机验截图/1D_after.png)\r\n\r\n## 倾斜多轴装配\r\n\r\n[F62_3D_AngledBracketAsm.CATProduct](../测试样件/F62_3D_AngledBracketAsm.CATProduct) 的楔形基座固定。臂局部 X 轴向全局 +Z 抬升 30°，世界 X、Z 基向量分别为 (0.8660254, 0, 0.5) 和 (−0.5, 0, 0.8660254)。[参数映射](../测试样件/F62_3D.json) 指定臂长沿局部 X、臂高沿局部 Z、限位高度沿反向 Z。引擎通过矩阵和点积求灵敏度。装配路径为 InclinedArm.1、BaseBlock.1、SensorStop.1。限位高取 35.3923048454±0.040 mm。验证用规格为 4.7–5.3 mm。\r\n\r\n| 世界分量 | 名义 (mm) | WC 半宽 (mm) | RSS 半宽 (mm) |\r\n|---|---:|---:|---:|\r\n| X | 45.961524 | 0.133923 | 0.108167 |\r\n| Y | 0 | 0 | 0 |\r\n| Z | 5.000000 | 0.151962 | 0.088882 |\r\n\r\n局部 Tip 为 (60, 0, 12)，世界坐标为 (45.961524, 0, 40.392305) mm。到限位上基准面最近点的 Z 为 35.392305 mm。固定种子 2026062，50,000 次独立正态抽样。投影 σ 0.029782745 mm，解析 σ 0.029627315 mm。20 区间频数各合计 50,000。\r\n\r\n| 随机量 (mm) | 均值 | σ | 0.135% / 99.865% | 最小 / 最大 |\r\n|---|---:|---:|---:|---:|\r\n| Z 向投影 | 4.999947 | 0.029783 | 4.911080 / 5.091378 | 4.878027 / 5.116593 |\r\n| 矢量欧氏长度 | 46.232386 | 0.037552 | 46.117630 / 46.345774 | 46.059578 / 46.384133 |\r\n| 径向长度 | 45.961215 | 0.036083 | 45.850783 / 46.070187 | 45.795895 / 46.108535 |\r\n\r\n投影抽样未观察到超限。欧氏及径向量包含横向臂展，沿用 Z 向规格时两者均显示 1,000,000 PPM，仅作数值对照。实际封闭环是 Tip 至限位基准面的 5 mm 最小距离。灰线显示横向分量。图中矢量采用首尾相接的平移表示。\r\n\r\n[倾斜装配 Excel](机验产物/F62_v01_3D_AngledBracket_Report.xlsx) · [空间结果 CATPart](机验产物/F62_v01_3D_Stackup_Viz.CATPart)\r\n\r\n![斜臂、基座及限位块](机验截图/3D_before.png)\r\n\r\n![斜向长度、厚度、限位及绿色间隙](机验截图/3D_after.png)\r\n\r\n## 单件、模板和边界\r\n\r\n[阶梯件](../测试样件/F62_SinglePart_StepBlock.CATPart) 的 StepA 为 25 +0.10/−0.04，StepB 为 12±0.03，StepC 为 8 mm、0/0。m 级回退时第 4 行标为琥珀色，WC 范围 44.730–45.330 mm。none 保留第三环 0/0 并告警。下限单边 44.5 mm 时 Cp 不适用，Cpk 为 2.476527。另一次用 FTA_Span 和 Joint 至 Finish 的 SPA 距离组成两环，实际来源依次为 FTA_3D 和 SPA_Measure。\r\n\r\n[单件 Excel](机验产物/F62_v01_SinglePart_Report.xlsx) · [单件结果 CATPart](机验产物/F62_v01_SinglePart_Viz.CATPart)\r\n\r\n![阶梯件原始状态](机验截图/Single_before.png)\r\n\r\n![单件三段组成环及实测总长](机验截图/Single_after.png)\r\n\r\n- 三份结果件保存、关闭、复开。几何集 F62_Stackup_Path_Viz 分别有 48、15、30 个点线对象。F62_Stackup_Results 均有 11 项，9 个数值与 JSON 差值 <1e-8，另验模式和版本。逐条检查增环 (0,112,192)、减环 (237,125,49)、合格 (0,176,80)、超差 (192,0,0)。各件重开记录见 Case 1–3 的 reopen。\r\n- 六张图来自 ActiveWindow.ActiveViewer.CaptureToFile。B33 的 InfTypeLib.CatCaptureFormat 只有 0 至 7，未定义 PNG。用 BMP 枚举 4 原生截取，通过 Windows WIA 无损转为 PNG，验证 PNG 文件头及尺寸。装配原图 3725×1874，其余 3660×1874。空间结果件以同哈希副本再开，缩小一级重新截取，避免顶点出框。\r\n- 模板注入使用 [项目封面样例](../测试样件/F62_CustomTemplate_Sample.xlsx)。检查已有值、样式、行高、列宽及网格线。3D 工作簿保留封面并新增四张表，1D 不含仿真页。检查 SUMPRODUCT、SUM、ABS、SQRT、IF、NORM.DIST，后者采用 Excel OOXML 的 _xlfn. 前缀。全量重算后核对 B7:B34 关键指标、贡献度排序和原生柱状图。临时工作簿将明细 K2 加 0.9，再恢复，关闭不保存。另检查 Excel 渲染的封面、总览、明细、日志和仿真预览。\r\n- Case 5 在副本临时停用 Gasket_Offset 实测断链，恢复并放弃副本修改。另用真实 Selection 加入三个尺寸回读顺序，确认选择未丢失。最终退出专用实例后由 offline.py 检查 CNEXT 进程数为 0，运行最终 EXE 得到“E4 未连接 CATIA，请启动可见 CATIA 并检查用户及权限。”全部取消与失败路径均未产生报告。\r\n\r\n## 免安装复验与追溯\r\n\r\nZIP 共 51,653,089 字节。完整解压至 `%TEMP%\\F62_v01_portable_test`，顶层为 README.md、两份宏及 runtime。运行时有 230 个文件。ZIP 内全部文件与来源逐项同哈希。无符号链接、.py、.chm 或 .venv。子进程清除 PYTHON*、CONDA*、VIRTUAL_ENV、F62_*，仅保留 `PATH=C:\\Windows\\System32;C:\\Windows`。自检 frozen、bridge_exists 和功能项为 true，forbidden_loaded 为空。桥接实际使用解压根目录。两轮均从临时副本打开，重做提取、Excel、三维件、重开回读并对比源态。宿主机本身安装了 Python，本次证明的是清理环境后的独立运行，未跨机验收。\r\n\r\n### 复验入口\r\n\r\n在项目根目录执行。使用专用可见 B33 空会话并把示例中的 PID 换成当前测试进程号。Case 6 使用固定解压路径，遇到非相同文件会安全停止。Case 1–4 的报告和截图会更新，请先保存需要保留的旧验收记录。退出仅属于测试的 CATIA 实例后，再运行最后的断连检查。\r\n\r\n```powershell\r\n$python = \".\\.venv\\Scripts\\python.exe\"\r\n$catiaProcess = 53524\r\n0..6 | ForEach-Object {\r\n    & $python -B -u .\\验收记录\\复验\\verify.py $_ $catiaProcess\r\n    if ($LASTEXITCODE) { throw \"Case $_ failed\" }\r\n}\r\n# 仅在本机 CNEXT 全部正常退出后执行\r\n& $python -B .\\验收记录\\复验\\offline.py\r\n```\r\n\r\n[基准生成器](复验/build_benchmarks.py) 接受一个空目录作为位置参数。可用相同版本 B33 生成新二进制样件，配合测试目录内三份 JSON 使用。CATIA 重建后的内部标识和时间戳可能变化。复验按数值与引用路径判断，交付文件按哈希追溯。\r\n\r\n### 已在线查阅的参考资料\r\n\r\n台账 F62 列出了 evereux/pycatia、SciPy 和 Excel。已查阅 [RealParam 单位说明](https://pycatia.readthedocs.io/en/latest/api/pycatia/knowledge_interfaces/real_param.html)、[Measurable 与上下文接口](https://pycatia.readthedocs.io/en/latest/api/pycatia/space_analyses_interfaces/measurable.html)、[DrawingDimension 公差元组](https://pycatia.readthedocs.io/en/latest/api/pycatia/drafting_interfaces/drawing_dimension.html)、[CATIA AnnotationFactory](https://catiadesign.org/_doc/V5Automation/generated/interfaces/CATTPSInterfaces/interface_AnnotationFactory_30395.htm)、[ISO 2768-1:1989 表 1](https://m.bowen-tech.com/wp-content/uploads/ISO-2768-1-Tolerance-Chart-PDF.pdf#page=5)、[SciPy 正态分布](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.norm.html)及 [openpyxl 柱形图](https://openpyxl.readthedocs.io/en/stable/charts/bar.html)。仅参考接口语义，本机未导入 pycatia。复用工作区 F88 的启动定位与校验思路、F89 的累积位姿及隔离执行方式，新增 F62 约束寻路、尺寸来源、单位审计、统计及结果件。\r\n\r\n### 覆盖边界\r\n\r\nAlt+F8 首次挂库、弹框手选与记忆、终端肯定确认后的手动输入路径按[操作说明](../README.md)复核。机器已覆盖 CLI 确认写入和终端取消。实测装配是单层，未以多级重复实例、复杂 BRep 面、其他 Release 或无 FTA 许可环境作生产验证。复杂设计需核对实际配合路径和闭合基准。此版本仅完成本地开发与验收，未执行发布、推送或最终机验登记。\r\n\r\n### 其他检查与样件用途\r\n\r\n离线构造中文根节点、两级子装配路径及两个同名 Spacer.1，分别检查全路径、子装配作用域及歧义时拒绝匹配。上限单边、无规格和零方差分支按独立数值断言通过。该检查不替代多层实物装配复验。样件为计量基准，使用有名平面或点代表实际端面。部分轮廓由生成器按名义尺寸直接建立，装配保留非分析方向的自由度。修改样件参数后，应重新核对实体、基准和配合。\r\n\r\n## 最终文件指纹\r\n\r\n下表列主文件与验收产物。全部源码、依赖、样件、截图、数据和运行时逐文件哈希见 [SHA256.txt](SHA256.txt)。哈希采用大写十六进制。\r\n\r\n| 交付件 | SHA-256 |\r\n|---|---|\r\n| [README.md](../README.md) | `D476619E815DB13247A126D3B49E8B45C3558BACE79E5F0890D5501ADAEC2F2B` |\r\n| [F62_CatiaBridge.CATScript](../源码/F62_CatiaBridge.CATScript) | `CC76E8B2D92336AF2470CBDC76E0C2392E87B31586A31C770D986E462171AD9C` |\r\n| [F62_StartPython.CATScript](../源码/F62_StartPython.CATScript) | `0EAB8A59145E058271C29F4BB1FB9DF31BFF1D784CC7C672269BE578D114685A` |\r\n| [F62_ToleranceStackup.py](../源码/F62_ToleranceStackup.py) | `C353051B57A30730E7EC3EDF9DE88BDC6832AB27162322583E6A9049BDADAEA2` |\r\n| [requirements.txt](../源码/requirements.txt) | `A6ED3CD23EDBAE1388AD5C246DA3E47AD791662A3140CA300C414B9BE8081BE8` |\r\n| [F62_Engine.exe](../runtime/F62_Engine/F62_Engine.exe) | `7D2784A4532633FFB9E1B9203115354F64EF8684E41E0CC3445E2CCF2DA77F3E` |\r\n| [build_runtime.ps1](../打包构建/build_runtime.ps1) | `1D6315956BD9451BBA70B245659E9EE468C7C86CB41DD9E6BE60DE0064CF5033` |\r\n| [F62_Engine.spec](../打包构建/F62_Engine.spec) | `08ACF9EBC7D71D6A239E28EF86A514B7BC13EDC56C8E55D1A31E6923FF768013` |\r\n| [F62_v0.1_免安装.zip](../打包构建/F62_v0.1_免安装.zip) | `EFB296CDAA98BAF63DBEB94A7311DBFD4DB87DBC13C108A2CD4C7E83CA90B9E4` |\r\n| [portable_zip.py](../打包构建/portable_zip.py) | `A16807EA593DF30EC527779180822B6F02E88E7B29843052CDD96482796399B3` |\r\n| [requirements-build.txt](../打包构建/requirements-build.txt) | `70D06B78BAF691E6DAF646F013321D1571DBAFAB56451428F3ED0AB952E2DC65` |\r\n| [F62_v01_1D_AxialStackup_Report.xlsx](机验产物/F62_v01_1D_AxialStackup_Report.xlsx) | `042526119A36C4DA94A0F5DD924F012CD482D699E281014AA59EDC816B2722FE` |\r\n| [F62_v01_1D_Stackup_Viz.CATPart](机验产物/F62_v01_1D_Stackup_Viz.CATPart) | `9ECC31BF3ACD74DB0433D2A560F8F5DE5D231AFA831125B21B0EE2AFBB803CE6` |\r\n| [F62_v01_3D_AngledBracket_Report.xlsx](机验产物/F62_v01_3D_AngledBracket_Report.xlsx) | `88E4368612FFB4D01C1D04F09E9503EC2C153B1616F83A35B0C973F20906654D` |\r\n| [F62_v01_3D_Stackup_Viz.CATPart](机验产物/F62_v01_3D_Stackup_Viz.CATPart) | `7AAF362258BDF2B3D2DE71012F913A90C269504FD0438F284D2D9E60D5FCFDC5` |\r\n| [F62_v01_SinglePart_Report.xlsx](机验产物/F62_v01_SinglePart_Report.xlsx) | `938B25BCB128821C0BD736C076AC87C78153E44D25937061F7494E523647EE38` |\r\n| [F62_v01_SinglePart_Viz.CATPart](机验产物/F62_v01_SinglePart_Viz.CATPart) | `1B6A300F1F53574DDC563655823C572750819547B07662E23E1A8B2915086486` |\r\n"
+          }
+        ],
         "machineOutputs": [
           {
             "name": "F62_v01_1D_Stackup_Viz.CATPart",
@@ -9850,11 +9934,43 @@
         ],
         "manualDocument": null,
         "manualChecklist": [],
-        "acceptanceFiles": [],
-        "releaseReadme": null
+        "acceptanceFiles": [
+          {
+            "name": "发布记录.md",
+            "path": "02_功能项目/F62_跨零件公差链关键尺寸自动提取/验收记录/发布记录.md",
+            "size": 1052,
+            "mtime": "2026-12-25T15:54:31.639Z"
+          },
+          {
+            "name": "交付清单.md",
+            "path": "02_功能项目/F62_跨零件公差链关键尺寸自动提取/验收记录/交付清单.md",
+            "size": 21620,
+            "mtime": "2026-12-25T15:52:32.891Z"
+          },
+          {
+            "name": "自动验证.md",
+            "path": "02_功能项目/F62_跨零件公差链关键尺寸自动提取/验收记录/自动验证.md",
+            "size": 18994,
+            "mtime": "2026-12-25T15:52:32.718Z"
+          },
+          {
+            "name": "SHA256.txt",
+            "path": "02_功能项目/F62_跨零件公差链关键尺寸自动提取/验收记录/SHA256.txt",
+            "size": 36470,
+            "mtime": "2026-12-25T15:52:33.039Z"
+          }
+        ],
+        "releaseReadme": {
+          "name": "README.md",
+          "path": "03_发布包/F62_跨零件公差链关键尺寸自动提取/README.md",
+          "size": 11509,
+          "mtime": "2026-12-25T15:54:31.634Z",
+          "text": "# F62 跨零件公差链关键尺寸自动提取 v0.1\r\n\r\n适用于 CATIA V5 的结构工程师。打开 CATProduct，指定间隙两端的零件，程序从启用的装配约束寻找最短配合路径，用 SPA 量出两端真实最小距离，再与组成环代数和核对。单 CATPart 可按参数序列分析。输出带公式和贡献度图表的 Excel、可选 JSON 及独立 CATPart。工具不保存或改写输入文档。\r\n\r\n## 首次使用\r\n\r\n1. Windows x64 上把免安装 ZIP **完整解压**到可写目录。两份宏、README.md 及 `runtime\\F62_Engine\\` 必须同级，保留 EXE 旁的 `_internal`。无须另装 Python、Anaconda、pycatia 或 Excel。需要运行可见 CATIA、已加载的设计模式零件和 SPA 测量权限。FTA 仅在可读时参与。以同一用户和权限级别操作，建议只开一个 CATIA 会话。\r\n2. 打开装配或零件的工作副本。按 Alt+F8，选择“宏库”，类型选“目录”，添加解压根目录。开发环境添加项目的 `源码`。选择 `F62_StartPython.CATScript` 运行，勿直接运行桥接宏。\r\n3. 若 CATIA 默认库列表没有该目录，首次手选解压包中的 `runtime\\F62_Engine\\F62_Engine.exe`。也可在启动 CATIA 前设置 `F62_HOME` 为解压根目录。若已设置 `F62_ENGINE_EXE`，换包时先核对该值。\r\n4. 初次试用建议用下方轴向样件，在终端选 a，依次填 `GearHub.1`、`EndCap.1`、`-`、`1d`、`X`、`4.3`、`4.9`、`-`、`y`。检查 5 环、4.500 mm 间隙及 WC 不合格的结果。看到“导出 Excel 分析报告？[y/N]”再输入 y 和新建 xlsx 全路径。可视化件与报告同名。N、直接回车、未知菜单项或 EOF 均取消，分析临时文件自动清理。已生成文件不覆盖，写入前检查各目录和扩展名。若后续生成可视化件失败，先前写出的报告仍可用。\r\n5. 结果件保留在 CATIA，核对后自行关闭或另存。源装配不需要保存。菜单挂库、首次手选及确认和取消可按以上步骤人工复核。\r\n\r\n## F62_StartPython.CATScript\r\n\r\nv0.1，交互入口 `CATMain`，只接受 PartDocument 或 ProductDocument。以非阻塞方式启动 `--from-catia --bridge-dir \"宏目录\"`。无弹窗接口有 `Probe(unused)`、`ResolveLaunchCommand(overrideDir,False)` 和 `LaunchF62(overrideDir,extraArgs)`。解析返回 `OK|exe|命令`、`OK|python|命令` 或 `ERROR|原因`。\r\n\r\n宏目录 D 取显式覆盖、F62_HOME、F62_PROJECT_DIR、CATSysMacrosSettingCtrl 或备用 CATScriptMacrosSettingCtrl 默认库，最后由指定或记忆引擎反查桥接所在目录。支持项目根下的“源码”。P、G 分别为父、祖父目录。查找顺序如下。\r\n\r\n1. F62_ENGINE_EXE。\r\n2. 先 D 后 P，依次试 `runtime\\F62_Engine\\F62_Engine.exe`、`F62_Engine\\F62_Engine.exe`、`F62_Engine.exe`。\r\n3. `%LOCALAPPDATA%\\CATIA_F62\\runtime_path.txt`。只有上面均未命中时才使用旧记忆。\r\n4. D、P 内的 `python\\python.exe` 和 `runtime\\python\\python.exe`，再试 D、P、G 的 `_runtime\\F62_Engine\\F62_Engine.exe` 与 `_runtime\\python\\python.exe`。\r\n5. D、P 的 `.venv\\Scripts\\python.exe` 及 PATH 中真实 python.exe，跳过 WindowsApps。所有解释器备选均要求宏目录含同版 Python 源文件。\r\n6. 仅允许交互时弹一次文件选择框。选中有效引擎后记忆，取消返回 `ERROR|Cancelled`。\r\n\r\n## F62_CatiaBridge.CATScript\r\n\r\nv0.1，无交互的 CATIA 内部接口。由引擎通过 SystemService.ExecuteScript 调用。Probe 返回版本、Release、SP。ProbeUnits 对活动文档导出含原始单位的快照。InspectDocument 逐层写入根起算路径、矩阵、可见性、配合和每份引用零件的参数及 FTA。ReadSelection 读取已有选择。MeasureGeometry 处理点、直线、轴、平面、指定面和最近点。BuildVisualizationPart 创建独立结果。CaptureView 激活窗口后按等轴测或 front 取景，B33 使用原生无损 BMP 再以 Windows WIA 转 PNG。传输采用 UTF-8 TSV，浮点按小数点编码。\r\n\r\nB33 的 Length.Value 及 SPA 长度为 mm，Length 和装配偏置的偏差以 m 返回，乘 1000。Angle.Value 为度，偏差按弧度换算。RealParam 原值无量纲。FTA 数值型线性标注的七元组第 5、6 项按 mm 读取。无许可、无标注或读取失败写入 Trace。存在预选时保留原选择，可见性无法独立查询时记 unknown。装配约束启用状态取 IsInactive 的反值。坐标按局部 X、Y、Z 三根基向量和原点排列，逐层合成。\r\n\r\n## F62_ToleranceStackup.py 与 F62_Engine.exe\r\n\r\nv0.1，Python 负责搜索、统计、输出和终端交互。源码使用 Python 3.12 x64、pywin32、numpy、scipy 和 openpyxl。免安装包只需运行 runtime 下的 EXE。所有 --doc 指定的文档均须已打开。\r\n\r\n| 参数 | 用法 |\r\n|---|---|\r\n| --self-check | 输出严格 JSON，不连接 CATIA |\r\n| --from-catia | 显示候选和配合，选择 a 自动、c 配置或 s 树预选。s 按顺序选参数，逐环指定正负和封闭端特征 |\r\n| --doc | CATIA 文档名，省略取活动文档 |\r\n| --chain-config | UTF-8 JSON，给定 links 或给自动链补充几何端点 |\r\n| --auto-chain | 以 BFS 取启用配合最短路径。路径外零件不参与。端点可取首尾预选 |\r\n| --start-part / --end-part | 完整路径或唯一的实例名、零件号。重复实例必须用路径 |\r\n| --mode | 1d 默认要求同轴，3d 计算三分量和仿真 |\r\n| --direction | auto 从最近点推断正间隙方向，或 X、Y、Z、dx,dy,dz。零间隙指定轴 |\r\n| --general-tol | iso2768-f、iso2768-m（默认）、iso2768-c、none |\r\n| --lsl / --usl | mm，任一可留空。不设规格时不判定能力 |\r\n| --cpk | 各环默认过程能力 1，必须大于 0 |\r\n| --mc-samples / --mc-seed | 默认 50000 次，种子 2026062 |\r\n| --template | 外部 xlsx，例如样件封面。保留其他工作表，重建同名 F62 分析表。先备份含特殊绘图、切片器或扩展对象的模板，openpyxl 未必能无损往返 |\r\n| --output / --json-out | 分别指定新的 .xlsx 和 .json 文件，不指定则仅输出摘要 |\r\n| --viz-part-out | 新 .CATPart 路径。1D 采用平行错层尺寸线与灰色界线，3D 给出空间矢量和横向辅助线。蓝增橙减，闭环校验正常且 WC 未失败为绿，否则红 |\r\n| --bridge-dir | 宏目录。默认从发布根或源码目录查找 |\r\n| --yes | 无弹窗 CLI 写盘确认，未提供时只可预览 |\r\n\r\n### 可复现实例\r\n\r\n在项目根执行以下 PowerShell。先将整个测试样件目录复制到临时目录，打开对应副本并核对链接。将下例的配置和模板路径改为副本位置。免安装包不含基准样件，可使用相同参数指定自己的数据。\r\n\r\n```powershell\r\n$exe = \".\\runtime\\F62_Engine\\F62_Engine.exe\"\r\n& $exe --self-check\r\n& $exe --doc F62_1D_AxialStackup.CATProduct --auto-chain --start-part GearHub.1 --end-part EndCap.1 --direction X --lsl 4.3 --usl 4.9 --output axial.xlsx --viz-part-out axial.CATPart --yes\r\n& $exe --doc F62_3D_AngledBracketAsm.CATProduct --auto-chain --chain-config .\\测试样件\\F62_3D.json --mode 3d --direction Z --lsl 4.7 --usl 5.3 --template .\\测试样件\\F62_CustomTemplate_Sample.xlsx --output arm.xlsx --json-out arm.json --yes\r\n& $exe --doc F62_SinglePart_StepBlock.CATPart --chain-config .\\测试样件\\F62_Single.json --general-tol iso2768-m --output steps.xlsx --yes\r\n```\r\n\r\n自动链未指定 links 时，从两端的 Gap 特征沿各约束的具名接触面依次测量同件跨度，按数值匹配尺寸，优先唯一带偏差的参数。偏置作为独立一环。多个候选、分支有多条等长路径、非具名拓扑面或复杂多轴设计，请核对 Trace 并明确填写配置。BFS 取首条最短路径，不能据此推断设计意图。非零约束状态会记录告警，请先解决装配异常。\r\n\r\n配置的 gap 为两个 `[实例,特征名]`，特征支持 `ref:` 加 Part 内部 Reference 名。links 每项给出 part、name（完整参数路径或唯一简名）、可选 id、axis（局部 X/Y/Z 或数组）、world（true 指世界轴）、sign（±1）、cpk。constraint 指定配合名，measure 采用与 gap 相同的结构，inspect 可附加单点、平面或轴探针。按参数、FTA、装配尺寸、SPA 匹配，方向缺省时有测量则采用最近点向量，否则用分析轴。角度需明确 radius_mm 并按弧长线性化，无量纲实数需 mm_per_unit。轴向和参与尺寸必须由工程师核对，3D 为固定方向的独立长度传播，不模拟接触重分配或姿态漂移。\r\n\r\n### 报告解读\r\n\r\n- **公差链总览_Summary** 的 B5、B6 为规格限，B7:B11 对比 SPA 实测与代数闭合，误差上限 0.010 mm。B12:B26 为 WC、RSS 和 1.5 倍修正 RSS 的上下限及判定。B27:B34 为 Cp、Z、Cpk、尾概率、良率和 PPM。柱状图按 RSS 方差占比动态降序。\r\n- **组成环明细_Stackup** 共 22 列。A:H 追踪来源及方向，I:L 为灵敏度及尺寸偏差，M:O 为中值、半公差与过程能力，P:U 为名义、中值、极值、方差贡献及两种占比，V 为配合。α 是世界方向与分析轴点积。WC 半宽累加 |α|T，RSS 半宽取 (αT/Cpk_i)² 之和的平方根。中值偏移参与上下界和能力计算。蓝图上未标注的 0/0 按 ISO 2768-1:1989 表 1 处理，限普通线性尺寸，排除倒角、圆角及角度。小于 0.5 mm、超表或 none 保留零并告警。琥珀行需工程师确认。\r\n- **装配配合与提取日志_Trace** 留存矩阵、引用、启用状态、参数原值、换算、FTA、SPA 最近点和告警。\r\n- **3D矢量与蒙特卡洛_3D_MC** 仅 3D 模式生成。给出 X/Y/Z 分量、投影、欧氏长度、径向长度的统计及各 20 个区间频数。三者以同一对规格限作数值对照，工程判定使用投影。原始日志和仿真是生成时快照，改变输入后重新运行引擎。明细与总览公式可在 Excel 重算。\r\n\r\n### 重建与项目资料\r\n\r\n```powershell\r\npy -3.12-64 -m venv .venv\r\npowershell -NoProfile -ExecutionPolicy Bypass -File .\\打包构建\\build_runtime.ps1 -Clean\r\n.\\.venv\\Scripts\\python.exe -B .\\打包构建\\portable_zip.py\r\n```\r\n\r\n以下链接在开发项目内可用。免安装整包只提供运行文件及本说明。\r\n\r\n- [轴向装配](测试样件/F62_1D_AxialStackup.CATProduct)、[配置](测试样件/F62_1D.json)、[壳体](测试样件/F62_Housing.CATPart)、[垫圈](测试样件/F62_Spacer.CATPart)、[轮毂](测试样件/F62_GearHub.CATPart)、[端盖](测试样件/F62_EndCap.CATPart)、[支架](测试样件/F62_UnrelatedBracket.CATPart)、[轴向报告](验收记录/机验产物/F62_v01_1D_AxialStackup_Report.xlsx)\r\n- [倾斜装配](测试样件/F62_3D_AngledBracketAsm.CATProduct)、[配置](测试样件/F62_3D.json)、[基座](测试样件/F62_BaseBlock.CATPart)、[斜臂](测试样件/F62_InclinedArm.CATPart)、[限位](测试样件/F62_SensorStop.CATPart)、[空间报告](验收记录/机验产物/F62_v01_3D_AngledBracket_Report.xlsx)\r\n- [阶梯件](测试样件/F62_SinglePart_StepBlock.CATPart)、[配置](测试样件/F62_Single.json)、[阶梯报告](验收记录/机验产物/F62_v01_SinglePart_Report.xlsx)、[企业模板](测试样件/F62_CustomTemplate_Sample.xlsx)\r\n- [自动验证](验收记录/自动验证.md)、[哈希清单](验收记录/SHA256.txt)、[样件生成](验收记录/复验/build_benchmarks.py)、[复验程序](验收记录/复验/verify.py)\r\n"
+        }
       },
       "pendingManualSupplement": false,
-      "initialized": true
+      "initialized": true,
+      "releaseError": ""
     },
     {
       "id": "F63",
@@ -10565,86 +10681,14 @@
           "branch": "main",
           "remote": "origin",
           "remoteUrl": "https://github.com/Chenxy1999gds/catia-v5-dev.git",
-          "commit": "1c291d361af4a70487ab8300318e8ac6e2b4802e",
-          "shortCommit": "1c291d3",
+          "commit": "de2877f1b24b8274b0bc9b842f8c18fe9c0ead00",
+          "shortCommit": "de2877f",
           "committedFiles": [
-            "02_功能项目/F72_多格式模型静默批量转换导出/README.md",
-            "02_功能项目/F72_多格式模型静默批量转换导出/打包构建/F72_Engine.spec",
-            "02_功能项目/F72_多格式模型静默批量转换导出/打包构建/build_runtime.ps1",
-            "02_功能项目/F72_多格式模型静默批量转换导出/打包构建/portable_zip.py",
-            "02_功能项目/F72_多格式模型静默批量转换导出/打包构建/requirements-build.txt",
-            "02_功能项目/F72_多格式模型静默批量转换导出/测试样件/F72_AsmBase.CATPart",
-            "02_功能项目/F72_多格式模型静默批量转换导出/测试样件/F72_AsmPin.CATPart",
-            "02_功能项目/F72_多格式模型静默批量转换导出/测试样件/F72_Bracket.CATPart",
-            "02_功能项目/F72_多格式模型静默批量转换导出/测试样件/F72_Bracket_Drawing.CATDrawing",
-            "02_功能项目/F72_多格式模型静默批量转换导出/测试样件/F72_MiniAssembly.CATProduct",
-            "02_功能项目/F72_多格式模型静默批量转换导出/测试样件/SubFolder/F72_Shaft_Special.CATPart",
-            "02_功能项目/F72_多格式模型静默批量转换导出/测试样件/SubFolder/F72_Standalone_2D.CATDrawing",
-            "02_功能项目/F72_多格式模型静默批量转换导出/测试样件/SubFolder_Dup/F72_Bracket_DupPN.CATPart",
-            "02_功能项目/F72_多格式模型静默批量转换导出/源码/F72_BatchExport.py",
-            "02_功能项目/F72_多格式模型静默批量转换导出/源码/F72_CatiaBridge.CATScript",
-            "02_功能项目/F72_多格式模型静默批量转换导出/源码/F72_StartBatchExport.CATScript",
-            "02_功能项目/F72_多格式模型静默批量转换导出/源码/requirements.txt",
-            "02_功能项目/F72_多格式模型静默批量转换导出/验收记录/SHA256.txt",
-            "02_功能项目/F72_多格式模型静默批量转换导出/验收记录/发布记录.md",
-            "02_功能项目/F72_多格式模型静默批量转换导出/验收记录/复验/audit.py",
-            "02_功能项目/F72_多格式模型静默批量转换导出/验收记录/复验/capture.py",
-            "02_功能项目/F72_多格式模型静默批量转换导出/验收记录/复验/common.py",
-            "02_功能项目/F72_多格式模型静默批量转换导出/验收记录/复验/errors.py",
-            "02_功能项目/F72_多格式模型静默批量转换导出/验收记录/复验/full.py",
-            "02_功能项目/F72_多格式模型静默批量转换导出/验收记录/复验/isolated_host.py",
-            "02_功能项目/F72_多格式模型静默批量转换导出/验收记录/复验/lookup.py",
-            "02_功能项目/F72_多格式模型静默批量转换导出/验收记录/复验/make_samples.py",
-            "02_功能项目/F72_多格式模型静默批量转换导出/验收记录/复验/measure_batch.py",
-            "02_功能项目/F72_多格式模型静默批量转换导出/验收记录/复验/monitor.py",
-            "02_功能项目/F72_多格式模型静默批量转换导出/验收记录/复验/nondefault.py",
-            "02_功能项目/F72_多格式模型静默批量转换导出/验收记录/复验/offline.py",
-            "02_功能项目/F72_多格式模型静默批量转换导出/验收记录/复验/regress.py",
-            "02_功能项目/F72_多格式模型静默批量转换导出/验收记录/机验产物/F72-BRK-001-B-20261225.igs",
-            "02_功能项目/F72_多格式模型静默批量转换导出/验收记录/机验产物/F72-BRK-001-B-20261225.stp",
-            "02_功能项目/F72_多格式模型静默批量转换导出/验收记录/机验产物/F72-BRK-001-B-20261225_Sheet_1.pdf",
-            "02_功能项目/F72_多格式模型静默批量转换导出/验收记录/机验产物/F72-BRK-001-B-20261225_Sheet_2.pdf",
-            "02_功能项目/F72_多格式模型静默批量转换导出/验收记录/机验产物/F72_Bracket_AP203.stp",
-            "02_功能项目/F72_多格式模型静默批量转换导出/验收记录/机验产物/F72_Bracket_AP214.stp",
-            "02_功能项目/F72_多格式模型静默批量转换导出/验收记录/机验产物/F72_Bracket_AP242.stp",
-            "02_功能项目/F72_多格式模型静默批量转换导出/验收记录/机验产物/F72_Bracket_IGES.CATPart",
-            "02_功能项目/F72_多格式模型静默批量转换导出/验收记录/机验产物/F72_Bracket_Original.CATPart",
-            "02_功能项目/F72_多格式模型静默批量转换导出/验收记录/机验产物/F72_Bracket_STEP.CATPart",
-            "02_功能项目/F72_多格式模型静默批量转换导出/验收记录/机验产物/F72_Export_Manifest.csv",
-            "02_功能项目/F72_多格式模型静默批量转换导出/验收记录/机验产物/F72_Export_Summary.json",
-            "02_功能项目/F72_多格式模型静默批量转换导出/验收记录/机验产物/F72_Standalone_2D-20261225.pdf",
-            "02_功能项目/F72_多格式模型静默批量转换导出/验收记录/机验截图/01_Bracket.jpg",
-            "02_功能项目/F72_多格式模型静默批量转换导出/验收记录/机验截图/02_Assembly.jpg",
-            "02_功能项目/F72_多格式模型静默批量转换导出/验收记录/机验截图/03_Drawing.jpg",
-            "02_功能项目/F72_多格式模型静默批量转换导出/验收记录/机验截图/04_STEP.jpg",
-            "02_功能项目/F72_多格式模型静默批量转换导出/验收记录/机验截图/05_IGES.jpg",
-            "02_功能项目/F72_多格式模型静默批量转换导出/验收记录/机验数据/ap.json",
-            "02_功能项目/F72_多格式模型静默批量转换导出/验收记录/机验数据/captures.json",
-            "02_功能项目/F72_多格式模型静默批量转换导出/验收记录/机验数据/clean.json",
-            "02_功能项目/F72_多格式模型静默批量转换导出/验收记录/机验数据/errors.json",
-            "02_功能项目/F72_多格式模型静默批量转换导出/验收记录/机验数据/lookup.json",
-            "02_功能项目/F72_多格式模型静默批量转换导出/验收记录/机验数据/mixed_audit.json",
-            "02_功能项目/F72_多格式模型静默批量转换导出/验收记录/机验数据/mixed_links.json",
-            "02_功能项目/F72_多格式模型静默批量转换导出/验收记录/机验数据/monitor.json",
-            "02_功能项目/F72_多格式模型静默批量转换导出/验收记录/机验数据/nondefault.json",
-            "02_功能项目/F72_多格式模型静默批量转换导出/验收记录/机验数据/offline.json",
-            "02_功能项目/F72_多格式模型静默批量转换导出/验收记录/机验数据/portable_F72_Export_Manifest.csv",
-            "02_功能项目/F72_多格式模型静默批量转换导出/验收记录/机验数据/portable_F72_Export_Summary.json",
-            "02_功能项目/F72_多格式模型静默批量转换导出/验收记录/机验数据/portable_audit.json",
-            "02_功能项目/F72_多格式模型静默批量转换导出/验收记录/机验数据/portable_links.json",
-            "02_功能项目/F72_多格式模型静默批量转换导出/验收记录/机验数据/regression.json",
-            "02_功能项目/F72_多格式模型静默批量转换导出/验收记录/机验数据/spa.json",
-            "02_功能项目/F72_多格式模型静默批量转换导出/验收记录/自动验证.md",
-            "03_发布包/F72_多格式模型静默批量转换导出/F72_BatchExport.py",
-            "03_发布包/F72_多格式模型静默批量转换导出/F72_CatiaBridge.CATScript",
-            "03_发布包/F72_多格式模型静默批量转换导出/F72_StartBatchExport.CATScript",
-            "03_发布包/F72_多格式模型静默批量转换导出/README.md",
-            "03_发布包/F72_多格式模型静默批量转换导出/requirements.txt",
             "03_发布包/README.md",
             "04_流程管理/data/catalog.json",
             "README.md"
           ],
-          "pushedAt": "2026-12-25T15:49:38.396Z"
+          "pushedAt": "2026-12-25T15:49:57.159Z"
         }
       },
       "manualChecks": {},
@@ -10729,6 +10773,15 @@
           "toStatus": "released",
           "version": "v0.1",
           "note": "F72-v0.1 · https://github.com/Chenxy1999gds/catia-v5-dev/releases/tag/F72-v0.1"
+        },
+        {
+          "at": "2026-12-25T15:49:57.172Z",
+          "actor": "codex",
+          "action": "git-push",
+          "fromStatus": "released",
+          "toStatus": "released",
+          "version": "v0.1",
+          "note": "origin/main · de2877f"
         }
       ],
       "artifacts": {
@@ -19044,5 +19097,5 @@
     }
   ],
   "createdAt": "2026-12-06T05:22:55.505Z",
-  "updatedAt": "2026-12-25T15:49:52.122Z"
+  "updatedAt": "2026-12-25T15:54:31.804Z"
 }

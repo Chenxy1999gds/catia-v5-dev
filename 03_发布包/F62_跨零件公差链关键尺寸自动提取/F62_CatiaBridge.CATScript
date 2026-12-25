@@ -1,0 +1,478 @@
+Language="VBSCRIPT"
+Const SCRIPT_VERSION = "v0.1"
+
+Function Probe(unused)
+    Probe = SCRIPT_VERSION & "|" & CATIA.SystemConfiguration.Release & "|" & CATIA.SystemConfiguration.ServicePack
+End Function
+
+Function NumberText(value)
+    NumberText = Replace(CStr(value), Mid(CStr(1.5),2,1), ".")
+End Function
+
+Function NumericValue(s)
+    NumericValue = CDbl(Replace(s,".",Mid(CStr(1.5),2,1)))
+End Function
+
+Function GetDoc(key)
+    If key = "" Then
+        Set GetDoc = CATIA.ActiveDocument
+    Else
+        Set GetDoc = CATIA.Documents.Item(key)
+    End If
+End Function
+
+Function Stream()
+    Dim obj
+    Set obj=CreateObject("ADODB.Stream")
+    obj.Type=2
+    obj.Charset="utf-8"
+    obj.Open
+    Set Stream=obj
+End Function
+
+Function Lines(file)
+    Dim s
+    Set s=Stream()
+    s.LoadFromFile file
+    Lines=Split(Replace(s.ReadText,vbCr,""),vbLf)
+    s.Close
+End Function
+
+Sub Emit(s,fields)
+    Dim i,v
+    For i=0 To UBound(fields)
+        v=fields(i)
+        If IsNull(v) Or IsEmpty(v) Then v=""
+        If VarType(v)=5 Or VarType(v)=4 Then v=NumberText(v)
+        fields(i)=Replace(Replace(Replace(CStr(v),vbTab," "),vbLf," "),vbCr," ")
+    Next
+    s.WriteText Join(fields,vbTab) & vbCrLf
+End Sub
+
+Function Packed(arr)
+    Dim i,v
+    v=""
+    For i=0 To UBound(arr)
+        v=v & " " & NumberText(arr(i))
+    Next
+    Packed=Trim(v)
+End Function
+
+Function Compose(a,b)
+    Dim r(11),i,j
+    For j=0 To 3
+        For i=0 To 2
+            r(3*j+i)=a(i)*b(3*j)+a(i+3)*b(3*j+1)+a(i+6)*b(3*j+2)
+            If j=3 Then r(9+i)=r(9+i)+a(9+i)
+        Next
+    Next
+    Compose=r
+End Function
+
+Function PathOf(item,root)
+    Dim parent
+    If TypeName(item)<>"Product" Then Exit Function
+    If item Is root Then
+        PathOf="/" & root.PartNumber
+    Else
+        Set parent=item.Parent
+        If TypeName(parent)="Products" Then PathOf=PathOf(parent.Parent,root) & "/" & item.Name
+    End If
+End Function
+
+Function ReadSelection(docName,outPath)
+    Dim sel
+    Dim doc,s,i,it,obj,key
+    Set doc=GetDoc(docName)
+    Set sel=doc.Selection
+    Set s=Stream()
+    For i=1 To sel.Count2
+        Set it=sel.Item2(i)
+        Set obj=it.Value
+        key="/" & doc.Product.PartNumber
+        On Error Resume Next
+        If TypeName(doc)="ProductDocument" Then
+            If TypeName(obj)="Product" Then
+                key=PathOf(obj,doc.Product)
+            Else
+                key=PathOf(it.LeafProduct,doc.Product)
+            End If
+        End If
+        Emit s,Array("SEL",key,TypeName(obj),obj.Name,it.Reference.DisplayName)
+        If Err.Number<>0 Then
+            Err.Clear
+            Emit s,Array("SEL",key,TypeName(obj),obj.Name,"")
+        End If
+        On Error GoTo 0
+    Next
+    s.SaveToFile outPath,2
+    s.Close
+    ReadSelection="OK"
+End Function
+
+Function ProbeUnits(outPath)
+    ProbeUnits=InspectDocument("",outPath)
+End Function
+
+Function InspectDocument(docName,outPath)
+    Dim doc,s,seen,world,root
+    Set doc=GetDoc(docName)
+    Set s=Stream()
+    Set seen=CreateObject("Scripting.Dictionary")
+    Set root=doc.Product
+    world=Array(1,0,0,0,1,0,0,0,1,0,0,0)
+    Emit s,Array("DOC",doc.Name,TypeName(doc),doc.FullName,Probe(""))
+    Walk doc,root,"/" & root.PartNumber,world,s,seen,doc
+    s.SaveToFile outPath,2
+    s.Close
+    InspectDocument="OK"
+End Function
+
+Function Visibility(doc,obj)
+    Dim sel
+    Dim show
+    Visibility="unknown"
+    On Error Resume Next
+    Set sel=doc.Selection
+    If sel.Count2<>0 Then Exit Function
+    sel.Add obj
+    If sel.VisProperties.GetShow(show)=0 Then Visibility=CStr(show=0)
+    sel.Clear
+End Function
+
+Sub Walk(doc,obj,key,world,s,seen,refDoc)
+    Dim child,i,local(11),childDoc,full,partNo
+    full=""
+    partNo=""
+    On Error Resume Next
+    full=refDoc.FullName
+    partNo=obj.PartNumber
+    On Error GoTo 0
+    Emit s,Array("NODE",key,partNo,obj.Name,full,Packed(world),Visibility(doc,obj))
+    If TypeName(refDoc)="PartDocument" Then
+        If Not seen.Exists(full) Then
+            seen.Add full,True
+            PartRows refDoc.Part,full,s
+        End If
+        Exit Sub
+    End If
+    If TypeName(refDoc)="ProductDocument" Then ConstraintRows refDoc.Product,key,s
+    For i=1 To obj.Products.Count
+        Set child=obj.Products.Item(i)
+        Set childDoc=Nothing
+        On Error Resume Next
+        Set childDoc=child.ReferenceProduct.Parent
+        If Err.Number<>0 Then Emit s,Array("LOG",key,child.Name,"Unresolved link",Err.Description)
+        On Error GoTo 0
+        child.Position.GetComponents local
+        Walk doc,child,key & "/" & child.Name,Compose(world,local),s,seen,childDoc
+    Next
+End Sub
+
+Sub ConstraintRows(root,key,s)
+    Dim cs,c,i,a,b,active,state,v,lo,hi,t,d
+    On Error Resume Next
+    Set cs=root.Connections("CATIAConstraints")
+    If Err.Number<>0 Then
+        Emit s,Array("LOG",key,"Constraints",Err.Description)
+        Exit Sub
+    End If
+    For i=1 To cs.Count
+        Set c=cs.Item(i)
+        a="":b="":state="":v="":lo="":hi="":t="":active="unknown"
+        Err.Clear
+        a=c.GetConstraintElement(1).DisplayName
+        b=c.GetConstraintElement(2).DisplayName
+        state=c.Status
+        active=CStr(Not c.IsInactive())
+        Err.Clear
+        Set d=Nothing
+        Set d=c.Dimension
+        If Err.Number=0 And Not d Is Nothing Then
+            t=TypeName(d)
+            v=d.Value
+            lo=d.MinimumTolerance
+            hi=d.MaximumTolerance
+        End If
+        Err.Clear
+        Emit s,Array("CST",key,c.Name,c.Type,state,active,a,b,t,v,lo,hi)
+    Next
+End Sub
+
+Sub PartRows(p,file,s)
+    Dim pr,i,d,t,full,short,owner,k,lo,hi,v,display
+    Set pr=p.Parameters
+    For i=1 To pr.Count
+        Set d=pr.Item(i)
+        t=TypeName(d)
+        If t="Length" Or t="Angle" Or t="RealParam" Or t="Dimension" Then
+            On Error Resume Next
+            full=d.Name
+            k=InStrRev(full,"\")
+            short=Mid(full,k+1)
+            owner=Left(full,k)
+            lo="":hi="":v="":display=""
+            v=d.Value
+            display=d.ValueAsString
+            lo=d.MinimumTolerance
+            hi=d.MaximumTolerance
+            If Err.Number<>0 Then Emit s,Array("LOG",file,full,Err.Description)
+            On Error GoTo 0
+            Emit s,Array("PAR",file,full,short,t,v,display,lo,hi,owner)
+        End If
+    Next
+    FtaRows p,file,s
+End Sub
+
+Sub FtaRows(p,file,s)
+    Dim sets,anns,i,j,an,d,t,n,u,l,du,dl,m,v,found
+    On Error Resume Next
+    found=0
+    Set sets=p.AnnotationSets
+    If Err.Number<>0 Then
+        Emit s,Array("LOG",file,"FTA unavailable",Err.Description)
+        Exit Sub
+    End If
+    For i=1 To sets.Count
+        Set anns=sets.Item(i).Annotations
+        For j=1 To anns.Count
+            Err.Clear
+            Set an=anns.Item(j)
+            Set d=an.Dimension3D.Get2dAnnot()
+            If Err.Number=0 Then
+                d.GetTolerances t,n,u,l,du,dl,m
+                v=d.Parameters.Item(1).Value
+                If Err.Number=0 Then
+                    Emit s,Array("FTA",file,an.Name,v,t,Trim(n),u,l,du,dl,m,d.DimType)
+                    found=found+1
+                End If
+            End If
+            If Err.Number<>0 Then Emit s,Array("LOG",file,"FTA skipped",Err.Description)
+        Next
+    Next
+    If found=0 Then Emit s,Array("LOG",file,"FTA","No readable Dimension3D",Err.Description)
+End Sub
+
+Function ResolveRef(doc,key,feature,ByRef inst)
+    Dim p,parts,i,el
+    Set inst=doc.Product
+    parts=Split(key,"/")
+    If parts(1)<>inst.PartNumber Then Err.Raise 513,,"Wrong root: " & key
+    If TypeName(doc)="ProductDocument" Then
+        For i=2 To UBound(parts)
+            Set inst=inst.Products.Item(parts(i))
+        Next
+        Set p=inst.ReferenceProduct.Parent.Part
+    Else
+        Set p=doc.Part
+    End If
+    If Left(feature,4)="ref:" Then
+        Set ResolveRef=p.CreateReferenceFromName(Mid(feature,5))
+    Else
+        Set el=p.FindObjectByName(feature)
+        Set ResolveRef=p.CreateReferenceFromObject(el)
+    End If
+End Function
+
+Sub ShapeRow(s,id,key,feature,space,m)
+    Dim r(8),pt(2),ax(2),kind,origin,vec,normal(2)
+    kind=m.GeometryName
+    origin="":vec=""
+    Select Case kind
+    Case 11
+        m.GetPoint pt
+        origin=Packed(pt)
+    Case 7
+        m.GetPlane r
+        origin=Packed(Array(r(0),r(1),r(2)))
+        normal(0)=r(4)*r(8)-r(5)*r(7)
+        normal(1)=r(5)*r(6)-r(3)*r(8)
+        normal(2)=r(3)*r(7)-r(4)*r(6)
+        vec=Packed(normal)
+    Case 4,6
+        m.GetAxis ax
+        m.GetPointsOnAxis r
+        vec=Packed(ax)
+        origin=Packed(Array(r(0),r(1),r(2)))
+    Case 10
+        m.GetDirection ax
+        m.GetPointsOnCurve r
+        vec=Packed(ax)
+        origin=Packed(Array(r(0),r(1),r(2)))
+    Case 9
+        m.GetCenter pt
+        m.GetAxis ax
+        vec=Packed(ax)
+        origin=Packed(pt)
+    End Select
+    Emit s,Array("GEO",id,key,feature,space,kind,origin,vec)
+End Sub
+
+Function MeasureGeometry(docName,specPath,outPath)
+    Dim doc,s,spa,row,w,ca,cb,a,b,m,r(8),gap,context
+    Set doc=GetDoc(docName)
+    Set spa=doc.GetWorkbench("SPAWorkbench")
+    Set s=Stream()
+    context=(TypeName(doc)="ProductDocument")
+    For Each row In Lines(specPath)
+        If row<>"" Then
+            w=Split(row,vbTab)
+            Set a=ResolveRef(doc,w(1),w(2),ca)
+            Set m=spa.GetMeasurable(a)
+            ShapeRow s,w(0),w(1),w(2),"local",m
+            If context Then Set m=spa.GetMeasurableInContext(a,ca)
+            ShapeRow s,w(0),w(1),w(2),"world",m
+            If UBound(w)=4 Then
+                Set b=ResolveRef(doc,w(3),w(4),cb)
+                ShapeRow s,w(0),w(3),w(4),"local",spa.GetMeasurable(b)
+                If context Then
+                    ShapeRow s,w(0),w(3),w(4),"world",spa.GetMeasurableInContext(b,cb)
+                    gap=m.GetMinimumDistanceInContext(b,cb)
+                    m.GetMinimumDistancePointsInContext b,cb,r
+                Else
+                    ShapeRow s,w(0),w(3),w(4),"world",spa.GetMeasurable(b)
+                    gap=m.GetMinimumDistance(b)
+                    m.GetMinimumDistancePoints b,r
+                End If
+                Emit s,Array("DIST",w(0),gap,Packed(Array(r(0),r(1),r(2))),Packed(Array(r(3),r(4),r(5))))
+            End If
+        End If
+    Next
+    s.SaveToFile outPath,2
+    s.Close
+    MeasureGeometry="OK"
+End Function
+
+Function BuildVisualizationPart(specPath,outPartPath)
+    Dim doc,prior,problem,fs,refresh
+    Set fs=CreateObject("Scripting.FileSystemObject")
+    If outPartPath<>"" Then
+        If fs.FileExists(outPartPath) Then BuildVisualizationPart="ERROR|Output already exists":Exit Function
+    End If
+    prior=CATIA.DisplayFileAlerts
+    refresh=CATIA.RefreshDisplay
+    Set doc=CATIA.Documents.Add("Part")
+    On Error Resume Next
+    CATIA.DisplayFileAlerts=False
+    CATIA.RefreshDisplay=False
+    DrawResults doc,specPath
+    If Err.Number=0 And outPartPath<>"" Then doc.SaveAs outPartPath
+    If Err.Number<>0 Then
+        problem=Err.Description
+        doc.Close
+        BuildVisualizationPart="ERROR|" & problem
+    Else
+        BuildVisualizationPart=doc.Name
+    End If
+    CATIA.RefreshDisplay=refresh
+    CATIA.DisplayFileAlerts=prior
+End Function
+
+Sub DrawResults(doc,specPath)
+    Dim sel
+    Dim p,h,g,ps,items,row,w,el,a,b,ln,i,k,obj,linesToPaint
+    Set linesToPaint=CreateObject("Scripting.Dictionary")
+    Set sel=doc.Selection
+    Set p=doc.Part
+    Set h=p.HybridBodies.Add
+    h.Name="F62_Stackup_Path_Viz"
+    Set g=p.HybridShapeFactory
+    Set ps=p.Parameters.RootParameterSet.ParameterSets.CreateSet("F62_Stackup_Results")
+    Set items=ps.DirectParameters
+    For Each row In Lines(specPath)
+        If row<>"" Then
+            w=Split(row,vbTab)
+            Select Case w(0)
+            Case "REAL"
+                Set el=items.CreateReal(w(1),NumericValue(w(2)))
+            Case "TEXT"
+                Set el=items.CreateString(w(1),w(2))
+            Case "LINE"
+                Set a=g.AddNewPointCoord(NumericValue(w(2)),NumericValue(w(3)),NumericValue(w(4)))
+                Set b=g.AddNewPointCoord(NumericValue(w(5)),NumericValue(w(6)),NumericValue(w(7)))
+                h.AppendHybridShape a
+                h.AppendHybridShape b
+                Set ln=g.AddNewLinePtPt(p.CreateReferenceFromObject(a),p.CreateReferenceFromObject(b))
+                h.AppendHybridShape ln
+                ln.Name=w(1)
+                linesToPaint.Add CStr(linesToPaint.Count),row
+            End Select
+        End If
+    Next
+    ' VisProperties requires solved geometry in B33. Update once before styling.
+    p.Update
+    sel.Clear
+    For i=0 To linesToPaint.Count-1
+        sel.Add h.HybridShapes.Item(3*i+1)
+        sel.Add h.HybridShapes.Item(3*i+2)
+    Next
+    If sel.Count2>0 Then sel.VisProperties.SetShow 1
+    sel.Clear
+    For i=0 To linesToPaint.Count-1
+        w=Split(linesToPaint.Item(CStr(i)),vbTab)
+        sel.Add h.HybridShapes.Item(3*i+3)
+        sel.VisProperties.SetRealColor CInt(w(8)),CInt(w(9)),CInt(w(10)),1
+        sel.VisProperties.SetRealWidth CInt(w(11)),1
+        sel.Clear
+    Next
+    sel.Add p.OriginElements.PlaneXY
+    sel.Add p.OriginElements.PlaneYZ
+    sel.Add p.OriginElements.PlaneZX
+    sel.VisProperties.SetShow 1
+    sel.Clear
+    p.Update
+    CATIA.ActiveWindow.ActiveViewer.Reframe
+End Sub
+
+Function CaptureView(docName,outPngPath,viewMode)
+    Dim doc,viewer,vp,original(2),problem,bmp
+    Set doc=GetDoc(docName)
+    doc.Activate
+    Set viewer=CATIA.ActiveWindow.ActiveViewer
+    Set vp=viewer.Viewpoint3D
+    vp.PutSightDirection Array(-0.44,0.82,-0.37)
+    vp.PutUpDirection Array(-0.175,0.326,0.929)
+    viewer.Viewpoint3D=vp
+    If LCase(viewMode)="front" Then
+        vp.PutSightDirection Array(0,1,0)
+        vp.PutUpDirection Array(0,0,1)
+        viewer.Viewpoint3D=vp
+    End If
+    viewer.RenderingMode=1
+    viewer.Reframe
+    If TypeName(doc)="PartDocument" Then
+        viewer.ZoomIn
+        viewer.ZoomIn
+    End If
+    viewer.GetBackgroundColor original
+    On Error Resume Next
+    viewer.PutBackgroundColor Array(0.98,0.99,1.0)
+    viewer.Update
+    ' B33 InfTypeLib CatCaptureFormat stops at SVG (7). BMP=4 is lossless.
+    bmp=outPngPath & ".bmp"
+    ExportPng viewer,bmp,outPngPath
+    If Err.Number<>0 Then problem=Err.Description
+    viewer.PutBackgroundColor original
+    viewer.Update
+    If problem<>"" Then
+        CaptureView="ERROR|" & problem
+    Else
+        CaptureView=CStr(viewer.Width) & "x" & CStr(viewer.Height)
+    End If
+End Function
+
+Sub ExportPng(viewer,bmp,file)
+    Dim io,img,proc,png
+    Set io=CreateObject("Scripting.FileSystemObject")
+    If io.FileExists(bmp) Or io.FileExists(file) Then Err.Raise 513,,"Capture exists"
+    viewer.CaptureToFile 4,bmp
+    Set img=CreateObject("WIA.ImageFile")
+    img.LoadFile bmp
+    Set proc=CreateObject("WIA.ImageProcess")
+    proc.Filters.Add proc.FilterInfos("Convert").FilterID
+    proc.Filters(1).Properties("FormatID").Value="{B96B3CAF-0728-11D3-9D7B-0000F81EF32E}"
+    Set png=proc.Apply(img)
+    png.SaveFile file
+    Set img=Nothing
+    io.DeleteFile bmp
+End Sub

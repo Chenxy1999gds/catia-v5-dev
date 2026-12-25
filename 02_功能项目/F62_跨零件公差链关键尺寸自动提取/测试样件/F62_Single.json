@@ -1,0 +1,32 @@
+{
+  "gap": [
+    [
+      "F62_SinglePart_StepBlock",
+      "Start"
+    ],
+    [
+      "F62_SinglePart_StepBlock",
+      "Finish"
+    ]
+  ],
+  "links": [
+    {
+      "id": "StepA",
+      "part": "F62_SinglePart_StepBlock",
+      "name": "StepA",
+      "axis": "X"
+    },
+    {
+      "id": "StepB",
+      "part": "F62_SinglePart_StepBlock",
+      "name": "StepB",
+      "axis": "X"
+    },
+    {
+      "id": "StepC",
+      "part": "F62_SinglePart_StepBlock",
+      "name": "StepC",
+      "axis": "X"
+    }
+  ]
+}

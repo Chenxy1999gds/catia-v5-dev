@@ -1,0 +1,20 @@
+{
+  "start": "GearHub.1",
+  "end": "EndCap.1",
+  "gap": [
+    [
+      "GearHub.1",
+      "Gap"
+    ],
+    [
+      "EndCap.1",
+      "Gap"
+    ]
+  ],
+  "inspect": [
+    [
+      "GearHub.1",
+      "Axis"
+    ]
+  ]
+}
