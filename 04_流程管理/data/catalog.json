@@ -4999,7 +4999,12 @@
         "manualVerifiedAt": null,
         "manualVerifyNote": null,
         "releasedAt": "2026-12-25T15:48:10.506Z",
-        "portableRelease": null,
+        "portableRelease": {
+          "ok": true,
+          "skipped": true,
+          "status": "skipped",
+          "reason": "无免安装压缩包"
+        },
         "planVersion": "v0.1",
         "machineFingerprint": "[[\"F33_PlasticToleranceAnnotator.catvba\",\"EA95D8B1EAF6EB9EDFAD43F4389626C9034A47404AECD7BB04DCC505BE9B00EF\"]]",
         "manualFingerprint": null,
@@ -5011,7 +5016,55 @@
             "version": "v0.1",
             "sha256": "EA95D8B1EAF6EB9EDFAD43F4389626C9034A47404AECD7BB04DCC505BE9B00EF"
           }
-        ]
+        ],
+        "gitPush": {
+          "ok": true,
+          "skipped": false,
+          "status": "pushed",
+          "branch": "main",
+          "remote": "origin",
+          "remoteUrl": "https://github.com/Chenxy1999gds/catia-v5-dev.git",
+          "commit": "85c09150386171826de65732aac3fc74f35cd104",
+          "shortCommit": "85c0915",
+          "committedFiles": [
+            "02_功能项目/F33_基于标准的塑料件公差自动标注/README.md",
+            "02_功能项目/F33_基于标准的塑料件公差自动标注/测试样件/F33_EnterpriseCustom_Demo.ini",
+            "02_功能项目/F33_基于标准的塑料件公差自动标注/测试样件/F33_PlasticBracket_Sample.CATDrawing",
+            "02_功能项目/F33_基于标准的塑料件公差自动标注/测试样件/F33_PlasticBracket_Sample.CATPart",
+            "02_功能项目/F33_基于标准的塑料件公差自动标注/源码/F33_PlasticToleranceAnnotator.catvba",
+            "02_功能项目/F33_基于标准的塑料件公差自动标注/源码/vba_src/F33_TolCore.bas",
+            "02_功能项目/F33_基于标准的塑料件公差自动标注/源码/vba_src/F33_TolEvents.cls",
+            "02_功能项目/F33_基于标准的塑料件公差自动标注/源码/vba_src/F33_TolTables.bas",
+            "02_功能项目/F33_基于标准的塑料件公差自动标注/源码/vba_src/F33_TolView.frm",
+            "02_功能项目/F33_基于标准的塑料件公差自动标注/源码/vba_src/build_catvba.py",
+            "02_功能项目/F33_基于标准的塑料件公差自动标注/验收记录/f33_machine.py",
+            "02_功能项目/F33_基于标准的塑料件公差自动标注/验收记录/发布记录.md",
+            "02_功能项目/F33_基于标准的塑料件公差自动标注/验收记录/机验产物/F33_ISO20457_TG6.csv",
+            "02_功能项目/F33_基于标准的塑料件公差自动标注/验收记录/机验产物/F33_PlasticBracket_Sample.CATDrawing",
+            "02_功能项目/F33_基于标准的塑料件公差自动标注/验收记录/机验产物/F33_PlasticBracket_Sample.CATPart",
+            "02_功能项目/F33_基于标准的塑料件公差自动标注/验收记录/机验截图/M0_sheet1.jpg",
+            "02_功能项目/F33_基于标准的塑料件公差自动标注/验收记录/机验截图/M2_detail_after.jpg",
+            "02_功能项目/F33_基于标准的塑料件公差自动标注/验收记录/机验截图/M2_detail_before.jpg",
+            "02_功能项目/F33_基于标准的塑料件公差自动标注/验收记录/机验截图/M2_sheet1_after.jpg",
+            "02_功能项目/F33_基于标准的塑料件公差自动标注/验收记录/机验截图/M2_sheet1_before.jpg",
+            "02_功能项目/F33_基于标准的塑料件公差自动标注/验收记录/机验数据/M0.json",
+            "02_功能项目/F33_基于标准的塑料件公差自动标注/验收记录/机验数据/M1.json",
+            "02_功能项目/F33_基于标准的塑料件公差自动标注/验收记录/机验数据/M2.json",
+            "02_功能项目/F33_基于标准的塑料件公差自动标注/验收记录/机验数据/M3.json",
+            "02_功能项目/F33_基于标准的塑料件公差自动标注/验收记录/机验数据/M4.json",
+            "02_功能项目/F33_基于标准的塑料件公差自动标注/验收记录/机验数据/M5.json",
+            "02_功能项目/F33_基于标准的塑料件公差自动标注/验收记录/机验数据/M6.json",
+            "02_功能项目/F33_基于标准的塑料件公差自动标注/验收记录/机验数据/M7.json",
+            "02_功能项目/F33_基于标准的塑料件公差自动标注/验收记录/机验数据/M8.json",
+            "02_功能项目/F33_基于标准的塑料件公差自动标注/验收记录/自动验证.md",
+            "03_发布包/F33_基于标准的塑料件公差自动标注/F33_PlasticToleranceAnnotator.catvba",
+            "03_发布包/F33_基于标准的塑料件公差自动标注/README.md",
+            "03_发布包/README.md",
+            "04_流程管理/data/catalog.json",
+            "README.md"
+          ],
+          "pushedAt": "2026-12-25T15:48:23.117Z"
+        }
       },
       "manualChecks": {},
       "history": [
@@ -5077,6 +5130,15 @@
           "toStatus": "released",
           "version": "v0.1",
           "note": "CATIA V5-6R2023 B33 SP4 本机 M0-M8 全量无弹窗机验通过，已独立复核源码字节、SHA-256、CSV 与前后 2D 工程图截图，详见 验收记录/自动验证.md"
+        },
+        {
+          "at": "2026-12-25T15:48:23.129Z",
+          "actor": "agy",
+          "action": "git-push",
+          "fromStatus": "released",
+          "toStatus": "released",
+          "version": "v0.1",
+          "note": "origin/main · 85c0915"
         }
       ],
       "artifacts": {
@@ -10439,7 +10501,7 @@
       "quarter": "Q1",
       "excelStatus": "待评估",
       "excelNotes": "",
-      "status": "pending_machine_verify",
+      "status": "released",
       "version": "v0.1",
       "userRequirement": "",
       "lastError": "",
@@ -10449,19 +10511,40 @@
         "agyConversationTitle": "[F72] 多格式模型静默批量转换导出（STEP/IGES/STL/PDF）",
         "agyRunState": null,
         "cospanJobId": "codex-261225151549-b55a48",
-        "cospanSessionId": null,
+        "cospanSessionId": "01a2adc5-ccc0-7e60-8678-41521b7a8e83",
         "planMarkdown": "# F72 多格式模型静默批量转换导出（STEP/IGES/STL/PDF）v0.1 实施方案与验收计划\n\n## 1. 需求对齐与元数据核对\n\n- **功能编号与名称**：`F72` · 多格式模型静默批量转换导出（STEP/IGES/STL/PDF）\n- **业务模块**：`数据交换与集成`（已核对，与台账一致，无需修正）\n- **适用文档**：`All`（覆盖 `.CATPart`、`.CATProduct`、`.CATDrawing`）\n- **核心机制**：无人值守批量读取目录中的 3D 数模与工程图，一键导出 STEP（`.stp`）、IGES（`.igs`）、STL（`.stl`）、3DXML（`.3dxml`）、VRML（`.wrl`）或 PDF（`.pdf`）/ DWG（`.dwg`）/ DXF（`.dxf`），并按“图号-版本-日期”规则自动归档命名，输出结构化清单（CSV + JSON）。\n- **参考 API**：`Documents.Open`, `Document.ExportData`, `SettingControllers`\n- **参考仓库评估状态（已在线查阅）**：\n  - `evereux/pycatia`（MIT License，Copyright © 2018 Paul Bourne）：已在线核对 `Document.export_data`、`Application.setting_controllers`、`StepSettingAtt`、`Ig2SettingAtt` 的调用方式与参数接口；本项目不打包冗余的 `pycatia` 整库，直接以 `pywin32` + CATIA 桥接宏实现更轻量、可控的免安装引擎。\n  - `catia-v5-mcp-server`（开源 CATIA V5 COM 自动化项目）：已在线查阅其通过 Python + `pywin32` 驱动本地 CATIA V5 批量导出 STEP/IGES/STL/PDF/DWG/3DXML/VRML 的架构思路。\n- **典型工程场景**：\n  - **外协发图 / 工艺下游交付**：一次性扫描项目文件夹（含子目录）中的 3D 零件、装配体和 2D 工程图，自动按“图号-版本-日期”规范重命名并分格式归档到 `STEP/`、`IGES/`、`STL/`、`PDF/`、`DWG/` 等子目录。\n  - **无人值守定时批处理**：通过命令行参数（`--yes`）接入批处理脚本或任务计划，在无需人工点击任何弹窗的前提下完成全目录转换，并输出可供 Excel 直接打开核对的 UTF-8 BOM CSV 清单与 JSON 汇总报告。\n\n---\n\n## 2. 技术路线选型与架构设计\n\n### 2.1 技术路线：Python + pywin32 免安装引擎（PyInstaller `--onedir`）+ 轻量 `.CATScript` 启动/桥接宏\n\n**选型依据**（遵循 `AGENTS.md` 第 3 节）：\n- 本功能核心诉求是**多文件目录递归扫描、3D/2D 混合格式自动路由、单件失败隔离与超时保护、复杂命名清洗/去重归档、UTF-8 BOM CSV + JSON 跨文件汇总清单，以及 CLI 无人值守队列**，且台账推荐技术栈为 `Python / C#`。\n- 采用与工作区 `F88` / `F89` 一致的**“轻量 `.CATScript` 启动宏 + `.CATScript` 原生桥接宏 + PyInstaller `--onedir` 免安装 Windows x64 引擎”**架构：\n  1. 终端工程师只需解压 ZIP，在 CATIA 内通过 `Alt+F8` 运行 `F72_StartBatchExport.CATScript`，无需安装 Python、Anaconda 或 `pycatia`，无需配置 `PATH`。\n  2. 自动化流水线或机验可直接调用 `runtime\\F72_Engine\\F72_Engine.exe --source ... --output ... --formats ... --yes` 实现纯无弹窗批处理。\n  3. 仅依赖最小运行库 `pywin32`（排除 `pycatia`、`tkinter`、`matplotlib`、`PyQt*`、`PySide*`、`pythonwin`、`*.chm`），免安装包体积小、启动快、可审计。\n\n### 2.2 项目目录与文件级设计\n\n项目目录：`02_功能项目/F72_多格式模型静默批量转换导出/`\n\n| 路径 | 职责与关键约束 |\n|---|---|\n| `源码/F72_StartBatchExport.CATScript` | v0.1 启动宏（ASCII、无 BOM、CRLF、`Language=\"VBSCRIPT\"`、`Const SCRIPT_VERSION = \"v0.1\"`）。入口 `CATMain` 支持空会话或带活动文档启动（将当前文档目录作为默认源目录提示），按 6 级查找顺序定位 `runtime\\F72_Engine\\F72_Engine.exe`（或开发态 `.venv`/Python），异步拉起控制台窗口避免阻塞 CATIA 主线程。提供无弹窗机验入口 `Probe(\"\")` 与 `ResolveLaunchCommand(overrideDir, allowPrompt)`。 |\n| `源码/F72_CatiaBridge.CATScript` | v0.1 原生桥接宏（ASCII、无 BOM、CRLF、`Language=\"VBSCRIPT\"`、`Const SCRIPT_VERSION = \"v0.1\"`，无类型 `Selection`）。由引擎经 `SystemService.ExecuteScript` 调用，全部函数无弹窗，负责：探测/读写与恢复 `SettingControllers`（STEP/IGES/VRML/DXF/图形格式等）、静默控制 `DisplayFileAlerts`、读取 3D `PartNumber`/`Revision` 及 `CATDrawing` 关联 3D 视图（`GenerativeBehavior.Document`）或 `Parameters` 元数据、安全执行 `ExportData`、查询当前打开文档列表、以及机验专用几何重导入 SPA 体积/面积对比与 `ActiveViewer.CaptureToFile` 截图辅助。 |\n| `源码/F72_BatchExport.py` | v0.1 主引擎。实现目录扫描（支持递归、跳过符号链接/目录联接）、格式能力路由、图号-版本-日期命名与合法性清洗、冲突处理、Dry-Run 预览确认（交互模式）与 `--yes` 无人值守执行、单件异常捕获与隔离继续、已打开文档只读保护（绝不关闭/保存用户原文档，本批新开文档导出后立即关闭）、SettingControllers 快照与退出还原、UTF-8 BOM CSV + JSON 清单生成，以及 `--self-check` 自检入口。 |\n| `源码/requirements.txt` | 锁定最小运行依赖（`pywin32`）。 |\n| `打包构建/build_runtime.ps1` | 在项目 `.venv` 中安装依赖、`pip check`、调用 PyInstaller `--onedir` 输出至 `runtime/F72_Engine/`，并执行冻结态 `--self-check` 校验版本、桥接宏与依赖。 |\n| `打包构建/F72_Engine.spec` | PyInstaller `--onedir` 规格文件，输出 `runtime/F72_Engine/F72_Engine.exe`，排除所有无关 GUI/科学库及 `.chm`。 |\n| `打包构建/requirements-build.txt` | 锁定 PyInstaller 构建依赖。 |\n| `打包构建/portable_zip.py` | 将 `源码/*.CATScript`、中文 `README.md` 和完整 `runtime/F72_Engine/` 打包为 `打包构建/F72_v0.1_免安装.zip`，并逐成员比对 SHA-256 原子落盘。 |\n| `README.md` | 完整中文文档：整包解压与首次添加宏库、每个脚本的入口/版本/参数说明、交互确认与取消行为、6 级查找顺序、命令行无人值守示例、命名与归档规则、CATIA 格式/权限限制说明、重打包步骤及上游许可声明。 |\n| `测试样件/` | 6 份自包含只读 CATIA V5-6R2023 B33 SP4 基准样件（见第 4 节）。 |\n| `验收记录/` | `自动验证.md`（含嵌入的转换前后 3D/2D 视图截图）、`机验产物/`（关键对比 `.CATPart` 与清单，不进 `03_发布包/`）、`机验截图/`、`SHA256.txt`。 |\n\n---\n\n## 3. 核心业务规则与边界处理\n\n### 3.1 文档类型与格式支持矩阵\n\n| 源文档 | 原生支持导出格式 | 扩展名参数 | 说明与边界处理 |\n|---|---|---|---|\n| `.CATPart` (`PartDocument`) | `STEP`, `IGES`, `STL`, `3DXML`, `VRML` | `stp`, `igs`, `stl`, `3dxml`, `wrl` | 自动忽略 2D 格式请求（不报错误） |\n| `.CATProduct` (`ProductDocument`) | `STEP`, `IGES`, `3DXML`, `VRML` | `stp`, `igs`, `3dxml`, `wrl` | CATIA V5 不支持对 `CATProduct` 直接调用 `ExportData(..., \"stl\")`；请求 `stl` 时明确记为 `SKIP`（原因 `UNSUPPORTED_CATPRODUCT_STL`），不触发弹窗命令，不中断同件其他格式导出 |\n| `.CATDrawing` (`DrawingDocument`) | `PDF`, `DWG`, `DXF` | `pdf`, `dwg`, `dxf` | 自动忽略 3D 格式请求；按需探测多页 PDF 导出设置，并准确统计实际生成的单/多文件产物 |\n\n- **按需打开优化**：若用户本次仅请求 3D 格式（如 `stp,stl`），引擎直接跳过 `.CATDrawing` 不打开；同理仅请求 2D 格式时跳过 `.CATPart`/`.CATProduct`。\n\n### 3.2 “图号-版本-日期”自动命名与归档规则\n\n1. **元数据提取优先级**：\n   - **3D（`.CATPart` / `.CATProduct`）**：读取 `doc.Product.PartNumber` 与 `doc.Product.Revision`；`PartNumber` 为空时回退为源文件名（不含扩展名）。\n   - **2D（`.CATDrawing`）**：优先遍历各工作表视图，通过 `view.GenerativeBehavior.Document` 获取首个有效关联 3D `Product` 的 `PartNumber` 与 `Revision`；若为纯 2D 图或 3D 断链，回退读取 `DrawingDocument.Parameters` 中常见命名属性（`PartNumber`/`DrawingNumber`/`图号`、`Revision`/`Version`/`版本`），仍无值则回退为源文件名。\n2. **命名模板**：\n   - 有版本号：`{PartNumber}-{Revision}-{YYYYMMDD}.{ext}`（例：`F72-BRK-001-B-20261225.stp`）\n   - 无版本号（默认省略空段，避免双连字符）：`{PartNumber}-{YYYYMMDD}.{ext}`（例：`F72_SFT_002_-20261225.stp`；可选 `--empty-rev-token` 填占位符）\n   - 日期默认取当天本地 `YYYYMMDD`，支持 `--date YYYYMMDD` 指定固定批次日期。\n3. **路径安全与字符清洗**：\n   - 非法字符 `\\ / : * ? \" < > |`、控制字符、首尾空格与末尾点替换为 `_`；规避 Windows 保留文件名（`CON`/`PRN`/`AUX`/`NUL`/`COM1-9`/`LPT1-9`）并检查完整路径长度。\n4. **归档布局（`--layout`）**：\n   - `by-format`（默认）：`<输出根目录>/<FORMAT_DIR>/<归档文件名>`（如 `STEP/`、`IGES/`、`STL/`、`3DXML/`、`VRML/`、`PDF/`、`DWG/`、`DXF/`）\n   - `flat`：全部平铺在 `<输出根目录>/`\n   - `mirror`：保持源目录相对层级输出\n5. **同名冲突策略（`--conflict`）**：\n   - `suffix`（默认）：保留已有文件，新文件依次追加 `_2`、`_3` 并在清单 `Note` 中记录冲突；\n   - `skip`：跳过已存在同名目标文件并记为 `SKIP`（支持断点续跑）；\n   - `overwrite`：覆盖已有同名文件。\n\n### 3.3 `SettingControllers` 控制与无污染安全策略\n\n- **STEP 协议控制（`--step-ap keep|203|214|242`，默认 `keep`）**：通过 `CATIA.SettingControllers.Item(\"CATSdeStepSettingCtrl\")`（带容错探测）在修改前保存原 `AttAP` 值，实测本机 B33 SP4 对应的协议枚举映射并在转换前切换，批次结束（含异常路径）强制还原原值，不污染用户个人配置。\n- **其他格式控制器诊断与可选控制**：安全探测 `CATIdeIgesSettingCtrl`、`CATVisVrmlSettingCtrl`、`CATDxfSettingCtrl` 及图形格式（多页单 PDF）控制器；凡修改均做执行前快照与退出还原，不支持或被管理员锁定的属性自动降级为只读记录并在清单 `SettingNote` 中注明。\n- **会话与文档零破坏**：\n  - 批次前记录 `CATIA.DisplayFileAlerts` 原值并设为 `False`，退出必还原。\n  - 转换前登记会话已打开文档集合：原本已打开的文档只读导出、不调用 `Save`、不关闭；本批新打开的文档导出完成后立即静默关闭，防止大批量转换导致 CATIA 内存溢出或窗口堆积。\n  - 交互模式必须先完成目录扫描并展示数量、样本列表、导出格式和输出路径预览，用户明确输入 `y` 确认后才创建目录与调用 CATIA；回车/`n`/EOF/无效输入均安全取消退出。\n\n### 3.4 输出清单与命令行接口\n\n- **导出清单**：\n  - `F72_Export_Manifest.csv`（UTF-8 BOM，含序号、相对路径、文档类型、图号、版本、目标格式、状态 `OK`/`SKIP`/`ERR`、输出相对路径、文件字节数、耗时秒、配置备注、说明）\n  - `F72_Export_Summary.json`（UTF-8，含版本、CATIA Release、命令行参数、SettingControllers 状态、汇总计数与逐条记录）\n- **核心 CLI 参数**：\n  - `--self-check`：无 CATIA 离线自检（返回 JSON）\n  - `--source <dir> --output <dir> --formats <list|all|3d|2d>`\n  - `--recursive` / `--no-recursive`（默认递归）\n  - `--layout by-format|flat|mirror`（默认 `by-format`）\n  - `--conflict suffix|skip|overwrite`（默认 `suffix`）\n  - `--date YYYYMMDD`、`--step-ap keep|203|214|242`\n  - `--dry-run`（仅扫描与命名预览，不连接 CATIA）\n  - `--yes`（跳过交互确认，无人值守直接执行）\n  - `--bridge-dir <dir>`（显式指定桥接宏目录）\n\n---\n\n## 4. 只读基准样件与可重复 CATIA 实机验收用例\n\n所有样件在本机 CATIA V5-6R2023 B33 SP4 生成后设为只读存入 `测试样件/`；每轮机验均完整复制到 `%TEMP%` 独立副本并核对装配及工程图链接全部指向副本。\n\n### 4.1 基准样件清单\n\n| 样件相对路径 | 文档类型 | 元数据 | 验收用途 |\n|---|---|---|---|\n| `F72_Bracket.CATPart` | `PartDocument` | `PartNumber=F72-BRK-001`, `Revision=B` | 带通孔与立筋标准机械件（已知真值体积/面积），验证 5 种 3D 格式导出与 STEP/IGES 重导入几何精度 |\n| `SubFolder/F72_Shaft_Special.CATPart` | `PartDocument` | `PartNumber=F72/SFT|002*`, `Revision=\"\"` | 验证子目录递归、非法字符清洗、空版本省略双连字符规则 |\n| `SubFolder_Dup/F72_Bracket_DupPN.CATPart` | `PartDocument` | `PartNumber=F72-BRK-001`, `Revision=B` | 与样件 1 同图号同版本但几何不同，验证冲突策略（`suffix`→`_2`、`skip`、`overwrite`） |\n| `F72_MiniAssembly.CATProduct`（关联 `F72_AsmBase.CATPart` + `F72_AsmPin.CATPart`） | `ProductDocument` | `PartNumber=F72-ASM-100`, `Revision=A` | 验证装配体导出 `stp`/`igs`/`3dxml`/`wrl`，以及遇 `stl` 静默 `SKIP` 不中断 |\n| `F72_Bracket_Drawing.CATDrawing`（关联 `F72_Bracket.CATPart`，2 页工作表） | `DrawingDocument` | 自动关联读取 `F72-BRK-001` / `B` | 验证从 3D 生成视图读取图号与版本，批量导出 `pdf`/`dwg`/`dxf` 及多页 PDF 行为 |\n| `SubFolder/F72_Standalone_2D.CATDrawing` | `DrawingDocument` | 无 3D 关联（纯 2D 图） | 验证元数据安全回退至源文件名 `F72_Standalone_2D` 并正确导出 `pdf`/`dwg` |\n\n### 4.2 自动机验用例清单（全无弹窗 + 超时保护）\n\n1. **脚本格式与静态审计**：核对 `F72_StartBatchExport.CATScript`、`F72_CatiaBridge.CATScript` 的 ASCII/无 BOM、全 CRLF、`Language=\"VBSCRIPT\"`、`Const SCRIPT_VERSION = \"v0.1\"`、无类型 `Selection` 及 SHA-256。\n2. **CATIA 原生加载与启动宏路径单测**：通过 `SystemService.ExecuteScript` 调用两份宏的 `Probe(\"\")` 与 `ResolveLaunchCommand(...)`，覆盖真实免安装包、源码目录、环境变量覆盖、记忆路径、缺运行时返回 `ERROR` 等场景。\n3. **全量混合目录批量导出（`--formats all --layout by-format --conflict suffix --date 20261225 --yes`）**：\n   - 验证全部 6 份样件（含装配子件共 8 份文档）按正确目录与“图号-版本-日期”命名产出；\n   - 逐类文件校验格式魔数与非空完整性：`STEP`（`ISO-10303-21;`）、`IGES`（`T` 终止段）、`STL`（二进制三角面片数或 ASCII `solid`）、`3DXML`（ZIP `PK` 头）、`VRML`（`#VRML`）、`PDF`（`%PDF-` 与 `%%EOF`）、`DWG`（`AC10`）、`DXF`（`SECTION`/`EOF`）；\n   - 校验装配体遇 `stl` 记录为 `SKIP` 且未触发任何弹窗，校验冲突件产出 `_2` 后缀，校验 CSV（UTF-8 BOM）与 JSON 清单计数 100% 吻合磁盘文件。\n4. **STEP 协议切换与 SettingControllers 无污染还原**：分别以 `--step-ap 203` 与 `--step-ap 214` 导出 `F72_Bracket.CATPart`，校验导出 STEP 文件头 `FILE_SCHEMA` 分别对应 `CONFIG_CONTROL_DESIGN` 与 `AUTOMOTIVE_DESIGN`（若本机支持 AP242 亦一并记录），并回读确认 CATIA 原始 `AttAP` 与 `DisplayFileAlerts` 在批次结束后完全恢复原值。\n5. **几何往返精度复核与 3D 截图**：将导出的 `F72-BRK-001-B-20261225.stp` 与 `.igs` 重新导入 CATIA，通过 `SPAWorkbench` 对比原样件与重导入件的体积/表面积（相对误差 `< 0.01%`）；留存关键 `.CATPart` 副本至 `验收记录/机验产物/`（不纳入 `03_发布包/`）；在可见 CATIA 会话中调用 `ActiveWindow.ActiveViewer.CaptureToFile` 截取转换前源零件/装配/工程图视图及重导入对比视图至 `验收记录/机验截图/` 并嵌入 `验收记录/自动验证.md`。\n6. **布局、冲突模式与格式过滤回归**：测试 `--layout flat`、`--layout mirror`、`--conflict skip`、`--conflict overwrite`、`--no-recursive`、仅 2D 格式（`--formats pdf,dwg` 不打开 3D 文档）及 `--dry-run`。\n7. **异常隔离、会话保护与负向用例**：\n   - 混入损坏的伪 `.CATPart` 文件，确认单件报错 `ERR` 且其余合法件全部导出成功；\n   - 预先在 CATIA 中打开一份源零件并做未保存临时编辑，运行批处理后确认该文档保持打开、未保存、编辑未丢失，且批处理新打开的其余文档均已关闭（无文档泄漏）；\n   - 空目录、非法格式名、目录联接跳过与交互取消（回车/`n`/EOF）安全退出测试。\n8. **脱离工作区无 Python 环境的免安装包实机验收**：\n   - 构建 `runtime/F72_Engine/` 与 `打包构建/F72_v0.1_免安装.zip`（含两份 `.CATScript`、中文 `README.md` 与完整 `runtime/F72_Engine/`），逐成员核对 SHA-256；\n   - 解压至 `%TEMP%` 独立工作区外目录，清空子进程 `PATH` 中的 Python/Anaconda 路径与相关环境变量，先执行 `.\\runtime\\F72_Engine\\F72_Engine.exe --self-check` 通过，再从解压目录对临时样件副本跑通完整 CATIA 批量导出用例，核对产物与哈希并写入 `验收记录/自动验证.md`。\n\n---\n\n## 5. 发布与后续流程\n\n- 机验全部通过并经 Antigravity 独立复核后，执行 `cli.mjs record-machine-verify F72 --pass` 自动发布至 `03_发布包/F72_多格式模型静默批量转换导出/`，同步 `runtime/`，刷新发布索引与仓库首页，推送 GitHub 并自动上传 `F72_v0.1_Portable_Win64.zip` 及 `SHA256.txt` 至 GitHub Releases（标签 `F72-v0.1`），回填下载链接。\n- 交互菜单的人工确认/取消路径写入 `README.md` 操作参考，不阻塞自动发布。\n",
         "planUpdatedAt": "2026-12-24T16:11:32.363Z",
         "planApprovedAt": "2026-12-25T15:15:35.275Z",
-        "machineVerifiedAt": null,
-        "machineVerifySummary": null,
+        "machineVerifiedAt": "2026-12-25T15:49:32.816Z",
+        "machineVerifySummary": "CATIA V5-6R2023 B33 SP4 实机自动验证及工作区外无 Python 环境免安装验证全部通过（两轮均 35 OK / 1 预期 SKIP / 0 ERR、38 份文件魔数与清单一致、AP203/214/242 切换与配置还原通过、STEP 0% / IGES <0.00001% 几何往返误差、148 项 SHA-256 与 85 个 ZIP 成员独立复核一致），报告见 02_功能项目/F72_多格式模型静默批量转换导出/验收记录/自动验证.md",
         "manualVerifiedAt": null,
         "manualVerifyNote": null,
-        "releasedAt": null,
+        "releasedAt": "2026-12-25T15:49:33.067Z",
         "portableRelease": null,
         "planVersion": "v0.1",
-        "machineFingerprint": null,
-        "manualFingerprint": null
+        "machineFingerprint": "[[\"F72_BatchExport.py\",\"A5D057B5CA56375D27B17ABA31EDAC80A997877B4C0776CDF3B0BC1134BD7A4C\"],[\"F72_CatiaBridge.CATScript\",\"5C313941A453E30E0E52BF7968959A46645FB54FC198CF64A8BA81D4254C8F68\"],[\"F72_StartBatchExport.CATScript\",\"80CDF031CD18CBF6B17C3A1E13267F26EA597003B5F6DACF366A9534E5DF1A17\"]]",
+        "manualFingerprint": null,
+        "releaseVersion": "v0.1",
+        "releaseFiles": [
+          {
+            "name": "F72_BatchExport.py",
+            "path": "03_发布包/F72_多格式模型静默批量转换导出/F72_BatchExport.py",
+            "version": "v0.1",
+            "sha256": "A5D057B5CA56375D27B17ABA31EDAC80A997877B4C0776CDF3B0BC1134BD7A4C"
+          },
+          {
+            "name": "F72_CatiaBridge.CATScript",
+            "path": "03_发布包/F72_多格式模型静默批量转换导出/F72_CatiaBridge.CATScript",
+            "version": "v0.1",
+            "sha256": "5C313941A453E30E0E52BF7968959A46645FB54FC198CF64A8BA81D4254C8F68"
+          },
+          {
+            "name": "F72_StartBatchExport.CATScript",
+            "path": "03_发布包/F72_多格式模型静默批量转换导出/F72_StartBatchExport.CATScript",
+            "version": "v0.1",
+            "sha256": "80CDF031CD18CBF6B17C3A1E13267F26EA597003B5F6DACF366A9534E5DF1A17"
+          }
+        ]
       },
       "manualChecks": {},
       "history": [
@@ -10509,12 +10592,30 @@
           "toStatus": "pending_machine_verify",
           "version": "v0.1",
           "note": "源码与免安装引擎已构建，开始本机 CATIA 无弹窗实机验收"
+        },
+        {
+          "at": "2026-12-25T15:49:32.816Z",
+          "actor": "codex",
+          "action": "machine-pass",
+          "fromStatus": "pending_machine_verify",
+          "toStatus": "pending_manual_verify",
+          "version": "v0.1",
+          "note": "CATIA V5-6R2023 B33 SP4 实机自动验证及工作区外无 Python 环境免安装验证全部通过（两轮均 35 OK / 1 预期 SKIP / 0 ERR、38 份文件魔数与清单一致、AP203/214/242 切换与配置还原通过、STEP 0% / IGES <0.00001% 几何往返误差、148 项 SHA-256 与 85 个 ZIP 成员独立复核一致），报告见 02_功能项目/F72_多格式模型静默批量转换导出/验收记录/自动验证.md"
+        },
+        {
+          "at": "2026-12-25T15:49:33.073Z",
+          "actor": "user",
+          "action": "release",
+          "fromStatus": "pending_manual_verify",
+          "toStatus": "released",
+          "version": "v0.1",
+          "note": "CATIA V5-6R2023 B33 SP4 实机自动验证及工作区外无 Python 环境免安装验证全部通过（两轮均 35 OK / 1 预期 SKIP / 0 ERR、38 份文件魔数与清单一致、AP203/214/242 切换与配置还原通过、STEP 0% / IGES <0.00001% 几何往返误差、148 项 SHA-256 与 85 个 ZIP 成员独立复核一致），报告见 02_功能项目/F72_多格式模型静默批量转换导出/验收记录/自动验证.md"
         }
       ],
       "artifacts": {
         "name": "多格式模型静默批量转换导出",
         "projectFolder": "F72_多格式模型静默批量转换导出",
-        "releaseFolder": null,
+        "releaseFolder": "F72_多格式模型静默批量转换导出",
         "sourceScripts": [
           {
             "name": "F72_BatchExport.py",
@@ -10541,7 +10642,35 @@
             "version": "v0.1"
           }
         ],
-        "publishedScripts": [],
+        "publishedScripts": [
+          {
+            "name": "F72_BatchExport.py",
+            "path": "03_发布包/F72_多格式模型静默批量转换导出/F72_BatchExport.py",
+            "size": 22538,
+            "mtime": "2026-12-25T15:49:33.070Z",
+            "sha256": "A5D057B5CA56375D27B17ABA31EDAC80A997877B4C0776CDF3B0BC1134BD7A4C",
+            "version": "v0.1",
+            "matchesSource": true
+          },
+          {
+            "name": "F72_CatiaBridge.CATScript",
+            "path": "03_发布包/F72_多格式模型静默批量转换导出/F72_CatiaBridge.CATScript",
+            "size": 15281,
+            "mtime": "2026-12-25T15:49:33.071Z",
+            "sha256": "5C313941A453E30E0E52BF7968959A46645FB54FC198CF64A8BA81D4254C8F68",
+            "version": "v0.1",
+            "matchesSource": true
+          },
+          {
+            "name": "F72_StartBatchExport.CATScript",
+            "path": "03_发布包/F72_多格式模型静默批量转换导出/F72_StartBatchExport.CATScript",
+            "size": 7886,
+            "mtime": "2026-12-25T15:49:33.072Z",
+            "sha256": "80CDF031CD18CBF6B17C3A1E13267F26EA597003B5F6DACF366A9534E5DF1A17",
+            "version": "v0.1",
+            "matchesSource": true
+          }
+        ],
         "sourceRuntime": {
           "exists": true,
           "path": "02_功能项目/F72_多格式模型静默批量转换导出/runtime",
@@ -10558,12 +10687,21 @@
           ]
         },
         "publishedRuntime": {
-          "exists": false,
-          "path": null,
-          "fileCount": 0,
-          "totalBytes": 0,
-          "executables": [],
-          "matchesSource": false
+          "exists": true,
+          "path": "03_发布包/F72_多格式模型静默批量转换导出/runtime",
+          "fileCount": 82,
+          "totalBytes": 21978057,
+          "executables": [
+            {
+              "name": "F72_Engine.exe",
+              "relPath": "F72_Engine/F72_Engine.exe",
+              "path": "03_发布包/F72_多格式模型静默批量转换导出/runtime/F72_Engine/F72_Engine.exe",
+              "size": 2079992,
+              "sha256": "2B62C17FACBE18BA925050CF897FC51FC4E0B392B002620DC4EA88B8AEFBAB8B",
+              "matchesSource": true
+            }
+          ],
+          "matchesSource": true
         },
         "portablePackages": [
           {
@@ -10728,6 +10866,12 @@
         "manualChecklist": [],
         "acceptanceFiles": [
           {
+            "name": "发布记录.md",
+            "path": "02_功能项目/F72_多格式模型静默批量转换导出/验收记录/发布记录.md",
+            "size": 1176,
+            "mtime": "2026-12-25T15:49:33.073Z"
+          },
+          {
             "name": "自动验证.md",
             "path": "02_功能项目/F72_多格式模型静默批量转换导出/验收记录/自动验证.md",
             "size": 16769,
@@ -10740,10 +10884,17 @@
             "mtime": "2026-12-25T15:47:37.388Z"
           }
         ],
-        "releaseReadme": null
+        "releaseReadme": {
+          "name": "README.md",
+          "path": "03_发布包/F72_多格式模型静默批量转换导出/README.md",
+          "size": 9018,
+          "mtime": "2026-12-25T15:49:33.069Z",
+          "text": "# F72 多格式模型静默批量转换导出 v0.1\r\n\r\n适用于 Windows x64 上已启动的 CATIA V5。用于外协交付、工艺归档和定时队列。输入为工程文件夹，输出为转换后的文件、CSV 明细和 JSON 汇总。原件保持原路径，已有文档按当前内存状态导出，工具不保存、不关闭这些文档。跨文件扫描、去重、失败隔离和双清单由 Python 引擎负责，CATIA 原生宏执行对象访问和转换。\r\n\r\n## 整包使用与首次添加宏库\r\n\r\n1. 将 `F72_v0.1_免安装.zip` **完整解压到可读的本地目录**，保留两份宏、README 和 `runtime\\F72_Engine\\_internal` 等全部内容。无需安装 Python、Anaconda 或 pycatia。请确认本机具备所选格式的 CATIA 工作台、转换器和许可，源数据与关联文件可读，输出目录可写。\r\n2. 在同一用户、桌面和权限下启动一个 CATIA 会话。按 **Alt+F8 → 宏库 → 目录（Directories）→ 添加**，选含两份 CATScript 的解压根目录。开发环境选项目下的 `源码`。建议只挂载一套 F72。运行 `F72_StartBatchExport.CATScript`，无需选取树节点。\r\n3. 例如将含零件、装配及图纸的整套工程复制到 `D:\\Job\\Input`，在控制台输入源目录，指定输出为 `D:\\Job\\Output`。接受递归默认 y，格式输入 all，其余按回车采用默认。核对 Dry-Run 预览中的数量、前十条路径、格式矩阵和目录。**仅在“确认导出？[y/N]”输入 y 并回车才执行**。此处直接回车、n、其他回答或 EOF 均取消。选项阶段回车接受显示的默认值。确认前不建输出、不连接 CATIA。\r\n4. 完成后核对输出根目录 `F72_Export_Manifest.csv` 和 `F72_Export_Summary.json`。同目录再次执行会更新这两份清单，请先归档历史清单并关闭占用它们的程序。源文档由工程师决定是否另存，放弃修改关闭会丢失其他未保存编辑。批次期间请勿切换、关闭或编辑文档及设置。\r\n\r\n## F72_StartBatchExport.CATScript\r\n\r\nv0.1，入口 `CATMain`，适用于空会话及已有活动文档。已保存文档的文件夹自动带入 `--default-source`。异步启动控制台。自动化入口 `Probe(\"\")` 返回版本，`ResolveLaunchCommand(dir, False)` 返回命令或 ERROR，不启动也不弹窗。\r\n\r\n宏目录 D 必须含桥接宏。优先使用显式 dir、F72_HOME、F72_PROJECT_DIR，再查 CATSysMacrosSettingCtrl / CATScriptMacrosSettingCtrl 的默认宏库和已知引擎路径反查。兼容根目录和源码子目录。P、G 分别表示 D 上一级、上两级。启动 CATIA 前可用 F72_ENGINE_EXE 显式覆盖引擎。未覆盖时按下列顺序查找。\r\n\r\n|级别|位置|\r\n|---|---|\r\n|1|D 下的 `runtime\\F72_Engine\\F72_Engine.exe`、`F72_Engine\\F72_Engine.exe`、旁置 EXE，再查 P 下的 runtime|\r\n|2|有效的 `%LOCALAPPDATA%\\CATIA_F72\\runtime_path.txt`|\r\n|3|D、P 下的 `python\\python.exe` 或 `runtime\\python\\python.exe`|\r\n|4|P、G 下的 `_runtime\\F72_Engine\\F72_Engine.exe`，再查两处的 `_runtime\\python\\python.exe`|\r\n|5|D、P 下的 `.venv\\Scripts\\python.exe` 及 PATH 中实际存在的 python.exe，跳过 WindowsApps|\r\n|6|仅交互入口弹一次文件框，选 F72_Engine.exe 或 python.exe 后记忆有效路径，取消即退出|\r\n\r\nPython 路径要求 D 内同时有 `F72_BatchExport.py`。若 B33 默认宏库列表为空，首次运行可直接选解压包内 EXE，或在启动 CATIA 前设置 F72_HOME。只使用可信的宏和运行时。\r\n\r\n## F72_BatchExport.py 与 F72_Engine.exe\r\n\r\nv0.1。命令行从解压根目录运行。默认递归，默认格式 stp,igs,stl,pdf。未给输出时取源目录下 F72_Export。只读预览不读取模型元数据，正式文件名以执行时的 CATIA 属性为准。\r\n\r\n```powershell\r\n$exe = \".\\runtime\\F72_Engine\\F72_Engine.exe\"\r\n& $exe --self-check\r\n& $exe --source \"D:\\Job\\Input\" --output \"D:\\Job\\Output\" --formats all --dry-run\r\n& $exe --source \"D:\\Job\\Input\" --output \"D:\\Job\\Output\" --formats all --layout by-format --conflict suffix --date 20261225 --yes\r\n& $exe --source \"D:\\Job\\Input\" --output \"D:\\Job\\AP214\" --formats step,iges --step-ap 214 --no-recursive --yes\r\n```\r\n\r\n|源文档|处理格式|规则|\r\n|---|---|---|\r\n|CATPart|stp,igs,stl,3dxml,wrl|读取 Product.PartNumber 与 Revision|\r\n|CATProduct|stp,igs,3dxml,wrl|请求 stl 单列 UNSUPPORTED_CATPRODUCT_STL 跳过，不发 UI 命令|\r\n|CATDrawing|pdf,dwg,dxf|优先首个生成视图的关联 3D，其次参数 PartNumber / DrawingNumber / 图号、Revision / Version / 版本，再回退文件名|\r\n\r\n- `--formats` 支持 all、3d、2d 和别名 step、iges、vrml。仅打开有交集的文件，CATIA 可自动载入其关联件。`--recursive` / `--no-recursive` 控制子目录，扫描跳过链接和联接，按相对路径排序。\r\n- `--date YYYYMMDD` 默认本地当天。例为 `STEP/F72-BRK-001-B-20261225.stp`。空版本省略该段，或用 `--empty-rev-token NA`。非法路径符号、控制字符、首尾空格与尾点替换为下划线，避开 Windows 设备名。完整临时及目标路径均受传统 MAX_PATH 限制。\r\n- `--layout by-format` 分 STEP、IGES、STL、3DXML、VRML、PDF、DWG、DXF 八类目录。flat 平铺，mirror 镜像源子目录。`--conflict suffix` 从 _2 递增，skip 跳过，overwrite 用已成功暂存的新文件替换同名文件。同号同版使用 overwrite 以最后一件为准。不会清理往批其他文件。\r\n- `--step-ap keep|203|214|242` 默认为 keep。指定协议时校验 STEP 头，无法实现的协议记 ERR。B33 SP4 实测 AttAP 0、4、5 对应 AP203、AP214、AP242。IGES 沿用会话的几何配置，临时关闭可写的完成通知。`--pdf-multisheet keep|single` 默认 keep。控制器无法写入时保留 CATIA 行为，并枚举本次实际输出，不合并或删减页面。本机 B33 SP4 未发现可写的 PDF 合页控制器，两页图实测为 _Sheet_1 和 _Sheet_2，DWG 与 DXF 也按页登记。\r\n- CSV 为 UTF-8 BOM。每个源文档与目标格式一行，OutputFile 为相对路径，多文件以竖线分隔，SizeBytes 为合计。JSON 另含实际打开项、设置快照、恢复与错误。可用 `--manifest-json` 另写一份 .json。`--bridge-dir` 指定可信桥接宏目录。`--from-catia` 用于宏启动，`--default-source` 预填源目录。\r\n- `--yes` 跳过确认，适合已有交互式 CATIA 桌面会话的自动队列。退出码 0 表示无失败或安全取消，1 表示批次有错误，2 表示参数或运行错误。单个转换错误不阻断后续项目。COM 导出调用超时 120 秒，其余 60 秒。超时只停止代理进程，CATIA 端可能仍在处理，请检查文档与设置。CATIA 未启动时检查进程、用户和权限。\r\n\r\n## F72_CatiaBridge.CATScript\r\n\r\nv0.1，和启动宏放在同一目录，供 SystemService.ExecuteScript 调用，无需在菜单单独运行。Probe / GetSessionInfo 获取版本和会话。SnapshotSettings / ApplyExportSettings / RestoreSettings 负责设置快照、临时切换和回读，未写入设置仓库。OpenAndInspectMeta / ExportOpenDoc / CloseIfOpened 对应打开、导出和释放。仅在机验临时副本使用 ImportAndMeasure3D（SPA 体积 mm³ 与面积 mm²，可另存新 CATPart）和 CaptureDocumentView（可见窗口 JPEG）。测量只接受空白测试会话，使用 CNEXT -batch 执行以避开 B33 可见窗口导入 STEP 时的非模态完成通知。IGES 若导入为单个几何图形集的曲面，则仅在复核副本中做 0.001 mm Join 与 Close Surface，不补面，不改导出文件。\r\n\r\n多实例复验可通过 `--session-key` 指向复验程序注册的临时 COM 标识文件，校验目标进程标识后才执行，连接失败时不会改用其他实例。日常单会话运行请省略此参数。\r\n\r\n## 开发与重打包\r\n\r\n源码项目中 `测试样件` 为只读基准，连同依赖复制后使用。详见项目的 `验收记录/自动验证.md` 及 `验收记录/SHA256.txt`。这些目录不随免安装 ZIP 分发。Windows x64 Python 3.12.7 下，在项目根目录执行下列命令。脚本创建或复用项目专用 .venv，检查依赖、冻结自检、逐成员校验 ZIP 并替换目标包。\r\n\r\n```powershell\r\npowershell -NoProfile -ExecutionPolicy Bypass -File \".\\打包构建\\build_runtime.ps1\" -Clean\r\n```\r\n\r\n运行库仅 pywin32 312，构建依赖见打包构建目录。已在线查阅 [pycatia Document.export_data](https://github.com/evereux/pycatia/blob/master/pycatia/in_interfaces/document.py) 和 [Application](https://github.com/evereux/pycatia/blob/master/pycatia/in_interfaces/application.py)（MIT，Copyright © 2018 Paul Bourne），以及 [catia-v5-mcp-server](https://github.com/daiemon12/catia-v5-mcp-server) 的 Windows COM 架构。仅参考接口与思路，未复制这两个项目的代码，也未捆绑它们。启动查找规则沿用本工作区 F89。随包 Python、pywin32 及 PyInstaller 引导程序各自遵循上游许可。\r\n"
+        }
       },
       "pendingManualSupplement": false,
-      "initialized": true
+      "initialized": true,
+      "releaseError": ""
     },
     {
       "id": "F73",
@@ -18774,5 +18925,5 @@
     }
   ],
   "createdAt": "2026-12-06T05:22:55.505Z",
-  "updatedAt": "2026-12-25T15:48:10.659Z"
+  "updatedAt": "2026-12-25T15:49:33.225Z"
 }

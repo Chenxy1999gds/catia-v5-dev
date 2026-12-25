@@ -1,0 +1,29 @@
+{
+  "F72_MiniAssembly.CATProduct": [
+    [
+      "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F72_3a07c7e\\final\\mixedv_hwvlrs\\in\\F72_AsmBase.CATPart",
+      "0,1,0,-1,0,0,0,0,1,25,-15,0"
+    ],
+    [
+      "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F72_3a07c7e\\final\\mixedv_hwvlrs\\in\\F72_AsmPin.CATPart",
+      "0,1,0,-1,0,0,0,0,1,25,-15,12"
+    ]
+  ],
+  "F72_Bracket_Drawing.CATDrawing": [
+    [
+      "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F72_3a07c7e\\final\\mixedv_hwvlrs\\in\\F72_Bracket.CATPart",
+      "Sheet.1",
+      "Front"
+    ],
+    [
+      "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F72_3a07c7e\\final\\mixedv_hwvlrs\\in\\F72_Bracket.CATPart",
+      "Sheet.1",
+      "Isometric"
+    ],
+    [
+      "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F72_3a07c7e\\final\\mixedv_hwvlrs\\in\\F72_Bracket.CATPart",
+      "Sheet.2",
+      "Plan"
+    ]
+  ]
+}

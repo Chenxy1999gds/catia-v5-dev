@@ -1,0 +1,88 @@
+{
+  "F72_CatiaBridge.CATScript": {
+    "sha256": "5c313941a453e30e0e52bf7968959a46645fb54fc198cf64a8ba81d4254c8f68",
+    "lines": 416,
+    "ascii": true,
+    "crlf": true,
+    "bom": false
+  },
+  "F72_StartBatchExport.CATScript": {
+    "sha256": "80cdf031cd18cbf6b17c3a1e13267f26ea597003b5f6dacf366a9534e5df1a17",
+    "lines": 197,
+    "ascii": true,
+    "crlf": true,
+    "bom": false
+  },
+  "naming": "aliases, reserved names, control characters, edge spaces, MAX_PATH passed",
+  "junctions": [
+    "loop",
+    "outside"
+  ],
+  "symlink": {
+    "create_error": 1314,
+    "entry": "C:\\Users\\All Users",
+    "tag": 2684354572,
+    "followed": false,
+    "method": "existing NTFS DirEntry supplied to scan via one-item iterator"
+  },
+  "dry": {
+    "code": 0,
+    "no_output": true,
+    "stdout": "Dry-Run 预览 C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F72_3a07c7e\\final\\offlinery7l04pg\\scan → C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F72_3a07c7e\\final\\offlinery7l04pg\\dry\n递归 True 布局 by-format 冲突 suffix 日期 20261225 STEP keep PDF keep\nCATPart 5 ['stp', 'igs', 'stl', '3dxml', 'wrl']\nCATProduct 1 ['stp', 'igs', 'stl(SKIP)', '3dxml', 'wrl']\nCATDrawing 2 ['pdf', 'dwg', 'dxf']\n   F72_AsmBase.CATPart\n   F72_AsmPin.CATPart\n   F72_Bracket.CATPart\n   F72_Bracket_Drawing.CATDrawing\n   F72_MiniAssembly.CATProduct\n   SubFolder\\F72_Shaft_Special.CATPart\n   SubFolder\\F72_Standalone_2D.CATDrawing\n   SubFolder_Dup\\F72_Bracket_DupPN.CATPart\n",
+    "stderr": ""
+  },
+  "enter": {
+    "code": 0,
+    "no_output": true,
+    "stdout": "Dry-Run 预览 C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F72_3a07c7e\\final\\offlinery7l04pg\\scan → C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F72_3a07c7e\\final\\offlinery7l04pg\\enter\n递归 True 布局 flat 冲突 suffix 日期 20261225 STEP keep PDF keep\nCATPart 5 ['stp', 'igs', 'stl', '3dxml', 'wrl']\nCATProduct 1 ['stp', 'igs', 'stl(SKIP)', '3dxml', 'wrl']\nCATDrawing 2 ['pdf', 'dwg', 'dxf']\n   F72_AsmBase.CATPart\n   F72_AsmPin.CATPart\n   F72_Bracket.CATPart\n   F72_Bracket_Drawing.CATDrawing\n   F72_MiniAssembly.CATProduct\n   SubFolder\\F72_Shaft_Special.CATPart\n   SubFolder\\F72_Standalone_2D.CATDrawing\n   SubFolder_Dup\\F72_Bracket_DupPN.CATPart\n确认导出？[y/N] 已取消\n",
+    "stderr": ""
+  },
+  "no": {
+    "code": 0,
+    "no_output": true,
+    "stdout": "Dry-Run 预览 C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F72_3a07c7e\\final\\offlinery7l04pg\\scan → C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F72_3a07c7e\\final\\offlinery7l04pg\\no\n递归 True 布局 flat 冲突 suffix 日期 20261225 STEP keep PDF keep\nCATPart 5 ['stp', 'igs', 'stl', '3dxml', 'wrl']\nCATProduct 1 ['stp', 'igs', 'stl(SKIP)', '3dxml', 'wrl']\nCATDrawing 2 ['pdf', 'dwg', 'dxf']\n   F72_AsmBase.CATPart\n   F72_AsmPin.CATPart\n   F72_Bracket.CATPart\n   F72_Bracket_Drawing.CATDrawing\n   F72_MiniAssembly.CATProduct\n   SubFolder\\F72_Shaft_Special.CATPart\n   SubFolder\\F72_Standalone_2D.CATDrawing\n   SubFolder_Dup\\F72_Bracket_DupPN.CATPart\n确认导出？[y/N] 已取消\n",
+    "stderr": ""
+  },
+  "eof": {
+    "code": 0,
+    "no_output": true,
+    "stdout": "Dry-Run 预览 C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F72_3a07c7e\\final\\offlinery7l04pg\\scan → C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F72_3a07c7e\\final\\offlinery7l04pg\\eof\n递归 True 布局 flat 冲突 suffix 日期 20261225 STEP keep PDF keep\nCATPart 5 ['stp', 'igs', 'stl', '3dxml', 'wrl']\nCATProduct 1 ['stp', 'igs', 'stl(SKIP)', '3dxml', 'wrl']\nCATDrawing 2 ['pdf', 'dwg', 'dxf']\n   F72_AsmBase.CATPart\n   F72_AsmPin.CATPart\n   F72_Bracket.CATPart\n   F72_Bracket_Drawing.CATDrawing\n   F72_MiniAssembly.CATProduct\n   SubFolder\\F72_Shaft_Special.CATPart\n   SubFolder\\F72_Standalone_2D.CATDrawing\n   SubFolder_Dup\\F72_Bracket_DupPN.CATPart\n确认导出？[y/N] 已取消\n",
+    "stderr": ""
+  },
+  "invalid": {
+    "code": 0,
+    "no_output": true,
+    "stdout": "Dry-Run 预览 C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F72_3a07c7e\\final\\offlinery7l04pg\\scan → C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F72_3a07c7e\\final\\offlinery7l04pg\\invalid\n递归 True 布局 flat 冲突 suffix 日期 20261225 STEP keep PDF keep\nCATPart 5 ['stp', 'igs', 'stl', '3dxml', 'wrl']\nCATProduct 1 ['stp', 'igs', 'stl(SKIP)', '3dxml', 'wrl']\nCATDrawing 2 ['pdf', 'dwg', 'dxf']\n   F72_AsmBase.CATPart\n   F72_AsmPin.CATPart\n   F72_Bracket.CATPart\n   F72_Bracket_Drawing.CATDrawing\n   F72_MiniAssembly.CATProduct\n   SubFolder\\F72_Shaft_Special.CATPart\n   SubFolder\\F72_Standalone_2D.CATDrawing\n   SubFolder_Dup\\F72_Bracket_DupPN.CATPart\n确认导出？[y/N] 已取消\n",
+    "stderr": ""
+  },
+  "bad_format": {
+    "code": 2,
+    "no_output": true,
+    "stdout": "",
+    "stderr": "F72 非法格式 'invalid'，支持 stp,igs,stl,3dxml,wrl,pdf,dwg,dxf 或 all,3d,2d\n"
+  },
+  "bad_date": {
+    "code": 2,
+    "no_output": true,
+    "stdout": "",
+    "stderr": "F72 day is out of range for month\n"
+  },
+  "dry_top": {
+    "code": 0,
+    "no_output": true,
+    "stdout": "Dry-Run 预览 C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F72_3a07c7e\\final\\offlinery7l04pg\\scan → C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F72_3a07c7e\\final\\offlinery7l04pg\\dry_top\n递归 False 布局 by-format 冲突 suffix 日期 20261225 STEP keep PDF keep\nCATPart 3 ['stp', 'igs', 'stl']\nCATProduct 1 ['stp', 'igs', 'stl(SKIP)']\nCATDrawing 1 ['pdf']\n   F72_AsmBase.CATPart\n   F72_AsmPin.CATPart\n   F72_Bracket.CATPart\n   F72_Bracket_Drawing.CATDrawing\n   F72_MiniAssembly.CATProduct\n",
+    "stderr": ""
+  },
+  "bad_source": {
+    "code": 2,
+    "no_output": true,
+    "stdout": "",
+    "stderr": "F72 源目录不存在 C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F72_3a07c7e\\final\\offlinery7l04pg\\none\n"
+  },
+  "empty_preview": {
+    "code": 0,
+    "no_output": true,
+    "stdout": "Dry-Run 预览 C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F72_3a07c7e\\final\\offlinery7l04pg\\empty → C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F72_3a07c7e\\final\\offlinery7l04pg\\empty_preview\n递归 True 布局 by-format 冲突 suffix 日期 20261225 STEP keep PDF keep\nCATPart 0 ['stp', 'igs', 'stl']\nCATProduct 0 ['stp', 'igs', 'stl(SKIP)']\nCATDrawing 0 ['pdf']\n未发现 CATIA 源文档\n",
+    "stderr": ""
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "work": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F72_3a07c7e\\final\\mixedv_hwvlrs\\spa_xrpary9l",
+  "data": [
+    "0|0|CATSdeStepSettingCtrl=StepSettingAtt|CATIdeIgesSettingCtrl=IgesSettingAtt|CATVisVrmlSettingCtrl=VrmlSettingAtt|CATDxfSettingCtrl=Nothing|CATGraphicFormatsSettingCtrl=Nothing|CATPrintSettingCtrl=Nothing|CATPdfSettingCtrl=Nothing|CATDraftingSettingCtrl=Nothing|CATGraphicSettingCtrl=Nothing|ExportMSBO=0|ApplyJoin=0|AttReport=0|IgesDialog=0",
+    "in\\F72_Bracket.CATPart|OK|97498.4073464102|25076.318530718|0||0",
+    "out\\STEP\\F72-BRK-001-B-20261225.stp|OK|97498.4073464102|25076.318530718|0||0",
+    "out\\IGES\\F72-BRK-001-B-20261225.igs|OK|97498.4137079285|25076.3187957812|0||0",
+    "0|0|CATSdeStepSettingCtrl=StepSettingAtt|CATIdeIgesSettingCtrl=IgesSettingAtt|CATVisVrmlSettingCtrl=VrmlSettingAtt|CATDxfSettingCtrl=Nothing|CATGraphicFormatsSettingCtrl=Nothing|CATPrintSettingCtrl=Nothing|CATPdfSettingCtrl=Nothing|CATDraftingSettingCtrl=Nothing|CATGraphicSettingCtrl=Nothing|ExportMSBO=0|ApplyJoin=0|AttReport=0|IgesDialog=0"
+  ],
+  "truth": [
+    97498.40734641021,
+    25076.31853071796
+  ],
+  "values": {
+    "in\\F72_Bracket.CATPart": [
+      97498.4073464102,
+      25076.318530718
+    ],
+    "out\\STEP\\F72-BRK-001-B-20261225.stp": [
+      97498.4073464102,
+      25076.318530718
+    ],
+    "out\\IGES\\F72-BRK-001-B-20261225.igs": [
+      97498.4137079285,
+      25076.3187957812
+    ]
+  }
+}

@@ -1,0 +1,169 @@
+{
+  "root": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F72_3a07c7e\\final\\mixedv_hwvlrs",
+  "counts": {
+    "stp": 6,
+    "igs": 6,
+    "stl": 5,
+    "3dxml": 6,
+    "wrl": 6,
+    "pdf": 3,
+    "dwg": 3,
+    "dxf": 3
+  },
+  "total": 38,
+  "total_bytes": 3079306,
+  "files": {
+    "STEP/F72-BASE-101-A-20261225.stp": {
+      "size": 18865,
+      "sha256": "265b266b8e414a6efb887d41f2bf8ead4de51697e6a31fa082f7064d170f3f5e"
+    },
+    "IGES/F72-BASE-101-A-20261225.igs": {
+      "size": 38475,
+      "sha256": "6ca9ffa37cb35d0cc8c06d41ac6909503883384973ec725964c73deb609874ad"
+    },
+    "STL/F72-BASE-101-A-20261225.stl": {
+      "size": 169003,
+      "sha256": "3e9adeb968d0e78bb066febeb638ed0373875de2819db8d68517fa89ec3b9ccc"
+    },
+    "3DXML/F72-BASE-101-A-20261225.3dxml": {
+      "size": 9595,
+      "sha256": "8662d90aae2a285a053e66481e125271776e1bd162aab6587ec34a92146f7be8"
+    },
+    "VRML/F72-BASE-101-A-20261225.wrl": {
+      "size": 49735,
+      "sha256": "31c9cc23996fca1da6f58664d811699f1dd850cdab221d4d0279c75967f4799e"
+    },
+    "STEP/F72-PIN-102-A-20261225.stp": {
+      "size": 10207,
+      "sha256": "404b0a05cd285da66dd293214777eedd8707fb91cb75cb12ca1f1b77806ea827"
+    },
+    "IGES/F72-PIN-102-A-20261225.igs": {
+      "size": 19521,
+      "sha256": "0fa0de11266967022f9e3082647f4d1b31e8e6ded9c73b34e13e3264be986a72"
+    },
+    "STL/F72-PIN-102-A-20261225.stl": {
+      "size": 152905,
+      "sha256": "075b3bbf9daafcf574f11f887e3d96ed8285d4bf71cbd6e67231bb5d64b9ae62"
+    },
+    "3DXML/F72-PIN-102-A-20261225.3dxml": {
+      "size": 9185,
+      "sha256": "071660b484e41a9d987e69a8d4f9172585464e4719a3163304cb2e2ccd41cb69"
+    },
+    "VRML/F72-PIN-102-A-20261225.wrl": {
+      "size": 41982,
+      "sha256": "d943bcb11ad2efe5de8782126e076de48e426acdaa6b966cae62a3a38c9390c0"
+    },
+    "STEP/F72-BRK-001-B-20261225.stp": {
+      "size": 27962,
+      "sha256": "e2de0c7e86602261acbe7f8c230f74d89a65a5d965877a4702b8aff4e0c750a5"
+    },
+    "IGES/F72-BRK-001-B-20261225.igs": {
+      "size": 58401,
+      "sha256": "e83b5aa74ae3615e8643f84d6c59316dc84f89a39e57ab2a48e61312cba5eb96"
+    },
+    "STL/F72-BRK-001-B-20261225.stl": {
+      "size": 225645,
+      "sha256": "c488960e74b090e39376d6464872ade39eebd8aede3913d6fd6f34c5312722fa"
+    },
+    "3DXML/F72-BRK-001-B-20261225.3dxml": {
+      "size": 10656,
+      "sha256": "6b5449294a3e7e5f17938ee319c4ab64944735648db595e981a660053871858b"
+    },
+    "VRML/F72-BRK-001-B-20261225.wrl": {
+      "size": 67522,
+      "sha256": "709ca9e99e9ad1225f8474f5dfb21766d9205db3262071728ee529a1a49c1457"
+    },
+    "PDF/F72-BRK-001-B-20261225_Sheet_1.pdf": {
+      "size": 11852,
+      "sha256": "eb19f513a2bda9a7a9d3b2335994c4142b8322e9cf32ad635b706a208b7ee06f"
+    },
+    "PDF/F72-BRK-001-B-20261225_Sheet_2.pdf": {
+      "size": 12789,
+      "sha256": "56ccf765f9123a1430cab964e7c77094ce3aec5e8e13720d80cc619648e29be6"
+    },
+    "DWG/F72-BRK-001-B-20261225_Sheet_1.dwg": {
+      "size": 61405,
+      "sha256": "49630310578633acb9373e8cfe598fa6e51dd281b526979eb07d03a55661f4f2"
+    },
+    "DWG/F72-BRK-001-B-20261225_Sheet_2.dwg": {
+      "size": 62297,
+      "sha256": "9823f394d740501376df758b1a9e0ec89e9178b982218f949f810d78ffa2ca70"
+    },
+    "DXF/F72-BRK-001-B-20261225_Sheet_1.dxf": {
+      "size": 427075,
+      "sha256": "6d20a4accfab7095093bd89f9514468025ddb2ee15630f34b98c7c430638b1ce"
+    },
+    "DXF/F72-BRK-001-B-20261225_Sheet_2.dxf": {
+      "size": 434385,
+      "sha256": "5274f4f0720cd003233cefdc36efa515f996228f2661c2843b5263f5918cbcb8"
+    },
+    "STEP/F72-ASM-100-A-20261225.stp": {
+      "size": 29050,
+      "sha256": "6b8f20800362f31343c9c6ca593fcba803673a01384b018f3687d8a18eec66fd"
+    },
+    "IGES/F72-ASM-100-A-20261225.igs": {
+      "size": 59616,
+      "sha256": "5910c38ce1526a9d8da7e1db15aadc5312cdcc53d7b9f204f96cc1dc5f444104"
+    },
+    "3DXML/F72-ASM-100-A-20261225.3dxml": {
+      "size": 15039,
+      "sha256": "57ed32a8d2a4a88c5ef8bd2b4218f13519b737413bed49a4115662fd44675a6c"
+    },
+    "VRML/F72-ASM-100-A-20261225.wrl": {
+      "size": 90266,
+      "sha256": "d6db9316c04b588442de1715396afb9c8936ad35b4c82a028d74b31e42c8fe0b"
+    },
+    "STEP/F72_SFT_002_-20261225.stp": {
+      "size": 13536,
+      "sha256": "09d8d7e70e3af0e94b01d78ed95baabf1cd3319050dbf4afe0bc8966f8cad40a"
+    },
+    "IGES/F72_SFT_002_-20261225.igs": {
+      "size": 28755,
+      "sha256": "dbc9ee45247096a73da4a5b32c9ed481272daa7c38bf18febf2308eb298533fc"
+    },
+    "STL/F72_SFT_002_-20261225.stl": {
+      "size": 266244,
+      "sha256": "07122e6fa4b7efff1afe5c6f0c86769b54117370e69f64dc9e06ba330ddfea96"
+    },
+    "3DXML/F72_SFT_002_-20261225.3dxml": {
+      "size": 11810,
+      "sha256": "e23ee0d167f0e57c97ae4514d21debc44b0a51c5ddecfa2ac85798be78d36b1b"
+    },
+    "VRML/F72_SFT_002_-20261225.wrl": {
+      "size": 71962,
+      "sha256": "e79176860153114552ddb513fdd5faea580fb86da727f83157c62ebc394789de"
+    },
+    "PDF/F72_Standalone_2D-20261225.pdf": {
+      "size": 12381,
+      "sha256": "2644227b9f9c8f28a4dfeb14aae2032e8d1a5145b21977a505862c5e13d242a1"
+    },
+    "DWG/F72_Standalone_2D-20261225.dwg": {
+      "size": 50934,
+      "sha256": "3c0073004d3f2a16d517bf04c9808984fb9d49f6a24c2a945db7f407be92c997"
+    },
+    "DXF/F72_Standalone_2D-20261225.dxf": {
+      "size": 352931,
+      "sha256": "832563fcc7debef6df2978dcd2644c51eb5c067ba9ddaebdfa7f2d26502004cf"
+    },
+    "STEP/F72-BRK-001-B-20261225_2.stp": {
+      "size": 12854,
+      "sha256": "6b82e7e340111dacbe428c2357bb08acd855d5cedf5191849ed49b2a52d3ed77"
+    },
+    "IGES/F72-BRK-001-B-20261225_2.igs": {
+      "size": 20979,
+      "sha256": "871bec4c6e574980abeefb431dd27ff5c4f39cb876b57a319efea2c0fbe78f15"
+    },
+    "STL/F72-BRK-001-B-20261225_2.stl": {
+      "size": 87718,
+      "sha256": "42b49b8573cdd9ff90526f2869c64c2787069fe795addad50b41950320fe3718"
+    },
+    "3DXML/F72-BRK-001-B-20261225_2.3dxml": {
+      "size": 8315,
+      "sha256": "19fb5281a1c2a1ae984f8404b1e4bb7184f27efa4463dacaecd078a821c3e276"
+    },
+    "VRML/F72-BRK-001-B-20261225_2.wrl": {
+      "size": 27454,
+      "sha256": "0fcb6622dea9c72a2c79815ceec124e3e75078b944be93de4e9307bd69f96d41"
+    }
+  }
+}

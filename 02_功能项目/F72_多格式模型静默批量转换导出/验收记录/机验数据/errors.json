@@ -1,0 +1,150 @@
+{
+  "version": "v0.1",
+  "executable": "E:\\CATIA Developent\\02_功能项目\\F72_多格式模型静默批量转换导出\\runtime\\F72_Engine\\F72_Engine.exe",
+  "bridge_path": "E:\\CATIA Developent\\02_功能项目\\F72_多格式模型静默批量转换导出\\源码\\F72_CatiaBridge.CATScript",
+  "parameters": {
+    "self_check": false,
+    "from_catia": false,
+    "dry_run": false,
+    "yes": true,
+    "source": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F72_3a07c7e\\final\\errors_itrldf3\\in",
+    "output": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F72_3a07c7e\\final\\errors_itrldf3\\out",
+    "formats": [
+      "wrl",
+      "stp"
+    ],
+    "bridge_dir": null,
+    "default_source": null,
+    "manifest_json": null,
+    "session_key": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F72_3a07c7e\\final\\connect.key",
+    "recursive": true,
+    "date": "20261225",
+    "empty_rev_token": "",
+    "pdf_multisheet": "keep",
+    "layout": "by-format",
+    "conflict": "suffix",
+    "step_ap": "214"
+  },
+  "opened": [
+    {
+      "source": "F72_Bracket.CATPart",
+      "new": true,
+      "metadata": "Product"
+    }
+  ],
+  "details": [
+    {
+      "Index": 1,
+      "RelativePath": "000_corrupt.CATPart",
+      "SourceDocType": "CATPart",
+      "PartNumber": "000_corrupt",
+      "Revision": "",
+      "TargetFormat": "wrl",
+      "Status": "ERR",
+      "OutputFile": "",
+      "SizeBytes": 0,
+      "ElapsedSec": "0.032",
+      "SettingNote": "keep",
+      "Note": "OpenAndInspectMeta: ERROR|Open -2147467259 方法 Open 失败"
+    },
+    {
+      "Index": 2,
+      "RelativePath": "000_corrupt.CATPart",
+      "SourceDocType": "CATPart",
+      "PartNumber": "000_corrupt",
+      "Revision": "",
+      "TargetFormat": "stp",
+      "Status": "ERR",
+      "OutputFile": "",
+      "SizeBytes": 0,
+      "ElapsedSec": "0.000",
+      "SettingNote": "keep",
+      "Note": "OpenAndInspectMeta: ERROR|Open -2147467259 方法 Open 失败"
+    },
+    {
+      "Index": 3,
+      "RelativePath": "F72_Bracket.CATPart",
+      "SourceDocType": "CATPart",
+      "PartNumber": "F72-BRK-001",
+      "Revision": "B",
+      "TargetFormat": "wrl",
+      "Status": "ERR",
+      "OutputFile": "",
+      "SizeBytes": 0,
+      "ElapsedSec": "3.672",
+      "SettingNote": "keep",
+      "Note": "[WinError 183] 当文件已存在时，无法创建该文件。: 'C:\\\\Users\\\\Chenxy\\\\AppData\\\\Local\\\\Temp\\\\F72_3a07c7e\\\\final\\\\errors_itrldf3\\\\out\\\\VRML'"
+    },
+    {
+      "Index": 4,
+      "RelativePath": "F72_Bracket.CATPart",
+      "SourceDocType": "CATPart",
+      "PartNumber": "F72-BRK-001",
+      "Revision": "B",
+      "TargetFormat": "stp",
+      "Status": "OK",
+      "OutputFile": "STEP/F72-BRK-001-B-20261225.stp",
+      "SizeBytes": 27061,
+      "ElapsedSec": "0.671",
+      "SettingNote": "AttAP=4 FILE_SCHEMA=('AUTOMOTIVE_DESIGN { 1 0 10303 214 3 1 1 1 }')",
+      "Note": ""
+    }
+  ],
+  "errors": [],
+  "restored": true,
+  "catia": {
+    "release": "33",
+    "service_pack": "4",
+    "display_file_alerts": "True",
+    "documents": []
+  },
+  "settings": {
+    "DisplayFileAlerts": true,
+    "AttAP": "0",
+    "controllers": {
+      "CATSdeStepSettingCtrl": "StepSettingAtt",
+      "CATIdeIgesSettingCtrl": "IgesSettingAtt",
+      "CATVisVrmlSettingCtrl": "VrmlSettingAtt",
+      "CATDxfSettingCtrl": "Nothing",
+      "CATGraphicFormatsSettingCtrl": "Nothing",
+      "CATPrintSettingCtrl": "Nothing",
+      "CATPdfSettingCtrl": "Nothing",
+      "CATDraftingSettingCtrl": "Nothing",
+      "CATGraphicSettingCtrl": "Nothing",
+      "ExportMSBO": "0",
+      "ApplyJoin": "0",
+      "AttReport": "0",
+      "IgesDialog": "0"
+    }
+  },
+  "after_settings": {
+    "DisplayFileAlerts": true,
+    "AttAP": "0",
+    "controllers": {
+      "CATSdeStepSettingCtrl": "StepSettingAtt",
+      "CATIdeIgesSettingCtrl": "IgesSettingAtt",
+      "CATVisVrmlSettingCtrl": "VrmlSettingAtt",
+      "CATDxfSettingCtrl": "Nothing",
+      "CATGraphicFormatsSettingCtrl": "Nothing",
+      "CATPrintSettingCtrl": "Nothing",
+      "CATPdfSettingCtrl": "Nothing",
+      "CATDraftingSettingCtrl": "Nothing",
+      "CATGraphicSettingCtrl": "Nothing",
+      "ExportMSBO": "0",
+      "ApplyJoin": "0",
+      "AttReport": "0",
+      "IgesDialog": "0"
+    }
+  },
+  "after_session": {
+    "release": "33",
+    "service_pack": "4",
+    "display_file_alerts": "True",
+    "documents": []
+  },
+  "counts": {
+    "OK": 1,
+    "SKIP": 0,
+    "ERR": 3
+  }
+}

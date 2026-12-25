@@ -1,0 +1,432 @@
+{
+  "AP203": {
+    "schema": "('CONFIG_CONTROL_DESIGN')",
+    "note": "AttAP=0 FILE_SCHEMA=('CONFIG_CONTROL_DESIGN')",
+    "before": {
+      "DisplayFileAlerts": true,
+      "AttAP": "0",
+      "controllers": {
+        "CATSdeStepSettingCtrl": "StepSettingAtt",
+        "CATIdeIgesSettingCtrl": "IgesSettingAtt",
+        "CATVisVrmlSettingCtrl": "VrmlSettingAtt",
+        "CATDxfSettingCtrl": "Nothing",
+        "CATGraphicFormatsSettingCtrl": "Nothing",
+        "CATPrintSettingCtrl": "Nothing",
+        "CATPdfSettingCtrl": "Nothing",
+        "CATDraftingSettingCtrl": "Nothing",
+        "CATGraphicSettingCtrl": "Nothing",
+        "ExportMSBO": "0",
+        "ApplyJoin": "0",
+        "AttReport": "0",
+        "IgesDialog": "0"
+      }
+    },
+    "after": {
+      "DisplayFileAlerts": true,
+      "AttAP": "0",
+      "controllers": {
+        "CATSdeStepSettingCtrl": "StepSettingAtt",
+        "CATIdeIgesSettingCtrl": "IgesSettingAtt",
+        "CATVisVrmlSettingCtrl": "VrmlSettingAtt",
+        "CATDxfSettingCtrl": "Nothing",
+        "CATGraphicFormatsSettingCtrl": "Nothing",
+        "CATPrintSettingCtrl": "Nothing",
+        "CATPdfSettingCtrl": "Nothing",
+        "CATDraftingSettingCtrl": "Nothing",
+        "CATGraphicSettingCtrl": "Nothing",
+        "ExportMSBO": "0",
+        "ApplyJoin": "0",
+        "AttReport": "0",
+        "IgesDialog": "0"
+      }
+    }
+  },
+  "AP214": {
+    "schema": "('AUTOMOTIVE_DESIGN { 1 0 10303 214 3 1 1 1 }')",
+    "note": "AttAP=4 FILE_SCHEMA=('AUTOMOTIVE_DESIGN { 1 0 10303 214 3 1 1 1 }')",
+    "before": {
+      "DisplayFileAlerts": true,
+      "AttAP": "0",
+      "controllers": {
+        "CATSdeStepSettingCtrl": "StepSettingAtt",
+        "CATIdeIgesSettingCtrl": "IgesSettingAtt",
+        "CATVisVrmlSettingCtrl": "VrmlSettingAtt",
+        "CATDxfSettingCtrl": "Nothing",
+        "CATGraphicFormatsSettingCtrl": "Nothing",
+        "CATPrintSettingCtrl": "Nothing",
+        "CATPdfSettingCtrl": "Nothing",
+        "CATDraftingSettingCtrl": "Nothing",
+        "CATGraphicSettingCtrl": "Nothing",
+        "ExportMSBO": "0",
+        "ApplyJoin": "0",
+        "AttReport": "0",
+        "IgesDialog": "0"
+      }
+    },
+    "after": {
+      "DisplayFileAlerts": true,
+      "AttAP": "0",
+      "controllers": {
+        "CATSdeStepSettingCtrl": "StepSettingAtt",
+        "CATIdeIgesSettingCtrl": "IgesSettingAtt",
+        "CATVisVrmlSettingCtrl": "VrmlSettingAtt",
+        "CATDxfSettingCtrl": "Nothing",
+        "CATGraphicFormatsSettingCtrl": "Nothing",
+        "CATPrintSettingCtrl": "Nothing",
+        "CATPdfSettingCtrl": "Nothing",
+        "CATDraftingSettingCtrl": "Nothing",
+        "CATGraphicSettingCtrl": "Nothing",
+        "ExportMSBO": "0",
+        "ApplyJoin": "0",
+        "AttReport": "0",
+        "IgesDialog": "0"
+      }
+    }
+  },
+  "AP242": {
+    "schema": "('AP242_MANAGED_MODEL_BASED_3D_ENGINEERING_MIM_LF  {1 0 10303 442 1 1 4}')",
+    "note": "AttAP=5 FILE_SCHEMA=('AP242_MANAGED_MODEL_BASED_3D_ENGINEERING_MIM_LF  {1 0 10303 442 1 1 4}')",
+    "before": {
+      "DisplayFileAlerts": true,
+      "AttAP": "0",
+      "controllers": {
+        "CATSdeStepSettingCtrl": "StepSettingAtt",
+        "CATIdeIgesSettingCtrl": "IgesSettingAtt",
+        "CATVisVrmlSettingCtrl": "VrmlSettingAtt",
+        "CATDxfSettingCtrl": "Nothing",
+        "CATGraphicFormatsSettingCtrl": "Nothing",
+        "CATPrintSettingCtrl": "Nothing",
+        "CATPdfSettingCtrl": "Nothing",
+        "CATDraftingSettingCtrl": "Nothing",
+        "CATGraphicSettingCtrl": "Nothing",
+        "ExportMSBO": "0",
+        "ApplyJoin": "0",
+        "AttReport": "0",
+        "IgesDialog": "0"
+      }
+    },
+    "after": {
+      "DisplayFileAlerts": true,
+      "AttAP": "0",
+      "controllers": {
+        "CATSdeStepSettingCtrl": "StepSettingAtt",
+        "CATIdeIgesSettingCtrl": "IgesSettingAtt",
+        "CATVisVrmlSettingCtrl": "VrmlSettingAtt",
+        "CATDxfSettingCtrl": "Nothing",
+        "CATGraphicFormatsSettingCtrl": "Nothing",
+        "CATPrintSettingCtrl": "Nothing",
+        "CATPdfSettingCtrl": "Nothing",
+        "CATDraftingSettingCtrl": "Nothing",
+        "CATGraphicSettingCtrl": "Nothing",
+        "ExportMSBO": "0",
+        "ApplyJoin": "0",
+        "AttReport": "0",
+        "IgesDialog": "0"
+      }
+    }
+  },
+  "skip": [
+    {
+      "Index": 1,
+      "RelativePath": "F72_Bracket.CATPart",
+      "SourceDocType": "CATPart",
+      "PartNumber": "F72-BRK-001",
+      "Revision": "B",
+      "TargetFormat": "stp",
+      "Status": "SKIP",
+      "OutputFile": "",
+      "SizeBytes": 0,
+      "ElapsedSec": "2.172",
+      "SettingNote": "keep",
+      "Note": "CONFLICT: 已存在 F72-BRK-001-B-20261225.stp"
+    },
+    {
+      "Index": 2,
+      "RelativePath": "SubFolder_Dup/F72_Bracket_DupPN.CATPart",
+      "SourceDocType": "CATPart",
+      "PartNumber": "F72-BRK-001",
+      "Revision": "B",
+      "TargetFormat": "stp",
+      "Status": "SKIP",
+      "OutputFile": "",
+      "SizeBytes": 0,
+      "ElapsedSec": "2.016",
+      "SettingNote": "keep",
+      "Note": "CONFLICT: 已存在 F72-BRK-001-B-20261225.stp"
+    }
+  ],
+  "overwrite": [
+    {
+      "Index": 1,
+      "RelativePath": "F72_Bracket.CATPart",
+      "SourceDocType": "CATPart",
+      "PartNumber": "F72-BRK-001",
+      "Revision": "B",
+      "TargetFormat": "stp",
+      "Status": "OK",
+      "OutputFile": "F72-BRK-001-B-20261225.stp",
+      "SizeBytes": 27959,
+      "ElapsedSec": "2.907",
+      "SettingNote": "keep FILE_SCHEMA=('CONFIG_CONTROL_DESIGN')",
+      "Note": ""
+    },
+    {
+      "Index": 2,
+      "RelativePath": "SubFolder_Dup/F72_Bracket_DupPN.CATPart",
+      "SourceDocType": "CATPart",
+      "PartNumber": "F72-BRK-001",
+      "Revision": "B",
+      "TargetFormat": "stp",
+      "Status": "OK",
+      "OutputFile": "F72-BRK-001-B-20261225.stp",
+      "SizeBytes": 12851,
+      "ElapsedSec": "6.031",
+      "SettingNote": "keep FILE_SCHEMA=('CONFIG_CONTROL_DESIGN')",
+      "Note": ""
+    }
+  ],
+  "mirror": [
+    {
+      "Index": 1,
+      "RelativePath": "F72_Bracket.CATPart",
+      "SourceDocType": "CATPart",
+      "PartNumber": "F72-BRK-001",
+      "Revision": "B",
+      "TargetFormat": "wrl",
+      "Status": "OK",
+      "OutputFile": "F72-BRK-001-B-20261225.wrl",
+      "SizeBytes": 67522,
+      "ElapsedSec": "4.922",
+      "SettingNote": "keep",
+      "Note": ""
+    },
+    {
+      "Index": 2,
+      "RelativePath": "SubFolder/F72_Shaft_Special.CATPart",
+      "SourceDocType": "CATPart",
+      "PartNumber": "F72/SFT|002*",
+      "Revision": "",
+      "TargetFormat": "wrl",
+      "Status": "OK",
+      "OutputFile": "SubFolder/F72_SFT_002_-NA-20261225.wrl",
+      "SizeBytes": 71962,
+      "ElapsedSec": "5.765",
+      "SettingNote": "keep",
+      "Note": ""
+    },
+    {
+      "Index": 3,
+      "RelativePath": "SubFolder_Dup/F72_Bracket_DupPN.CATPart",
+      "SourceDocType": "CATPart",
+      "PartNumber": "F72-BRK-001",
+      "Revision": "B",
+      "TargetFormat": "wrl",
+      "Status": "OK",
+      "OutputFile": "SubFolder_Dup/F72-BRK-001-B-20261225.wrl",
+      "SizeBytes": 27454,
+      "ElapsedSec": "6.156",
+      "SettingNote": "keep",
+      "Note": ""
+    }
+  ],
+  "no_recursive": [
+    {
+      "Index": 1,
+      "RelativePath": "F72_Bracket.CATPart",
+      "SourceDocType": "CATPart",
+      "PartNumber": "F72-BRK-001",
+      "Revision": "B",
+      "TargetFormat": "igs",
+      "Status": "OK",
+      "OutputFile": "IGES/F72-BRK-001-B-20261225.igs",
+      "SizeBytes": 58401,
+      "ElapsedSec": "8.016",
+      "SettingNote": "keep",
+      "Note": ""
+    }
+  ],
+  "twoD": {
+    "links": {
+      "F72_MiniAssembly.CATProduct": [
+        [
+          "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F72_3a07c7e\\final\\drawftjrwfgh\\in\\F72_AsmBase.CATPart",
+          "0,1,0,-1,0,0,0,0,1,25,-15,0"
+        ],
+        [
+          "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F72_3a07c7e\\final\\drawftjrwfgh\\in\\F72_AsmPin.CATPart",
+          "0,1,0,-1,0,0,0,0,1,25,-15,12"
+        ]
+      ],
+      "F72_Bracket_Drawing.CATDrawing": [
+        [
+          "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F72_3a07c7e\\final\\drawftjrwfgh\\in\\F72_Bracket.CATPart",
+          "Sheet.1",
+          "Front"
+        ],
+        [
+          "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F72_3a07c7e\\final\\drawftjrwfgh\\in\\F72_Bracket.CATPart",
+          "Sheet.1",
+          "Isometric"
+        ],
+        [
+          "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F72_3a07c7e\\final\\drawftjrwfgh\\in\\F72_Bracket.CATPart",
+          "Sheet.2",
+          "Plan"
+        ]
+      ]
+    },
+    "opened": [
+      {
+        "source": "F72_Bracket_Drawing.CATDrawing",
+        "new": true,
+        "metadata": "GenerativeBehavior.Document"
+      },
+      {
+        "source": "SubFolder/F72_Standalone_2D.CATDrawing",
+        "new": true,
+        "metadata": "filename"
+      }
+    ],
+    "details": [
+      {
+        "Index": 1,
+        "RelativePath": "F72_Bracket_Drawing.CATDrawing",
+        "SourceDocType": "CATDrawing",
+        "PartNumber": "F72-BRK-001",
+        "Revision": "B",
+        "TargetFormat": "pdf",
+        "Status": "OK",
+        "OutputFile": "PDF/F72-BRK-001-B-20261225_Sheet_1.pdf|PDF/F72-BRK-001-B-20261225_Sheet_2.pdf",
+        "SizeBytes": 24645,
+        "ElapsedSec": "4.407",
+        "SettingNote": "PDF controller unavailable; checked actual files files=2",
+        "Note": ""
+      },
+      {
+        "Index": 2,
+        "RelativePath": "F72_Bracket_Drawing.CATDrawing",
+        "SourceDocType": "CATDrawing",
+        "PartNumber": "F72-BRK-001",
+        "Revision": "B",
+        "TargetFormat": "dwg",
+        "Status": "OK",
+        "OutputFile": "DWG/F72-BRK-001-B-20261225_Sheet_1.dwg|DWG/F72-BRK-001-B-20261225_Sheet_2.dwg",
+        "SizeBytes": 123702,
+        "ElapsedSec": "0.078",
+        "SettingNote": "keep",
+        "Note": ""
+      },
+      {
+        "Index": 3,
+        "RelativePath": "SubFolder/F72_Standalone_2D.CATDrawing",
+        "SourceDocType": "CATDrawing",
+        "PartNumber": "F72_Standalone_2D",
+        "Revision": "",
+        "TargetFormat": "pdf",
+        "Status": "OK",
+        "OutputFile": "PDF/F72_Standalone_2D-20261225.pdf",
+        "SizeBytes": 12381,
+        "ElapsedSec": "6.437",
+        "SettingNote": "PDF controller unavailable; checked actual files files=1",
+        "Note": ""
+      },
+      {
+        "Index": 4,
+        "RelativePath": "SubFolder/F72_Standalone_2D.CATDrawing",
+        "SourceDocType": "CATDrawing",
+        "PartNumber": "F72_Standalone_2D",
+        "Revision": "",
+        "TargetFormat": "dwg",
+        "Status": "OK",
+        "OutputFile": "DWG/F72_Standalone_2D-20261225.dwg",
+        "SizeBytes": 50934,
+        "ElapsedSec": "0.063",
+        "SettingNote": "keep",
+        "Note": ""
+      }
+    ]
+  },
+  "corrupt": [
+    {
+      "Index": 1,
+      "RelativePath": "000_bad.CATPart",
+      "SourceDocType": "CATPart",
+      "PartNumber": "000_bad",
+      "Revision": "",
+      "TargetFormat": "stp",
+      "Status": "ERR",
+      "OutputFile": "",
+      "SizeBytes": 0,
+      "ElapsedSec": "0.000",
+      "SettingNote": "keep",
+      "Note": "INVALID_SOURCE: 文件不足 64 字节，无法构成 CATIA 文档"
+    },
+    {
+      "Index": 2,
+      "RelativePath": "F72_Bracket.CATPart",
+      "SourceDocType": "CATPart",
+      "PartNumber": "F72-BRK-001",
+      "Revision": "B",
+      "TargetFormat": "stp",
+      "Status": "OK",
+      "OutputFile": "STEP/F72-BRK-001-B-20261225.stp",
+      "SizeBytes": 27066,
+      "ElapsedSec": "5.078",
+      "SettingNote": "AttAP=4 FILE_SCHEMA=('AUTOMOTIVE_DESIGN { 1 0 10303 214 3 1 1 1 }')",
+      "Note": ""
+    },
+    {
+      "Index": 3,
+      "RelativePath": "SubFolder/F72_Shaft_Special.CATPart",
+      "SourceDocType": "CATPart",
+      "PartNumber": "F72/SFT|002*",
+      "Revision": "",
+      "TargetFormat": "stp",
+      "Status": "OK",
+      "OutputFile": "STEP/F72_SFT_002_-20261225.stp",
+      "SizeBytes": 12646,
+      "ElapsedSec": "5.093",
+      "SettingNote": "AttAP=4 FILE_SCHEMA=('AUTOMOTIVE_DESIGN { 1 0 10303 214 3 1 1 1 }')",
+      "Note": ""
+    }
+  ],
+  "protected": {
+    "before": {
+      "release": "33",
+      "service_pack": "4",
+      "display_file_alerts": "True",
+      "documents": [
+        "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F72_3a07c7e\\final\\reg14xrmxlm\\user\\in\\F72_Bracket.CATPart"
+      ]
+    },
+    "after": {
+      "release": "33",
+      "service_pack": "4",
+      "display_file_alerts": "True",
+      "documents": [
+        "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F72_3a07c7e\\final\\reg14xrmxlm\\user\\in\\F72_Bracket.CATPart"
+      ]
+    },
+    "opened": [
+      {
+        "source": "F72_Bracket.CATPart",
+        "new": false,
+        "metadata": "Product"
+      },
+      {
+        "source": "SubFolder/F72_Shaft_Special.CATPart",
+        "new": true,
+        "metadata": "Product"
+      }
+    ],
+    "saved": false,
+    "revision": "UNSAVED",
+    "disk_before": "73d2f4379679581656f2e32cdf4c398e94b1dbce0ce7c99cb509e7d44e618d67",
+    "disk_after": "73d2f4379679581656f2e32cdf4c398e94b1dbce0ce7c99cb509e7d44e618d67"
+  },
+  "empty": {
+    "OK": 0,
+    "SKIP": 0,
+    "ERR": 0
+  }
+}

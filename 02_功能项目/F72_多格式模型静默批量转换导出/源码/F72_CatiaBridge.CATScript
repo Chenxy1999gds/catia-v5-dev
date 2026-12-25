@@ -1,0 +1,416 @@
+Language="VBSCRIPT"
+Const SCRIPT_VERSION = "v0.1"
+
+Function Probe(unused)
+    Probe = SCRIPT_VERSION
+End Function
+
+Function Failure(stage, number, detail)
+    Failure = "ERROR|" & stage & " " & CStr(number) & " " & CStr(detail)
+End Function
+
+Function GetSessionInfo(unused)
+    Dim cfg, doc, result, path
+    Set cfg = CATIA.SystemConfiguration
+    result = cfg.Release & "|" & cfg.ServicePack & "|" & CATIA.DisplayFileAlerts
+    On Error Resume Next
+    For Each doc In CATIA.Documents
+        path = doc.Name
+        If doc.Path <> "" Then path = doc.FullName
+        result = result & vbLf & path
+    Next
+    GetSessionInfo = result
+End Function
+
+Function Controller(key)
+    On Error Resume Next
+    Set Controller = Nothing
+    Set Controller = CATIA.SettingControllers.Item(key)
+End Function
+
+Function Describe(key)
+    Dim obj
+    On Error Resume Next
+    Set obj = Controller(key)
+    Describe = key & "=" & TypeName(obj)
+End Function
+
+Function ReadAP()
+    Dim ctrl
+    On Error Resume Next
+    ReadAP = "NA"
+    Set ctrl = Controller("CATSdeStepSettingCtrl")
+    ReadAP = CStr(ctrl.AttAP)
+End Function
+
+Function ReadIgesDialog()
+    Dim ctrl
+    On Error Resume Next
+    ReadIgesDialog = "NA"
+    Set ctrl = Controller("CATIdeIgesSettingCtrl")
+    ReadIgesDialog = CStr(ctrl.ShowCompletionDialogBox)
+End Function
+
+Function ReadStepReport()
+    Dim ctrl
+    On Error Resume Next
+    ReadStepReport = "NA"
+    Set ctrl = Controller("CATSdeStepSettingCtrl")
+    ReadStepReport = CStr(ctrl.AttReport)
+End Function
+
+Function SnapshotSettings(unused)
+    Dim key, result, ig
+    On Error Resume Next
+    result = CStr(CInt(CATIA.DisplayFileAlerts)) & "|" & ReadAP()
+    For Each key In Array("CATSdeStepSettingCtrl", "CATIdeIgesSettingCtrl", "CATVisVrmlSettingCtrl", _
+                          "CATDxfSettingCtrl", "CATGraphicFormatsSettingCtrl", "CATPrintSettingCtrl", _
+                          "CATPdfSettingCtrl", "CATDraftingSettingCtrl", "CATGraphicSettingCtrl")
+        result = result & "|" & Describe(key)
+    Next
+    Set ig = Controller("CATIdeIgesSettingCtrl")
+    result = result & "|ExportMSBO=" & ig.ExportMSBO & "|ApplyJoin=" & ig.ApplyJoin
+    SnapshotSettings = result & "|AttReport=" & ReadStepReport() & "|IgesDialog=" & ReadIgesDialog()
+End Function
+
+Function ApplyExportSettings(stepAp, igesMode, pdfMultiSheet)
+    Dim ctrl, ap, note
+    On Error Resume Next
+    CATIA.DisplayFileAlerts = False
+    If Err.Number <> 0 Then
+        ApplyExportSettings = Failure("DisplayFileAlerts", Err.Number, Err.Description)
+        Exit Function
+    End If
+    note = "OK|"
+    If stepAp <> "keep" Then
+        Select Case CStr(stepAp)
+            Case "203": ap = 0
+            Case "214": ap = 4
+            Case "242": ap = 5
+            Case Else
+                ApplyExportSettings = "ERROR|unsupported STEP AP"
+                Exit Function
+        End Select
+        Set ctrl = Controller("CATSdeStepSettingCtrl")
+        If ReadAP() = "NA" Then
+            ApplyExportSettings = "ERROR|AttAP unavailable"
+            Exit Function
+        End If
+        Err.Clear
+        If CStr(ap) <> ReadAP() Then ctrl.AttAP = CInt(ap)
+        If Err.Number <> 0 Then
+            ApplyExportSettings = Failure("AttAP", Err.Number, Err.Description)
+            Exit Function
+        End If
+        If ReadAP() <> CStr(ap) Then
+            ApplyExportSettings = "ERROR|AttAP locked or unsupported"
+            Exit Function
+        End If
+        note = note & "AttAP=" & ap & " "
+    End If
+    If igesMode = "silent" And ReadIgesDialog() <> "NA" And ReadIgesDialog() <> "0" Then
+        Set ctrl = Controller("CATIdeIgesSettingCtrl")
+        ctrl.ShowCompletionDialogBox = 0
+        If ReadIgesDialog() <> "0" Then
+            ApplyExportSettings = "ERROR|cannot suppress IGES completion dialog"
+            Exit Function
+        End If
+    End If
+    If pdfMultiSheet = "single" Then note = note & "PDF controller unavailable; checked actual files"
+    ApplyExportSettings = note
+End Function
+
+Function RestoreSettings(snapshotText)
+    Dim fields, ctrl, alerts, dialog
+    On Error Resume Next
+    fields = Split(snapshotText, "|")
+    RestoreSettings = "ERROR|invalid settings snapshot"
+    If UBound(fields) < 1 Then Exit Function
+    alerts = CBool(CInt(fields(0)))
+    If fields(1) <> "NA" And ReadAP() <> fields(1) Then
+        Set ctrl = Controller("CATSdeStepSettingCtrl")
+        ctrl.AttAP = CInt(fields(1))
+    End If
+    dialog = Replace(fields(UBound(fields)), "IgesDialog=", "")
+    If dialog <> "NA" And ReadIgesDialog() <> dialog Then
+        Set ctrl = Controller("CATIdeIgesSettingCtrl")
+        ctrl.ShowCompletionDialogBox = CInt(dialog)
+    End If
+    If CATIA.DisplayFileAlerts <> alerts Then CATIA.DisplayFileAlerts = alerts
+    RestoreSettings = "ERROR|settings restore failed"
+    If ReadAP() = fields(1) And CATIA.DisplayFileAlerts = alerts And ReadIgesDialog() = dialog Then RestoreSettings = "OK|restored"
+End Function
+
+Function FindDoc(filePath)
+    Dim item, path
+    On Error Resume Next
+    Set FindDoc = Nothing
+    For Each item In CATIA.Documents
+        path = ""
+        If item.Path <> "" Then path = item.FullName
+        If StrComp(path, filePath, 1) = 0 Then
+            Set FindDoc = item
+            Exit Function
+        End If
+    Next
+End Function
+
+Function FieldText(value)
+    FieldText = Replace(Replace(Replace(Replace(CStr(value), "%", "%25"), vbTab, "%09"), vbCr, "%0D"), vbLf, "%0A")
+End Function
+
+Function ParamValue(doc, names)
+    Dim name, p, value, leaf
+    On Error Resume Next
+    ParamValue = ""
+    For Each name In names
+        For Each p In doc.Parameters
+            leaf = Split(p.Name, "\")
+            If StrComp(leaf(UBound(leaf)), name, 1) = 0 Then
+                value = ""
+                value = p.ValueAsString
+                If Trim(value) <> "" Then ParamValue = value : Exit Function
+            End If
+        Next
+    Next
+End Function
+
+Function ViewProduct(view)
+    Dim item, parent, i, pn
+    On Error Resume Next
+    Set ViewProduct = Nothing
+    If Not view.IsGenerative Then Exit Function
+    Set item = view.GenerativeBehavior.Document
+    For i = 1 To 5
+        pn = ""
+        pn = item.PartNumber
+        If Trim(pn) <> "" Then Set ViewProduct = item : Exit Function
+        pn = ""
+        pn = item.Product.PartNumber
+        If Trim(pn) <> "" Then Set ViewProduct = item.Product : Exit Function
+        Set parent = Nothing
+        Set parent = item.Parent
+        If parent Is Nothing Then Exit Function
+        Set item = parent
+    Next
+End Function
+
+Function ReadMeta(doc)
+    Dim pn, rev, sheet, view, prod, origin
+    On Error Resume Next
+    pn = ""
+    rev = ""
+    origin = "Product"
+    If TypeName(doc) = "DrawingDocument" Then
+        For Each sheet In doc.Sheets
+            For Each view In sheet.Views
+                Set prod = ViewProduct(view)
+                If Not prod Is Nothing Then
+                    pn = prod.PartNumber
+                    rev = prod.Revision
+                    origin = "GenerativeBehavior.Document"
+                    Exit For
+                End If
+            Next
+            If pn <> "" Then Exit For
+        Next
+        If pn = "" Then
+            pn = ParamValue(doc, Array("PartNumber", "DrawingNumber", ChrW(22270) & ChrW(21495)))
+            rev = ParamValue(doc, Array("Revision", "Version", ChrW(29256) & ChrW(26412)))
+            origin = "Parameters"
+        End If
+    Else
+        pn = doc.Product.PartNumber
+        rev = doc.Product.Revision
+    End If
+    If Trim(pn) = "" Then origin = "filename"
+    ReadMeta = FieldText(pn) & vbTab & FieldText(rev) & vbTab & origin
+End Function
+
+Function OpenAndInspectMeta(sourcePath)
+    Dim doc, previous, owned, result, actual, sel
+    On Error Resume Next
+    previous = CATIA.DisplayFileAlerts
+    CATIA.DisplayFileAlerts = False
+    Set doc = FindDoc(sourcePath)
+    owned = (doc Is Nothing)
+    result = "ERROR|open failed"
+    If owned Then
+        Err.Clear
+        Set doc = CATIA.Documents.Open(sourcePath)
+        If Err.Number <> 0 Then result = Failure("Open", Err.Number, Err.Description)
+    End If
+    If Not doc Is Nothing Then
+        actual = ""
+        actual = doc.FullName
+        If StrComp(actual, sourcePath, 1) = 0 Then
+            result = "OK" & vbTab & CInt(owned) & vbTab & ReadMeta(doc)
+        Else
+            result = "ERROR|document path mismatch: " & actual
+        End If
+    End If
+    CATIA.DisplayFileAlerts = previous
+    OpenAndInspectMeta = result
+End Function
+
+Function ExportOpenDoc(sourcePath, outputPath, formatExt, stepAp, pdfMode)
+    Dim doc, snap, result, restored, igesMode
+    On Error Resume Next
+    Set doc = FindDoc(sourcePath)
+    ExportOpenDoc = "ERROR|source is no longer open"
+    If doc Is Nothing Then Exit Function
+    If TypeName(doc) = "ProductDocument" And LCase(formatExt) = "stl" Then
+        ExportOpenDoc = "ERROR|UNSUPPORTED_CATPRODUCT_STL"
+        Exit Function
+    End If
+    snap = SnapshotSettings("")
+    igesMode = "keep"
+    If LCase(formatExt) = "igs" Then igesMode = "silent"
+    result = ApplyExportSettings(stepAp, igesMode, pdfMode)
+    If Left(result, 3) = "OK|" Then
+        Err.Clear
+        doc.ExportData outputPath, formatExt
+        If Err.Number <> 0 Then result = Failure("ExportData", Err.Number, Err.Description)
+    End If
+    restored = RestoreSettings(snap)
+    If Left(restored, 3) <> "OK|" Then result = "ERROR|RESTORE " & restored & " " & result
+    ExportOpenDoc = result
+End Function
+
+Function CloseIfOpened(sourcePath, owned)
+    Dim doc, previous, result
+    On Error Resume Next
+    CloseIfOpened = "OK|preserved"
+    If Not CBool(owned) Then Exit Function
+    Set doc = FindDoc(sourcePath)
+    If doc Is Nothing Then Exit Function
+    previous = CATIA.DisplayFileAlerts
+    CATIA.DisplayFileAlerts = False
+    Err.Clear
+    doc.Close
+    result = "OK|closed"
+    If Err.Number <> 0 Then result = Failure("Close", Err.Number, Err.Description)
+    CATIA.DisplayFileAlerts = previous
+    CloseIfOpened = result
+End Function
+
+' IGES commonly reopens as individual trimmed faces. Only on the new
+' measurement copy, sew these faces and close the shell without filling gaps.
+Sub CloseImportedShell(doc)
+    Dim part, hsf, group, faces, seam, i, solid, sel
+    Set part = doc.Part
+    If part.MainBody.Shapes.Count <> 0 Then Exit Sub
+    If part.HybridBodies.Count <> 1 Then Exit Sub
+    Set group = part.HybridBodies.Item(1)
+    Set faces = group.HybridShapes
+    If faces.Count = 0 Then Exit Sub
+    Set hsf = part.HybridShapeFactory
+    If faces.Count > 1 Then
+        Set seam = hsf.AddNewJoin(part.CreateReferenceFromObject(faces.Item(1)), part.CreateReferenceFromObject(faces.Item(2)))
+        For i = 3 To faces.Count
+            seam.AddElement part.CreateReferenceFromObject(faces.Item(i))
+        Next
+        seam.SetConnex True
+        seam.SetManifold True
+        seam.SetDeviation 0.001
+        group.AppendHybridShape seam
+        part.UpdateObject seam
+    Else
+        Set seam = faces.Item(1)
+    End If
+    part.InWorkObject = part.MainBody
+    Set solid = part.ShapeFactory.AddNewCloseSurface(part.CreateReferenceFromObject(seam))
+    part.Update
+    Set sel = doc.Selection
+    sel.Clear
+    sel.Add group
+    sel.VisProperties.SetShow 1
+    sel.Clear
+End Sub
+
+Function ImportAndMeasure3D(filePath, saveCopyPath)
+    Dim doc, previous, result, part, spa, m, vol, area, fs, ctrl, report, dialog, ext
+    On Error Resume Next
+    Set fs = CreateObject("Scripting.FileSystemObject")
+    ImportAndMeasure3D = "ERROR|measure requires an unopened temporary copy and an unused output path"
+    Set doc = FindDoc(filePath)
+    If Not doc Is Nothing Then Exit Function
+    If CATIA.Documents.Count <> 0 Then
+        ImportAndMeasure3D = "ERROR|measurement requires an empty test session"
+        Exit Function
+    End If
+    If saveCopyPath <> "" And fs.FileExists(saveCopyPath) Then Exit Function
+    previous = CATIA.DisplayFileAlerts
+    CATIA.DisplayFileAlerts = False
+    ext = LCase(fs.GetExtensionName(filePath))
+    report = ReadStepReport()
+    dialog = ReadIgesDialog()
+    If ext = "igs" And dialog <> "NA" Then
+        Set ctrl = Controller("CATIdeIgesSettingCtrl")
+        ctrl.ShowCompletionDialogBox = 0
+    End If
+    Err.Clear
+    Set doc = CATIA.Documents.Open(filePath)
+    result = Failure("Import", Err.Number, Err.Description)
+    If Not doc Is Nothing Then
+        Err.Clear
+        If TypeName(doc) <> "PartDocument" Then
+            If CATIA.Documents.Count = 1 Then
+                If TypeName(CATIA.Documents.Item(1)) = "PartDocument" Then Set doc = CATIA.Documents.Item(1)
+            End If
+        End If
+        If LCase(fs.GetExtensionName(filePath)) = "igs" Then CloseImportedShell doc
+        Set part = doc.Part
+        Set spa = doc.GetWorkbench("SPAWorkbench")
+        Set m = spa.GetMeasurable(part.CreateReferenceFromObject(part.MainBody))
+        vol = m.Volume * 1000000000
+        area = m.Area * 1000000
+        result = Failure("SPA", Err.Number, Err.Description)
+        If vol > 0 And area > 0 Then
+            Err.Clear
+            If saveCopyPath <> "" Then doc.SaveAs saveCopyPath
+            If Err.Number <> 0 Then
+                result = Failure("SaveAs", Err.Number, Err.Description)
+            Else
+                result = "OK|" & Replace(CStr(vol), ",", ".") & "|" & Replace(CStr(area), ",", ".")
+            End If
+        End If
+        doc.Close
+    End If
+    If ext = "igs" And dialog <> "NA" Then ctrl.ShowCompletionDialogBox = CInt(dialog)
+    If report <> ReadStepReport() Or dialog <> ReadIgesDialog() Then result = "ERROR|restore import settings"
+    CATIA.DisplayFileAlerts = previous
+    ImportAndMeasure3D = result
+End Function
+
+Function CaptureDocumentView(filePath, imagePath)
+    Dim doc, viewer, vp, previous, owned, result, sel
+    On Error Resume Next
+    previous = CATIA.DisplayFileAlerts
+    CATIA.DisplayFileAlerts = False
+    Set doc = FindDoc(filePath)
+    owned = (doc Is Nothing)
+    Err.Clear
+    If owned Then Set doc = CATIA.Documents.Open(filePath)
+    result = Failure("Capture open", Err.Number, Err.Description)
+    If Not doc Is Nothing Then
+        doc.Activate
+        Set viewer = CATIA.ActiveWindow.ActiveViewer
+        If TypeName(doc) <> "DrawingDocument" Then
+            Set vp = viewer.Viewpoint3D
+            vp.ProjectionMode = 1
+            vp.PutSightDirection Array(-1, 1, -1)
+            vp.PutUpDirection Array(0, 0, 1)
+            viewer.RenderingMode = 1
+        End If
+        viewer.Reframe
+        viewer.Update
+        Err.Clear
+        viewer.CaptureToFile 5, imagePath
+        result = "OK|" & imagePath
+        If Err.Number <> 0 Then result = Failure("Capture", Err.Number, Err.Description)
+        If owned Then doc.Close
+    End If
+    CATIA.DisplayFileAlerts = previous
+    CaptureDocumentView = result
+End Function

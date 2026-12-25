@@ -1,0 +1,32 @@
+{
+  "01_Bracket": {
+    "source": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F72_3a07c7e\\final\\mixedv_hwvlrs\\in\\F72_Bracket.CATPart",
+    "image": "01_Bracket.jpg",
+    "sha256": "7830e3bd5f4f53b18f16f570a7edb1f0dcb9ffac2f5143d2242af4ab8f70ecb4",
+    "bytes": 161082
+  },
+  "02_Assembly": {
+    "source": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F72_3a07c7e\\final\\mixedv_hwvlrs\\in\\F72_MiniAssembly.CATProduct",
+    "image": "02_Assembly.jpg",
+    "sha256": "04f6e2fd6e22c66fa00b0d87b158e019914b16dcd07e74ff17456a8dc0a7db29",
+    "bytes": 178970
+  },
+  "03_Drawing": {
+    "source": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F72_3a07c7e\\final\\mixedv_hwvlrs\\in\\F72_Bracket_Drawing.CATDrawing",
+    "image": "03_Drawing.jpg",
+    "sha256": "99d5bd56522f5465f5d62eb5ea9c6f3cd90ac5d0eca4a6d0b7a6ec66db58c64b",
+    "bytes": 601693
+  },
+  "04_STEP": {
+    "source": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F72_3a07c7e\\final\\mixedv_hwvlrs\\spa_xrpary9l\\stp.CATPart",
+    "image": "04_STEP.jpg",
+    "sha256": "8e71a6dc57e03aca1f8dc5b7811a341e6fee9d7d45a85b2a2e363ff16e1d1350",
+    "bytes": 160141
+  },
+  "05_IGES": {
+    "source": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F72_3a07c7e\\final\\mixedv_hwvlrs\\spa_xrpary9l\\igs.CATPart",
+    "image": "05_IGES.jpg",
+    "sha256": "4c479b16696a29c4742348a79caadaf47420ff97e106982ec66f62f1b9d0fd2a",
+    "bytes": 160149
+  }
+}
