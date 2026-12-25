@@ -40,7 +40,7 @@ def isolated(folder):
     token = folder / "F94_session.txt"
     token.write_text("F94", encoding="ascii")
     macro = folder / "F94_Handshake.CATScript"
-    macro.write_bytes(('Language="VBSCRIPT"\r\nConst SCRIPT_VERSION = "v0.3"\r\n'
+    macro.write_bytes(('Language="VBSCRIPT"\r\nConst SCRIPT_VERSION = "v0.4"\r\n'
                        'Sub CATMain()\r\nOn Error Resume Next\r\nDim bag\r\n'
                        'Set bag = GetObject(CATIA.SystemService.Environ("F94_SESSION_FILE"))\r\n'
                        'bag.Add "app", CATIA\r\nEnd Sub\r\n').encode("ascii"))
@@ -85,7 +85,7 @@ REAL = "F94_J08_RoofRail_FrontRear.CATPart"
 SYN = "F94_Synthetic_G3_Validation.CATPart"
 MAIN = "F94_CurveFairing.CATScript"
 EXE = "runtime/F94_Engine/F94_Engine.exe"
-ZIP = ROOT/"打包构建/F94_v0.3_免安装.zip"
+ZIP = ROOT/"打包构建/F94_v0.4_免安装.zip"
 
 
 def select(doc, *objects):
@@ -235,12 +235,12 @@ def portable(folder):
         check(sha(source) == sha(lib/key), key)
         if key.endswith(".CATScript"):
             b = source.read_bytes()
-            check(b.startswith(b'Language="VBSCRIPT"\r\nConst SCRIPT_VERSION = "v0.3"\r\n')
+            check(b.startswith(b'Language="VBSCRIPT"\r\nConst SCRIPT_VERSION = "v0.4"\r\n')
                   and not re.search(rb"(?<!\r)\n|\r(?!\n)", b) and b.decode('gbk').encode('gbk')==b, key)
     proc = subprocess.run([str(lib/EXE),"--self-check"], cwd=lib, env=clean_env(), capture_output=True, timeout=30)
     check(proc.returncode==0, (proc.stdout,proc.stderr))
     info = json.loads(proc.stdout)
-    check(info["ok"] and info["frozen"] and info["version"]=="v0.3" and Path(info["engine"])==lib/EXE
+    check(info["ok"] and info["frozen"] and info["version"]=="v0.4" and Path(info["engine"])==lib/EXE
           and Path(info["bridge"]) == lib/engine.BRIDGE, info)
     return dict(self_check=info, path=clean_env()["PATH"], hashes={f:sha(p) for f,p in files.items()},
                 zip_sha256=sha(ZIP), zip_bytes=ZIP.stat().st_size)
@@ -251,7 +251,7 @@ def native(app, folder):
     def run(script, func, *args):
         return app.SystemService.ExecuteScript(str(lib), 1, script, func, args)
     for f in [MAIN, engine.BRIDGE]:
-        check(run(f, "Probe", "")=="v0.3",f)
+        check(run(f, "Probe", "")=="v0.4",f)
     cmd = run(MAIN,"ResolveLaunchCommand",str(lib),False)
     check(cmd.startswith("OK|exe|") and str(lib/EXE) in cmd, cmd)
     return cmd
@@ -410,6 +410,23 @@ def audit(app, doc, folder, case, r, key, geometry=None):
     if case.startswith("M6_"):
         fourth = coeff[4]*24/x[-1]**4
         extra["transition"] = rail.compare(sys.modules[__name__],key,r,poles,jet,fourth,np.sign(x[-1]))
+        compare = extra["transition"]
+        now, old = compare["current"],compare["v03"]
+        check(r["version"]=="v0.4" and r["zero_terrace"] and r["deviation"]["max_mm"]<1.,case)
+        for j,plane in enumerate(engine.PLANES):
+            a = r["after"][plane]
+            check(now["comb_inf"][j]<=now["ext"][j]<=1 and a["ext"]==now["ext"][j]
+                  and a["e_terrace"]==0 and not a["slope_collapse"],(case,plane,now))
+        if case in ("M6_RB","M6_RF"):
+            check(now["ext"][0]==now["comb_inf"][0]==0,(case,now))
+            slope = now["xy_slope"]
+            check(slope["drop_100"]<10 and slope["recovery_100"]<10
+                  and slope["max_rebound_step"]<=1e-14,(case,slope))
+            check(r["after"]["XY"]["g4_jump"]<1e-17 and now["g4_jump"][0]<1e-12,now)
+        if case=="M6_RB":
+            check(n==5 and r["deviation"]["max_mm"]<=.825 and old["xy_slope"]["drop_100"]>=10,case)
+            check(now["max_dkds"][0]*3.8<=old["max_dkds"][0]
+                  and now["max_d2kds2"][0]*10<=old["max_d2kds2"][0],(now,old))
         check(max(c["G3_abs"]) < 3e-8, c)
         check(engine.valid(*engine.critical_grid(poles),opt).all(),case)
     native = samples(app,doc,orig,1800 if extra else 600)
@@ -424,6 +441,8 @@ def audit(app, doc, folder, case, r, key, geometry=None):
     u = np.linspace(0.,arc[-1],3201)
     original = np.stack([np.interp(u,arc,col) for col in q.T],axis=1)
     dev = engine.deviation(original,dense)
+    if case.startswith("M6_"):
+        check(dev["max_mm"]<1. and (case!="M6_RB" or dev["max_mm"]<=.825),dev)
     check(dev["max_mm"]<=r["target"] and abs(dev['max_mm']-r['deviation']['max_mm'])<(.002 if case in ('M1','M2') else .035),dev)
     return dict(tree=metrics, export=exported, pole_delta=pole_delta, geometry_delta=diff,
                 continuity=c, projections=diag, deviation=dev, retained_fit=jet.tolist(),**extra)
@@ -601,7 +620,7 @@ def panel_test(app,doc,folder,pid,items):
                 if handle:
                     break
             time.sleep(.04)
-        check(handle is not None,"未显示 v0.3 面板")
+        check(handle is not None,"未显示 v0.4 面板")
         path=proc.environ()["PATH"]
         check(not re.search("python|anaconda|[.]venv",path,re.I),path)
         foreground=False
@@ -885,7 +904,7 @@ def worker(folder, create=False):
     files=[RAW, BASE/REAL, BASE/SYN, BASE/rail.LONG]
     if not create:
         check(all(not f.stat().st_mode & stat.S_IWRITE for f in files[1:]), "样件应为只读")
-        record=dict(date=dt.datetime.now().isoformat(timespec='seconds'),version="v0.3",environment="V5-6R2023 B33 SP4",
+        record=dict(date=dt.datetime.now().isoformat(timespec='seconds'),version="v0.4",environment="V5-6R2023 B33 SP4",
                     folder=str(folder),inputs={f.name:sha(f) for f in files},V0=portable(folder))
     app,pid=isolated(folder)
     check(app.Visible and not app.Documents.Count,"非空会话")

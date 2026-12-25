@@ -25,7 +25,8 @@ def sha(path):
 def comb(r, case, file):
     import numpy as np
     import F94_FairingEngine as engine
-    img = Image.new("RGB", (1640, 1010), "#f0f4f9")
+    rear = case in ("M6_RB","M6_RF")
+    img = Image.new("RGB", (1640, 1338 if rear else 1010), "#f0f4f9")
     d = ImageDraw.Draw(img)
     ink, muted, red, blue, green, orange = "#142c48","#435c77","#bc3f3f","#0064cb","#00845b","#b56900"
     def label(x,y,s,size=23,colour=ink,bold=False,anchor="lm"):
@@ -33,14 +34,14 @@ def comb(r, case, file):
         d.text((x,y),s,font=font,fill=colour,anchor=anchor)
     label(50,53,case+"   "+CASES[case],32,bold=True)
     label(50,105,"带符号曲率 κ  (1/mm)    /    横轴按绝对 X 行程展开    /    虚线为点 A",22,muted)
-    legend=[("原曲线",red),("v0.3",blue),("保留段",green)]
+    legend=[("原曲线",red),("v0.4",blue),("保留段",green)]
     old=None
     if case.startswith("M6_"):
-        base=json.loads((HERE/"M6_v02.json").read_text(encoding="utf8"))
-        poles=np.array(base["Front" if case[3]=="F" else "Rear"]["poles"])
+        base=json.loads((HERE/"M6_v03.json").read_text(encoding="utf8"))
+        poles=np.array(base[case]["poles"])
         x=engine.matrix(len(poles)-1,1201)@poles[:,0]
         old=((x-x[0])/(x[-1]-x[0]),engine.comb(poles,1201)[0])
-        legend.append(("v0.2",orange))
+        legend.append(("v0.3",orange))
     for i,(name,col) in enumerate(legend):
         x=940+i*172
         d.line((x,70,x+44,70),fill=col,width=5)
@@ -48,7 +49,7 @@ def comb(r, case, file):
     tail=r["retained_comb"]
     end=tail["progress"][-1]
     span=abs(r["poles"][-1][0]-r["poles"][0][0])
-    window=min(.75,(end-1),65/span)
+    window=min(.75,(end-1),(96 if rear else 65)/span)
     for i,plane in enumerate(("XY","ZX")):
         y=144+i*400
         d.rounded_rectangle((40,y,1600,y+378),radius=18,fill="white")
@@ -99,7 +100,30 @@ def comb(r, case, file):
             label(ax,y+340,"点 A",19,ink,True,"mm")
             label(left,y+340,f"−{span*window:.0f} mm" if zoom else "端点",18,muted,anchor="mm")
             label(right,y+340,f"+{span*window:.0f} mm" if zoom else "保留段",18,green,anchor="mm")
-    label(50,972,f"F94   /   {r['version']}   /   {r['style']}      {r['degree']} 阶 × 1 段      双向最大偏差 {r['deviation']['max_mm']:.5f} mm      RMS {r['deviation']['rms_mm']:.5f} mm      保留侧采样 {tail['length_mm']:.1f} mm",21,muted)
+    if rear:
+        # Independently parameterize each wire by 3D length back from A.
+        d.rounded_rectangle((40,944,1600,1262),radius=18,fill="white")
+        label(68,986,"XY    点 A 前 100 mm 的曲率变化率绝对值    |dκ/ds|  (1/mm²)",23,ink,True)
+        series=[]
+        for ctrl,col in ((poles,orange),(np.asarray(r["poles"]),blue)):
+            xyz=(engine.matrix(len(ctrl)-1,4001)@ctrl)[::-1]
+            dist=np.r_[0.,np.cumsum(np.linalg.norm(np.diff(xyz,axis=0),axis=1))]
+            slope=abs(engine.comb(ctrl,4001)[1][::-1,0])
+            u=np.linspace(0.,100.,501)
+            series.append((np.interp(u,dist,slope),col))
+        peak=1.08*max(v.max() for v,col in series)
+        for j in range(5):
+            y=1200-42*j
+            d.line((173,y,1110,y),fill="#dce6ef",width=2)
+            label(158,y,f"{peak*j/4:.2e}",17,muted,anchor="rm")
+            label(173+j*937/4,1231,"点 A" if j==4 else f"−{100-25*j} mm",18,muted,anchor="mm")
+        for j,(v,col) in enumerate(series):
+            pts=[(1110-9.37*x,1200-168*s/peak) for x,s in zip(u,v)]
+            d.line(pts,fill=col,width=4)
+            label(1178,1056+j*88,("v0.3" if j==0 else "v0.4")+"   区间最小值",20,col,True)
+            label(1178,1095+j*88,f"{v.min():.3e}  1/mm²",25,ink,True)
+        d.line((1110,1022,1110,1200),fill=ink,width=2)
+    label(50,1300 if rear else 972,f"F94   /   {r['version']}   /   {r['style']}      {r['degree']} 阶 × 1 段      双向最大偏差 {r['deviation']['max_mm']:.5f} mm      RMS {r['deviation']['rms_mm']:.5f} mm      保留侧采样 {tail['length_mm']:.1f} mm",21,muted)
     img.save(file)
 
 
@@ -138,9 +162,9 @@ def transition_table(r):
         "",
         f"在 [J08 完整长边](../测试样件/F94_J08_FullRail.CATPart) 的临时副本上，前段、中间边与后段合成一条 {r['M6_FB']['full_length']:.6f} mm 的显式线框。前后端按弧长 400、420 mm 取点 A。四组均从同一条原线出发，按表中编号写入 [M6_After.CATPart](机验产物/M6_After.CATPart)。复核单组时可隐藏其他三个结果集和本组接合整线。",
         "",
-        "对照为 Git `d4b4609`、标签 `F94-v0.2` 的免安装引擎本机复跑。两版的 141 个待调段测点按 float64 校验一致，保留侧采用各自版本的采样。旧版控制点、版本哈希和回执见 [M6_v02.json](M6_v02.json)。对比基于本次完整长边，控制点分布可能与其他分界位置的结果不同。",
+        "对照为 Git `a07cf61` 和标签 `F94-v0.3` 留档的 [v0.3 控制点与哈希](M6_v03.json)。逐组核对两版 141 个待调段和 65 个保留段测点的 float64 哈希，按同一条保留 Split 独立复算。另保留 [v0.2 对照](M6_v02.json) 以延续原有门槛。",
         "",
-        "v0.3 采用近场相邻窗口估计微分，三阶导数差限为 2×10⁻⁸ 加 3% 相对项。估计四阶导数时对两个窗口取平均。每个投影按自身弧长 L 计算 L²κ′、L³κ″ 的弧长加权 RMS 与峰值，以及 L³ 倍点 A 跳变和超过一次的拐折数。6 阶加入闭式 G4 初值。G3 为等式约束，G4 为软目标。",
+        "v0.4 以每个平面原曲率绝对峰值、A 点曲率绝对值和 10⁻⁶ mm⁻¹ 的最大值为尺度 K。对 Lκ′/K 和 L²κ″/K 计算弧长加权 RMS 与峰值，联合加速度离散程度、L²|Δκ″|/K 和多余拐折计分。两平面各占 50%。 G3 仍为等式约束，五阶搜索新增逐平面闭式 G4 候选。前端优先保留光滑单峰，后端 XY 要求无极值无拐折。",
         "",
         "|结果集|用例|策略|A 近场 / 交叉窗口 ΔX (mm)|最小份额|相邻最大比|最大偏差 (mm)|",
         "|---:|---|---|---:|---:|---:|---:|"]
@@ -150,8 +174,42 @@ def transition_table(r):
         a=v["audit"]
         d=a["transition"]["current"]
         lines.append(f"|{int(v['catia']['index'])}|{key}|{v['style']}|{v['fit']['window_dx']:.2f} / {v['fit']['cross_dx']:.2f}|{d['min_weight']:.7f}|{d['max_ratio']:.7f}|{a['deviation']['max_mm']:.6f}|")
+    lines += ["","### 后端 XY 零平台复核","",
+        "曲率极值数 ext 统计 κ′ 变号。梳形拐折数 comb_inf 统计 κ″ 变号，去噪阈值取 10⁻¹⁴ 和峰值的 10⁻⁵ 两者较大值。四组逐平面断言 comb_inf ≤ ext。另检查同号斜率之间是否出现十倍或更深的谷底，避免将正常过峰的异号斜率误判为平台。",
+        "",
+        "|用例|XY 极值 / 拐折|ZX 极值 / 拐折|XY / ZX 归一化尺度 (mm⁻¹)|XY / ZX 多余拐折|",
+        "|---|---:|---:|---:|---:|"]
+    for key in cases:
+        a=r[key]
+        current=a["audit"]["transition"]["current"]
+        ex,inf=current["ext"],current["comb_inf"]
+        assert a["zero_terrace"] and all(i<=e for i,e in zip(inf,ex))
+        lines.append(f"|{key}|{ex[0]} / {inf[0]}|{ex[1]} / {inf[1]}|{a['k_scale'][0]:.4e} / {a['k_scale'][1]:.4e}|{current['terrace'][0]} / {current['terrace'][1]}|")
     lines += ["",
-        "下表每项均按 v0.2 → v0.3 表示。κ′ 单位为 mm⁻²，κ″ 及点 A 跳变为 mm⁻³。两版均参照同一条保留 Split 在 A 附近的独立七次拟合。新版控制点来自保存重开后单独导出的 STEP。另一路按 y(x)、z(x) 链式求导，在 4001 点独立复算 κ″，交叉核对引擎的参数曲线公式。",
+        "后端从点 A 向端点回看 100 mm。塌陷倍数取 A 处变化率绝对值除以区间最小值，回弹倍数取越过最低点后区间内的最大值除以最小值。另逐点复核全段从 A 向端点的变化率绝对值没有回升。计算采用 4001 点回导网格，图中曲线按弧长插值显示。",
+        "",
+        "|用例|版本|A 处 abs(κ′)|100 mm 内最小 abs(κ′)|塌陷倍数|回弹倍数|",
+        "|---|---|---:|---:|---:|---:|"]
+    for key in ("M6_RB","M6_RF"):
+        a=r[key]
+        t=a["audit"]["transition"]
+        for part,version in (("v03","v0.3"),("current","v0.4")):
+            row=t[part]
+            s=row["xy_slope"]
+            if part=="current":
+                assert row["ext"][0]==row["comb_inf"][0]==0 and s["drop_100"]<10 and s["recovery_100"]<10
+            lines.append(f"|{key}|{version}|{abs(s['dk_A']):.4e}|{s['min_abs_100']:.4e}|{s['drop_100']:.2f}×|{s['recovery_100']:.2f}×|")
+    lines+=["","|后端 XY|变化率峰值降低倍数|加速度峰值降低倍数|A 点跳变 · 引擎拟合|A 点跳变 · 回导独立拟合|",
+            "|---|---:|---:|---:|---:|"]
+    for key in ("M6_RB","M6_RF"):
+        a=r[key]
+        t=a["audit"]["transition"]
+        old,new=t["v03"],t["current"]
+        lines.append(f"|{key}|{old['max_dkds'][0]/new['max_dkds'][0]:.3f}×|{old['max_d2kds2'][0]/new['max_d2kds2'][0]:.3f}×|{a['after']['XY']['g4_jump']:.3e}|{new['g4_jump'][0]:.3e}|")
+    lines+=["","引擎跳变相对保留侧近场窗口的估计计算。独立回导还包含 STEP 舍入、重开与保留 Split 的七次拟合差异。两列均为 mm⁻³。旧版在约 4.7×10⁻⁵ mm⁻¹ 处的水平段在下图用橙色标出。若需看每个工况的双平面对比，见后文各组曲率梳。",
+            "","![后端均衡光顺与旧版 XY 斜率对照](机验截图/M6_RB_comb.png)",""]
+    lines += ["","### v0.3 与 v0.4 逐平面对照","",
+        "下表每项均按 v0.3 → v0.4 表示。κ′ 单位为 mm⁻²，κ″ 及点 A 跳变为 mm⁻³。两版均参照同一条保留 Split 在 A 附近的独立七次拟合。新版控制点来自保存重开后单独导出的 STEP。另一路按 y(x)、z(x) 链式求导，在 4001 点独立复算 κ″，交叉核对引擎的参数曲线公式。",
         "",
         "|用例|平面|峰值 abs(κ′)|峰值 abs(κ″)|A 点 abs(Δκ″)|梳形拐折|",
         "|---|---|---:|---:|---:|---:|"]
@@ -159,14 +217,14 @@ def transition_table(r):
         t=r[key]["audit"]["transition"]
         for j,plane in enumerate(("XY","ZX")):
             def pair(field,fmt=".3e"):
-                return " → ".join(format(t[s][field][j],fmt) for s in ("baseline","current"))
+                return " → ".join(format(t[s][field][j],fmt) for s in ("v03","current"))
             lines.append(f"|{key}|{plane}|{pair('max_dkds')}|{pair('max_d2kds2')}|{pair('g4_jump')}|{pair('comb_inf','d')}|")
     lines += ["",
-        "专项门槛取两投影中的较大峰值。相对旧版，变化率峰值至少下降 10%，曲率加速度峰值至少下降 35%，A 点跳变至少下降 40%，两平面拐折总数减少。每组另核对控制距份额 ≥ 0.10、相邻比 ≤ 1.55、G3 绝对差 < 3×10⁻⁸、无反弯、至多一个极值、R ≥ 250 mm 和双向偏差 ≤ 1 mm。",
+        "延续 v0.2 的专项门槛，取两投影中的较大峰值。相对 v0.2，变化率峰值至少下降 10%，曲率加速度峰值至少下降 35%，A 点跳变至少下降 40%，两平面拐折总数减少。每组另核对控制距份额 ≥ 0.10、相邻比 ≤ 1.55、G3 绝对差 < 3×10⁻⁸、无反弯、至多一个极值、R ≥ 250 mm 和双向偏差 ≤ 1 mm。",
         "",
         f"偏差优先补测用前端 400 mm，解压引擎接收 `--style tight --target 0.5`，预览值 {preview['deviation']['max_mm']:.6f} mm，未写入。容差内最顺允许接近目标上界。对极小余量应预留制造和采样公差。",
         "",
-        "图中红色为原始待调段，绿色为实际保留侧。左图显示完整曲率梳，右图聚焦 A 附近，橙色为旧版候选线。局部图独立缩放纵轴。横向距离按 X 投影展开。",
+        "图中红色为原始待调段，绿色为实际保留侧。左图显示完整曲率梳，右图聚焦 A 附近，橙色为 v0.3 候选线。局部图独立缩放纵轴。横向距离按 X 投影展开。",
         "",
         "|原线|写入后|","|---|---|"]
     for size,side in [("overall","整体"),("detail","线框")]:
@@ -177,11 +235,11 @@ def transition_table(r):
 def markdown(r):
     v = r["V0"]
     lines = [
-        "# F94 行李架曲线拉弯曲率光顺优化 · v0.3 自动验证",
+        "# F94 行李架曲线拉弯曲率光顺优化 · v0.4 自动验证",
         "",
         f"**V0、I1–I3、M1–M6 及 Edge 全部通过。** {r['date'].replace('T',' ')}，Windows x64，CATIA {r['environment']}。本次仅提交本地机验材料，未登记机验结果、未发布。",
         "",
-        "[使用说明](../README.md) · [免安装 ZIP](../打包构建/F94_v0.3_免安装.zip) · [机验原始数据](机验数据.json) · [隔离驱动](f94_machine.py) · [报告生成器](f94_report.py)",
+        "[使用说明](../README.md) · [免安装 ZIP](../打包构建/F94_v0.4_免安装.zip) · [机验原始数据](机验数据.json) · [隔离驱动](f94_machine.py) · [报告生成器](f94_report.py)",
         "",
         *transition_table(r),
         "## 交互链路回归",
@@ -210,7 +268,7 @@ def markdown(r):
         lines.append(f"|{key}|{t['pid']}|{t['hwnd']}|{t['title']}|{t['width']} × {t['height']}|{t['visible']} / {t['foreground']}|{t['topmost']} / {t['released']}|{t['exit_code']}|")
     lines += ["","WM_CLOSE 均只投递给已核对 PID 的 TkTopLevel。窗口消失、引擎退出后核对 Saved、几何集数、参数数、输入特征数、曲线长度及样式、原始点坐标和副本文件哈希，均保持不变。",
         "", "### Tk 控件与解析公式补测", "",
-        f"另以 [预览回归](f94_preview.py) 在隐藏的源码面板中加载本次 M6 前段测点，调用计算预览按钮，依次触发三档策略和 0.5、0.05 mm 的目标变化。共完成 {len(r['preview_test']['previews'])} 次预览，核对两图的点 A 虚线、绿色保留段、重算期间禁写、0.5 mm 通过及 0.05 mm 超差禁写。该测试不连接 CATIA。另核对 {r['preview_test']['spacing_profiles']} 组六阶控制距，十组闭式 G4 种子的最大跳变为 {r['preview_test']['g4_seed_max']:.3g} mm⁻³，放大三倍后无量纲指标保持一致。",
+        f"另以 [预览回归](f94_preview.py) 在隐藏的源码面板中加载本次 M6 前段测点，调用计算预览按钮，依次触发三档策略和 0.5、0.05 mm 的目标变化。共完成 {len(r['preview_test']['previews'])} 次预览，核对两图的点 A 虚线、绿色保留段、重算期间禁写、0.5 mm 通过及 0.05 mm 超差禁写。切回均衡策略并将目标收紧到 0.5 mm 后，候选偏差 {r['preview_test']['previews'][-1]['max_mm']:.6f} mm，界面明确提示仍有多余拐折或斜率塌陷且保留写入选项。该测试不连接 CATIA。另用幅值 50∶1 的两平面同形信号复核归一化等权，检查真实二次变向、斜率近零回弹、正常过峰及浮点噪声，并核对预算内零平台优先与无零平台解时的回退顺序。另核对 {r['preview_test']['spacing_profiles']} 组六阶控制距，十组闭式 G4 种子的最大跳变为 {r['preview_test']['g4_seed_max']:.3g} mm⁻³，放大三倍后无量纲指标保持一致。",
         "", "### M5　含内部顶点的多段线与原生端顶点", "",
         f"在 J08 的 Front 起端接入一段直线，关闭 Join 简化，形成总长 {r['M5']['input_length']:.6f} mm 的两段线。读取到两个线端顶点与一个 NotWireBoundaryMonoDimFeatVertex 内部顶点。复用 I1 逐项拾取且已清空选择的 Join、Front_A、线端顶点对象，经过 ConnectSession 和桥接宏，完整求解并写入。保存、重开后核对原线长度和三个顶点，再独立量测、回导蓝线。结果见下表。",
         "",
@@ -226,7 +284,7 @@ def markdown(r):
         a,b = [t["audit"]["projections"][key] if "audit" in t else t["after"][key] for key in ("XY","ZX")]
         lines.append(f"|{case}|{t['degree']} × 1|{d['max_mm']:.6f} / {d['rms_mm']:.6f}|{d['forward']:.6f} / {d['backward']:.6f}|{d['y_mm']:.6f} / {d['z_mm']:.6f}|{a['min_radius']:.2f} / {b['min_radius']:.2f}|{a['reversals']} / {b['reversals']}|{a['extrema']} / {b['extrema']}|{t['seconds']:.2f}|")
     lines += ["","### 阶次选择与预览值","",
-              "下表为引擎搜索值。自动模式优先满足偏差预算，再综合偏差与光顺代价，得分相近时优先 5 阶，所选值可略高于另一个可行阶次。固定阶次时仅搜索指定阶次。独立复测的采样密度更高，读数见上表。","",
+              "下表为引擎搜索值。自动模式优先满足偏差预算。均衡、容差内最顺在预算内优先零平台，再综合偏差与光顺度，在同一优先级下 6 阶评分加 2.5% 及 0.005 的复杂度代价。偏差优先仅加 0.005，所选值可略高于另一个可行阶次。固定阶次时仅搜索指定阶次。独立复测的采样密度更高，读数见上表。","",
               "|用例|5 阶最大偏差|6 阶最大偏差|所选阶次|拟合残差 (mm)|","|---|---:|---:|---:|---:|"]
     for case in CASES:
         t = r[case]
@@ -281,12 +339,15 @@ def markdown(r):
                 lines.append(f"|![{side}前](机验截图/{case}_Before_{size}.jpg)|![{side}后](机验截图/{case}_After_{size}.jpg)|")
         if case=="M3_5":
             lines+=["[打开含三个独立结果集的解析件](机验产物/M3_After.CATPart)"]
-        lines+=["",f"![{name}曲率对比](机验截图/{case}_comb.png)"]
+        if case=="M6_RB":
+            lines+=["[打开后端均衡光顺与旧版斜率对照图](机验截图/M6_RB_comb.png)"]
+        else:
+            lines+=["",f"![{name}曲率对比](机验截图/{case}_comb.png)"]
     lines+=["","## SHA-256 校验","",
             "输入、打包交付件及机验文件均绑定本轮实测。解压副本经逐项比对。截图与各输出文件的完整校验值另见机验数据。",
             "","|文件|SHA-256|","|---|---|"]
-    sources = {x.name:sha(x) for x in (ROOT/"源码/F94_FairingEngine.py", HERE/"f94_machine.py",HERE/"f94_report.py",HERE/"f94_long.py",HERE/"f94_preview.py",HERE/"M6_v02.json")}
-    for key,h in {**r['inputs'],**v["hashes"],**sources,"F94_v0.3_免安装.zip":v["zip_sha256"]}.items():
+    sources = {x.name:sha(x) for x in (ROOT/"源码/F94_FairingEngine.py", HERE/"f94_machine.py",HERE/"f94_report.py",HERE/"f94_long.py",HERE/"f94_preview.py",HERE/"M6_v02.json",HERE/"M6_v03.json")}
+    for key,h in {**r['inputs'],**v["hashes"],**sources,"F94_v0.4_免安装.zip":v["zip_sha256"]}.items():
         lines.append(f"|`{key}`|`{h}`|")
     (HERE/"自动验证.md").write_text("\n".join(lines)+"\n",encoding="utf-8")
 

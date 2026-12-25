@@ -98,8 +98,24 @@ def diagnostics(engine, poles, ret):
     jump=abs(dd[-1]-ret)
     weights=np.diff(poles[:,0])/(poles[-1,0]-poles[0,0])
     ratio=weights[:-1]/weights[1:]
-    counts=engine.changes(dd,np.maximum(1e-14,peak*1e-6))
-    return dict(weights=weights.tolist(),min_weight=float(weights.min()),max_ratio=float(np.maximum(ratio,1/ratio).max()),
+    def cross_count(v, threshold):
+        signs=np.sign(v[abs(v)>threshold])
+        return int(np.count_nonzero(np.diff(signs)))
+    counts=np.array([cross_count(dd[:,i],max(1e-14,peak[i]*1e-5)) for i in range(2)])
+    ext=np.array([cross_count(col,1e-14) for col in dk.T])
+    # Independent slope check on the re-exported support. Evaluate from A towards the endpoint.
+    slope=abs(dk[::-1,0])
+    progress=np.r_[0.,np.cumsum(np.linalg.norm(np.diff((engine.matrix(n,len(t))@poles)[::-1],axis=0),axis=1))]
+    near=slope[progress<=100.]
+    min_index=int(np.argmin(near))
+    drop=float(near[0]/max(near[min_index],1e-14))
+    recovery=float(near[min_index:].max()/max(near[min_index],1e-14))
+    slope_checks=dict(drop_100=drop,recovery_100=recovery,min_offset=float(progress[min_index]),
+                      dk_A=float(dk[-1,0]),min_abs_100=float(near[min_index]),
+                      max_rebound_step=float(np.max(np.diff(slope))),
+                      dk_from_A=dk[::-1000,0].tolist())
+    return dict(ext=ext.tolist(),terrace=np.maximum(0,counts-ext).tolist(),xy_slope=slope_checks,
+                weights=weights.tolist(),min_weight=float(weights.min()),max_ratio=float(np.maximum(ratio,1/ratio).max()),
                 max_dkds=abs(dk).max(0).tolist(),max_d2kds2=peak.tolist(),comb_inf=counts.tolist(),
                 g4_jump=jump.tolist(),d2k_ret_A=ret.tolist(),d2k_new_A=dd[-1].tolist())
 
@@ -111,7 +127,13 @@ def compare(m, key, r, poles, jet, fourth, direction):
     base=baseline[key]
     samples=np.array(r["samples"],dtype="<f8")
     m.check(hashlib.sha256(samples.tobytes()).hexdigest()==base["sample_sha256"],"跨版本待调段不一致")
+    case="M6_"+key[0]+r["style"][0].upper()
+    previous=json.loads((m.HERE/"M6_v03.json").read_text(encoding="utf8"))[case]
+    for name,field in (("samples","sample_sha256"),("retained","retained_sha256")):
+        digest=hashlib.sha256(np.array(r[name],dtype="<f8").tobytes()).hexdigest()
+        m.check(digest==previous[field],(case,name,"v0.3 测点不一致"))
     ret=graph_accel(*jet,fourth,direction)
+    v03=diagnostics(m.engine,np.array(previous["poles"]),ret)
     now=diagnostics(m.engine,poles,ret)
     old=diagnostics(m.engine,np.array(base["poles"]),ret)
     m.check(now["min_weight"]>=.10 and now["max_ratio"]<=1.55,now)
@@ -124,7 +146,7 @@ def compare(m, key, r, poles, jet, fourth, direction):
         m.check(a["comb_inf"]==now["comb_inf"][j],(plane,now))
         for field in ("max_d2kds2","g4_jump"):
             m.check(abs(a[field]-now[field][j])<1e-9,(key,field,a[field],now[field][j]))
-    return dict(current=now,baseline=old,old_max=base["deviation"]["max_mm"],old_degree=base["degree"])
+    return dict(current=now,v03=v03,v03_max=previous["deviation"]["max_mm"],baseline=old,old_max=base["deviation"]["max_mm"],old_degree=base["degree"])
 
 
 def run(m,app,folder,open_copy,done):

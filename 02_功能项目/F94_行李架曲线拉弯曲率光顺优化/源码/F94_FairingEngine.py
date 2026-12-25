@@ -13,7 +13,7 @@ from itertools import product
 
 import numpy as np
 
-VERSION = "v0.3"
+VERSION = "v0.4"
 BRIDGE = "F94_CatiaBridge.CATScript"
 PLANES = ("XY", "ZX")
 
@@ -137,14 +137,30 @@ def derivatives(p, samples):
     return tuple(matrix(p.shape[-2]-1, samples, i)@(p-p[..., :1, :]) for i in (1, 2, 3, 4))
 
 
-def fairness(p, samples, ret):
+def fairness(p, samples, ret, k_scale):
     """Use each projection's own length and arc-length quadrature, not parameter averages."""
     vectors = derivatives(p,samples)
     k, dk, dd = curvature(*vectors)
-    return measures(vectors[0],dk,dd,ret)
+    return measures(vectors[0],dk,dd,ret,k_scale)
 
 
-def measures(velocity,dk,dd,ret):
+def comb_shape(dk,dd):
+    """Count sign changes and independently detect a deep dip between like-signed slopes."""
+    ext = changes(dk,1e-14)
+    inf = changes(dd,np.maximum(1e-14,abs(dd).max(axis=-2,keepdims=True)*1e-5))
+    # A genuine smooth extremum crosses zero with opposite signs on its flanks.
+    # A shelf touches zero or almost zero and then recovers with the same sign.
+    def flank(v):
+        left = np.maximum.accumulate(v,axis=-2)
+        right = np.maximum.accumulate(v[...,::-1,:],axis=-2)[...,::-1,:]
+        return np.minimum(left,right)
+    shoulders = np.maximum(flank(dk),flank(-dk))
+    rebound = (shoulders/np.maximum(1e-14,abs(dk))).max(axis=-2)
+    return dict(ext=ext,comb_inf=inf,e_terrace=np.maximum(0,inf-ext),
+                slope_rebound=rebound,slope_collapse=rebound>=10.)
+
+
+def measures(velocity,dk,dd,ret,k_scale):
     samples = velocity.shape[-2]
     speed = np.hypot(velocity[..., :1],velocity[..., 1:])
     weights = speed.copy()
@@ -155,12 +171,21 @@ def measures(velocity,dk,dd,ret):
         return np.sqrt((f*f*weights).sum(axis=-2)/total)
     peak, peak2 = abs(dk).max(axis=-2), abs(dd).max(axis=-2)
     jump = abs(dd[..., -1,:]-ret)
-    inf = changes(dd, np.maximum(1e-14, peak2[...,None,:]*1e-6))
-    return dict(length=length, comb_inf=inf, max_dkds=peak, max_d2kds2=peak2,
-                d2k_new_A=dd[..., -1,:], g4_jump=jump,
-                e_dk=length**2*rms(dk), e_dk_peak=length**2*peak,
-                e_d2k=length**3*rms(dd), e_d2k_peak=length**3*peak2,
-                e_g4=length**3*jump, e_cinf=np.maximum(0,inf-1))
+    shape = comb_shape(dk,dd)
+    ext,terrace = shape["ext"],shape["e_terrace"]
+    # A monotone comb loses its shelf as the weaker acceleration lobe vanishes.
+    minor = np.minimum(dd.max(axis=-2),-dd.min(axis=-2))
+    mag = np.where((ext==0)&(terrace>0),length**2*np.maximum(0,minor)/k_scale,0.)
+    r1,r2 = rms(dk),rms(dd)
+    mean_dd = (dd*weights).sum(axis=-2)/total
+    return dict(**shape, length=length, max_dkds=peak, max_d2kds2=peak2,
+                d2k_new_A=dd[..., -1,:], g4_jump=jump, e_terrace_mag=mag,
+                rel_dd_spread=rms(dd-mean_dd[...,None,:])*length**2/k_scale,
+                rel_dk=length*r1/k_scale, rel_dk_peak=length*peak/k_scale,
+                rel_d2k=length**2*r2/k_scale, rel_d2k_peak=length**2*peak2/k_scale,
+                rel_g4=length**2*jump/k_scale,
+                e_dk=length**2*r1, e_dk_peak=length**2*peak,
+                e_d2k=length**3*r2, e_d2k_peak=length**3*peak2, e_g4=length**3*jump)
 
 
 def comb(p, samples):
@@ -192,7 +217,7 @@ def describe(k, dk, dd=None):
                          comb=k[:, j].tolist())
         if dd is not None:
             peak2 = abs(dd[:,j]).max()
-            out[name].update(max_d2kds2=float(peak2),comb_inf=int(changes(dd[:,j:j+1],max(1e-14,peak2*1e-6))[0]))
+            out[name].update(max_d2kds2=float(peak2),comb_inf=int(changes(dd[:,j:j+1],max(1e-14,peak2*1e-5))[0]))
     return out
 
 
@@ -308,7 +333,7 @@ def fit_free(p,dense,count=61):
     return np.linalg.pinv(b[:,1:n-3])@residual
 
 
-def critical_grid(p):
+def critical_grid(p, acceleration=False):
     """Add all stationary candidates for signed curvature and rate to the dense audit."""
     from numpy.polynomial import Polynomial as Poly
     n = len(p)-1
@@ -322,28 +347,43 @@ def critical_grid(p):
         q = x*x+v*v
         c = x*v.deriv()-v*x.deriv()
         g = c.deriv()*q-1.5*c*q.deriv()
-        for polynomial in (g, g.deriv()*q-3*g*q.deriv()):
+        h = g.deriv()*q-3*g*q.deriv()
+        # Include stationary points of acceleration to bracket even narrow reversal lobes.
+        roots = (g,h,h.deriv()*q-4.5*h*q.deriv()) if acceleration else (g,h)
+        for polynomial in roots:
             for root in polynomial.roots():
                 if abs(root.imag) < 1e-6 and -1 < root.real < 1:
                     grid.append((1+root.real)/2)
     t = np.unique(grid)
     t = np.sort(np.r_[t, .5*(t[1:]+t[:-1])])
     return curvature(*(basis(n-i, t)@np.diff(p, i, axis=0)*math.prod(range(n-i+1, n+1))
-                       for i in (1, 2, 3)))
+                       for i in range(1,5 if acceleration else 4)))
 
 
 def objective(maximum, rms, metrics, opt):
-    # Projected arc lengths nondimensionalize all derivatives. One score unit is one mm of deviation.
+    """Rank feasible combs ahead of shelves within budget, keeping a fallback for tight budgets."""
     style = opt["style"]
-    smooth = (.09*metrics["e_dk"]+.27*metrics["e_dk_peak"]
-              +.018*(metrics["e_d2k"]+.4*metrics["e_d2k_peak"])
-              +(.045 if style == "fair" else .009)*metrics["e_g4"]
-              +.95*metrics["e_cinf"]).sum(-1)
+    terrace = metrics["e_terrace"]
+    by_plane = (.04*metrics["rel_dk"]+.12*metrics["rel_dk_peak"]
+                +.009*(metrics["rel_d2k"]+.4*metrics["rel_d2k_peak"])
+                +(.024 if style=="fair" else .020)*metrics["rel_g4"]
+                +.10*np.log1p(metrics["rel_g4"])+.35*metrics["ext"]
+                +.8*(-np.expm1(-metrics["rel_g4"]))
+                +7.*(-np.expm1(-metrics["rel_d2k_peak"]))
+                +.04*metrics["e_terrace_mag"]+.6*terrace
+                +.4*(-np.expm1(-5*metrics["rel_dd_spread"])))
+    # The fixed source scales do not change as the population evolves.
+    regularity = {"fair":1., "balanced":.6, "tight":.004}[style]*by_plane.mean(-1)
     proximity = maximum+.012*rms
-    regularity = {"fair":1., "balanced":.45, "tight":.006}[style]*smooth
-    cost = regularity+(.035 if style == "fair" else 1.)*proximity
-    return np.where(maximum <= opt["target"], cost,
-                    1000+proximity+.001*regularity)
+    cost = regularity+(.035 if style=="fair" else 1.)*proximity
+    if style=="balanced":
+        # Preserve nearly exact fits on already smooth geometry.
+        cost *= .12+.88*np.minimum(proximity/.05,1.)
+    # Bound the continuous score monotonically, so it cannot override the priority bands.
+    score = 100*cost/(100+cost)
+    if style!="tight":
+        score += 200*((terrace>0)|metrics["slope_collapse"]).any(axis=-1)
+    return np.where(maximum<=opt["target"],score,1000+proximity+.001*regularity)
 
 
 def errors(p, dense, count):
@@ -363,7 +403,7 @@ def evaluate(p, dense, opt, count):
     h = (delta*delta).sum(-1)-(delta*v[:,:,1:]).sum(-1)**2/(v*v).sum(-1)
     peak = np.sqrt(np.maximum(0,h.max(-1)))
     rms = np.sqrt(np.maximum(0,h.mean(-1)))
-    terms = measures(vec[0],dk,dd,opt["ret"])
+    terms = measures(vec[0],dk,dd,opt["ret"],opt["k_scale"])
     score = objective(peak,rms,terms,opt)
     return np.where(ok,score,1e5+peak+terms["e_d2k"].sum(-1)*.001),peak
 
@@ -377,6 +417,14 @@ def starts(n,q,jet,opt,dense):
     # Include least-squares, regular and dispersed abscissae even when a plane is initially infeasible.
     idx = np.unique(np.r_[np.arange(9),rank.argsort()[:32],dist.argsort()[:25],np.arange(0,len(p),22)])
     p,w = p[idx],w[idx]
+    if n==5:
+        # Smooth geometric progressions cover gentle, nearly constant acceleration profiles.
+        rows = np.exp(np.linspace(-.23,.23,61)[:,None]*np.arange(n))
+        rows /= rows.sum(1,keepdims=True)
+        extra = rows[weights_ok(rows)]
+        nets = control_net(extra,q,jet)
+        nets[:,free,1:] = fit_free(nets,dense)
+        p,w = np.vstack([p,nets]),np.vstack([w,extra])
     b = matrix(n,41)[:,free]
     delta = errors(p,dense,41)
     scale = np.maximum(abs(delta).max(1),.003)[:,None,:]/b.max(0)[:,None]
@@ -409,15 +457,24 @@ def starts(n,q,jet,opt,dense):
 def refine(z,n,q,jet,opt,dense):
     """Elitist population in the constrained spacing simplex and residual pole coordinates."""
     rng = np.random.default_rng(904+n)
-    def unpack(rows):
+    def assess(rows,count):
         p = control_net(rows[:,:n],q,jet)
         p[:,1:n-3,1:] = fit_free(p,dense)+rows[:,n:].reshape(-1,n-4,2)
-        return p
+        if n==5 and opt["style"]!="tight":
+            # Exact fourth-order continuation in one plane still leaves the other ordinate free.
+            bound = boundary_g4(p,jet,opt["fourth"])
+            variants = np.tile(p,(3,1,1))
+            variants[len(p):2*len(p),1,1] = bound[:,0]
+            variants[2*len(p):,1,2] = bound[:,1]
+            scores,dist = evaluate(variants,dense,opt,count)
+            pick = np.arange(len(p))+len(p)*scores.reshape(3,-1).argmin(0)
+            return variants[pick],scores[pick],dist[pick]
+        scores,dist = evaluate(p,dense,opt,count)
+        return p,scores,dist
     history = []
     for iteration in range(45):
         count = 51 if iteration < 25 else 101
-        p = unpack(z)
-        score,dist = evaluate(p,dense,opt,count)
+        p,score,dist = assess(z,count)
         ids = score.argsort()
         if score[ids[0]] >= 1e5:
             return []
@@ -462,8 +519,7 @@ def refine(z,n,q,jet,opt,dense):
             trial = center+frac[:,None]*noise
             trial[:,n-1] = 1-trial[:,:n-1].sum(1)
             trial = np.vstack([center,trial[weights_ok(trial[:,:n])]])
-            p = unpack(trial)
-            cost,_ = evaluate(p,dense,opt,81)
+            p,cost,_ = assess(trial,81)
             ids = cost.argsort()
             history.append(p[ids[0]])
             # Exclude stalled steps on active faces when estimating covariance.
@@ -498,13 +554,17 @@ def solve_degree(n, q, jet, opt, dense):
     choices = []
     for i in rank.argsort():
         p = pool[i]
-        if rank[i]>=1e5 or not valid(*critical_grid(p), opt).all():
+        if rank[i]>=1e5:
+            break
+        k,dk,dd = critical_grid(p,acceleration=True)
+        if not valid(k,dk,opt).all():
             continue
         dev = deviation(dense, matrix(n,len(dense))@p)
-        terms = fairness(p,1001,opt["ret"])
+        terms = fairness(p,1001,opt["ret"],opt["k_scale"])
+        terms.update(comb_shape(dk,dd))
         cost = float(objective(dev["max_mm"],dev["rms_mm"],terms,opt))
         choices.append((cost,p,dev))
-        if len(choices)>=5 and min(x[0] for x in choices)<1000:
+        if len(choices)>=5 and min(x[0] for x in choices)<100:
             break
         if len(choices)>=10 and rank[i]>=1000:
             break
@@ -554,7 +614,9 @@ def solve(q, tail, radius=(250, 250), max_dkds=None, target=1., extrema=1, degre
     chord = q[0, 1:]+np.outer((q[:, 0]-q[0, 0])/(q[-1, 0]-q[0, 0]), q[-1, 1:]-q[0, 1:])
     sign = np.where(abs(k) >= 1e-6, np.sign(k), s*np.sign((chord-q[:, 1:]).mean(0)))
     sign[sign == 0] = 1
-    opt = dict(radius=np.array(radius), rate=max_dkds if max_dkds is not None else np.inf,
+    original = original_comb(q)
+    k_scale = np.maximum(np.maximum(abs(original[0]).max(axis=0),abs(k)),1e-6)
+    opt = dict(k_scale=k_scale,radius=np.array(radius), rate=max_dkds if max_dkds is not None else np.inf,
                extrema=extrema, sign=sign, style=style, target=target,
                ret=np.array(fit["d2k_ret_A"]), fourth=np.array(fit["fourth"]))
     dense = resample(q, 1601)
@@ -569,20 +631,29 @@ def solve(q, tail, radius=(250, 250), max_dkds=None, target=1., extrema=1, degre
     require(candidates, "未找到满足硬约束的解，请检查点 A 保留侧曲率、变化率及主弯方向，尝试移动点 A")
     costs = {n: dev["max_mm"] for n, (_,p,dev) in candidates.items()}
     scores = {n: cost for n,(cost,p,dev) in candidates.items()}
-    n = min(scores, key=lambda n: (costs[n]>target, scores[n]+(.005 if n==6 else 0)))
+    def selection_key(n):
+        score = scores[n]
+        if n==6 and style!="tight" and costs[n]<=target:
+            score = 1.025*score+.005
+        return (costs[n]>target,score)
+    n = min(scores,key=selection_key)
     _, p, dev = candidates[n]
     weights = np.diff(p[:,0])/(p[-1,0]-p[0,0])
     ratio = weights[1:]/weights[:-1]
     require(weights_ok(weights), "控制点间距超限")
-    metrics = fairness(p,1001,opt["ret"])
+    metrics = fairness(p,1001,opt["ret"],opt["k_scale"])
+    _,dk,dd = critical_grid(p,acceleration=True)
+    metrics.update(comb_shape(dk,dd))
+    clean = not bool(np.any((metrics["e_terrace"]>0)|metrics["slope_collapse"]))
     excess = dev['max_mm'] > target
     plane = "XY" if dev["y_mm"] > dev["z_mm"] else "ZX"
-    before = describe(*original_comb(q))
+    before = describe(*original)
     after = describe(*comb(p, 401))
     # Plot the two combs against the same absolute-X progress, independent of pole spacing.
     xx = matrix(n, 401)@p[:, 0]
     for i,name in enumerate(PLANES):
         after[name].update({key:val[i].item() for key,val in metrics.items()})
+        after[name]["extrema"] = after[name]["ext"]
         before[name]['progress'] = ((q[:, 0]-q[0, 0])/(q[-1, 0]-q[0, 0])).tolist()
         after[name]['progress'] = ((xx-xx[0])/(xx[-1]-xx[0])).tolist()
         after[name]['rate_gain'] = before[name]['max_dkds']/max(1e-30, after[name]['max_dkds'])
@@ -593,7 +664,7 @@ def solve(q, tail, radius=(250, 250), max_dkds=None, target=1., extrema=1, degre
                   "禁止写入。建议向内移动点 A 后重试。")
     return dict(version=VERSION, degree=n, spans=1, poles=p.tolist(), deviation=dev, fit=fit,
                 jet=jet.tolist(), continuity=continuity(p, q, jet), before=before, after=after,
-                best_by_degree=costs, scores=scores, style=style, weights=weights.tolist(),
+                zero_terrace=clean, best_by_degree=costs, k_scale=k_scale.tolist(), scores=scores, style=style, weights=weights.tolist(),
                 min_weight=float(weights.min()), max_ratio=float(np.maximum(ratio,1/ratio).max()),
                 retained_comb=retained_comb(tail,jet,(q[-1,0]-q[0,0])), exceeds_target_dev=bool(excess), bottleneck=reason,
                 seconds=time.perf_counter()-start, sign=sign.tolist(), target=target,
@@ -745,7 +816,7 @@ def panel(job):
                 lines += [f"{name}    反弯 {a['reversals']} → {b['reversals']}    极值 {a['extrema']} → {b['extrema']}    Rmin {format_radius(a['min_radius'])} → {format_radius(b['min_radius'])}",
                           f"峰值 |dκ/ds|   {a['max_dkds']:.3e} → {b['max_dkds']:.3e}    改善 {b['rate_gain']:.2f} 倍"]
                 lines += [f"曲率梳拐折 {a['comb_inf']} → {b['comb_inf']}    峰值 |d²κ/ds²| {a['max_d2kds2']:.2e} → {b['max_d2kds2']:.2e}",
-                          f"点 A 曲率加速度跳变 {b['g4_jump']:.3e} mm⁻³"]
+                          f"点 A 跳变 {b['g4_jump']:.3e} mm⁻³    多余拐折 {b['e_terrace']}    斜率塌陷 {'有' if b['slope_collapse'] else '无'}"]
                 origin = 62+117*j
                 tail = r["retained_comb"]
                 width = 470/tail["progress"][-1]
@@ -765,7 +836,10 @@ def panel(job):
             if r['exceeds_target_dev']:
                 status.configure(text=r["bottleneck"], fg="#ba2714")
             else:
-                status.configure(text="通过硬约束与偏差检查。红色为原线，蓝色为候选线，绿色为保留段。写入后请自行保存。", fg="#176443")
+                if r["zero_terrace"]:
+                    status.configure(text="通过约束与零平台检查。红色为原线，蓝色为候选线，绿色为保留段。写入后请自行保存。", fg="#176443")
+                else:
+                    status.configure(text="满足偏差及硬约束，仍有多余拐折或斜率塌陷。请核对曲率梳，可切换策略、放宽偏差或移动点 A。", fg="#985100")
                 write.configure(state="normal")
         except Exception as exc:
             status.configure(text="请检查参数或输入曲线。"+str(exc), fg="#ba2714")

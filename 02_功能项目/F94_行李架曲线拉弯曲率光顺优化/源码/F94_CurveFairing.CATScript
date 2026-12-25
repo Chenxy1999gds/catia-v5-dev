@@ -1,5 +1,5 @@
 Language="VBSCRIPT"
-Const SCRIPT_VERSION = "v0.3"
+Const SCRIPT_VERSION = "v0.4"
 
 Function CurveFilters()
     CurveFilters = Array("MonoDim", "Edge")
