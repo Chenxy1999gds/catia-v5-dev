@@ -1,0 +1,394 @@
+Language="VBSCRIPT"
+Const SCRIPT_VERSION = "v0.1"
+
+Sub CATMain()
+    ' Noninteractive bridge. Use F94_CurveFairing for selection.
+End Sub
+
+Function Probe(dummy)
+    Probe = SCRIPT_VERSION
+End Function
+
+Function Num(x)
+    Num = Replace(CStr(x), Mid(CStr(1.5), 2, 1), ".")
+End Function
+
+Function Row(v)
+    Row = Num(v(0)) & "," & Num(v(1)) & "," & Num(v(2))
+End Function
+
+Function Distance(v, w)
+    Distance = Sqr((v(0)-w(0))^2 + (v(1)-w(1))^2 + (v(2)-w(2))^2)
+End Function
+
+Function RefOf(d, obj)
+    Dim sel
+    Set sel = d.Selection
+    sel.Clear
+    sel.Add obj
+    Set RefOf = sel.Item2(1).Reference
+    sel.Clear
+End Function
+
+Function PointXYZ(d, r, label)
+    Dim arr(2)
+    On Error Resume Next
+    d.GetWorkbench("SPAWorkbench").GetMeasurable(r).GetPoint arr
+    If Err.Number <> 0 Then
+        On Error GoTo 0
+        Err.Raise 513, , label & "必须是有效的点或顶点"
+    End If
+    PointXYZ = arr
+End Function
+
+Function Ends(d, r)
+    Dim v(8)
+    On Error Resume Next
+    d.GetWorkbench("SPAWorkbench").GetMeasurable(r).GetPointsOnCurve v
+    If Err.Number <> 0 Then
+        On Error GoTo 0
+        Err.Raise 514, , "请选择开放线框曲线或单条边线"
+    End If
+    Ends = Array(Array(v(0),v(1),v(2)), Array(v(6),v(7),v(8)))
+End Function
+
+Function LengthOf(d, r)
+    LengthOf = d.GetWorkbench("SPAWorkbench").GetMeasurable(r).Length
+End Function
+
+Function AtRatio(f, r, t, rev)
+    Dim o, xyz(2)
+    Set o = f.AddNewPointOnCurveFromPercent(r, CDbl(t), CBool(rev))
+    o.Compute
+    o.GetCoordinates xyz
+    AtRatio = xyz
+End Function
+
+Function MatchEdge(d, ends0)
+    Dim sel, i, ends1, ref, matches
+    Set sel = d.Selection
+    sel.Clear
+    sel.Search "Topology.CGMEdge,all"
+    matches = 0
+    For i = 1 To sel.Count2
+        Set ref = sel.Item2(i).Reference
+        ends1 = Ends(d, ref)
+        If (Distance(ends0(0),ends1(0)) < 0.001 And Distance(ends0(1),ends1(1)) < 0.001) Or _
+           (Distance(ends0(0),ends1(1)) < 0.001 And Distance(ends0(1),ends1(0)) < 0.001) Then
+            Set MatchEdge = ref
+            matches = matches + 1
+        End If
+    Next
+    sel.Clear
+    If matches <> 1 Then Err.Raise 515, , "副本无法唯一定位该边线，请先提取为显式曲线"
+End Function
+
+Function CollectSamples(doc, curve, anchor, endpoint, scratch)
+    Dim src, ra, re, a, ep, ends0, whole, sel, hb, p, f, r, rev, first, last, pos, k, i, t
+    Dim lo, hi, mid, leftPt, rightPt, frac, win, buf, shape, span, nearPt
+    If TypeName(doc) <> "PartDocument" Then Err.Raise 516, , "当前活动文档不是 CATPart"
+    Set src = RefOf(doc,curve)
+    ends0 = Ends(doc,src)
+    whole = LengthOf(doc,src)
+    If whole < 0.01 Or Distance(ends0(0),ends0(1)) < 0.001 Then Err.Raise 517, , "请选择非退化开放曲线"
+    Set ra = RefOf(doc,anchor)
+    Set re = RefOf(doc,endpoint)
+    a = PointXYZ(doc,ra,"点 A")
+    ep = PointXYZ(doc,re,"端点")
+    If Distance(ends0(0),ep) >= 0.001 And Distance(ends0(1),ep) >= 0.001 Then Err.Raise 518, , "端点不是曲线起点或终点"
+    If Distance(a,ends0(0)) < 0.001 Or Distance(a,ends0(1)) < 0.001 Then Err.Raise 519, , "点 A 须在曲线内部且不能与端点重合"
+    Set sel = doc.Selection
+    sel.Clear
+    sel.Add curve
+    sel.Copy
+    sel.Clear
+    Set scratch = CATIA.Documents.Add("Part")
+    Set p = scratch.Part
+    Set hb = p.HybridBodies.Add()
+    Set sel = scratch.Selection
+    sel.Clear
+    sel.Add hb
+    sel.PasteSpecial "CATPrtResultWithOutLink"
+    sel.Clear
+    p.Update
+    Set f = p.HybridShapeFactory
+    Set r = Nothing
+    On Error Resume Next
+    Set shape = hb.HybridShapes.Item(1)
+    Set r = p.CreateReferenceFromObject(shape)
+    k = LengthOf(scratch,r)
+    If Err.Number <> 0 Then Set r = Nothing
+    Err.Clear
+    On Error GoTo 0
+    If r Is Nothing Then Set r = MatchEdge(scratch, ends0)
+    If Abs(LengthOf(scratch,r)-whole) >= 0.001 Then Err.Raise 520, , "复制后曲线长度不一致"
+    first = AtRatio(f,r,0,False)
+    rev = (Distance(first,ep) > 0.001)
+    first = AtRatio(f,r,0,rev)
+    last = AtRatio(f,r,1,rev)
+    If Distance(first,ep) >= 0.001 Then Err.Raise 521, , "副本端点无法对应"
+    ' Global coarse search followed by local minimisation in arc fraction.
+    k = 1E+30
+    For i = 0 To 48
+        pos = AtRatio(f,r,i/48,rev)
+        If Distance(pos,a) < k Then
+            k = Distance(pos,a)
+            mid = i/48
+        End If
+    Next
+    lo = mid - 1/48
+    hi = mid + 1/48
+    If lo < 0 Then lo = 0
+    If hi > 1 Then hi = 1
+    For i = 1 To 42
+        leftPt = AtRatio(f,r,(2*lo+hi)/3,rev)
+        rightPt = AtRatio(f,r,(lo+2*hi)/3,rev)
+        If Distance(leftPt,a) < Distance(rightPt,a) Then
+            hi = (lo+2*hi)/3
+        Else
+            lo = (2*lo+hi)/3
+        End If
+    Next
+    frac = (lo+hi)/2
+    nearPt = AtRatio(f,r,frac,rev)
+    If Distance(nearPt,a) >= 0.0005 Then Err.Raise 522, , "点 A 不在待调曲线上"
+    win = 1-frac
+    If win*whole > 110 Then win = 110/whole
+    buf = Row(ep)
+    For i = 1 To 139
+        pos = AtRatio(f,r,frac*i/140,rev)
+        buf = buf & ";" & Row(pos)
+    Next
+    buf = buf & ";" & Row(a) & "|" & Row(a)
+    For i = 1 To 64
+        t = frac + win*(i/64)^1.35
+        If t > 1 Then t = 1
+        pos = AtRatio(f,r,t,rev)
+        buf = buf & ";" & Row(pos)
+    Next
+    CollectSamples = buf & "|" & Num(whole) & "|" & Row(last)
+End Function
+
+Function Sample(curve, anchor, endpoint)
+    Dim doc, scratch, old, redraw, result, problem
+    Set doc = CATIA.ActiveDocument
+    Set scratch = Nothing
+    old = CATIA.DisplayFileAlerts
+    redraw = CATIA.RefreshDisplay
+    On Error Resume Next
+    CATIA.DisplayFileAlerts = False
+    CATIA.RefreshDisplay = False
+    result = CollectSamples(doc,curve,anchor,endpoint,scratch)
+    If Err.Number <> 0 Then problem = Err.Description
+    Err.Clear
+    If Not scratch Is Nothing Then scratch.Close
+    doc.Activate
+    CATIA.RefreshDisplay = redraw
+    CATIA.DisplayFileAlerts = old
+    If Err.Number <> 0 Then problem = problem & " 临时文档清理失败 " & Err.Description
+    On Error GoTo 0
+    If problem <> "" Then
+        Sample = "ERROR|" & problem
+    Else
+        Sample = result
+    End If
+End Function
+
+Sub FindWires(d, parent, bag)
+    Dim shapes, subs, o, r, k
+    Set shapes = Nothing
+    Set subs = Nothing
+    On Error Resume Next
+    Set shapes = parent.HybridShapes
+    Set subs = parent.HybridBodies
+    Err.Clear
+    On Error GoTo 0
+    If Not shapes Is Nothing Then
+        For Each o In shapes
+            On Error Resume Next
+            Set r = d.Part.CreateReferenceFromObject(o)
+            k = LengthOf(d,r)
+            If Err.Number = 0 And k > 0 Then bag.Add CStr(bag.Count), o
+            Err.Clear
+            On Error GoTo 0
+        Next
+    End If
+    If Not subs Is Nothing Then
+        For Each o In subs
+            FindWires d,o,bag
+        Next
+    End If
+End Sub
+
+Function PasteWire(doc, hb, path, tmp)
+    Dim d, candidate, bag, h, sel, count
+    Set d = CATIA.Documents.Open(path)
+    If TypeName(d) <> "PartDocument" Then
+        Set candidate = CATIA.ActiveDocument
+        If TypeName(candidate) <> "PartDocument" Or InStr(1,CATIA.ActiveWindow.Caption,".stp",1)=0 Then Err.Raise 523, , "STEP 未激活有效的临时零件"
+        Set d = candidate
+    End If
+    If d Is doc Then Err.Raise 524, , "STEP 文档与原件冲突"
+    Set tmp = d
+    Set bag = CreateObject("Scripting.Dictionary")
+    For Each h In d.Part.HybridBodies
+        FindWires d,h,bag
+    Next
+    For Each h In d.Part.Bodies
+        FindWires d,h,bag
+    Next
+    If bag.Count <> 1 Then Err.Raise 525, , "STEP 需要唯一一条线框曲线"
+    Set sel = d.Selection
+    sel.Clear
+    sel.Add bag.Item("0")
+    sel.Copy
+    sel.Clear
+    doc.Activate
+    count = hb.HybridShapes.Count
+    Set sel = doc.Selection
+    sel.Clear
+    sel.Add hb
+    sel.PasteSpecial "CATPrtResultWithOutLink"
+    sel.Clear
+    If hb.HybridShapes.Count <> count+1 Then Err.Raise 526, , "蓝线粘贴失败"
+    Set PasteWire = hb.HybridShapes.Item(count+1)
+    tmp.Close
+    Set tmp = Nothing
+    doc.Activate
+End Function
+
+Sub Style(doc, obj, red, green, blue, width)
+    Dim sel
+    Set sel = doc.Selection
+    sel.Clear
+    sel.Add obj
+    sel.VisProperties.SetRealColor red,green,blue,1
+    sel.VisProperties.SetRealWidth width,1
+    sel.VisProperties.SetShow 0
+    sel.Clear
+End Sub
+
+Function ExistsGroup(p, n)
+    Dim h
+    ExistsGroup = False
+    For Each h In p.HybridBodies
+        If h.Name = "F94_曲线光顺结果_" & n Then ExistsGroup = True
+    Next
+End Function
+
+Function BuildResult(doc, curve, anchor, endpoint, path, ext, group, tmp)
+    Dim p, f, src, ra, re, rc, n, blue, inner, keep, joiner, checkLine, sel
+    Dim points, ep, a, vp, other, kept, total, newLen, keepLen, rj, oldLen, i, side
+    If TypeName(doc) <> "PartDocument" Then Err.Raise 527, , "请选择 CATPart 文档"
+    Set p = doc.Part
+    Set f = p.HybridShapeFactory
+    Set src = RefOf(doc,curve)
+    Set ra = RefOf(doc,anchor)
+    Set re = RefOf(doc,endpoint)
+    points = Ends(doc,src)
+    ep = PointXYZ(doc,re,"端点")
+    a = PointXYZ(doc,ra,"点 A")
+    other = points(1)
+    If Distance(ep,points(1)) < 0.001 Then other = points(0)
+    oldLen = LengthOf(doc,src)
+    n = 1
+    Do While ExistsGroup(p,n)
+        n = n+1
+    Loop
+    Set group = p.HybridBodies.Add()
+    group.Name = "F94_曲线光顺结果_" & n
+    p.InWorkObject = group
+    Set blue = PasteWire(doc,group,path,tmp)
+    blue.Name = "F94_新光顺曲线_" & n
+    p.UpdateObject blue
+    Set rc = p.CreateReferenceFromObject(blue)
+    vp = Ends(doc,rc)
+    If Distance(vp(1),ep) < Distance(vp(0),ep) Then vp = Array(vp(1),vp(0))
+    If Distance(vp(0),ep) >= 0.001 Or Distance(vp(1),a) >= 0.001 Then Err.Raise 528, , "导入曲线端点校验失败"
+    newLen = LengthOf(doc,rc)
+    Set inner = group.HybridBodies.Add()
+    inner.Name = "F94_内部参考"
+    Set keep = f.AddNewHybridSplit(src,ra,1)
+    inner.AppendHybridShape keep
+    p.UpdateObject keep
+    Set kept = p.CreateReferenceFromObject(keep)
+    points = Ends(doc,kept)
+    If Distance(points(0),other) >= 0.001 And Distance(points(1),other) >= 0.001 Then
+        keep.InvertOrientation
+        p.UpdateObject keep
+        Set kept = p.CreateReferenceFromObject(keep)
+        points = Ends(doc,kept)
+    End If
+    If Distance(points(0),other) >= 0.001 And Distance(points(1),other) >= 0.001 Then Err.Raise 529, , "未能确认 Split 保留方向"
+    keepLen = LengthOf(doc,kept)
+    Set sel = doc.Selection
+    sel.Clear
+    sel.Add inner
+    sel.VisProperties.SetShow 1
+    sel.Clear
+    p.InWorkObject = blue
+    Set joiner = f.AddNewJoin(rc,kept)
+    joiner.SetDeviation 0.001
+    joiner.SetConnex True
+    joiner.SetTangencyContinuity True
+    group.AppendHybridShape joiner
+    joiner.Name = "F94_接合整线_" & n
+    p.UpdateObject joiner
+    Set rj = p.CreateReferenceFromObject(joiner)
+    total = LengthOf(doc,rj)
+    If Abs(total-newLen-keepLen) >= 0.01 Then Err.Raise 530, , "接合整线长度校验失败"
+    If CDbl(ext) > 0 Then
+        ' B33 Extrapol mutates the underlying untrimmed spline even on a linked datum.
+        ' A second independent import keeps the blue support free of exterior knots.
+        Dim basisCopy, basisRef
+        Set basisCopy = PasteWire(doc,inner,path,tmp)
+        basisCopy.Name = "F94_延伸支撑"
+        p.UpdateObject basisCopy
+        Set basisRef = p.CreateReferenceFromObject(basisCopy)
+        Set checkLine = f.AddNewExtrapolLength(re,basisRef,CDbl(ext))
+        checkLine.ContinuityType = 1
+        group.AppendHybridShape checkLine
+        checkLine.Name = "F94_端部曲率延伸检查_" & n
+        p.UpdateObject checkLine
+        Style doc,checkLine,255,200,0,1
+    End If
+    Style doc,joiner,155,170,185,1
+    Style doc,blue,0,112,255,2
+    If Abs(LengthOf(doc,src)-oldLen) > 0.000001 Then Err.Raise 531, , "原线长度发生变化"
+    BuildResult = n & "|" & Num(newLen) & "|" & Num(keepLen) & "|" & Num(total) & "|" & Num(Distance(vp(0),ep)) & "|" & Num(Distance(vp(1),a))
+End Function
+
+Function WriteResult(curve,anchor,endpoint,path,ext)
+    Dim doc, old, prior, group, tmp, result, problem, sel, redraw
+    Set doc = CATIA.ActiveDocument
+    If TypeName(doc) <> "PartDocument" Then WriteResult = "ERROR|当前文档不是 CATPart" : Exit Function
+    Set prior = doc.Part.InWorkObject
+    Set tmp = Nothing
+    Set group = Nothing
+    old = CATIA.DisplayFileAlerts
+    redraw = CATIA.RefreshDisplay
+    On Error Resume Next
+    CATIA.DisplayFileAlerts = False
+    CATIA.RefreshDisplay = False
+    result = BuildResult(doc,curve,anchor,endpoint,path,ext,group,tmp)
+    If Err.Number <> 0 Then problem = Err.Description
+    Err.Clear
+    If Not tmp Is Nothing Then tmp.Close
+    doc.Activate
+    If problem <> "" And Not group Is Nothing Then
+        Set sel = doc.Selection
+        sel.Clear
+        sel.Add group
+        sel.Delete
+        If Err.Number <> 0 Then problem = problem & "，请检查未清理的结果集"
+    End If
+    doc.Part.InWorkObject = prior
+    CATIA.RefreshDisplay = redraw
+    CATIA.DisplayFileAlerts = old
+    On Error GoTo 0
+    If problem <> "" Then
+        WriteResult = "ERROR|写入失败：" & problem
+    Else
+        WriteResult = result
+    End If
+End Function
