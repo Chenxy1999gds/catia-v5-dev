@@ -40,7 +40,7 @@ def isolated(folder):
     token = folder / "F94_session.txt"
     token.write_text("F94", encoding="ascii")
     macro = folder / "F94_Handshake.CATScript"
-    macro.write_bytes(('Language="VBSCRIPT"\r\nConst SCRIPT_VERSION = "v0.2"\r\n'
+    macro.write_bytes(('Language="VBSCRIPT"\r\nConst SCRIPT_VERSION = "v0.3"\r\n'
                        'Sub CATMain()\r\nOn Error Resume Next\r\nDim bag\r\n'
                        'Set bag = GetObject(CATIA.SystemService.Environ("F94_SESSION_FILE"))\r\n'
                        'bag.Add "app", CATIA\r\nEnd Sub\r\n').encode("ascii"))
@@ -77,6 +77,7 @@ import zipfile
 import math
 sys.path.insert(0, str(ROOT/"源码"))
 import F94_FairingEngine as engine
+import f94_long as rail
 import numpy as np
 
 RAW = Path(r"C:\Users\Chenxy\Desktop\新建文件夹\J08 K4.5 A SURFACE.CATPart")
@@ -84,7 +85,7 @@ REAL = "F94_J08_RoofRail_FrontRear.CATPart"
 SYN = "F94_Synthetic_G3_Validation.CATPart"
 MAIN = "F94_CurveFairing.CATScript"
 EXE = "runtime/F94_Engine/F94_Engine.exe"
-ZIP = ROOT/"打包构建/F94_v0.2_免安装.zip"
+ZIP = ROOT/"打包构建/F94_v0.3_免安装.zip"
 
 
 def select(doc, *objects):
@@ -234,12 +235,12 @@ def portable(folder):
         check(sha(source) == sha(lib/key), key)
         if key.endswith(".CATScript"):
             b = source.read_bytes()
-            check(b.startswith(b'Language="VBSCRIPT"\r\nConst SCRIPT_VERSION = "v0.2"\r\n')
+            check(b.startswith(b'Language="VBSCRIPT"\r\nConst SCRIPT_VERSION = "v0.3"\r\n')
                   and not re.search(rb"(?<!\r)\n|\r(?!\n)", b) and b.decode('gbk').encode('gbk')==b, key)
     proc = subprocess.run([str(lib/EXE),"--self-check"], cwd=lib, env=clean_env(), capture_output=True, timeout=30)
     check(proc.returncode==0, (proc.stdout,proc.stderr))
     info = json.loads(proc.stdout)
-    check(info["ok"] and info["frozen"] and info["version"]=="v0.2" and Path(info["engine"])==lib/EXE
+    check(info["ok"] and info["frozen"] and info["version"]=="v0.3" and Path(info["engine"])==lib/EXE
           and Path(info["bridge"]) == lib/engine.BRIDGE, info)
     return dict(self_check=info, path=clean_env()["PATH"], hashes={f:sha(p) for f,p in files.items()},
                 zip_sha256=sha(ZIP), zip_bytes=ZIP.stat().st_size)
@@ -250,7 +251,7 @@ def native(app, folder):
     def run(script, func, *args):
         return app.SystemService.ExecuteScript(str(lib), 1, script, func, args)
     for f in [MAIN, engine.BRIDGE]:
-        check(run(f, "Probe", "")=="v0.2",f)
+        check(run(f, "Probe", "")=="v0.3",f)
     cmd = run(MAIN,"ResolveLaunchCommand",str(lib),False)
     check(cmd.startswith("OK|exe|") and str(lib/EXE) in cmd, cmd)
     return cmd
@@ -261,12 +262,12 @@ def inputs(doc, key):
     return [h.Item(key+s) for s in ("","_A","_E")]
 
 
-def invoke(app, folder, doc, items, case, *flags):
+def invoke(app, folder, doc, items, case, *flags, write=True):
     lib = folder/"portable"
     token = folder/(case+".txt")
     token.write_bytes(b'F94')
     result = folder/(case+".json")
-    cmd = [str(lib/EXE),"--headless","--session",str(token),"--json",str(result),"--write", *flags]
+    cmd = [str(lib/EXE),"--headless","--session",str(token),"--json",str(result),*(["--write"] if write else []), *flags]
     print(case, *flags, flush=True)
     proc = subprocess.Popen(cmd, cwd=lib, env=clean_env(), stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                             creationflags=subprocess.CREATE_NO_WINDOW)
@@ -304,17 +305,17 @@ Test=Join(pt,",")""", doc, obj)
     return np.fromstring(value, sep=",")
 
 
-def samples(app, doc, obj, n):
+def samples(app, doc, obj, n, start=0., stop=1.):
     text = ev(app, """Dim pt(2)
 Set p=a0.Part
 Set f=p.HybridShapeFactory
 Set r=p.CreateReferenceFromObject(a1)
 For i=0 To a2
-    Set point=f.AddNewPointOnCurveFromPercent(r,i/a2,False)
+    Set point=f.AddNewPointOnCurveFromPercent(r,a3+(a4-a3)*(i/a2),False)
     point.Compute
     point.GetCoordinates pt
     Test=Test & Join(pt,",") & ";"
-Next""", doc, obj, n)
+Next""", doc, obj, n, float(start),float(stop))
     return np.fromstring(text.strip(";").replace(";",","), sep=",").reshape(n+1,3)
 
 
@@ -376,7 +377,13 @@ def audit(app, doc, folder, case, r, key, geometry=None):
     measured = samples(app,doc,blue,160)
     if np.linalg.norm(measured[0]-x0)>np.linalg.norm(measured[-1]-x0):
         measured = measured[::-1]
-    keep = samples(app,doc,kept,90)
+    if case.startswith("M6_"):
+        ends = samples(app,doc,kept,1)
+        reverse = np.linalg.norm(ends[0]-a0)>np.linalg.norm(ends[1]-a0)
+        window = 36./metrics["kept"]
+        keep = samples(app,doc,kept,90,1.,1.-window) if reverse else samples(app,doc,kept,90,0.,window)
+    else:
+        keep = samples(app,doc,kept,90)
     if np.linalg.norm(keep[0]-a0)>np.linalg.norm(keep[-1]-a0):
         keep = keep[::-1]
     # Independent one-sided fit on the actual retained split, not on the solver samples.
@@ -399,7 +406,13 @@ def audit(app, doc, folder, case, r, key, geometry=None):
     diag = engine.describe(k,dk)
     for plane in ("XY","ZX"):
         diag[plane].pop("comb")
-    native = samples(app,doc,orig,600)
+    extra = {}
+    if case.startswith("M6_"):
+        fourth = coeff[4]*24/x[-1]**4
+        extra["transition"] = rail.compare(sys.modules[__name__],key,r,poles,jet,fourth,np.sign(x[-1]))
+        check(max(c["G3_abs"]) < 3e-8, c)
+        check(engine.valid(*engine.critical_grid(poles),opt).all(),case)
+    native = samples(app,doc,orig,1800 if extra else 600)
     if np.linalg.norm(native[-1]-x0)<np.linalg.norm(native[0]-x0):
         native = native[::-1]
     seg = np.argmin(np.linalg.norm(native-a0,axis=1))
@@ -413,7 +426,7 @@ def audit(app, doc, folder, case, r, key, geometry=None):
     dev = engine.deviation(original,dense)
     check(dev["max_mm"]<=r["target"] and abs(dev['max_mm']-r['deviation']['max_mm'])<(.002 if case in ('M1','M2') else .035),dev)
     return dict(tree=metrics, export=exported, pole_delta=pole_delta, geometry_delta=diff,
-                continuity=c, projections=diag, deviation=dev, retained_fit=jet.tolist())
+                continuity=c, projections=diag, deviation=dev, retained_fit=jet.tolist(),**extra)
 
 
 def capture(app, doc, key, folder, case, phase):
@@ -588,7 +601,7 @@ def panel_test(app,doc,folder,pid,items):
                 if handle:
                     break
             time.sleep(.04)
-        check(handle is not None,"未显示 v0.2 面板")
+        check(handle is not None,"未显示 v0.3 面板")
         path=proc.environ()["PATH"]
         check(not re.search("python|anaconda|[.]venv",path,re.I),path)
         foreground=False
@@ -864,14 +877,15 @@ def test_cases(app,folder,record):
     tree_check(app,d,1)
     d.Close()
     done("Edge",result)
+    rail.run(sys.modules[__name__],app,folder,open_copy,done)
 
 
 def worker(folder, create=False):
     import win32process
-    files=[RAW, BASE/REAL, BASE/SYN]
+    files=[RAW, BASE/REAL, BASE/SYN, BASE/rail.LONG]
     if not create:
         check(all(not f.stat().st_mode & stat.S_IWRITE for f in files[1:]), "样件应为只读")
-        record=dict(date=dt.datetime.now().isoformat(timespec='seconds'),version="v0.2",environment="V5-6R2023 B33 SP4",
+        record=dict(date=dt.datetime.now().isoformat(timespec='seconds'),version="v0.3",environment="V5-6R2023 B33 SP4",
                     folder=str(folder),inputs={f.name:sha(f) for f in files},V0=portable(folder))
     app,pid=isolated(folder)
     check(app.Visible and not app.Documents.Count,"非空会话")
@@ -900,7 +914,7 @@ def worker(folder, create=False):
         time.sleep(.15)
     check(pid not in win32process.EnumProcesses(),"隔离会话未退出")
     (folder/"verified.json").write_text(json.dumps(record,ensure_ascii=False,indent=2),encoding="utf-8")
-    print("V0 I1 I2 I3 M1 M2 M3 M4 M5 Edge PASS",flush=True)
+    print("V0 I1 I2 I3 M1 M2 M3 M4 M5 M6 Edge PASS",flush=True)
 
 
 if __name__ == "__main__":
@@ -909,7 +923,7 @@ if __name__ == "__main__":
     else:
         folder=Path(tempfile.mkdtemp(prefix="F94_machine_"))
         print(folder,flush=True)
-        subprocess.run([sys.executable,"-B","-u",__file__,"--worker",str(folder),*sys.argv[1:]],timeout=650,check=True)
+        subprocess.run([sys.executable,"-B","-u",__file__,"--worker",str(folder),*sys.argv[1:]],timeout=1100,check=True)
         if "--create-fixtures" not in sys.argv:
             from f94_report import archive
             archive(folder)

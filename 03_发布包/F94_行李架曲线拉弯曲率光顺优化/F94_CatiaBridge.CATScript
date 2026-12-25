@@ -1,5 +1,5 @@
 Language="VBSCRIPT"
-Const SCRIPT_VERSION = "v0.2"
+Const SCRIPT_VERSION = "v0.3"
 
 Sub CATMain()
     ' Noninteractive bridge. Use F94_CurveFairing for selection.
@@ -153,7 +153,7 @@ Function CollectSamples(doc, curve, anchor, endpoint, scratch)
     nearPt = AtRatio(f,r,frac,rev)
     If Distance(nearPt,a) >= 0.0005 Then Err.Raise 522, , "点 A 不在待调曲线上"
     win = 1-frac
-    If win*whole > 110 Then win = 110/whole
+    If win*whole > 100 Then win = 100/whole
     buf = Row(ep)
     For i = 1 To 139
         pos = AtRatio(f,r,frac*i/140,rev)
@@ -161,7 +161,7 @@ Function CollectSamples(doc, curve, anchor, endpoint, scratch)
     Next
     buf = buf & ";" & Row(a) & "|" & Row(a)
     For i = 1 To 64
-        t = frac + win*(i/64)^1.35
+        t = frac + win*(i/64)^1.6
         If t > 1 Then t = 1
         pos = AtRatio(f,r,t,rev)
         buf = buf & ";" & Row(pos)

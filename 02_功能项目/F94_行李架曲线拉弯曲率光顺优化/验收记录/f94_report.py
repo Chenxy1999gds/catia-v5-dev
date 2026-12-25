@@ -9,9 +9,13 @@ from PIL import Image, ImageDraw, ImageFont
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
+sys.path.insert(0,str(ROOT/"源码"))
 CASES = {"M1":"实车前端", "M2":"实车后端", "M3_5":"解析前端 · 固定 5 阶",
          "M3_6":"解析后端 · 固定 6 阶", "M3_auto":"解析前端 · 自动",
-         "M5":"多段 Join 与曲线端顶点", "M4_Lip":"超差唇边 · 未写入"}
+         "M5":"多段 Join 与曲线端顶点",
+         "M6_FB":"J08 前端 400 mm · 均衡光顺","M6_RB":"J08 后端 420 mm · 均衡光顺",
+         "M6_FF":"J08 前端 400 mm · 容差内最顺","M6_RF":"J08 后端 420 mm · 容差内最顺",
+         "M4_Lip":"超差唇边 · 未写入"}
 
 
 def sha(path):
@@ -19,50 +23,93 @@ def sha(path):
 
 
 def comb(r, case, file):
-    img = Image.new("RGB", (1560, 860), "#f0f4f9")
+    import numpy as np
+    import F94_FairingEngine as engine
+    img = Image.new("RGB", (1640, 1010), "#f0f4f9")
     d = ImageDraw.Draw(img)
-    ink, muted, red, blue = "#142c48","#435c77","#bc3f3f","#0064cb"
+    ink, muted, red, blue, green, orange = "#142c48","#435c77","#bc3f3f","#0064cb","#00845b","#b56900"
     def label(x,y,s,size=23,colour=ink,bold=False,anchor="lm"):
         font = ImageFont.truetype("C:/Windows/Fonts/msyh"+("bd" if bold else "")+".ttc",size)
         d.text((x,y),s,font=font,fill=colour,anchor=anchor)
-    label(50,53,case+"   "+CASES[case],34,bold=True)
-    label(50,105,"带符号曲率 κ  (1/mm)    /    横轴按端点至 A 的绝对 X 差归一化",22,muted)
-    for i,(name,col) in enumerate([("原曲线",red),("单段候选线",blue)]):
-        x=1100+i*185
+    label(50,53,case+"   "+CASES[case],32,bold=True)
+    label(50,105,"带符号曲率 κ  (1/mm)    /    横轴按绝对 X 行程展开    /    虚线为点 A",22,muted)
+    legend=[("原曲线",red),("v0.3",blue),("保留段",green)]
+    old=None
+    if case.startswith("M6_"):
+        base=json.loads((HERE/"M6_v02.json").read_text(encoding="utf8"))
+        poles=np.array(base["Front" if case[3]=="F" else "Rear"]["poles"])
+        x=engine.matrix(len(poles)-1,1201)@poles[:,0]
+        old=((x-x[0])/(x[-1]-x[0]),engine.comb(poles,1201)[0])
+        legend.append(("v0.2",orange))
+    for i,(name,col) in enumerate(legend):
+        x=940+i*172
         d.line((x,70,x+44,70),fill=col,width=5)
         label(x+55,69,name,21,col,True)
+    tail=r["retained_comb"]
+    end=tail["progress"][-1]
+    span=abs(r["poles"][-1][0]-r["poles"][0][0])
+    window=min(.75,(end-1),65/span)
     for i,plane in enumerate(("XY","ZX")):
-        y=145+i*335
-        d.rounded_rectangle((40,y,1520,y+315),radius=20,fill="white")
-        label(68,y+43,plane,29,ink,True)
+        y=144+i*400
+        d.rounded_rectangle((40,y,1600,y+378),radius=18,fill="white")
+        label(68,y+40,plane,29,ink,True)
         before,after=(r[key][plane] for key in ("before","after"))
-        label(169,y+43,"反弯  %d → %d     极值  %d → %d     最小半径  %.2f → %.2f mm     峰值 |dκ/ds|  %.3g → %.3g 1/mm²"%(
+        label(155,y+40,"反弯  %d → %d     极值  %d → %d     曲率梳拐折  %d → %d     峰值 |d²κ/ds²|  %.3g → %.3g 1/mm³"%(
             before["reversals"],after["reversals"],before["extrema"],after["extrema"],
-            before["min_radius"],after["min_radius"],before["max_dkds"],after["max_dkds"]),22,muted)
-        peak=max(abs(x) for x in before["comb"]+after["comb"])*1.05
-        positive=max(before["comb"]+after["comb"])>peak*.005
-        negative=min(before["comb"]+after["comb"])<-peak*.005
-        low, high = (-peak if negative else 0),(peak if positive else 0)
-        def coord(x,k):
-            return 186+1280*x, y+257-172*(k-low)/(high-low)
-        for j in range(5):
-            k=low+(high-low)*j/4
-            a,b=coord(0,k),coord(1,k)
-            d.line([a,b],fill="#9aabba" if abs(k)<1e-14 else "#e3eaf1",width=2)
-            label(165,a[1],"0" if not k else f"{k:.2e}",18,muted,anchor="rm")
-            x=j/4
-            label(coord(x,0)[0],y+284,["端点","25%","50%","75%","点 A"][j],18,muted,anchor="mm")
-        for row,color,light in ((before,red,"#ecacac"),(after,blue,"#86bdf0")):
-            points=list(zip(row["progress"],row["comb"]))
-            for x,k in points[::max(1,len(points)//70)]:
-                d.line([coord(x,0),coord(x,k)],fill=light,width=2)
-            d.line([coord(x,k) for x,k in points],fill=color,width=3)
-    label(50,827,f"F94   /   {r['version']}      {r['degree']} 阶 × 1 段      双向最大偏差 {r['deviation']['max_mm']:.5f} mm      RMS {r['deviation']['rms_mm']:.5f} mm",21,muted)
+            before["comb_inf"],after["comb_inf"],before["max_d2kds2"],after["max_d2kds2"]),21,muted)
+        label(1328,y+40,"点 A 局部放大",22,ink,True,"mm")
+        for zoom in (False,True):
+            left,right,start,stop=(1172,1556,1-window,1+window) if zoom else (173,1005,0,end)
+            series=[]
+            if not zoom:
+                series.append((before["progress"],before["comb"],red,"#ecc0be"))
+            elif old is not None:
+                series.append((old[0],old[1][:,i],orange,None))
+            series.extend([(after["progress"],after["comb"],blue,"#accff4"),
+                           (tail["progress"],tail[plane],green,"#9fd8c5")])
+            def clip(x,k):
+                a,b=max(start,x[0]),min(stop,x[-1])
+                u=np.r_[a,[t for t in x if a<t<b],b]
+                return u,np.interp(u,x,k)
+            series=[(*clip(x,k),color,light) for x,k,color,light in series]
+            data=np.concatenate([k for x,k,color,light in series])
+            lo,hi=float(data.min()),float(data.max())
+            if not zoom:
+                lo,hi=min(lo,0),max(0,hi)
+            pad=max(1e-12,.055*(hi-lo))
+            lo,hi=lo-pad,hi+pad
+            def coord(x,k):
+                return left+(right-left)*(x-start)/(stop-start), y+305-226*(k-lo)/(hi-lo)
+            for j in range(5):
+                k=lo+(hi-lo)*j/4
+                a,b=coord(start,k),coord(stop,k)
+                d.line([a,b],fill="#e3eaf1",width=2)
+                label(left-12,a[1],f"{k:.3e}",17,muted,anchor="rm")
+            if not zoom:
+                d.line([coord(start,0),coord(stop,0)],fill="#9aabba",width=2)
+            for x,k,color,light in series:
+                pts=[coord(u,v) for u,v in zip(x,k)]
+                if not zoom:
+                    for u,v in list(zip(x,k))[::max(1,len(x)//55)]:
+                        d.line([coord(u,0),coord(u,v)],fill=light,width=2)
+                d.line(pts,fill=color,width=4 if zoom else 3)
+            ax=coord(1,0)[0]
+            for y0 in range(y+72,y+309,12):
+                d.line((ax,y0,ax,y0+6),fill=ink,width=2)
+            label(ax,y+340,"点 A",19,ink,True,"mm")
+            label(left,y+340,f"−{span*window:.0f} mm" if zoom else "端点",18,muted,anchor="mm")
+            label(right,y+340,f"+{span*window:.0f} mm" if zoom else "保留段",18,green,anchor="mm")
+    label(50,972,f"F94   /   {r['version']}   /   {r['style']}      {r['degree']} 阶 × 1 段      双向最大偏差 {r['deviation']['max_mm']:.5f} mm      RMS {r['deviation']['rms_mm']:.5f} mm      保留侧采样 {tail['length_mm']:.1f} mm",21,muted)
     img.save(file)
 
 
 def archive(folder):
     r = json.loads((folder/"verified.json").read_text(encoding="utf-8"))
+    import subprocess
+    py=ROOT/".venv/Scripts/python.exe"
+    r["preview_test"]=json.loads(subprocess.check_output(
+        [str(py) if py.is_file() else sys.executable,"-B",str(HERE/"f94_preview.py"),str(folder/"verified.json")],
+        timeout=75))
     for key in CASES:
         comb(r[key],key,folder/(key+"_comb.png"))
     shots, parts = HERE/"机验截图", HERE/"机验产物"
@@ -75,27 +122,71 @@ def archive(folder):
             shutil.copyfile(src,dst)
             assert sha(src)==sha(dst)
             r["outputs"][dst.relative_to(HERE).as_posix()] = sha(dst)
-    for key in ("M1","M2","M5"):
+    for key in ("M1","M2","M5","M6"):
         for phase in ("Before","After"):
             for view in ("overall","detail"):
                 assert f"机验截图/{key}_{phase}_{view}.jpg" in r["outputs"]
-    assert len(r["outputs"])==29
+    assert len(r["outputs"])==42
     (HERE/"机验数据.json").write_text(json.dumps(r,ensure_ascii=False,indent=2),encoding="utf-8")
     markdown(r)
+
+
+def transition_table(r):
+    preview=r["M6_tight"]
+    lines=[
+        "## M6　跨点 A 曲率梳与变化率",
+        "",
+        f"在 [J08 完整长边](../测试样件/F94_J08_FullRail.CATPart) 的临时副本上，前段、中间边与后段合成一条 {r['M6_FB']['full_length']:.6f} mm 的显式线框。前后端按弧长 400、420 mm 取点 A。四组均从同一条原线出发，按表中编号写入 [M6_After.CATPart](机验产物/M6_After.CATPart)。复核单组时可隐藏其他三个结果集和本组接合整线。",
+        "",
+        "对照为 Git `d4b4609`、标签 `F94-v0.2` 的免安装引擎本机复跑。两版的 141 个待调段测点按 float64 校验一致，保留侧采用各自版本的采样。旧版控制点、版本哈希和回执见 [M6_v02.json](M6_v02.json)。对比基于本次完整长边，控制点分布可能与其他分界位置的结果不同。",
+        "",
+        "v0.3 采用近场相邻窗口估计微分，三阶导数差限为 2×10⁻⁸ 加 3% 相对项。估计四阶导数时对两个窗口取平均。每个投影按自身弧长 L 计算 L²κ′、L³κ″ 的弧长加权 RMS 与峰值，以及 L³ 倍点 A 跳变和超过一次的拐折数。6 阶加入闭式 G4 初值。G3 为等式约束，G4 为软目标。",
+        "",
+        "|结果集|用例|策略|A 近场 / 交叉窗口 ΔX (mm)|最小份额|相邻最大比|最大偏差 (mm)|",
+        "|---:|---|---|---:|---:|---:|---:|"]
+    cases=[key for key in CASES if key.startswith("M6_")]
+    for key in cases:
+        v=r[key]
+        a=v["audit"]
+        d=a["transition"]["current"]
+        lines.append(f"|{int(v['catia']['index'])}|{key}|{v['style']}|{v['fit']['window_dx']:.2f} / {v['fit']['cross_dx']:.2f}|{d['min_weight']:.7f}|{d['max_ratio']:.7f}|{a['deviation']['max_mm']:.6f}|")
+    lines += ["",
+        "下表每项均按 v0.2 → v0.3 表示。κ′ 单位为 mm⁻²，κ″ 及点 A 跳变为 mm⁻³。两版均参照同一条保留 Split 在 A 附近的独立七次拟合。新版控制点来自保存重开后单独导出的 STEP。另一路按 y(x)、z(x) 链式求导，在 4001 点独立复算 κ″，交叉核对引擎的参数曲线公式。",
+        "",
+        "|用例|平面|峰值 abs(κ′)|峰值 abs(κ″)|A 点 abs(Δκ″)|梳形拐折|",
+        "|---|---|---:|---:|---:|---:|"]
+    for key in cases:
+        t=r[key]["audit"]["transition"]
+        for j,plane in enumerate(("XY","ZX")):
+            def pair(field,fmt=".3e"):
+                return " → ".join(format(t[s][field][j],fmt) for s in ("baseline","current"))
+            lines.append(f"|{key}|{plane}|{pair('max_dkds')}|{pair('max_d2kds2')}|{pair('g4_jump')}|{pair('comb_inf','d')}|")
+    lines += ["",
+        "专项门槛取两投影中的较大峰值。相对旧版，变化率峰值至少下降 10%，曲率加速度峰值至少下降 35%，A 点跳变至少下降 40%，两平面拐折总数减少。每组另核对控制距份额 ≥ 0.10、相邻比 ≤ 1.55、G3 绝对差 < 3×10⁻⁸、无反弯、至多一个极值、R ≥ 250 mm 和双向偏差 ≤ 1 mm。",
+        "",
+        f"偏差优先补测用前端 400 mm，解压引擎接收 `--style tight --target 0.5`，预览值 {preview['deviation']['max_mm']:.6f} mm，未写入。容差内最顺允许接近目标上界。对极小余量应预留制造和采样公差。",
+        "",
+        "图中红色为原始待调段，绿色为实际保留侧。左图显示完整曲率梳，右图聚焦 A 附近，橙色为旧版候选线。局部图独立缩放纵轴。横向距离按 X 投影展开。",
+        "",
+        "|原线|写入后|","|---|---|"]
+    for size,side in [("overall","整体"),("detail","线框")]:
+        lines.append(f"|![{side}前](机验截图/M6_Before_{size}.jpg)|![{side}后](机验截图/M6_After_{size}.jpg)|")
+    return lines+[""]
 
 
 def markdown(r):
     v = r["V0"]
     lines = [
-        "# F94 行李架曲线拉弯曲率光顺优化 · v0.2 自动验证",
+        "# F94 行李架曲线拉弯曲率光顺优化 · v0.3 自动验证",
         "",
-        f"**V0、I1–I3、M1–M5 及 Edge 全部通过。** {r['date'].replace('T',' ')}，Windows x64，CATIA {r['environment']}。本次仅提交本地机验材料，未登记机验结果、未发布。",
+        f"**V0、I1–I3、M1–M6 及 Edge 全部通过。** {r['date'].replace('T',' ')}，Windows x64，CATIA {r['environment']}。本次仅提交本地机验材料，未登记机验结果、未发布。",
         "",
-        "[使用说明](../README.md) · [免安装 ZIP](../打包构建/F94_v0.2_免安装.zip) · [机验原始数据](机验数据.json) · [隔离驱动](f94_machine.py) · [报告生成器](f94_report.py)",
+        "[使用说明](../README.md) · [免安装 ZIP](../打包构建/F94_v0.3_免安装.zip) · [机验原始数据](机验数据.json) · [隔离驱动](f94_machine.py) · [报告生成器](f94_report.py)",
         "",
-        "## v0.2 缺陷与交互回归",
+        *transition_table(r),
+        "## 交互链路回归",
         "",
-        "v0.1 基线为 Git 提交 `8247271`，归档标签为 `F94-v0.1`。旧宏在零预选时把不受支持的 Curve 传入 SelectElement2，触发 ScriptingERR_1002。旧机验直接调用引擎和会话交接，跳过了 CATMain 的拾取分支。本版将实际过滤器和完整入口一并纳入回归，固定文件名与 CATMain 保持不变。",
+        "v0.1 基线为 Git 提交 `8247271`，归档标签为 `F94-v0.1`。旧宏在零预选时把不受支持的 Curve 传入 SelectElement2，触发 ScriptingERR_1002。旧机验直接调用引擎和会话交接，跳过了 CATMain 的拾取分支。从 v0.2 起将实际过滤器和完整入口一并纳入回归，固定文件名与 CATMain 保持不变。",
         "",
         "### I1　实际宏的选择过滤器",
         "",
@@ -118,12 +209,14 @@ def markdown(r):
     for key,t in r["I3"]["panels"].items():
         lines.append(f"|{key}|{t['pid']}|{t['hwnd']}|{t['title']}|{t['width']} × {t['height']}|{t['visible']} / {t['foreground']}|{t['topmost']} / {t['released']}|{t['exit_code']}|")
     lines += ["","WM_CLOSE 均只投递给已核对 PID 的 TkTopLevel。窗口消失、引擎退出后核对 Saved、几何集数、参数数、输入特征数、曲线长度及样式、原始点坐标和副本文件哈希，均保持不变。",
+        "", "### Tk 控件与解析公式补测", "",
+        f"另以 [预览回归](f94_preview.py) 在隐藏的源码面板中加载本次 M6 前段测点，调用计算预览按钮，依次触发三档策略和 0.5、0.05 mm 的目标变化。共完成 {len(r['preview_test']['previews'])} 次预览，核对两图的点 A 虚线、绿色保留段、重算期间禁写、0.5 mm 通过及 0.05 mm 超差禁写。该测试不连接 CATIA。另核对 {r['preview_test']['spacing_profiles']} 组六阶控制距，十组闭式 G4 种子的最大跳变为 {r['preview_test']['g4_seed_max']:.3g} mm⁻³，放大三倍后无量纲指标保持一致。",
         "", "### M5　含内部顶点的多段线与原生端顶点", "",
         f"在 J08 的 Front 起端接入一段直线，关闭 Join 简化，形成总长 {r['M5']['input_length']:.6f} mm 的两段线。读取到两个线端顶点与一个 NotWireBoundaryMonoDimFeatVertex 内部顶点。复用 I1 逐项拾取且已清空选择的 Join、Front_A、线端顶点对象，经过 ConnectSession 和桥接宏，完整求解并写入。保存、重开后核对原线长度和三个顶点，再独立量测、回导蓝线。结果见下表。",
         "",
         "## 实车与解析件量化结果",
         "",
-        "距离与半径单位为 mm。M1–M3 与 M5 以保存后重开、独立回读的结果为准。M4 唇边行仅显示被拦截的数值候选，未生成任何几何。最大值取原线到蓝线及反向两者较大值。Y 与 Z 为垂足残差分量的绝对最大值。",
+        "距离与半径单位为 mm。M1–M3、M5 与 M6 以保存后重开、独立回读的结果为准。M4 唇边行仅显示被拦截的数值候选，未生成任何几何。最大值取原线到蓝线及反向两者较大值。Y 与 Z 为垂足残差分量的绝对最大值。",
         "",
         "|用例|阶次 × 段|最大 / RMS|原→新 / 新→原|Y / Z|XY / ZX 最小半径|XY / ZX 反弯|XY / ZX 极值|求解秒|",
         "|---|---|---:|---:|---:|---:|---:|---:|---:|"]
@@ -133,7 +226,7 @@ def markdown(r):
         a,b = [t["audit"]["projections"][key] if "audit" in t else t["after"][key] for key in ("XY","ZX")]
         lines.append(f"|{case}|{t['degree']} × 1|{d['max_mm']:.6f} / {d['rms_mm']:.6f}|{d['forward']:.6f} / {d['backward']:.6f}|{d['y_mm']:.6f} / {d['z_mm']:.6f}|{a['min_radius']:.2f} / {b['min_radius']:.2f}|{a['reversals']} / {b['reversals']}|{a['extrema']} / {b['extrema']}|{t['seconds']:.2f}|")
     lines += ["","### 阶次选择与预览值","",
-              "下表为引擎搜索值。自动模式按 0.05 mm 与 10% 的偏好规则选择，所选值可略高于另一个可行阶次。固定阶次时仅搜索指定阶次。独立复测的采样密度更高，读数见上表。","",
+              "下表为引擎搜索值。自动模式优先满足偏差预算，再综合偏差与光顺代价，得分相近时优先 5 阶，所选值可略高于另一个可行阶次。固定阶次时仅搜索指定阶次。独立复测的采样密度更高，读数见上表。","",
               "|用例|5 阶最大偏差|6 阶最大偏差|所选阶次|拟合残差 (mm)|","|---|---:|---:|---:|---:|"]
     for case in CASES:
         t = r[case]
@@ -158,7 +251,7 @@ def markdown(r):
     lines += ["","## 用例、环境与执行范围","",
         f"- V0 以 CATSTART 和 RunAsInvoker 创建独立可见会话，临时 Moniker 交接，新 PID 为 {r['pid']}。启动时为空会话，核对 B33 SP4 后才打开副本，结束时已退出。驱动总超时 650 秒，单次引擎等待 85 秒。",
         f"- 解压运行路径为 `{v['self_check']['engine']}`。PATH 仅含 `{v['path']}`，剥离 Python、Anaconda、虚拟环境与 Tcl/Tk 环境变量。自检、两个脚本的 Probe、ResolveLaunchCommand 和全部无头用例均从该 ZIP 解压目录运行。未用系统 Python 代替引擎。外部机验驱动使用 Python。两宏 CP936 无损往返、无 BOM、CRLF、首行与版本通过，脚本与 EXE 均核对了源码或构建目录和解压副本哈希。",
-        "- 两份基准件均由 B33 SP4 制作、保存和打开，设为只读。每轮只打开临时副本。本轮对桌面原件仅做只读哈希核对，原作者保存版本未确认。初始几何均无 F94 结果集。",
+        "- 三份基准件均由 B33 SP4 制作、保存和打开，设为只读。每轮只打开临时副本。本轮对桌面原件仅做只读哈希核对，原作者保存版本未确认。初始几何均无 F94 结果集。",
         "- M1、M2 使用 [J08 双端基准件](../测试样件/F94_J08_RoofRail_FrontRear.CATPart)。从隐藏的 OPEN_SHELL #41 对应长边提取显式曲线。Front、Rear 分别沿正、负 X，按弧长 320、300 mm 分界。默认 R250、变化率不限、允许一个峰谷、自动阶次、目标 1 mm。原曲线名称、长度、样式和两点坐标不变。",
         "- M3 使用 [解析基准件](../测试样件/F94_Synthetic_G3_Validation.CATPart)。主段 y=0.00025x²+1.1×10⁻⁷x³，z=−0.0002x²−8×10⁻⁸x³，前 18 mm 的 6 阶段第二控制点扰动产生反弯和急弯。后端反转 X 并平移 Y。同一文档按固定 5、固定 6、自动顺序生成三个编号，保存重开后逐个复验。固定两组均限零极值。第一组设 XY 300、ZX 400、变化率上限 2×10⁻⁵，并开启 100 mm 曲率延伸，回读 ContinuityType=1 及黄色 RGB(255,200,0)。其余组均无延伸。",
         "- 每组默认仅有蓝线和整线可见。回读蓝色 RGB(0,112,255)、宽度 2、隐藏子集与一个 Split、Join 的 Connex 和 TangencyContinuity 为真、合并距离 0.001 mm，检查更新状态与长度。独立导出蓝线至临时单曲线 CATPart 后转 STEP，核对唯一 B 样条、阶次、控制点数、端点重数和无内部节点。",
@@ -171,11 +264,11 @@ def markdown(r):
 
 
     lines += ["","## 数值方法与限制","",
-        "从原端点至 A 获取 141 个等弧长测点，保留侧另取 A 和 64 个局部加密点，最多覆盖 110 mm。用锚定的加权六次多项式与多窗口交叉校验估计微分，拟合残差要求低于 0.001 mm。共享单调 X 的 5 或 6 阶控制多边形以链式法则锁定 A 处三阶导数。先按 X 分布解耦扫搜，再联合微调，最终双向点到折线复核。401 点之外还评估曲率和变化率驻点。求解秒数仅包含引擎数值计算，不含 CATIA 文档操作、采样与导入。",
+        "从原端点至 A 获取 141 个等弧长测点，保留侧另取 A 和 64 个局部加密点，按 1.6 次幂分布，最多覆盖 100 mm。用锚定的加权六次多项式与多窗口交叉校验估计微分，拟合残差要求低于 0.001 mm。共享单调 X 的 5 或 6 阶控制多边形以链式法则锁定 A 处三阶导数。先按 X 分布解耦扫搜，再联合微调，最终双向点到折线复核。401 点之外还评估曲率和变化率驻点。求解秒数仅包含引擎数值计算，不含 CATIA 文档操作、采样与导入。",
         "",
-        "独立审计从保存件回读蓝线 161 个测点、保留 Split 91 个测点和原线 601 个测点。以回导控制点的 4001 点投影复核硬约束，另对保留侧做七次拟合。远端裁剪顶点可能偏离支撑线一个建模公差，故拟合排除远离 A 的最后一个顶点，保留 A。三维偏差按 3201 点折线复算，和预览用的 1601 点 Hermite 重采样值有离散差异。G3 的数学锁定对象是保留侧拟合微分，实际数值见回读表。极短局部波动可能落在原线采样间隔内，离散多起点搜索不构成全局最优证明。",
+        "独立审计从保存件回读蓝线 161 个测点、保留 Split 91 个测点和原线 601 个测点（M6 用 1801 点，保留段取 A 附近 36 mm）。以回导控制点的 4001 点投影复核硬约束，另对保留侧做七次拟合。远端裁剪顶点可能偏离支撑线一个建模公差，故拟合排除远离 A 的最后一个顶点，保留 A。三维偏差按 3201 点折线复算，和预览用的 1601 点 Hermite 重采样值有离散差异。G3 的数学锁定对象是保留侧拟合微分，实际数值见回读表。极短局部波动可能落在原线采样间隔内，离散多起点搜索不构成全局最优证明。",
         "",
-        "B33 直接对蓝线做曲率延伸会在无界支撑上增加外部节点。交付版仅当开启检查线时，在隐藏集中从同一 STEP 独立导入延伸支撑，蓝线回导仍按完整支撑仅含两个节点验收。临时采样会使用系统剪贴板。原生宏加载、会话传递与无头几何路径已测。本轮 I2 已实测第一步 Esc，I3 已实测标题栏关闭。连续三次真实鼠标拾取、第 2、3 步 Esc、面板缩放、预览及写入按钮、人工保存决定仍需人工检查。",
+        "B33 直接对蓝线做曲率延伸会在无界支撑上增加外部节点。交付版仅当开启检查线时，在隐藏集中从同一 STEP 独立导入延伸支撑，蓝线回导仍按完整支撑仅含两个节点验收。临时采样会使用系统剪贴板。原生宏加载、会话传递与无头几何路径已测。本轮 I2 已实测第一步 Esc，I3 已实测标题栏关闭。连续三次真实鼠标拾取、第 2、3 步 Esc、面板缩放、在 CATIA 中点击写入按钮、人工保存决定仍需人工检查。",
         "",
         "本地参考为 F89 v0.3 的启动与 STEP 回退流程、F93 的独立 CATSTART 会话。导航记录无指定外部代码库。已在线查阅 pycatia 汇编的 CAA 接口说明，涉及 [选择与过滤](https://pycatia.readthedocs.io/en/latest/api/pycatia/in_interfaces/selection.html)、[Join 检查](https://pycatia.readthedocs.io/en/latest/api/pycatia/hybrid_shape_interfaces/hybrid_shape_assemble.html)、[Split 方向](https://pycatia.readthedocs.io/en/latest/api/pycatia/hybrid_shape_interfaces/hybrid_shape_split.html)、[曲率延伸](https://pycatia.readthedocs.io/en/latest/api/pycatia/hybrid_shape_interfaces/hybrid_shape_extrapol.html)。运行时使用 pywin32，几何结果以本机 B33 读数为准。",
         "", "## 原生视图与曲率梳","",
@@ -192,8 +285,8 @@ def markdown(r):
     lines+=["","## SHA-256 校验","",
             "输入、打包交付件及机验文件均绑定本轮实测。解压副本经逐项比对。截图与各输出文件的完整校验值另见机验数据。",
             "","|文件|SHA-256|","|---|---|"]
-    sources = {x.name:sha(x) for x in (ROOT/"源码/F94_FairingEngine.py", HERE/"f94_machine.py",HERE/"f94_report.py")}
-    for key,h in {**r['inputs'],**v["hashes"],**sources,"F94_v0.2_免安装.zip":v["zip_sha256"]}.items():
+    sources = {x.name:sha(x) for x in (ROOT/"源码/F94_FairingEngine.py", HERE/"f94_machine.py",HERE/"f94_report.py",HERE/"f94_long.py",HERE/"f94_preview.py",HERE/"M6_v02.json")}
+    for key,h in {**r['inputs'],**v["hashes"],**sources,"F94_v0.3_免安装.zip":v["zip_sha256"]}.items():
         lines.append(f"|`{key}`|`{h}`|")
     (HERE/"自动验证.md").write_text("\n".join(lines)+"\n",encoding="utf-8")
 
