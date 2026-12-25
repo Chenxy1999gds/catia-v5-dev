@@ -1,0 +1,1001 @@
+Language="VBSCRIPT"
+Const SCRIPT_VERSION = "v0.1"
+Const EPS = 0.000001
+Const PARALLEL = 0.0348994967
+Const HEAD = "RecordID,ViewName,ViewScale,DimName,DimType,NominalValue,Action,SideBucket,TierIndex,BeforeX,BeforeY,AfterX,AfterY,ShiftMm,IssueSeverity,IssueCode,IssueDetail,Suggestion"
+
+Class DimRow
+    Public obj, group, label, kind, status, nominal, selected, movable, reason
+    Public line, box, origLine, origBox, ux, uy, midU, oldN, lo, hi, side, signN, tier, family
+    Public deltaX, deltaY, needMove, nudge, isRef, hits, priority, rgb, touched, painted, complete
+    Private Sub Class_Initialize()
+        Set hits = CreateObject("Scripting.Dictionary")
+        priority = 0 : tier = -1 : side = "" : reason = "PROTECTED"
+        movable = False : needMove = False : touched = False : painted = False : complete = False
+        deltaX = 0 : deltaY = 0 : nudge = 0 : isRef = False
+    End Sub
+End Class
+
+Class ViewGroup
+    Public obj, label, scale, locked, points, notes, first, last, families
+    Private Sub Class_Initialize()
+        Set points = CreateObject("Scripting.Dictionary")
+        Set notes = CreateObject("Scripting.Dictionary")
+        Set families = CreateObject("Scripting.Dictionary")
+    End Sub
+End Class
+
+Dim rows(), groups, chosen, backup, doc, sel, scope, mode, offsetMm, stepMm, linMax, angMax, checkTol
+Dim useColor, writing, csvPath, rowCount, targetCount, lockedCount, planned, chains, colors, severity(3)
+Dim prePairs, postPairs, preText, postText, preLine, postLine, moved, painted, done, stage, failedAt, failCode
+
+Function U(hexText)
+    Dim pos, result
+    result = ""
+    For pos = 1 To Len(hexText) Step 4
+        result = result & ChrW(CLng("&H" & Mid(hexText, pos, 4)))
+    Next
+    U = result
+End Function
+
+Function ProbeVersion()
+    ProbeVersion = SCRIPT_VERSION
+End Function
+
+Function Small(leftVal, rightVal)
+    Small = leftVal
+    If rightVal < leftVal Then Small = rightVal
+End Function
+
+Function Large(leftVal, rightVal)
+    Large = leftVal
+    If rightVal > leftVal Then Large = rightVal
+End Function
+
+Function Num(value)
+    Num = Replace(CStr(Round(value, 6)), ",", ".")
+End Function
+
+Function Safe(value)
+    Dim pos, code, result
+    result = ""
+    For pos = 1 To Len(value)
+        code = AscW(Mid(value, pos, 1))
+        If code >= 32 And code <= 126 And code <> 124 Then
+            result = result & ChrW(code)
+        Else
+            result = result & "\u" & Right("0000" & Hex(code), 4)
+        End If
+    Next
+    Safe = result
+End Function
+
+Sub Fail(code, message)
+    failCode = code
+    Err.Raise 513, "F43", message
+End Sub
+
+Function Param(value, lower, upper, integerOnly, code)
+    If IsNull(value) Or IsEmpty(value) Or IsObject(value) Then Fail code, "missing parameter"
+    If Not IsNumeric(value) Then Fail code, "number required"
+    Param = CDbl(value)
+    If Param < lower Or Param > upper Then Fail code, "outside permitted range"
+    If integerOnly And Fix(Param) <> Param Then Fail code, "integer required"
+End Function
+
+Function Flag(value, code)
+    If VarType(value) = 11 Then
+        Flag = CBool(value)
+    Else
+        Flag = (Param(value, 0, 1, True, code) = 1)
+    End If
+End Function
+
+Function ActiveDrawing()
+    If CATIA.Documents.Count = 0 Then Fail "NO_DOC", "no document"
+    Set ActiveDrawing = CATIA.ActiveDocument
+    If TypeName(CATIA.ActiveDocument) <> "DrawingDocument" Then Fail "DOC_TYPE", "CATDrawing required"
+End Function
+
+Sub ValidatePath(path)
+    Dim fs, base, folder, ch
+    If path = "" Then Exit Sub
+    Set fs = CreateObject("Scripting.FileSystemObject")
+    base = fs.GetFileName(path) : folder = fs.GetParentFolderName(path)
+    If LCase(Right(base, 4)) <> ".csv" Or Len(base) < 5 Then Fail "PATH", "expected .csv"
+    For Each ch In Array(":", "*", "?", "<", ">", "|", Chr(34), vbCr, vbLf, vbTab)
+        If InStr(base, ch) > 0 Then Fail "PATH", "invalid filename"
+    Next
+    If Not fs.FolderExists(folder) Then Fail "PATH", "missing directory"
+    If fs.FileExists(path) Or fs.FolderExists(path) Then Fail "PATH", "file exists"
+End Sub
+
+Function DefaultPath(drawing)
+    Dim fs, folder, stem, idx, candidate
+    Set fs = CreateObject("Scripting.FileSystemObject")
+    folder = drawing.Path
+    If folder = "" Then folder = fs.GetSpecialFolder(2).Path
+    stem = fs.BuildPath(folder, fs.GetBaseName(drawing.Name) & "_F43")
+    idx = 0 : candidate = stem & ".csv"
+    Do While fs.FileExists(candidate) Or fs.FolderExists(candidate)
+        idx = idx + 1
+        candidate = stem & "_" & Right("0" & idx, Large(2, Len(CStr(idx)))) & ".csv"
+    Loop
+    DefaultPath = candidate
+End Function
+
+Function IsWork(view)
+    IsWork = (view.ViewType <> 0 And view.ViewType <> 13)
+End Function
+
+Function ContainsObject(items, obj)
+    Dim pos, entry
+    ContainsObject = False
+    For pos = 0 To items.Count - 1
+        Set entry = items.Item(pos)
+        If entry Is obj Then ContainsObject = True : Exit Function
+    Next
+End Function
+
+Sub CollectSelection()
+    Dim idx, obj
+    Set backup = CreateObject("Scripting.Dictionary")
+    Set chosen = CreateObject("Scripting.Dictionary")
+    For idx = 1 To sel.Count2
+        Set obj = sel.Item2(idx).Value
+        backup.Add backup.Count, obj
+        If TypeName(obj) = "DrawingDimension" Then chosen.Add chosen.Count, obj
+    Next
+End Sub
+
+Sub RestoreSelection()
+    Dim idx
+    sel.Clear
+    For idx = 0 To backup.Count - 1
+        sel.Add backup.Item(idx)
+    Next
+End Sub
+
+Function PointsBox(coords)
+    Dim idx, xmin, xmax, ymin, ymax
+    xmin = coords(0) : xmax = xmin : ymin = coords(1) : ymax = ymin
+    For idx = 2 To UBound(coords) Step 2
+        xmin = Small(xmin, coords(idx)) : xmax = Large(xmax, coords(idx))
+        ymin = Small(ymin, coords(idx+1)) : ymax = Large(ymax, coords(idx+1))
+    Next
+    PointsBox = Array(xmin, ymin, xmax, ymax)
+End Function
+
+Function Center(rect, axis)
+    Center = (rect(axis) + rect(axis+2)) / 2
+End Function
+
+Function ReadBox(obj)
+    Dim coords(7)
+    obj.GetBoundaryBox coords
+    ReadBox = PointsBox(coords)
+End Function
+
+Function ReadLine(obj)
+    Dim coords(5)
+    obj.GetDimLine.GetGeomInfo coords
+    ReadLine = Array(CDbl(coords(0)), CDbl(coords(1)), CDbl(coords(2)), CDbl(coords(3)))
+End Function
+
+Sub AddGeometry(group, element)
+    On Error Resume Next
+    Dim coords(3), point(1), radius, points
+    Set points = group.points
+    Select Case TypeName(element)
+        Case "Line2D"
+            element.GetEndPoints coords
+            If Err.Number = 0 Then
+                points.Add points.Count, Array(coords(0), coords(1))
+                points.Add points.Count, Array(coords(2), coords(3))
+            End If
+        Case "Point2D"
+            element.GetCoordinates point
+            If Err.Number = 0 Then points.Add points.Count, Array(point(0), point(1))
+        Case "Circle2D"
+            element.GetCenter point
+            radius = element.Radius
+            If Err.Number = 0 Then points.Add points.Count, Array(point(0), point(1), radius)
+    End Select
+    Err.Clear
+End Sub
+
+Sub ReadAnchors(group, obj)
+    On Error Resume Next
+    Dim ext(5), idx
+    For idx = 1 To 2
+        Err.Clear
+        obj.GetDimExtLine.GetGeomInfo idx, ext
+        If Err.Number = 0 Then
+            If IsNumeric(ext(0)) And IsNumeric(ext(1)) Then group.points.Add group.points.Count, Array(ext(0), ext(1))
+        End If
+    Next
+    Err.Clear
+End Sub
+
+Function TextBounds(note, scale)
+    Dim width, height, font, wrap, anchor, angle, startX, startY, idx, line, charCode, length, lines, coords(7), xpos, ypos
+    font = note.GetFontSize(0, 0) / scale : wrap = 0
+    On Error Resume Next
+    wrap = note.WrappingWidth / scale
+    Err.Clear
+    On Error GoTo 0
+    width = 0 : lines = 0
+    For Each line In Split(Replace(Replace(note.Text, vbCrLf, vbLf), vbCr, vbLf), vbLf)
+        length = 0
+        For idx = 1 To Len(line)
+            charCode = AscW(Mid(line, idx, 1))
+            If charCode < 0 Or charCode > 255 Then
+                length = length + font
+            Else
+                length = length + font * 0.61
+            End If
+        Next
+        If wrap > 0 And length > wrap Then
+            lines = lines - Int(-length / wrap) : length = wrap
+        Else
+            lines = lines + 1
+        End If
+        width = Large(width, length)
+    Next
+    height = font * (1 + 1.2 * (lines - 1))
+    anchor = note.AnchorPosition Mod 10 : angle = note.Angle
+    If anchor < 1 Then anchor = 1
+    startX = -Int((anchor - 1) / 3) * width / 2
+    startY = ((anchor - 1) Mod 3 - 2) * height / 2
+    For idx = 0 To 3
+        xpos = startX + (idx Mod 2) * width : ypos = startY + Int(idx / 2) * height
+        coords(2*idx) = note.x + xpos * Cos(angle) - ypos * Sin(angle)
+        coords(2*idx+1) = note.y + xpos * Sin(angle) + ypos * Cos(angle)
+    Next
+    TextBounds = PointsBox(coords)
+End Function
+
+Function Abnormal(status)
+    Abnormal = (status = 1 Or status = 4 Or status = 9 Or status = 10)
+End Function
+
+Function LinearType(kind)
+    LinearType = (kind = 0 Or kind = 1 Or kind = 2 Or kind = 20)
+End Function
+
+Sub ReadRow(group, obj, selected)
+    Dim item, segment, dx, dy, span, idx, axis, family, startProj, endProj
+    Set item = New DimRow
+    Set item.obj = obj : Set item.group = group : item.selected = selected
+    Set rows(rowCount) = item : rowCount = rowCount + 1
+    If selected Then targetCount = targetCount + 1
+    item.label = obj.Name : item.kind = obj.DimType : item.status = obj.DimStatus
+    item.nominal = obj.GetValue.Value
+    item.origBox = ReadBox(obj) : item.box = item.origBox
+    item.origLine = ReadLine(obj) : item.line = item.origLine
+    If group.locked Then item.reason = "LOCKED"
+    If Not LinearType(item.kind) Then Exit Sub
+    If obj.NbExtLine <> 2 Then Exit Sub
+    ReadAnchors group, obj
+    segment = item.line
+    dx = segment(2) - segment(0) : dy = segment(3) - segment(1)
+    span = Sqr(dx*dx + dy*dy)
+    If span < EPS Then Exit Sub
+    dx = dx / span : dy = dy / span
+    If (Abs(dx) < PARALLEL And dy < 0) Or (Abs(dx) >= PARALLEL And dx < 0) Then dx = -dx : dy = -dy
+    item.ux = dx : item.uy = dy
+    item.midU = Center(segment, 0)*dx + Center(segment, 1)*dy
+    item.oldN = -Center(segment, 0)*dy + Center(segment, 1)*dx
+    family = ""
+    If Abs(dy) < PARALLEL Then family = "H"
+    If Abs(dx) < PARALLEL Then family = "V"
+    If family = "" Then
+        For idx = 0 To group.families.Count - 1
+            axis = group.families.Item(idx)
+            If Abs(axis(0)*dy - axis(1)*dx) <= PARALLEL Then family = "O" & idx : Exit For
+        Next
+        If family = "" Then
+            family = "O" & group.families.Count
+            group.families.Add group.families.Count, Array(dx, dy)
+        End If
+    End If
+    item.family = family
+    If family = "H" Then axis = Array(1,0)
+    If family = "V" Then axis = Array(0,1)
+    If Left(family,1) = "O" Then axis = group.families.Item(CLng(Mid(family,2)))
+    startProj = segment(0)*axis(0) + segment(1)*axis(1)
+    endProj = segment(2)*axis(0) + segment(3)*axis(1)
+    item.lo = Small(startProj,endProj) : item.hi = Large(startProj,endProj)
+    If Not selected Or group.locked Or Abnormal(item.status) Then Exit Sub
+    If obj.IsClipped Or obj.Forshortened Or obj.CumulateMode Or obj.HalfDimMode Then Exit Sub
+    If obj.GetDimLine.DimLineGraphRep <> 0 Then Exit Sub
+    item.movable = True : item.reason = "KEEP"
+End Sub
+
+Sub CollectView(view)
+    Dim group, idx, obj, selected, oldCount, elements, note
+    Set group = New ViewGroup : Set group.obj = view
+    group.label = view.Name : group.scale = CDbl(view.Scale) : group.locked = CBool(view.LockStatus)
+    If group.scale <= 0 Then Fail "SCALE", "invalid view scale"
+    group.first = rowCount : oldCount = targetCount
+    ReDim Preserve rows(rowCount + view.Dimensions.Count)
+    For idx = 1 To view.Dimensions.Count
+        Set obj = view.Dimensions.Item(idx)
+        selected = True
+        If scope = "SEL" Then selected = ContainsObject(chosen, obj)
+        ReadRow group, obj, selected
+    Next
+    group.last = rowCount - 1
+    If scope = "SEL" And oldCount = targetCount Then rowCount = group.first : Exit Sub
+    If group.locked Then lockedCount = lockedCount + 1
+    groups.Add groups.Count, group
+    Set elements = view.GeometricElements
+    For idx = 1 To elements.Count
+        AddGeometry group, elements.Item(idx)
+    Next
+    If mode <> "ALIGN" Then
+        For idx = 1 To view.Texts.Count
+            Set note = view.Texts.Item(idx)
+            If Len(Trim(note.Text)) > 0 Then group.notes.Add group.notes.Count, TextBounds(note, group.scale)
+        Next
+    End If
+End Sub
+
+Sub Collect()
+    Dim sheet, view, idx
+    Set sheet = doc.Sheets.ActiveSheet
+    Set groups = CreateObject("Scripting.Dictionary")
+    Set sel = doc.Selection
+    CollectSelection
+    If scope = "SEL" And chosen.Count = 0 Then Fail "NO_SEL", "preselect dimensions"
+    If scope = "VIEW" Then
+        Set view = sheet.Views.ActiveView
+        If Not IsWork(view) Then Fail "VIEW", "main/background view"
+        CollectView view
+    Else
+        For idx = 1 To sheet.Views.Count
+            Set view = sheet.Views.Item(idx)
+            If IsWork(view) Then CollectView view
+        Next
+    End If
+    If scope = "SEL" And targetCount = 0 Then Fail "NO_SEL", "no selected dimensions on active sheet"
+End Sub
+
+Function Shifted(rect, dx, dy)
+    Shifted = Array(rect(0)+dx, rect(1)+dy, rect(2)+dx, rect(3)+dy)
+End Function
+
+Function Overlap(first, second, scale)
+    Dim width, height
+    width = Small(first(2), second(2)) - Large(first(0), second(0))
+    height = Small(first(3), second(3)) - Large(first(1), second(1))
+    Overlap = (width > 0 And height > 0 And width*height*scale*scale > 0.001)
+End Function
+
+Function Crosses(rect, segment, scale)
+    Dim entering, leaving, axis, delta, low, high, aa, bb
+    Crosses = False : entering = 0 : leaving = 1
+    For axis = 0 To 1
+        delta = segment(axis+2) - segment(axis)
+        low = rect(axis) + 0.01/scale : high = rect(axis+2) - 0.01/scale
+        If Abs(delta) < EPS Then
+            If segment(axis) <= low Or segment(axis) >= high Then Exit Function
+        Else
+            aa = (low - segment(axis))/delta : bb = (high - segment(axis))/delta
+            entering = Large(entering, Small(aa, bb)) : leaving = Small(leaving, Large(aa, bb))
+        End If
+    Next
+    Crosses = (leaving - entering > EPS)
+End Function
+
+Function BoundsAlong(item)
+    Dim points, idx, point, proj, minimum, maximum, radius
+    Set points = item.group.points
+    If points.Count = 0 Then Fail "CONTOUR", "no geometric anchors"
+    minimum = 1E+30 : maximum = -1E+30
+    For idx = 0 To points.Count - 1
+        point = points.Item(idx) : radius = 0
+        If UBound(point) = 2 Then radius = point(2)
+        proj = -point(0)*item.uy + point(1)*item.ux
+        minimum = Small(minimum, proj-radius) : maximum = Large(maximum, proj+radius)
+    Next
+    BoundsAlong = Array(minimum, maximum)
+End Function
+
+Function Earlier(first, second)
+    Dim diff
+    diff = (first.hi - first.lo) - (second.hi - second.lo)
+    If Abs(diff) < EPS Then diff = first.lo - second.lo
+    If Abs(diff) < EPS Then diff = StrComp(first.label, second.label, 0)
+    Earlier = (diff < 0)
+End Function
+
+Sub Position(item, targetN)
+    Dim slide, normal
+    slide = item.midU - Center(item.origBox,0)*item.ux - Center(item.origBox,1)*item.uy + item.nudge
+    normal = targetN - item.oldN
+    item.deltaX = slide*item.ux - normal*item.uy
+    item.deltaY = slide*item.uy + normal*item.ux
+    item.box = Shifted(item.origBox, item.deltaX, item.deltaY)
+    item.line = Shifted(item.origLine, -normal*item.uy, normal*item.ux)
+    item.needMove = (Sqr(slide*slide + normal*normal)*item.group.scale > 0.005)
+    If item.needMove Then item.reason = "MOVE" : planned = planned + 1
+End Sub
+
+Sub Pack(group)
+    Dim order(), idx, pos, count, item, prev, bounds, tier, spacing, targetN, touch, hasLeft, hasRight, width, gap
+    ReDim order(group.last - group.first + 1)
+    count = 0 : touch = 0.2 / group.scale
+    For idx = group.first To group.last
+        Set item = rows(idx)
+        If item.movable Then
+            pos = count
+            Do While pos > 0
+                If Not Earlier(item, rows(order(pos-1))) Then Exit Do
+                order(pos) = order(pos-1) : pos = pos - 1
+            Loop
+            order(pos) = idx : count = count + 1
+        End If
+    Next
+    For idx = 0 To count - 1
+        Set item = rows(order(idx))
+        bounds = BoundsAlong(item)
+        item.signN = 1
+        If item.oldN < (bounds(0) + bounds(1))/2 Then item.signN = -1
+        Select Case item.family
+            Case "H"
+                item.side = "TOP"
+                If item.signN < 0 Then item.side = "BOTTOM"
+            Case "V"
+                item.side = "LEFT"
+                If item.signN < 0 Then item.side = "RIGHT"
+            Case Else
+                item.side = item.family & "+"
+                If item.signN < 0 Then item.side = item.family & "-"
+        End Select
+        tier = 0
+        For pos = 0 To idx - 1
+            Set prev = rows(order(pos))
+            If prev.side = item.side Then
+                If Small(prev.hi,item.hi) - Large(prev.lo,item.lo) > touch Then tier = Large(tier, prev.tier+1)
+            End If
+        Next
+        item.tier = tier
+        spacing = (offsetMm + tier*stepMm) / group.scale
+        targetN = bounds(1) + spacing
+        If item.signN < 0 Then targetN = bounds(0) - spacing
+        For pos = 0 To idx - 1
+            Set prev = rows(order(pos))
+            If prev.side = item.side And prev.tier = tier Then
+                If Abs(prev.lo-item.hi) <= touch Or Abs(prev.hi-item.lo) <= touch Then
+                    width = TextSpan(prev) + TextSpan(item)
+                    gap = width/2 + 0.4/group.scale - Abs(item.midU-prev.midU-prev.nudge)
+                    If gap > 0 Then item.nudge = Sgn(item.midU-prev.midU) * Small(gap, 4/group.scale)
+                End If
+            End If
+        Next
+        Position item, targetN
+    Next
+    For idx = 0 To count - 1
+        Set item = rows(order(idx)) : hasLeft = False : hasRight = False
+        For pos = 0 To count - 1
+            Set prev = rows(order(pos))
+            If idx <> pos And prev.side = item.side And prev.tier = item.tier Then
+                If Abs(prev.hi-item.lo) <= touch Then hasLeft = True
+                If Abs(prev.lo-item.hi) <= touch Then hasRight = True
+            End If
+        Next
+        If hasRight And Not hasLeft Then chains = chains + 1
+    Next
+End Sub
+
+Function TextSpan(item)
+    Dim rect
+    rect = item.origBox
+    TextSpan = Abs(item.ux)*(rect(2)-rect(0)) + Abs(item.uy)*(rect(3)-rect(1))
+End Function
+
+Sub Hit(item, level, code, detail)
+    Dim key
+    If Not item.selected Then Exit Sub
+    key = code & "|" & detail
+    If item.hits.Exists(key) Then Exit Sub
+    item.hits.Add key, Array(level, code, detail)
+    If item.priority = 0 Or item.priority > level Then item.priority = level
+    severity(level) = severity(level) + 1
+End Sub
+
+Sub Collisions(before)
+    Dim idx, pos, other, item, group, pairCount, textCount, lineCount, rect, box, segment, noteIdx
+    pairCount = 0 : textCount = 0 : lineCount = 0
+    For idx = 0 To rowCount - 1
+        Set item = rows(idx) : Set group = item.group
+        rect = item.box
+        If before Then rect = item.origBox
+        For pos = group.first To group.last
+            Set other = rows(pos)
+            If idx <> pos And (item.selected Or other.selected) Then
+                box = other.box : segment = other.line
+                If before Then box = other.origBox : segment = other.origLine
+                If idx < pos And Overlap(rect, box, group.scale) Then
+                    pairCount = pairCount + 1
+                    If Not before And mode <> "ALIGN" Then
+                        Hit item, 1, "OVERLAP_DIM_DIM", other.label
+                        Hit other, 1, "OVERLAP_DIM_DIM", item.label
+                    End If
+                End If
+                If item.selected And other.kind <> 4 Then
+                    If Crosses(rect, segment, group.scale) Then
+                        lineCount = lineCount + 1
+                        If Not before And mode <> "ALIGN" Then Hit item, 1, "OVERLAP_DIM_LINE", other.label
+                    End If
+                End If
+            End If
+        Next
+        If item.selected Then
+            For noteIdx = 0 To group.notes.Count - 1
+                If Overlap(rect, group.notes.Item(noteIdx), group.scale) Then
+                    textCount = textCount + 1
+                    If Not before Then Hit item, 1, "OVERLAP_DIM_TEXT", "DrawingText #" & (noteIdx+1)
+                End If
+            Next
+        End If
+    Next
+    If before Then
+        prePairs = pairCount : preText = textCount : preLine = lineCount
+    Else
+        postPairs = pairCount : postText = textCount : postLine = lineCount
+    End If
+End Sub
+
+Function DecimalPlaces(value)
+    Dim digits, number
+    number = Abs(CDbl(value)) : digits = 0
+    Do While Abs(number-Round(number,0)) > 0.0000001 And digits < 10
+        number = number * 10 : digits = digits + 1
+    Loop
+    DecimalPlaces = digits
+End Function
+
+Function Balanced(text)
+    Dim openings, closings, stack, pos, char, slot
+    openings = "(" & ChrW(65288) & "[" & ChrW(12304)
+    closings = ")" & ChrW(65289) & "]" & ChrW(12305)
+    stack = "" : Balanced = False
+    For pos = 1 To Len(text)
+        char = Mid(text,pos,1) : slot = InStr(openings,char)
+        If slot > 0 Then
+            stack = stack & Mid(closings,slot,1)
+        ElseIf InStr(closings,char) > 0 Then
+            If Right(stack,1) <> char Then Exit Function
+            stack = Left(stack,Len(stack)-1)
+        End If
+    Next
+    Balanced = (stack = "")
+End Function
+
+Function Matches(text, pattern)
+    Dim re
+    Set re = CreateObject("VBScript.RegExp")
+    re.Pattern = pattern
+    Matches = re.Test(text)
+End Function
+
+Function ReferenceText(text)
+    Dim trimmed
+    trimmed = Trim(text)
+    ReferenceText = ((Left(trimmed,1) = "(" And Right(trimmed,1) = ")") Or (Left(trimmed,1) = ChrW(65288) And Right(trimmed,1) = ChrW(65289))) And Balanced(trimmed)
+End Function
+
+Sub Rules(item)
+    Dim obj, value, kind, name, up, low, dUp, dLow, display, pre, post, upper, lower, fake, fakeText
+    Dim digits, tolDigits, limit, exempt, text, partial, decPos, signed, grade, numText
+    Set obj = item.obj : Set value = obj.GetValue
+    obj.GetTolerances kind, name, up, low, dUp, dLow, display
+    value.GetBaultText 1, pre, post, upper, lower
+    fake = value.FakeDimType : fakeText = ""
+    If fake <> 0 Then
+        fakeText = value.GetFakeDimValue(1)
+        Hit item, 1, "FAKE_DIM", "type=" & fake & "; " & fakeText
+    End If
+    If Abnormal(item.status) Then Hit item, 1, "DIM_STATUS_ABNORMAL", "DimStatus=" & item.status
+    item.isRef = ReferenceText(pre & "#" & post) Or ReferenceText(fakeText)
+    If Not Balanced(pre & post) Or Not Balanced(upper) Or Not Balanced(lower) Or Not Balanced(fakeText) Then Hit item, 2, "TOL_BRACKET_UNCLOSED", pre & "#" & post & " " & upper & " " & lower & " " & fakeText
+    tolDigits = 0 : partial = False
+    If kind = 1 Then
+        If dUp < dLow Then Hit item, 2, "TOL_INVERTED", Num(dUp) & " < " & Num(dLow)
+        If dUp = 0 And dLow = 0 Then Hit item, 2, "TOL_ZERO_BAND", "0 / 0"
+        tolDigits = Large(DecimalPlaces(dUp), DecimalPlaces(dLow))
+    ElseIf kind = 2 Then
+        grade = "^[a-zA-Z]{1,2}[0-9]{1,2}$"
+        partial = Not Matches(Trim(up),grade) Or Not Matches(Trim(low),grade)
+    End If
+    signed = "^\s*[+-]\s*[0-9]"
+    If (Matches(upper,signed) And Trim(lower) = "") Or (Matches(lower,signed) And Trim(upper) = "") Then partial = True
+    For Each text In Array(pre, post, upper, lower)
+        If Matches(Trim(text), "(" & ChrW(177) & "|\+\s*/\s*-)\s*$") Then partial = True
+    Next
+    If partial Then Hit item, 2, "TOL_INCOMPLETE", Trim(name) & " " & up & "/" & low & " " & pre & "#" & post & " " & upper & "/" & lower
+    digits = DecimalPlaces(value.GetFormatPrecision(1))
+    If fake = 1 Then
+        numText = Replace(Trim(fakeText), ",", ".")
+        If Matches(numText, "^[+-]?[0-9]+(\.[0-9]+)?$") Then
+            digits = 0 : decPos = InStr(numText, ".")
+            If decPos > 0 Then digits = Len(numText) - decPos
+        End If
+    End If
+    limit = linMax : exempt = (kind = 1 And tolDigits > linMax)
+    If item.kind = 4 Then limit = angMax : exempt = False
+    If digits > limit And Not exempt And item.kind <> 14 And item.kind <> 15 Then Hit item, 3, "PREC_TOO_MANY_DECIMALS", digits & " > " & limit
+    If checkTol And kind = 1 And tolDigits > digits Then Hit item, 3, "PREC_TOL_MISMATCH", tolDigits & " > " & digits
+End Sub
+
+Function FindChain(total, startAt, sum, path)
+    Dim idx, part, key, member
+    FindChain = False
+    If Abs(startAt - total.hi) <= 0.01 Then
+        If path.Count >= 2 And Abs(sum - total.nominal) <= 0.01 Then
+            Hit total, 2, "TOL_CLOSED_CHAIN", "overall=" & total.label
+            For Each key In path.Keys
+                Set member = rows(key)
+                Hit member, 2, "TOL_CLOSED_CHAIN", "overall=" & total.label
+            Next
+            FindChain = True
+        End If
+        Exit Function
+    End If
+    For idx = total.group.first To total.group.last
+        Set part = rows(idx)
+        If part.family = total.family And Not part.isRef And Not (part Is total) Then
+            If Abs(part.lo-startAt) <= 0.01 And part.hi > startAt + 0.01 And part.hi <= total.hi + 0.01 Then
+                If sum + part.nominal <= total.nominal + 0.01 Then
+                    path.Add idx, True
+                    If FindChain(total, part.hi, sum + part.nominal, path) Then FindChain = True : Exit Function
+                    path.Remove idx
+                End If
+            End If
+        End If
+    Next
+End Function
+
+Sub Audit()
+    Dim idx, item, path, found
+    severity(1) = 0 : severity(2) = 0 : severity(3) = 0 : colors = 0
+    For idx = 0 To rowCount - 1
+        Set item = rows(idx)
+        item.hits.RemoveAll : item.priority = 0
+        If mode <> "ALIGN" Then Rules item
+    Next
+    Collisions False
+    If mode = "ALIGN" Then Exit Sub
+    For idx = 0 To rowCount - 1
+        Set item = rows(idx)
+        If (item.family = "H" Or item.family = "V") And Not item.isRef Then
+            Set path = CreateObject("Scripting.Dictionary")
+            found = FindChain(item, item.lo, 0, path)
+        End If
+    Next
+    For idx = 0 To rowCount - 1
+        Set item = rows(idx)
+        If item.priority > 0 And useColor And Not item.group.locked Then colors = colors + 1
+    Next
+End Sub
+
+Function Diff(first, second)
+    Dim axis
+    Diff = 0
+    For axis = 0 To 3
+        Diff = Large(Diff, Abs(first(axis)-second(axis)))
+    Next
+End Function
+
+Function GetRGB(item)
+    Dim props, red, green, blue, inherited, status
+    sel.Clear : sel.Add item.obj
+    Set props = sel.VisProperties
+    status = props.GetRealColor(red, green, blue)
+    If status <> 0 Then Fail "COLOR_READ", "undefined real color"
+    status = props.GetRealInheritance(2, inherited)
+    If status <> 0 Then inherited = 0
+    GetRGB = Array(red, green, blue, inherited)
+End Function
+
+Sub SetRGB(item, rgb)
+    Dim actual
+    sel.Clear : sel.Add item.obj
+    sel.VisProperties.SetRealColor rgb(0), rgb(1), rgb(2), rgb(3)
+    actual = GetRGB(item)
+    If Diff(actual, rgb) > 0 Then Fail "COLOR_WRITE", "RGB readback mismatch"
+End Sub
+
+Function Palette(level)
+    Select Case level
+        Case 1 : Palette = Array(220,0,0,0)
+        Case 2 : Palette = Array(230,120,0,0)
+        Case 3 : Palette = Array(0,110,220,0)
+    End Select
+End Function
+
+Sub SetPosition(item, segment, rect)
+    Dim along, normal, xpos, ypos, drift, attempt
+    normal = -Center(segment,0)*item.uy + Center(segment,1)*item.ux
+    along = Center(rect,0)*item.ux + Center(rect,1)*item.uy
+    For attempt = 1 To 3
+        xpos = along*item.ux - normal*item.uy : ypos = along*item.uy + normal*item.ux
+        item.obj.MoveValue xpos, ypos, 0, 0
+        item.box = ReadBox(item.obj) : item.line = ReadLine(item.obj)
+        drift = (Center(rect,0)-Center(item.box,0))*item.ux + (Center(rect,1)-Center(item.box,1))*item.uy
+        If Abs(drift)*item.group.scale < 0.01 Then Exit For
+        along = along + drift
+    Next
+    If Diff(item.line,segment)*item.group.scale > 0.04 Then Fail "MOVE_LINE", "line readback mismatch"
+    If Abs(drift)*item.group.scale > 0.04 Then Fail "MOVE_TEXT", "text readback mismatch"
+End Sub
+
+Sub AdjustChain(item, idx)
+    Dim pos, other, delta, targetBox, targetLine, scale, gap
+    scale = item.group.scale
+    For pos = item.group.first To idx - 1
+        Set other = rows(pos)
+        If item.side = other.side And item.tier = other.tier And other.movable Then
+            If Overlap(item.box, other.box, scale) Then
+                gap = (TextSpan(item)+TextSpan(other))/2 + 0.5/scale - Abs((Center(item.box,0)-Center(other.box,0))*item.ux + (Center(item.box,1)-Center(other.box,1))*item.uy)
+                delta = Sgn(item.midU-other.midU)*Small(Large(0,gap), 5/scale)
+                targetBox = Shifted(item.box, delta*item.ux, delta*item.uy)
+                targetLine = item.line : item.touched = True
+                SetPosition item, targetLine, targetBox
+                Exit For
+            End If
+        End If
+    Next
+End Sub
+
+Function Suggest(code)
+    Select Case code
+        Case "OVERLAP_DIM_DIM" : Suggest = U("95195f0091cd53e076845c3a5bf865875b575e76590d68385f157ebf")
+        Case "OVERLAP_DIM_TEXT" : Suggest = U("8c0365746ce891ca4f4d7f6e5e7668385bf965875b5759166846")
+        Case "OVERLAP_DIM_LINE" : Suggest = U("907f5f0076f890bb5c3a5bf87ebf5e76590d68385c4295f48ddd")
+        Case "FAKE_DIM" : Suggest = U("68385b9e66ff4ee3503c5e766062590d771f5b9e6d4b91cf503c")
+        Case "DIM_STATUS_ABNORMAL" : Suggest = U("66f465b089c656fe5e7668385b9e51e04f5551738054548c53ef89c16027")
+        Case "TOL_INVERTED" : Suggest = U("68385bf94e0a4e0b504f5dee53ca6b638d1f53f7")
+        Case "TOL_ZERO_BAND" : Suggest = U("786e8ba496f6516c5dee5e26662f54267b2654088bbe8ba1610f56fe")
+        Case "TOL_INCOMPLETE" : Suggest = U("88659f50504f5dee6216914d54087b497ea7")
+        Case "TOL_BRACKET_UNCLOSED" : Suggest = U("68385bf95c3a5bf8524d540e7f005e7688659f5062105bf962ec53f7")
+        Case "TOL_CLOSED_CHAIN" : Suggest = U("68385b9e5c0195ed5c3a5bf894fe5e765c06975e63a752365c3a5bf865394e3a53c280035c3a5bf8")
+        Case "PREC_TOO_MANY_DECIMALS" : Suggest = U("68385b9e663e793a7cbe5ea65e7651cf5c11591a4f595c0f65704f4d")
+        Case "PREC_TOL_MISMATCH" : Suggest = U("68385bf94e3b503c4e0e516c5dee6240970076845c0f65704f4d6570")
+        Case Else : Suggest = U("76ee89c6590d6838")
+    End Select
+End Function
+
+Function Quote(value)
+    Dim text
+    text = CStr(value)
+    If Len(text) > 0 Then
+        If InStr("=+@-", Left(LTrim(text),1)) > 0 And Not IsNumeric(text) Then text = "'" & text
+    End If
+    Quote = Chr(34) & Replace(text, Chr(34), Chr(34) & Chr(34)) & Chr(34)
+End Function
+
+Sub CsvRow(stream, id, item, level, code, detail)
+    Dim fields, idx, tier, shift, dx, dy
+    tier = ""
+    If item.tier >= 0 Then tier = item.tier
+    dx = Center(item.box,0)-Center(item.origBox,0) : dy = Center(item.box,1)-Center(item.origBox,1)
+    shift = Sqr(dx*dx + dy*dy)*item.group.scale
+    detail = detail & "; overlaps(dim/text/line)=" & prePairs & "/" & preText & "/" & preLine & "->" & postPairs & "/" & postText & "/" & postLine
+    fields = Array(id, item.group.label, Num(item.group.scale), item.label, item.kind, Num(item.nominal), item.reason, item.side, tier, Num(Center(item.origBox,0)), Num(Center(item.origBox,1)), Num(Center(item.box,0)), Num(Center(item.box,1)), Num(shift), level, code, detail, Suggest(code))
+    For idx = 0 To UBound(fields)
+        fields(idx) = Quote(fields(idx))
+    Next
+    stream.WriteText Join(fields, ",") & vbCrLf
+End Sub
+
+Sub WriteCsv()
+    Dim stream, idx, item, id, issue
+    Set stream = CreateObject("ADODB.Stream")
+    stream.Type = 2 : stream.Charset = "utf-8" : stream.Open
+    stream.WriteText HEAD & vbCrLf
+    id = 0
+    For idx = 0 To rowCount - 1
+        Set item = rows(idx)
+        If item.selected Then
+            If item.hits.Count = 0 Then
+                id = id + 1 : CsvRow stream, id, item, "", "", ""
+            Else
+                For Each issue In item.hits.Items
+                    id = id + 1 : CsvRow stream, id, item, "P" & issue(0), issue(1), issue(2)
+                Next
+            End If
+        End If
+    Next
+    stream.SaveToFile csvPath, 1
+    stream.Close
+End Sub
+
+Sub ApplyPlan()
+    Dim idx, item, targetBox, targetLine, rgb
+    stage = "snapshot"
+    For idx = 0 To rowCount - 1
+        Set item = rows(idx)
+        If item.selected And Not item.group.locked Then
+            failedAt = item.label
+            item.rgb = GetRGB(item)
+        End If
+    Next
+    sel.Clear
+    stage = "move"
+    For idx = 0 To rowCount - 1
+        Set item = rows(idx)
+        If item.needMove Then
+            failedAt = item.label : item.touched = True
+            targetLine = item.line : targetBox = item.box
+            SetPosition item, targetLine, targetBox
+            moved = moved + 1
+            AdjustChain item, idx
+        End If
+    Next
+    stage = "readback"
+    Audit
+    stage = "highlight"
+    For idx = 0 To rowCount - 1
+        Set item = rows(idx)
+        If item.selected Then
+            failedAt = item.label
+            If useColor And item.priority > 0 And Not item.group.locked Then
+                rgb = Palette(item.priority)
+                If Diff(item.rgb, rgb) > 0 Then
+                    item.painted = True
+                    SetRGB item, rgb
+                    painted = painted + 1
+                End If
+            End If
+            item.complete = True : done = done + 1
+        End If
+    Next
+    RestoreSelection
+    failedAt = "" : stage = "csv"
+    If csvPath <> "" Then WriteCsv
+    stage = "complete"
+End Sub
+
+Function RollBack()
+    On Error Resume Next
+    Dim idx, item, restored, restoredColors, pending, actual, oldLine, oldBox, ok, keys, remaining
+    restored = 0 : restoredColors = 0 : pending = "" : keys = ""
+    For idx = rowCount-1 To 0 Step -1
+        Set item = rows(idx)
+        ok = True
+        If item.painted Then
+            Err.Clear
+            SetRGB item, item.rgb
+            If Err.Number = 0 Then
+                restoredColors = restoredColors + 1
+            Else
+                ok = False
+            End If
+        End If
+        If item.touched Then
+            Err.Clear
+            oldLine = item.origLine : oldBox = item.origBox
+            SetPosition item, oldLine, oldBox
+            actual = ReadBox(item.obj)
+            If Err.Number = 0 And Diff(actual,oldBox)*item.group.scale < 0.05 And Diff(ReadLine(item.obj),oldLine)*item.group.scale < 0.05 Then
+                restored = restored + 1
+            Else
+                ok = False
+            End If
+        End If
+        If item.touched Or item.painted Then keys = keys & Safe(item.label) & ","
+        If item.selected And Not item.complete Then remaining = remaining & Safe(item.label) & ","
+        If Not ok Then pending = pending & Safe(item.label) & ":" & Join(item.origLine, ";") & "/" & Join(item.rgb, ";") & ","
+    Next
+    Err.Clear
+    RestoreSelection
+    RollBack = "|moved=" & moved & "|restored=" & restored & "|painted=" & painted & "|restoredColors=" & restoredColors & "|unprocessed=" & (targetCount-done) & "|touched=" & keys & "|remaining=" & remaining & "|review=" & pending
+    Err.Clear
+End Function
+
+Function Summary()
+    Summary = "OK|version=" & SCRIPT_VERSION & "|scope=" & scope & "|mode=" & mode & "|views=" & groups.Count & "|locked=" & lockedCount & "|dims=" & targetCount & "|planned=" & planned & "|chains=" & chains & "|before=" & prePairs & "|after=" & postPairs & "|textBefore=" & preText & "|textAfter=" & postText & "|lineBefore=" & preLine & "|lineAfter=" & postLine & "|P1=" & severity(1) & "|P2=" & severity(2) & "|P3=" & severity(3) & "|highlights=" & colors & "|moved=" & moved & "|painted=" & painted & "|csv=" & Abs(CInt(writing And csvPath <> ""))
+End Function
+
+Sub Prepare(scopeSpec, actionMode, firstOffsetMm, stepSpacingMm, maxLinearDecimals, maxAngleDecimals, tolPrecisionCheck, applyChanges, colorHighlight, csvOutputPath)
+    Dim idx
+    stage = "input" : failedAt = "" : failCode = "COM"
+    rowCount = 0 : targetCount = 0 : lockedCount = 0 : planned = 0 : chains = 0
+    moved = 0 : painted = 0 : done = 0 : writing = False
+    Set doc = ActiveDrawing()
+    scope = UCase(Trim(CStr(scopeSpec))) : mode = UCase(Trim(CStr(actionMode)))
+    If scope <> "VIEW" And scope <> "SHEET" And scope <> "SEL" Then Fail "SCOPE", "VIEW/SHEET/SEL"
+    If mode <> "ALL" And mode <> "ALIGN" And mode <> "AUDIT" Then Fail "MODE", "ALL/ALIGN/AUDIT"
+    offsetMm = Param(firstOffsetMm, 2, 100, False, "OFFSET")
+    stepMm = Param(stepSpacingMm, 2, 100, False, "SPACING")
+    linMax = Param(maxLinearDecimals, 0, 6, True, "LINEAR")
+    angMax = Param(maxAngleDecimals, 0, 6, True, "ANGLE")
+    checkTol = Flag(tolPrecisionCheck, "TOL")
+    writing = Flag(applyChanges, "APPLY")
+    useColor = Flag(colorHighlight, "COLOR") And mode <> "ALIGN"
+    csvPath = CStr(csvOutputPath)
+    ValidatePath csvPath
+    stage = "collect"
+    Collect
+    stage = "plan"
+    Collisions True
+    If mode <> "AUDIT" Then
+        For idx = 0 To groups.Count - 1
+            Pack groups.Item(idx)
+        Next
+    End If
+    stage = "audit"
+    Audit
+End Sub
+
+Function RunDimAlignAuditNoUI(scopeSpec, actionMode, firstOffsetMm, stepSpacingMm, maxLinearDecimals, maxAngleDecimals, tolPrecisionCheck, applyChanges, colorHighlight, csvOutputPath)
+    On Error Resume Next
+    Dim message, rollbackInfo, number, synced, reason
+    Err.Clear
+    Prepare scopeSpec, actionMode, firstOffsetMm, stepSpacingMm, maxLinearDecimals, maxAngleDecimals, tolPrecisionCheck, applyChanges, colorHighlight, csvOutputPath
+    If Err.Number <> 0 Then
+        number = Err.Number : message = Err.Description : Err.Clear
+        RunDimAlignAuditNoUI = "ERR|code=" & failCode & "|msg=" & Safe(message) & "|stage=" & stage & "|hr=" & number
+        Exit Function
+    End If
+    If writing Then
+        synced = CATIA.HSOSynchronized
+        If synced Then CATIA.HSOSynchronized = False
+        If Err.Number = 0 Then ApplyPlan
+    End If
+    If Err.Number <> 0 Then
+        number = Err.Number : message = Err.Description : reason = failCode : Err.Clear
+        rollbackInfo = RollBack()
+        If synced Then CATIA.HSOSynchronized = True
+        RunDimAlignAuditNoUI = "ERR|code=" & reason & "|msg=" & Safe(message) & "|stage=" & stage & "|hr=" & number & "|failed=" & Safe(failedAt) & rollbackInfo
+        Exit Function
+    End If
+    If writing And synced Then CATIA.HSOSynchronized = True
+    RunDimAlignAuditNoUI = Summary()
+End Function
+
+Function PromptSummary()
+    Dim text
+    text = U("89c656fe6570") & ": " & groups.Count & "   " & U("95015b9a8df38fc751995165") & ": " & lockedCount & vbCrLf
+    text = text & U("626b63cf5c3a5bf8") & ": " & targetCount & "   " & U("98848ba179fb52a8") & ": " & planned & "   " & U("51717ebf94fe7ec4") & ": " & chains & vbCrLf
+    text = text & U("91cd53e05bf96570539f59cb4e0e98848ba1") & ": " & prePairs & " -> " & postPairs & vbCrLf
+    text = text & U("6ce891ca91cd53e0") & ": " & preText & " -> " & postText & "   " & U("538b7ebf") & ": " & preLine & " -> " & postLine & vbCrLf
+    text = text & "P1 / P2 / P3: " & severity(1) & " / " & severity(2) & " / " & severity(3) & "   " & U("98848ba168078272") & ": " & colors & vbCrLf
+    PromptSummary = text & "CSV: " & csvPath & vbCrLf & U("786e5b9a540e51995165ff0c53d66d8852194e0d4fee653956fe7eb84e5f4e0d751f621065874ef63002")
+End Function
+
+Sub CATMain()
+    On Error Resume Next
+    Dim title, preset, choice, args, params, path, result, preview, warning
+    title = "F43 " & SCRIPT_VERSION & " | " & U("5de57a0b56fe5c3a5bf8657474064e0e683867e5")
+    Set doc = ActiveDrawing()
+    If Err.Number <> 0 Then MsgBox U("8bf7514862535f005de57a0b56fe3002"), vbExclamation, title : Exit Sub
+    Set sel = doc.Selection
+    CollectSelection
+    preset = "VIEW;ALL"
+    If Not IsWork(doc.Sheets.ActiveSheet.Views.ActiveView) Then preset = "SHEET;ALL"
+    If chosen.Count > 0 Then preset = "SEL;ALL"
+    choice = InputBox(U("830356f44e0e6a215f0fff0c752882f16587520653f752069694") & vbCrLf & "VIEW / SHEET / SEL ; ALL / ALIGN / AUDIT", title, preset)
+    If choice = "" Then Exit Sub
+    args = Split(choice,";")
+    If UBound(args) <> 1 Then MsgBox U("830356f462166a215f0f683c5f0f95198bef3002"), vbExclamation, title : Exit Sub
+    choice = InputBox(U("99965c428ddd79bbff1b5c4295f48dddff1b7ebf60275c0f65704f4dff1b89d25ea65c0f65704f4dff1b516c5dee7cbe5ea6683867e5") & vbCrLf & "mm (2..100); mm (2..100); 0..6; 0..6; 0/1", title, "10;8;2;1;1")
+    If choice = "" Then Exit Sub
+    params = Split(choice,";")
+    If UBound(params) <> 4 Then MsgBox U("970089814e944e2a53c265703002"), vbExclamation, title : Exit Sub
+    path = DefaultPath(doc)
+    If Err.Number <> 0 Then MsgBox U("65e06cd5786e5b9a62a5544a8def5f843002"), vbExclamation, title : Exit Sub
+    preview = RunDimAlignAuditNoUI(args(0),args(1),params(0),params(1),params(2),params(3),params(4),0,1,path)
+    If Left(preview,3) <> "OK|" Then MsgBox U("988468c059318d25ff0c8bf768385bf989c656fe3001900962e9548c53c265703002") & vbCrLf & preview, vbExclamation, title : Exit Sub
+    If MsgBox(PromptSummary(), vbOKCancel + vbQuestion + vbDefaultButton2, title) <> vbOK Then Exit Sub
+    result = RunDimAlignAuditNoUI(args(0),args(1),params(0),params(1),params(2),params(3),params(4),1,1,path)
+    warning = U("672a81ea52a84fdd5b5830028bf776ee89c6590d6838540e4fdd5b58300153e65b586216653e5f033002653e5f035c06540c65f64e225931672c56fe51764ed6672a4fdd5b584fee65393002")
+    If Left(result,3) = "OK|" Then
+        MsgBox U("5b8c6210300279fb52a86570") & ": " & moved & "    " & U("680782726570") & ": " & painted & vbCrLf & path & vbCrLf & warning, vbInformation, title
+    Else
+        MsgBox U("5df2505c6b62ff0c8bf7683867e556de6eda7ed3679c3002") & vbCrLf & result & vbCrLf & warning, vbExclamation, title
+    End If
+End Sub

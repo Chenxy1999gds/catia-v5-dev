@@ -1,0 +1,1861 @@
+{
+  "sheet": {
+    "summary": {
+      "version": "v0.1",
+      "scope": "SHEET",
+      "mode": "ALL",
+      "views": 4,
+      "locked": 1,
+      "dims": 8,
+      "planned": 4,
+      "chains": 0,
+      "before": 0,
+      "after": 0,
+      "textBefore": 0,
+      "textAfter": 0,
+      "lineBefore": 0,
+      "lineAfter": 1,
+      "P1": 2,
+      "P2": 0,
+      "P3": 0,
+      "highlights": 1,
+      "moved": 4,
+      "painted": 1,
+      "csv": 1
+    },
+    "protected": {
+      "maxPaperMm": 0.0,
+      "changedColors": []
+    },
+    "csv": {
+      "rows": 8,
+      "findings": {
+        "L_One": [
+          "FAKE_DIM"
+        ],
+        "S_Slope": [
+          "OVERLAP_DIM_LINE"
+        ]
+      },
+      "highest": {
+        "L_One": "P1",
+        "S_Slope": "P1"
+      },
+      "sha256": "F3049437A0728A602866A98DFA88808179DDEC8055B2A83C011F361D0B509B8F",
+      "bytes": 1561
+    },
+    "obliqueOffset": 10.000000000000014,
+    "before": {
+      "L_One": {
+        "view": "Locked",
+        "scale": 1.0,
+        "kind": 2,
+        "box": [
+          33.1150002479553,
+          29.0,
+          40.8849997520447,
+          29.0,
+          33.1150002479553,
+          32.5,
+          40.8849997520447,
+          32.5
+        ],
+        "line": [
+          0.0,
+          27.0,
+          80.0,
+          27.0
+        ],
+        "color": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "meta": {
+          "tolType": "0",
+          "tolName": "",
+          "upper": "",
+          "lower": "",
+          "dUp": "0",
+          "dLow": "0",
+          "mode": "0",
+          "before": "",
+          "after": "",
+          "top": "",
+          "bottom": "",
+          "precision": "0.01",
+          "format": "NUM.DIMM",
+          "formatType": "1",
+          "fakeType": "2",
+          "fakeValue": "LOCK",
+          "status": "2",
+          "nominal": "80.0000000000004"
+        }
+      },
+      "L_Two": {
+        "view": "Locked",
+        "scale": 1.0,
+        "kind": 2,
+        "box": [
+          38.3199999332428,
+          14.0,
+          41.6800000667572,
+          14.0,
+          38.3199999332428,
+          17.5,
+          41.6800000667572,
+          17.5
+        ],
+        "line": [
+          0.0,
+          12.0,
+          112.0,
+          12.0
+        ],
+        "color": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "meta": {
+          "tolType": "0",
+          "tolName": "",
+          "upper": "",
+          "lower": "",
+          "dUp": "0",
+          "dLow": "0",
+          "mode": "0",
+          "before": "",
+          "after": "",
+          "top": "",
+          "bottom": "",
+          "precision": "0.01",
+          "format": "NUM.DIMM",
+          "formatType": "1",
+          "fakeType": "0",
+          "fakeValue": "*Fake*",
+          "status": "6",
+          "nominal": "112.000000000001"
+        }
+      },
+      "Radius": {
+        "view": "Nonlinear",
+        "scale": 1.0,
+        "kind": 5,
+        "box": [
+          49.1709814589822,
+          48.6213582030878,
+          52.33668382269,
+          46.3350176070766,
+          51.2201983974375,
+          51.4587355024874,
+          54.3859007611453,
+          49.1723949064761
+        ],
+        "line": [
+          30.0,
+          60.0,
+          36.485433827199,
+          55.3160755692451
+        ],
+        "color": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "meta": {
+          "tolType": "0",
+          "tolName": "",
+          "upper": "",
+          "lower": "",
+          "dUp": "0",
+          "dLow": "0",
+          "mode": "0",
+          "before": "",
+          "after": "",
+          "top": "",
+          "bottom": "",
+          "precision": "0.01",
+          "format": "NUM.DIMM",
+          "formatType": "1",
+          "fakeType": "0",
+          "fakeValue": "*Fake*",
+          "status": "6",
+          "nominal": "8.00000000000004"
+        }
+      },
+      "Angle": {
+        "view": "Nonlinear",
+        "scale": 1.0,
+        "kind": 4,
+        "box": [
+          132.297541873006,
+          70.2976979031933,
+          141.617866650343,
+          65.2138843881225,
+          134.308720821913,
+          73.9848593094072,
+          143.62904559925,
+          68.9010457943364
+        ],
+        "line": [
+          149.059928172283,
+          44.0,
+          110.099252925444,
+          64.8511206118336
+        ],
+        "color": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "meta": {
+          "tolType": "0",
+          "tolName": "",
+          "upper": "",
+          "lower": "",
+          "dUp": "0",
+          "dLow": "0",
+          "mode": "0",
+          "before": "",
+          "after": "",
+          "top": "",
+          "bottom": "",
+          "precision": "0.1",
+          "format": "NUM.ADMS",
+          "formatType": "1",
+          "fakeType": "0",
+          "fakeValue": "*Fake*",
+          "status": "6",
+          "nominal": "2.15879893034248"
+        }
+      },
+      "S_Small": {
+        "view": "Selection",
+        "scale": 1.0,
+        "kind": 2,
+        "box": [
+          16.0049999952316,
+          41.0,
+          19.9950000047684,
+          41.0,
+          16.0049999952316,
+          44.5,
+          19.9950000047684,
+          44.5
+        ],
+        "line": [
+          0.0,
+          39.0,
+          48.0,
+          39.0
+        ],
+        "color": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "meta": {
+          "tolType": "0",
+          "tolName": "",
+          "upper": "",
+          "lower": "",
+          "dUp": "0",
+          "dLow": "0",
+          "mode": "0",
+          "before": "",
+          "after": "",
+          "top": "",
+          "bottom": "",
+          "precision": "0.01",
+          "format": "NUM.DIMM",
+          "formatType": "1",
+          "fakeType": "0",
+          "fakeValue": "*Fake*",
+          "status": "6",
+          "nominal": "48.0000000000002"
+        }
+      },
+      "S_Long": {
+        "view": "Selection",
+        "scale": 1.0,
+        "kind": 2,
+        "box": [
+          58.2850000858307,
+          23.0,
+          61.7149999141693,
+          23.0,
+          58.2850000858307,
+          26.5,
+          61.7149999141693,
+          26.5
+        ],
+        "line": [
+          0.0,
+          21.0,
+          110.0,
+          21.0
+        ],
+        "color": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "meta": {
+          "tolType": "0",
+          "tolName": "",
+          "upper": "",
+          "lower": "",
+          "dUp": "0",
+          "dLow": "0",
+          "mode": "0",
+          "before": "",
+          "after": "",
+          "top": "",
+          "bottom": "",
+          "precision": "0.01",
+          "format": "NUM.DIMM",
+          "formatType": "1",
+          "fakeType": "0",
+          "fakeValue": "*Fake*",
+          "status": "6",
+          "nominal": "110.000000000001"
+        }
+      },
+      "S_Leave": {
+        "view": "Selection",
+        "scale": 1.0,
+        "kind": 2,
+        "box": [
+          90.022500038147,
+          37.0,
+          93.977499961853,
+          37.0,
+          90.022500038147,
+          40.5,
+          93.977499961853,
+          40.5
+        ],
+        "line": [
+          65.0,
+          35.0,
+          110.0,
+          35.0
+        ],
+        "color": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "meta": {
+          "tolType": "0",
+          "tolName": "",
+          "upper": "",
+          "lower": "",
+          "dUp": "0",
+          "dLow": "0",
+          "mode": "0",
+          "before": "",
+          "after": "",
+          "top": "",
+          "bottom": "",
+          "precision": "0.01",
+          "format": "NUM.DIMM",
+          "formatType": "1",
+          "fakeType": "0",
+          "fakeValue": "*Fake*",
+          "status": "6",
+          "nominal": "45.0000000000002"
+        }
+      },
+      "S_Slope": {
+        "view": "Selection",
+        "scale": 1.0,
+        "kind": 2,
+        "box": [
+          -2.51239673306114,
+          23.3491072296294,
+          5.02683389067144,
+          26.3647994791224,
+          -3.8122641003005,
+          26.5987756477278,
+          3.72696652343208,
+          29.6144678972208
+        ],
+        "line": [
+          -7.65517241379311,
+          19.1379310344828,
+          22.3448275862069,
+          31.1379310344828
+        ],
+        "color": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "meta": {
+          "tolType": "0",
+          "tolName": "",
+          "upper": "",
+          "lower": "",
+          "dUp": "0",
+          "dLow": "0",
+          "mode": "0",
+          "before": "",
+          "after": "",
+          "top": "",
+          "bottom": "",
+          "precision": "0.01",
+          "format": "NUM.DIMM",
+          "formatType": "1",
+          "fakeType": "0",
+          "fakeValue": "*Fake*",
+          "status": "6",
+          "nominal": "32.3109888428072"
+        }
+      }
+    },
+    "after": {
+      "L_One": {
+        "view": "Locked",
+        "scale": 1.0,
+        "kind": 2,
+        "box": [
+          33.1150002479553,
+          29.0,
+          40.8849997520447,
+          29.0,
+          33.1150002479553,
+          32.5,
+          40.8849997520447,
+          32.5
+        ],
+        "line": [
+          0.0,
+          27.0,
+          80.0,
+          27.0
+        ],
+        "color": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "meta": {
+          "tolType": "0",
+          "tolName": "",
+          "upper": "",
+          "lower": "",
+          "dUp": "0",
+          "dLow": "0",
+          "mode": "0",
+          "before": "",
+          "after": "",
+          "top": "",
+          "bottom": "",
+          "precision": "0.01",
+          "format": "NUM.DIMM",
+          "formatType": "1",
+          "fakeType": "2",
+          "fakeValue": "LOCK",
+          "status": "2",
+          "nominal": "80.0000000000004"
+        }
+      },
+      "L_Two": {
+        "view": "Locked",
+        "scale": 1.0,
+        "kind": 2,
+        "box": [
+          38.3199999332428,
+          14.0,
+          41.6800000667572,
+          14.0,
+          38.3199999332428,
+          17.5,
+          41.6800000667572,
+          17.5
+        ],
+        "line": [
+          0.0,
+          12.0,
+          112.0,
+          12.0
+        ],
+        "color": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "meta": {
+          "tolType": "0",
+          "tolName": "",
+          "upper": "",
+          "lower": "",
+          "dUp": "0",
+          "dLow": "0",
+          "mode": "0",
+          "before": "",
+          "after": "",
+          "top": "",
+          "bottom": "",
+          "precision": "0.01",
+          "format": "NUM.DIMM",
+          "formatType": "1",
+          "fakeType": "0",
+          "fakeValue": "*Fake*",
+          "status": "6",
+          "nominal": "112.000000000001"
+        }
+      },
+      "Radius": {
+        "view": "Nonlinear",
+        "scale": 1.0,
+        "kind": 5,
+        "box": [
+          49.1709814589822,
+          48.6213582030878,
+          52.33668382269,
+          46.3350176070766,
+          51.2201983974375,
+          51.4587355024874,
+          54.3859007611453,
+          49.1723949064761
+        ],
+        "line": [
+          30.0,
+          60.0,
+          36.485433827199,
+          55.3160755692451
+        ],
+        "color": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "meta": {
+          "tolType": "0",
+          "tolName": "",
+          "upper": "",
+          "lower": "",
+          "dUp": "0",
+          "dLow": "0",
+          "mode": "0",
+          "before": "",
+          "after": "",
+          "top": "",
+          "bottom": "",
+          "precision": "0.01",
+          "format": "NUM.DIMM",
+          "formatType": "1",
+          "fakeType": "0",
+          "fakeValue": "*Fake*",
+          "status": "6",
+          "nominal": "8.00000000000004"
+        }
+      },
+      "Angle": {
+        "view": "Nonlinear",
+        "scale": 1.0,
+        "kind": 4,
+        "box": [
+          132.297541873006,
+          70.2976979031933,
+          141.617866650343,
+          65.2138843881225,
+          134.308720821913,
+          73.9848593094072,
+          143.62904559925,
+          68.9010457943364
+        ],
+        "line": [
+          149.059928172283,
+          44.0,
+          110.099252925444,
+          64.8511206118336
+        ],
+        "color": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "meta": {
+          "tolType": "0",
+          "tolName": "",
+          "upper": "",
+          "lower": "",
+          "dUp": "0",
+          "dLow": "0",
+          "mode": "0",
+          "before": "",
+          "after": "",
+          "top": "",
+          "bottom": "",
+          "precision": "0.1",
+          "format": "NUM.ADMS",
+          "formatType": "1",
+          "fakeType": "0",
+          "fakeValue": "*Fake*",
+          "status": "6",
+          "nominal": "2.15879893034248"
+        }
+      },
+      "S_Small": {
+        "view": "Selection",
+        "scale": 1.0,
+        "kind": 2,
+        "box": [
+          22.0049999952316,
+          24.0,
+          25.9950000047684,
+          24.0,
+          22.0049999952316,
+          27.5,
+          25.9950000047684,
+          27.5
+        ],
+        "line": [
+          0.0,
+          22.0,
+          48.0,
+          22.0
+        ],
+        "color": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "meta": {
+          "tolType": "0",
+          "tolName": "",
+          "upper": "",
+          "lower": "",
+          "dUp": "0",
+          "dLow": "0",
+          "mode": "0",
+          "before": "",
+          "after": "",
+          "top": "",
+          "bottom": "",
+          "precision": "0.01",
+          "format": "NUM.DIMM",
+          "formatType": "1",
+          "fakeType": "0",
+          "fakeValue": "*Fake*",
+          "status": "6",
+          "nominal": "48.0000000000002"
+        }
+      },
+      "S_Long": {
+        "view": "Selection",
+        "scale": 1.0,
+        "kind": 2,
+        "box": [
+          53.2850000858307,
+          32.0,
+          56.7149999141693,
+          32.0,
+          53.2850000858307,
+          35.5,
+          56.7149999141693,
+          35.5
+        ],
+        "line": [
+          0.0,
+          30.0,
+          110.0,
+          30.0
+        ],
+        "color": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "meta": {
+          "tolType": "0",
+          "tolName": "",
+          "upper": "",
+          "lower": "",
+          "dUp": "0",
+          "dLow": "0",
+          "mode": "0",
+          "before": "",
+          "after": "",
+          "top": "",
+          "bottom": "",
+          "precision": "0.01",
+          "format": "NUM.DIMM",
+          "formatType": "1",
+          "fakeType": "0",
+          "fakeValue": "*Fake*",
+          "status": "6",
+          "nominal": "110.000000000001"
+        }
+      },
+      "S_Leave": {
+        "view": "Selection",
+        "scale": 1.0,
+        "kind": 2,
+        "box": [
+          85.522500038147,
+          24.0,
+          89.477499961853,
+          24.0,
+          85.522500038147,
+          27.5,
+          89.477499961853,
+          27.5
+        ],
+        "line": [
+          65.0,
+          22.0,
+          110.0,
+          22.0
+        ],
+        "color": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "meta": {
+          "tolType": "0",
+          "tolName": "",
+          "upper": "",
+          "lower": "",
+          "dUp": "0",
+          "dLow": "0",
+          "mode": "0",
+          "before": "",
+          "after": "",
+          "top": "",
+          "bottom": "",
+          "precision": "0.01",
+          "format": "NUM.DIMM",
+          "formatType": "1",
+          "fakeType": "0",
+          "fakeValue": "*Fake*",
+          "status": "6",
+          "nominal": "45.0000000000002"
+        }
+      },
+      "S_Slope": {
+        "view": "Selection",
+        "scale": 1.0,
+        "kind": 2,
+        "box": [
+          2.63576553740171,
+          25.9787017520835,
+          10.1749961611343,
+          28.9943940015765,
+          1.33589817016235,
+          29.2283701701819,
+          8.87512879389493,
+          32.2440624196749
+        ],
+        "line": [
+          -7.8518377980238,
+          19.6295944950595,
+          22.1481622019762,
+          31.6295944950595
+        ],
+        "color": [
+          220,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "meta": {
+          "tolType": "0",
+          "tolName": "",
+          "upper": "",
+          "lower": "",
+          "dUp": "0",
+          "dLow": "0",
+          "mode": "0",
+          "before": "",
+          "after": "",
+          "top": "",
+          "bottom": "",
+          "precision": "0.01",
+          "format": "NUM.DIMM",
+          "formatType": "1",
+          "fakeType": "0",
+          "fakeValue": "*Fake*",
+          "status": "6",
+          "nominal": "32.3109888428072"
+        }
+      }
+    }
+  },
+  "empty": {
+    "version": "v0.1",
+    "scope": "VIEW",
+    "mode": "ALL",
+    "views": 1,
+    "locked": 0,
+    "dims": 0,
+    "planned": 0,
+    "chains": 0,
+    "before": 0,
+    "after": 0,
+    "textBefore": 0,
+    "textAfter": 0,
+    "lineBefore": 0,
+    "lineAfter": 0,
+    "P1": 0,
+    "P2": 0,
+    "P3": 0,
+    "highlights": 0,
+    "moved": 0,
+    "painted": 0,
+    "csv": 0
+  },
+  "main": {
+    "code": "VIEW",
+    "msg": "main/background view",
+    "stage": "collect",
+    "hr": 513
+  },
+  "selection": {
+    "summary": {
+      "version": "v0.1",
+      "scope": "SEL",
+      "mode": "ALIGN",
+      "views": 1,
+      "locked": 0,
+      "dims": 2,
+      "planned": 2,
+      "chains": 0,
+      "before": 0,
+      "after": 0,
+      "textBefore": 0,
+      "textAfter": 0,
+      "lineBefore": 0,
+      "lineAfter": 0,
+      "P1": 0,
+      "P2": 0,
+      "P3": 0,
+      "highlights": 0,
+      "moved": 2,
+      "painted": 0,
+      "csv": 0
+    },
+    "selected": [
+      "S_Small",
+      "S_Long"
+    ],
+    "untouched": {
+      "maxPaperMm": 0.0,
+      "changedColors": []
+    },
+    "before": {
+      "L_One": {
+        "view": "Locked",
+        "scale": 1.0,
+        "kind": 2,
+        "box": [
+          33.1150002479553,
+          29.0,
+          40.8849997520447,
+          29.0,
+          33.1150002479553,
+          32.5,
+          40.8849997520447,
+          32.5
+        ],
+        "line": [
+          0.0,
+          27.0,
+          80.0,
+          27.0
+        ],
+        "color": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "meta": {
+          "tolType": "0",
+          "tolName": "",
+          "upper": "",
+          "lower": "",
+          "dUp": "0",
+          "dLow": "0",
+          "mode": "0",
+          "before": "",
+          "after": "",
+          "top": "",
+          "bottom": "",
+          "precision": "0.01",
+          "format": "NUM.DIMM",
+          "formatType": "1",
+          "fakeType": "2",
+          "fakeValue": "LOCK",
+          "status": "2",
+          "nominal": "80.0000000000004"
+        }
+      },
+      "L_Two": {
+        "view": "Locked",
+        "scale": 1.0,
+        "kind": 2,
+        "box": [
+          38.3199999332428,
+          14.0,
+          41.6800000667572,
+          14.0,
+          38.3199999332428,
+          17.5,
+          41.6800000667572,
+          17.5
+        ],
+        "line": [
+          0.0,
+          12.0,
+          112.0,
+          12.0
+        ],
+        "color": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "meta": {
+          "tolType": "0",
+          "tolName": "",
+          "upper": "",
+          "lower": "",
+          "dUp": "0",
+          "dLow": "0",
+          "mode": "0",
+          "before": "",
+          "after": "",
+          "top": "",
+          "bottom": "",
+          "precision": "0.01",
+          "format": "NUM.DIMM",
+          "formatType": "1",
+          "fakeType": "0",
+          "fakeValue": "*Fake*",
+          "status": "6",
+          "nominal": "112.000000000001"
+        }
+      },
+      "Radius": {
+        "view": "Nonlinear",
+        "scale": 1.0,
+        "kind": 5,
+        "box": [
+          49.1709814589822,
+          48.6213582030878,
+          52.33668382269,
+          46.3350176070766,
+          51.2201983974375,
+          51.4587355024874,
+          54.3859007611453,
+          49.1723949064761
+        ],
+        "line": [
+          30.0,
+          60.0,
+          36.485433827199,
+          55.3160755692451
+        ],
+        "color": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "meta": {
+          "tolType": "0",
+          "tolName": "",
+          "upper": "",
+          "lower": "",
+          "dUp": "0",
+          "dLow": "0",
+          "mode": "0",
+          "before": "",
+          "after": "",
+          "top": "",
+          "bottom": "",
+          "precision": "0.01",
+          "format": "NUM.DIMM",
+          "formatType": "1",
+          "fakeType": "0",
+          "fakeValue": "*Fake*",
+          "status": "6",
+          "nominal": "8.00000000000004"
+        }
+      },
+      "Angle": {
+        "view": "Nonlinear",
+        "scale": 1.0,
+        "kind": 4,
+        "box": [
+          132.297541873006,
+          70.2976979031933,
+          141.617866650343,
+          65.2138843881225,
+          134.308720821913,
+          73.9848593094072,
+          143.62904559925,
+          68.9010457943364
+        ],
+        "line": [
+          149.059928172283,
+          44.0,
+          110.099252925444,
+          64.8511206118336
+        ],
+        "color": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "meta": {
+          "tolType": "0",
+          "tolName": "",
+          "upper": "",
+          "lower": "",
+          "dUp": "0",
+          "dLow": "0",
+          "mode": "0",
+          "before": "",
+          "after": "",
+          "top": "",
+          "bottom": "",
+          "precision": "0.1",
+          "format": "NUM.ADMS",
+          "formatType": "1",
+          "fakeType": "0",
+          "fakeValue": "*Fake*",
+          "status": "6",
+          "nominal": "2.15879893034248"
+        }
+      },
+      "S_Small": {
+        "view": "Selection",
+        "scale": 1.0,
+        "kind": 2,
+        "box": [
+          16.0049999952316,
+          41.0,
+          19.9950000047684,
+          41.0,
+          16.0049999952316,
+          44.5,
+          19.9950000047684,
+          44.5
+        ],
+        "line": [
+          0.0,
+          39.0,
+          48.0,
+          39.0
+        ],
+        "color": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "meta": {
+          "tolType": "0",
+          "tolName": "",
+          "upper": "",
+          "lower": "",
+          "dUp": "0",
+          "dLow": "0",
+          "mode": "0",
+          "before": "",
+          "after": "",
+          "top": "",
+          "bottom": "",
+          "precision": "0.01",
+          "format": "NUM.DIMM",
+          "formatType": "1",
+          "fakeType": "0",
+          "fakeValue": "*Fake*",
+          "status": "6",
+          "nominal": "48.0000000000002"
+        }
+      },
+      "S_Long": {
+        "view": "Selection",
+        "scale": 1.0,
+        "kind": 2,
+        "box": [
+          58.2850000858307,
+          23.0,
+          61.7149999141693,
+          23.0,
+          58.2850000858307,
+          26.5,
+          61.7149999141693,
+          26.5
+        ],
+        "line": [
+          0.0,
+          21.0,
+          110.0,
+          21.0
+        ],
+        "color": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "meta": {
+          "tolType": "0",
+          "tolName": "",
+          "upper": "",
+          "lower": "",
+          "dUp": "0",
+          "dLow": "0",
+          "mode": "0",
+          "before": "",
+          "after": "",
+          "top": "",
+          "bottom": "",
+          "precision": "0.01",
+          "format": "NUM.DIMM",
+          "formatType": "1",
+          "fakeType": "0",
+          "fakeValue": "*Fake*",
+          "status": "6",
+          "nominal": "110.000000000001"
+        }
+      },
+      "S_Leave": {
+        "view": "Selection",
+        "scale": 1.0,
+        "kind": 2,
+        "box": [
+          90.022500038147,
+          37.0,
+          93.977499961853,
+          37.0,
+          90.022500038147,
+          40.5,
+          93.977499961853,
+          40.5
+        ],
+        "line": [
+          65.0,
+          35.0,
+          110.0,
+          35.0
+        ],
+        "color": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "meta": {
+          "tolType": "0",
+          "tolName": "",
+          "upper": "",
+          "lower": "",
+          "dUp": "0",
+          "dLow": "0",
+          "mode": "0",
+          "before": "",
+          "after": "",
+          "top": "",
+          "bottom": "",
+          "precision": "0.01",
+          "format": "NUM.DIMM",
+          "formatType": "1",
+          "fakeType": "0",
+          "fakeValue": "*Fake*",
+          "status": "6",
+          "nominal": "45.0000000000002"
+        }
+      },
+      "S_Slope": {
+        "view": "Selection",
+        "scale": 1.0,
+        "kind": 2,
+        "box": [
+          -2.51239673306114,
+          23.3491072296294,
+          5.02683389067144,
+          26.3647994791224,
+          -3.8122641003005,
+          26.5987756477278,
+          3.72696652343208,
+          29.6144678972208
+        ],
+        "line": [
+          -7.65517241379311,
+          19.1379310344828,
+          22.3448275862069,
+          31.1379310344828
+        ],
+        "color": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "meta": {
+          "tolType": "0",
+          "tolName": "",
+          "upper": "",
+          "lower": "",
+          "dUp": "0",
+          "dLow": "0",
+          "mode": "0",
+          "before": "",
+          "after": "",
+          "top": "",
+          "bottom": "",
+          "precision": "0.01",
+          "format": "NUM.DIMM",
+          "formatType": "1",
+          "fakeType": "0",
+          "fakeValue": "*Fake*",
+          "status": "6",
+          "nominal": "32.3109888428072"
+        }
+      }
+    },
+    "after": {
+      "L_One": {
+        "view": "Locked",
+        "scale": 1.0,
+        "kind": 2,
+        "box": [
+          33.1150002479553,
+          29.0,
+          40.8849997520447,
+          29.0,
+          33.1150002479553,
+          32.5,
+          40.8849997520447,
+          32.5
+        ],
+        "line": [
+          0.0,
+          27.0,
+          80.0,
+          27.0
+        ],
+        "color": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "meta": {
+          "tolType": "0",
+          "tolName": "",
+          "upper": "",
+          "lower": "",
+          "dUp": "0",
+          "dLow": "0",
+          "mode": "0",
+          "before": "",
+          "after": "",
+          "top": "",
+          "bottom": "",
+          "precision": "0.01",
+          "format": "NUM.DIMM",
+          "formatType": "1",
+          "fakeType": "2",
+          "fakeValue": "LOCK",
+          "status": "2",
+          "nominal": "80.0000000000004"
+        }
+      },
+      "L_Two": {
+        "view": "Locked",
+        "scale": 1.0,
+        "kind": 2,
+        "box": [
+          38.3199999332428,
+          14.0,
+          41.6800000667572,
+          14.0,
+          38.3199999332428,
+          17.5,
+          41.6800000667572,
+          17.5
+        ],
+        "line": [
+          0.0,
+          12.0,
+          112.0,
+          12.0
+        ],
+        "color": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "meta": {
+          "tolType": "0",
+          "tolName": "",
+          "upper": "",
+          "lower": "",
+          "dUp": "0",
+          "dLow": "0",
+          "mode": "0",
+          "before": "",
+          "after": "",
+          "top": "",
+          "bottom": "",
+          "precision": "0.01",
+          "format": "NUM.DIMM",
+          "formatType": "1",
+          "fakeType": "0",
+          "fakeValue": "*Fake*",
+          "status": "6",
+          "nominal": "112.000000000001"
+        }
+      },
+      "Radius": {
+        "view": "Nonlinear",
+        "scale": 1.0,
+        "kind": 5,
+        "box": [
+          49.1709814589822,
+          48.6213582030878,
+          52.33668382269,
+          46.3350176070766,
+          51.2201983974375,
+          51.4587355024874,
+          54.3859007611453,
+          49.1723949064761
+        ],
+        "line": [
+          30.0,
+          60.0,
+          36.485433827199,
+          55.3160755692451
+        ],
+        "color": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "meta": {
+          "tolType": "0",
+          "tolName": "",
+          "upper": "",
+          "lower": "",
+          "dUp": "0",
+          "dLow": "0",
+          "mode": "0",
+          "before": "",
+          "after": "",
+          "top": "",
+          "bottom": "",
+          "precision": "0.01",
+          "format": "NUM.DIMM",
+          "formatType": "1",
+          "fakeType": "0",
+          "fakeValue": "*Fake*",
+          "status": "6",
+          "nominal": "8.00000000000004"
+        }
+      },
+      "Angle": {
+        "view": "Nonlinear",
+        "scale": 1.0,
+        "kind": 4,
+        "box": [
+          132.297541873006,
+          70.2976979031933,
+          141.617866650343,
+          65.2138843881225,
+          134.308720821913,
+          73.9848593094072,
+          143.62904559925,
+          68.9010457943364
+        ],
+        "line": [
+          149.059928172283,
+          44.0,
+          110.099252925444,
+          64.8511206118336
+        ],
+        "color": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "meta": {
+          "tolType": "0",
+          "tolName": "",
+          "upper": "",
+          "lower": "",
+          "dUp": "0",
+          "dLow": "0",
+          "mode": "0",
+          "before": "",
+          "after": "",
+          "top": "",
+          "bottom": "",
+          "precision": "0.1",
+          "format": "NUM.ADMS",
+          "formatType": "1",
+          "fakeType": "0",
+          "fakeValue": "*Fake*",
+          "status": "6",
+          "nominal": "2.15879893034248"
+        }
+      },
+      "S_Small": {
+        "view": "Selection",
+        "scale": 1.0,
+        "kind": 2,
+        "box": [
+          22.0049999952316,
+          24.0,
+          25.9950000047684,
+          24.0,
+          22.0049999952316,
+          27.5,
+          25.9950000047684,
+          27.5
+        ],
+        "line": [
+          0.0,
+          22.0,
+          48.0,
+          22.0
+        ],
+        "color": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "meta": {
+          "tolType": "0",
+          "tolName": "",
+          "upper": "",
+          "lower": "",
+          "dUp": "0",
+          "dLow": "0",
+          "mode": "0",
+          "before": "",
+          "after": "",
+          "top": "",
+          "bottom": "",
+          "precision": "0.01",
+          "format": "NUM.DIMM",
+          "formatType": "1",
+          "fakeType": "0",
+          "fakeValue": "*Fake*",
+          "status": "6",
+          "nominal": "48.0000000000002"
+        }
+      },
+      "S_Long": {
+        "view": "Selection",
+        "scale": 1.0,
+        "kind": 2,
+        "box": [
+          53.2850000858307,
+          32.0,
+          56.7149999141693,
+          32.0,
+          53.2850000858307,
+          35.5,
+          56.7149999141693,
+          35.5
+        ],
+        "line": [
+          0.0,
+          30.0,
+          110.0,
+          30.0
+        ],
+        "color": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "meta": {
+          "tolType": "0",
+          "tolName": "",
+          "upper": "",
+          "lower": "",
+          "dUp": "0",
+          "dLow": "0",
+          "mode": "0",
+          "before": "",
+          "after": "",
+          "top": "",
+          "bottom": "",
+          "precision": "0.01",
+          "format": "NUM.DIMM",
+          "formatType": "1",
+          "fakeType": "0",
+          "fakeValue": "*Fake*",
+          "status": "6",
+          "nominal": "110.000000000001"
+        }
+      },
+      "S_Leave": {
+        "view": "Selection",
+        "scale": 1.0,
+        "kind": 2,
+        "box": [
+          90.022500038147,
+          37.0,
+          93.977499961853,
+          37.0,
+          90.022500038147,
+          40.5,
+          93.977499961853,
+          40.5
+        ],
+        "line": [
+          65.0,
+          35.0,
+          110.0,
+          35.0
+        ],
+        "color": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "meta": {
+          "tolType": "0",
+          "tolName": "",
+          "upper": "",
+          "lower": "",
+          "dUp": "0",
+          "dLow": "0",
+          "mode": "0",
+          "before": "",
+          "after": "",
+          "top": "",
+          "bottom": "",
+          "precision": "0.01",
+          "format": "NUM.DIMM",
+          "formatType": "1",
+          "fakeType": "0",
+          "fakeValue": "*Fake*",
+          "status": "6",
+          "nominal": "45.0000000000002"
+        }
+      },
+      "S_Slope": {
+        "view": "Selection",
+        "scale": 1.0,
+        "kind": 2,
+        "box": [
+          -2.51239673306114,
+          23.3491072296294,
+          5.02683389067144,
+          26.3647994791224,
+          -3.8122641003005,
+          26.5987756477278,
+          3.72696652343208,
+          29.6144678972208
+        ],
+        "line": [
+          -7.65517241379311,
+          19.1379310344828,
+          22.3448275862069,
+          31.1379310344828
+        ],
+        "color": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "meta": {
+          "tolType": "0",
+          "tolName": "",
+          "upper": "",
+          "lower": "",
+          "dUp": "0",
+          "dLow": "0",
+          "mode": "0",
+          "before": "",
+          "after": "",
+          "top": "",
+          "bottom": "",
+          "precision": "0.01",
+          "format": "NUM.DIMM",
+          "formatType": "1",
+          "fakeType": "0",
+          "fakeValue": "*Fake*",
+          "status": "6",
+          "nominal": "32.3109888428072"
+        }
+      }
+    }
+  },
+  "7": {
+    "summary": {
+      "version": "v0.1",
+      "scope": "SHEET",
+      "mode": "ALIGN",
+      "views": 2,
+      "locked": 0,
+      "dims": 18,
+      "planned": 15,
+      "chains": 3,
+      "before": 2,
+      "after": 0,
+      "textBefore": 0,
+      "textAfter": 0,
+      "lineBefore": 0,
+      "lineAfter": 1,
+      "P1": 0,
+      "P2": 0,
+      "P3": 0,
+      "highlights": 0,
+      "moved": 15,
+      "painted": 0,
+      "csv": 0
+    },
+    "tiers": {
+      "Front View": {
+        "scale": 1.0,
+        "contour": 80.0,
+        "lineY": [
+          90.0,
+          90.0,
+          90.0,
+          97.0
+        ],
+        "offsetsMm": [
+          10.0,
+          10.0,
+          10.0,
+          17.0
+        ],
+        "spacingMm": 7.0,
+        "maxCenterErrorMm": 0.0,
+        "chainErrorMm": 0.0
+      },
+      "Top View": {
+        "scale": 0.5,
+        "contour": 36.0,
+        "lineY": [
+          56.0,
+          56.0,
+          56.0,
+          70.0
+        ],
+        "offsetsMm": [
+          10.0,
+          10.0,
+          10.0,
+          17.0
+        ],
+        "spacingMm": 7.0,
+        "maxCenterErrorMm": 0.0,
+        "chainErrorMm": 0.0
+      }
+    },
+    "links": {
+      "Front View": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F43_5gc7wz3f\\copy_zx_052f1\\F43_BracketPart.CATPart",
+      "Top View": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F43_5gc7wz3f\\copy_zx_052f1\\F43_BracketPart.CATPart"
+    }
+  },
+  "10": {
+    "summary": {
+      "version": "v0.1",
+      "scope": "SHEET",
+      "mode": "ALIGN",
+      "views": 2,
+      "locked": 0,
+      "dims": 18,
+      "planned": 15,
+      "chains": 3,
+      "before": 2,
+      "after": 0,
+      "textBefore": 0,
+      "textAfter": 0,
+      "lineBefore": 0,
+      "lineAfter": 0,
+      "P1": 0,
+      "P2": 0,
+      "P3": 0,
+      "highlights": 0,
+      "moved": 15,
+      "painted": 0,
+      "csv": 0
+    },
+    "tiers": {
+      "Front View": {
+        "scale": 1.0,
+        "contour": 80.0,
+        "lineY": [
+          90.0,
+          90.0,
+          90.0,
+          100.0
+        ],
+        "offsetsMm": [
+          10.0,
+          10.0,
+          10.0,
+          20.0
+        ],
+        "spacingMm": 10.0,
+        "maxCenterErrorMm": 0.0,
+        "chainErrorMm": 0.0
+      },
+      "Top View": {
+        "scale": 0.5,
+        "contour": 36.0,
+        "lineY": [
+          56.0,
+          56.0,
+          56.0,
+          76.0
+        ],
+        "offsetsMm": [
+          10.0,
+          10.0,
+          10.0,
+          20.0
+        ],
+        "spacingMm": 10.0,
+        "maxCenterErrorMm": 0.0,
+        "chainErrorMm": 0.0
+      }
+    },
+    "links": {
+      "Front View": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F43_5gc7wz3f\\copy_q2o5d7bt\\F43_BracketPart.CATPart",
+      "Top View": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F43_5gc7wz3f\\copy_q2o5d7bt\\F43_BracketPart.CATPart"
+    }
+  },
+  "sheetHalf": {
+    "summary": {
+      "version": "v0.1",
+      "scope": "SHEET",
+      "mode": "ALIGN",
+      "views": 2,
+      "locked": 0,
+      "dims": 18,
+      "planned": 15,
+      "chains": 3,
+      "before": 2,
+      "after": 0,
+      "textBefore": 0,
+      "textAfter": 0,
+      "lineBefore": 0,
+      "lineAfter": 1,
+      "P1": 0,
+      "P2": 0,
+      "P3": 0,
+      "highlights": 0,
+      "moved": 15,
+      "painted": 0,
+      "csv": 0
+    },
+    "offsets": [
+      10.0,
+      10.0
+    ],
+    "effectiveScales": [
+      0.5,
+      0.25
+    ]
+  },
+  "time": "2026-12-25T17:57:42.353509+08:00",
+  "release": "V5-6R2023 B33 SP4",
+  "sha256": "B61A11C205B9595CA3DC78DB7308DE673DE00F6F2BB668A4141C918D3FAFCD61"
+}

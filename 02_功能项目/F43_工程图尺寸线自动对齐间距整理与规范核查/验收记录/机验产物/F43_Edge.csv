@@ -1,0 +1,9 @@
+﻿RecordID,ViewName,ViewScale,DimName,DimType,NominalValue,Action,SideBucket,TierIndex,BeforeX,BeforeY,AfterX,AfterY,ShiftMm,IssueSeverity,IssueCode,IssueDetail,Suggestion
+"1","Locked","1","L_One","2","80","LOCKED","","","37","30.75","37","30.75","0","P1","FAKE_DIM","type=2; LOCK; overlaps(dim/text/line)=0/0/0->0/0/1","核实替代值并恢复真实测量值"
+"2","Locked","1","L_Two","2","112","LOCKED","","","40","15.75","40","15.75","0","","","; overlaps(dim/text/line)=0/0/0->0/0/1","目视复核"
+"3","Nonlinear","1","Radius","5","8","PROTECTED","","","51.778441","48.896877","51.778441","48.896877","0","","","; overlaps(dim/text/line)=0/0/0->0/0/1","目视复核"
+"4","Nonlinear","1","Angle","4","2.158799","PROTECTED","","","137.963294","69.599372","137.963294","69.599372","0","","","; overlaps(dim/text/line)=0/0/0->0/0/1","目视复核"
+"5","Selection","1","S_Small","2","48","MOVE","TOP","0","18","42.75","24","25.75","18.027756","","","; overlaps(dim/text/line)=0/0/0->0/0/1","目视复核"
+"6","Selection","1","S_Long","2","110","MOVE","TOP","1","60","24.75","55","33.75","10.29563","","","; overlaps(dim/text/line)=0/0/0->0/0/1","目视复核"
+"7","Selection","1","S_Leave","2","45","MOVE","TOP","0","92","38.75","87.5","25.75","13.756816","","","; overlaps(dim/text/line)=0/0/0->0/0/1","目视复核"
+"8","Selection","1","S_Slope","2","32.310989","MOVE","O0+","0","0.607285","26.481788","5.755447","29.111382","5.78086","P1","OVERLAP_DIM_LINE","S_Long; overlaps(dim/text/line)=0/0/0->0/0/1","避开相邻尺寸线并复核层间距"

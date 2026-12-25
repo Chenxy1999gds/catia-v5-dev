@@ -1,0 +1,15 @@
+{
+  "path": "E:\\CATIA Developent\\02_功能项目\\F43_工程图尺寸线自动对齐间距整理与规范核查\\源码\\F43_DrawingDimAlignAudit.CATScript",
+  "bytes": 43187,
+  "ascii": true,
+  "crlf": 1001,
+  "loneCR": 0,
+  "loneLF": 0,
+  "bom": false,
+  "version": "v0.1",
+  "exe": "D:\\Program Files\\Dassault Systemes\\B33\\win_b64\\code\\bin\\CNEXT.exe",
+  "environment": "D:\\ProgramData\\DassaultSystemes\\CATEnv\\CATIA_P3.V5-6R2023.B33.txt",
+  "time": "2026-12-25T17:56:19.816981+08:00",
+  "release": "V5-6R2023 B33 SP4",
+  "sha256": "B61A11C205B9595CA3DC78DB7308DE673DE00F6F2BB668A4141C918D3FAFCD61"
+}

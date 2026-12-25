@@ -1,0 +1,466 @@
+{
+  "links": {
+    "Front View": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F43_5gc7wz3f\\copy_je53wx_4\\F43_BracketPart.CATPart"
+  },
+  "first": {
+    "version": "v0.1",
+    "scope": "VIEW",
+    "mode": "ALL",
+    "views": 1,
+    "locked": 0,
+    "dims": 4,
+    "planned": 0,
+    "chains": 1,
+    "before": 0,
+    "after": 0,
+    "textBefore": 0,
+    "textAfter": 0,
+    "lineBefore": 0,
+    "lineAfter": 0,
+    "P1": 0,
+    "P2": 0,
+    "P3": 0,
+    "highlights": 0,
+    "moved": 0,
+    "painted": 0,
+    "csv": 1
+  },
+  "second": {
+    "version": "v0.1",
+    "scope": "VIEW",
+    "mode": "ALL",
+    "views": 1,
+    "locked": 0,
+    "dims": 4,
+    "planned": 0,
+    "chains": 1,
+    "before": 0,
+    "after": 0,
+    "textBefore": 0,
+    "textAfter": 0,
+    "lineBefore": 0,
+    "lineAfter": 0,
+    "P1": 0,
+    "P2": 0,
+    "P3": 0,
+    "highlights": 0,
+    "moved": 0,
+    "painted": 0,
+    "csv": 0
+  },
+  "csv": {
+    "rows": 4,
+    "findings": {},
+    "highest": {},
+    "sha256": "CD7DCAF5250BB6ADC28E8F122537F4FB4F5673BAA0B9EDF8F8C2249F2E3636E8",
+    "bytes": 785
+  },
+  "saved": true,
+  "firstDelta": {
+    "maxPaperMm": 0.0,
+    "changedColors": []
+  },
+  "secondDelta": {
+    "maxPaperMm": 0.0,
+    "changedColors": []
+  },
+  "before": {
+    "Clean_A": {
+      "view": "Front View",
+      "scale": 1.0,
+      "kind": 0,
+      "box": [
+        47.585000038147,
+        92.0,
+        52.414999961853,
+        92.0,
+        47.585000038147,
+        95.5,
+        52.414999961853,
+        95.5
+      ],
+      "line": [
+        100.0,
+        90.0,
+        0.0,
+        90.0
+      ],
+      "color": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "meta": {
+        "tolType": "0",
+        "tolName": "",
+        "upper": "",
+        "lower": "",
+        "dUp": "0",
+        "dLow": "0",
+        "mode": "0",
+        "before": "",
+        "after": "",
+        "top": "",
+        "bottom": "",
+        "precision": "0.01",
+        "format": "NUM.DIMM",
+        "formatType": "1",
+        "fakeType": "0",
+        "fakeValue": "*Fake*",
+        "status": "6",
+        "nominal": "100.000000000001"
+      }
+    },
+    "Clean_B": {
+      "view": "Front View",
+      "scale": 1.0,
+      "kind": 0,
+      "box": [
+        128.110000014305,
+        92.0,
+        131.889999985695,
+        92.0,
+        128.110000014305,
+        95.5,
+        131.889999985695,
+        95.5
+      ],
+      "line": [
+        160.0,
+        90.0,
+        100.0,
+        90.0
+      ],
+      "color": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "meta": {
+        "tolType": "0",
+        "tolName": "",
+        "upper": "",
+        "lower": "",
+        "dUp": "0",
+        "dLow": "0",
+        "mode": "0",
+        "before": "",
+        "after": "",
+        "top": "",
+        "bottom": "",
+        "precision": "0.01",
+        "format": "NUM.DIMM",
+        "formatType": "1",
+        "fakeType": "0",
+        "fakeValue": "*Fake*",
+        "status": "6",
+        "nominal": "60.0000000000003"
+      }
+    },
+    "Clean_Ref": {
+      "view": "Front View",
+      "scale": 1.0,
+      "kind": 0,
+      "box": [
+        75.8849999904633,
+        100.0,
+        84.1150000095367,
+        100.0,
+        75.8849999904633,
+        103.5,
+        84.1150000095367,
+        103.5
+      ],
+      "line": [
+        160.0,
+        98.0,
+        0.0,
+        98.0
+      ],
+      "color": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "meta": {
+        "tolType": "0",
+        "tolName": "",
+        "upper": "",
+        "lower": "",
+        "dUp": "0",
+        "dLow": "0",
+        "mode": "0",
+        "before": "(",
+        "after": ")",
+        "top": "",
+        "bottom": "",
+        "precision": "0.01",
+        "format": "NUM.DIMM",
+        "formatType": "1",
+        "fakeType": "0",
+        "fakeValue": "*Fake*",
+        "status": "6",
+        "nominal": "160.000000000001"
+      }
+    },
+    "Clean_H": {
+      "view": "Front View",
+      "scale": 1.0,
+      "kind": 0,
+      "box": [
+        -12.0,
+        38.0750000476837,
+        -12.0,
+        41.9249999523163,
+        -15.5,
+        38.0750000476837,
+        -15.5,
+        41.9249999523163
+      ],
+      "line": [
+        -10.0,
+        80.0,
+        -10.0,
+        0.0
+      ],
+      "color": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "meta": {
+        "tolType": "0",
+        "tolName": "",
+        "upper": "",
+        "lower": "",
+        "dUp": "0",
+        "dLow": "0",
+        "mode": "0",
+        "before": "",
+        "after": "",
+        "top": "",
+        "bottom": "",
+        "precision": "0.01",
+        "format": "NUM.DIMM",
+        "formatType": "1",
+        "fakeType": "0",
+        "fakeValue": "*Fake*",
+        "status": "6",
+        "nominal": "80.0000000000004"
+      }
+    }
+  },
+  "after": {
+    "Clean_A": {
+      "view": "Front View",
+      "scale": 1.0,
+      "kind": 0,
+      "box": [
+        47.585000038147,
+        92.0,
+        52.414999961853,
+        92.0,
+        47.585000038147,
+        95.5,
+        52.414999961853,
+        95.5
+      ],
+      "line": [
+        100.0,
+        90.0,
+        0.0,
+        90.0
+      ],
+      "color": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "meta": {
+        "tolType": "0",
+        "tolName": "",
+        "upper": "",
+        "lower": "",
+        "dUp": "0",
+        "dLow": "0",
+        "mode": "0",
+        "before": "",
+        "after": "",
+        "top": "",
+        "bottom": "",
+        "precision": "0.01",
+        "format": "NUM.DIMM",
+        "formatType": "1",
+        "fakeType": "0",
+        "fakeValue": "*Fake*",
+        "status": "6",
+        "nominal": "100.000000000001"
+      }
+    },
+    "Clean_B": {
+      "view": "Front View",
+      "scale": 1.0,
+      "kind": 0,
+      "box": [
+        128.110000014305,
+        92.0,
+        131.889999985695,
+        92.0,
+        128.110000014305,
+        95.5,
+        131.889999985695,
+        95.5
+      ],
+      "line": [
+        160.0,
+        90.0,
+        100.0,
+        90.0
+      ],
+      "color": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "meta": {
+        "tolType": "0",
+        "tolName": "",
+        "upper": "",
+        "lower": "",
+        "dUp": "0",
+        "dLow": "0",
+        "mode": "0",
+        "before": "",
+        "after": "",
+        "top": "",
+        "bottom": "",
+        "precision": "0.01",
+        "format": "NUM.DIMM",
+        "formatType": "1",
+        "fakeType": "0",
+        "fakeValue": "*Fake*",
+        "status": "6",
+        "nominal": "60.0000000000003"
+      }
+    },
+    "Clean_Ref": {
+      "view": "Front View",
+      "scale": 1.0,
+      "kind": 0,
+      "box": [
+        75.8849999904633,
+        100.0,
+        84.1150000095367,
+        100.0,
+        75.8849999904633,
+        103.5,
+        84.1150000095367,
+        103.5
+      ],
+      "line": [
+        160.0,
+        98.0,
+        0.0,
+        98.0
+      ],
+      "color": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "meta": {
+        "tolType": "0",
+        "tolName": "",
+        "upper": "",
+        "lower": "",
+        "dUp": "0",
+        "dLow": "0",
+        "mode": "0",
+        "before": "(",
+        "after": ")",
+        "top": "",
+        "bottom": "",
+        "precision": "0.01",
+        "format": "NUM.DIMM",
+        "formatType": "1",
+        "fakeType": "0",
+        "fakeValue": "*Fake*",
+        "status": "6",
+        "nominal": "160.000000000001"
+      }
+    },
+    "Clean_H": {
+      "view": "Front View",
+      "scale": 1.0,
+      "kind": 0,
+      "box": [
+        -12.0,
+        38.0750000476837,
+        -12.0,
+        41.9249999523163,
+        -15.5,
+        38.0750000476837,
+        -15.5,
+        41.9249999523163
+      ],
+      "line": [
+        -10.0,
+        80.0,
+        -10.0,
+        0.0
+      ],
+      "color": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "meta": {
+        "tolType": "0",
+        "tolName": "",
+        "upper": "",
+        "lower": "",
+        "dUp": "0",
+        "dLow": "0",
+        "mode": "0",
+        "before": "",
+        "after": "",
+        "top": "",
+        "bottom": "",
+        "precision": "0.01",
+        "format": "NUM.DIMM",
+        "formatType": "1",
+        "fakeType": "0",
+        "fakeValue": "*Fake*",
+        "status": "6",
+        "nominal": "80.0000000000004"
+      }
+    }
+  },
+  "time": "2026-12-25T17:56:39.991648+08:00",
+  "release": "V5-6R2023 B33 SP4",
+  "sha256": "B61A11C205B9595CA3DC78DB7308DE673DE00F6F2BB668A4141C918D3FAFCD61"
+}

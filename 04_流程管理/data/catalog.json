@@ -5700,7 +5700,7 @@
       "quarter": "Q2",
       "excelStatus": "待评估",
       "excelNotes": "",
-      "status": "plan_review",
+      "status": "released",
       "version": "v0.1",
       "userRequirement": "",
       "lastError": "",
@@ -5709,18 +5709,29 @@
         "agyConversationId": "cd716021-ce9d-473e-ae6b-66e3766d9755",
         "agyConversationTitle": "[F43] 工程图尺寸线自动对齐、间距整理与规范核查",
         "agyRunState": null,
-        "cospanJobId": null,
-        "cospanSessionId": null,
+        "cospanJobId": "codex-261225092859-87ecdd",
+        "cospanSessionId": "01a2ac88-4945-7b72-a4f6-9782670576f2",
         "planMarkdown": "# F43 工程图尺寸线自动对齐、间距整理与规范核查 — 实施与验收方案（v0.1）\n\n## 1. 工程场景、目标与范围\n\n### 1.1 工程痛点与使用场景\n在 CATIA V5 工程图（`CATDrawing`）出图阶段，通过自动生成尺寸或手工补标后，视图四周常出现尺寸线参差错位、平行尺寸间距不均、小尺寸套在大尺寸外侧导致尺寸线与尺寸界线交叉、链式尺寸不共线、尺寸文字相互叠压或压住技术注释，以及未闭合/异常公差、封闭尺寸链过约束、过多无效小数位与假尺寸等问题。手工逐个拖拽与人工逐条目视审图耗时且易漏检。\n\n### 1.2 本轮目标（v0.1）\n交付一个可独立运行的单文件 CATIA V5 宏脚本 `F43_DrawingDimAlignAudit.CATScript`，在当前活动的 `CATDrawing` 中实现：\n1. **尺寸线自动对齐与国标间距均匀排布**：按视图轮廓分四侧（上/下/左/右及平行斜向分组），按 **GB/T 4458.4-2003** 规则自动执行「链式串联共线对齐 + 平行尺寸区间无碰撞分层（小尺寸在内、大尺寸在外）+ 按视图比例自动换算纸面毫米间距（默认首层 10 mm、层间距 8 mm，可调 7~10 mm）+ 文字居中与窄段防碰撞微调」。\n2. **工程图规范同步核查**：自动排查三大核心违规并分优先级着色高亮与输出 UTF-8 BOM CSV 明细表：\n   - **公差规范与未闭合核查**：单尺寸上下偏差倒置/零带宽/不完整、尺寸前后缀括号未闭合（如 `(40` 缺 `)`）、以及同方向**封闭尺寸链过约束**（链式各段之和等于总长且均未标注参考括号 `(xx)`）；\n   - **重叠文字核查**：整理前后定量统计尺寸文字-尺寸文字重叠（精确 `GetBoundaryBox`）、尺寸文字-视图 `DrawingText` 注释重叠、尺寸文字-他尺寸线交叉；\n   - **不规范小数位与完整性核查**：超过允许小数位（默认线性 ≤ 2 位、角度 ≤ 1 位，若数值公差本身要求更高精度则自动豁免）、主值与公差精度不匹配、**假尺寸（FakeDim）**及断链/孤立/未更新尺寸（`DimStatus`）。\n3. **安全交互与可回滚保障**：采用「只读预检预览 → 二次确认写入 → 中途失败回滚位置与颜色 → 不自动保存图纸」机制，并提供零弹窗 `RunDimAlignAuditNoUI` 入口支持无人值守 CATIA 实机自动验收。\n\n### 1.3 不在 v0.1 范围内（边界声明）\n- 不自动创建/删除尺寸，不自动修改公差数值或自动增删参考括号（规范缺陷仅标色提示并输出 CSV 整改建议，由工程师人工确认决策）。\n- 不重排锁定视图（`LockStatus = True`）、`Main View` / `Background View` 内的标注，不强行移动角度、圆角半径、倒角、引线型直径、裁剪（`IsClipped`）、缩短（`Forshortened`）、累积（`CumulateMode`）及半尺寸（`HalfDimMode`）的尺寸线，仅将其纳入规范核查。\n- 不跨文件批处理多个 `.CATDrawing`（聚焦当前活动工程图内的单视图 / 当前页全部工作视图 / 预选尺寸集合）。\n\n---\n\n## 2. 参考方案评估与技术路线选型\n\n### 2.1 参考资料与接口核查\n- **Eng-Tips / Drafting 社区宏方案**（已在线查阅）：传统方案多通过 `DrawingDimension.GetBoundaryBox` + `MoveValue` 将选定尺寸对齐到同一条参考线，未考虑视图轮廓包络、视图比例换算、小在内大在外分层、链式共线识别、规范核查与故障回滚。\n- **本机 CATIA V5-6R2023 B33 类型库核查**（已直接读取 `DraftingTypeLib.tlb` 与 `InfTypeLib.tlb`）：\n  - 确认可用接口：`DrawingDocument`, `DrawingSheet`, `DrawingView`（`Scale`, `Size`, `LockStatus`, `Dimensions`, `Texts`, `GeometricElements`）, `DrawingDimensions`, `DrawingDimension`（`DimType`, `DimStatus`, `IsClipped`, `Forshortened`, `CumulateMode`, `HalfDimMode`, `ValueAutoMode`, `MoveValue`, `RestoreValuePosition`, `GetBoundaryBox`, `GetTolerances`, `GetValue`, `GetDimLine`, `GetDimExtLine`）, `DrawingDimLine`（`DimLineType`, `DimLineRep`, `GetGeomInfo`, `GetDimLineDir`）, `DrawingDimExtLine`（`GetGeomInfo`）, `DrawingDimValue`（`Value`, `FakeDimType`, `GetFakeDimValue`, `GetFormatPrecision`, `GetFormatName`, `GetFormatType`, `GetBaultText`）, `DrawingText`（`Text`, `x`, `y`, `Angle`, `AnchorPosition`, `WrappingWidth`, `GetFontSize`）, `VisPropertySet`, `Viewer2D.CaptureToFile`。\n  - **关键发现**：`DrawingText` 在 B33 类型库中不提供 `GetBoundaryBox`，需结合 `(x, y)`、`AnchorPosition`、`Angle`、`GetFontSize` 与多行中英文宽度估算构造 2D 包围盒；此外 `MoveValue` / `GetBoundaryBox` / `GetGeomInfo` 在非 1:1 视图下的坐标系与比例映射，以及 `MoveValue` 的 `SubPart`（`-1/0/1/2`）具体行为，将在 **M0 接口探测**中实机实测锁定。\n\n### 2.2 技术路线选择：纯单文件 `.CATScript`（VBScript）\n- **选型结论**：采用工作区默认路线——单文件纯 ASCII、无 BOM、CRLF 换行的 `.CATScript`（`F43_DrawingDimAlignAudit.CATScript`），而非 `VBA / C#` 或 Python 免安装引擎。\n- **依据**：\n  1. F43 全部核心逻辑均基于 CATIA Drafting 原生 COM 接口与轻量 2D 平面几何计算，单文件 VBScript 毫秒级完成且**零外部依赖**（无需打包 Python `runtime/` 与数十 MB 免安装包，任何装有 CATIA V5 的工位 `Alt+F8` 即刻运行）。\n  2. 遵循 `AGENTS.md` 规范：严格 ASCII 源码 + `ChrW()` 中文提示 + `ADODB.Stream` 输出 UTF-8 BOM CSV + 无类型 `Dim sel` 选择集。\n  3. 若后续版本需要同屏多选项勾选面板（如企业多套标准模板切换），再评估演进为带 UserForm 的 `.catvba`。\n\n---\n\n## 3. 文件级交付规划\n\n所有项目文件位于 `E:\\CATIA Developent\\02_功能项目\\F43_工程图尺寸线自动对齐间距整理与规范核查\\`：\n\n| 路径 | 用途 |\n|---|---|\n| `源码/F43_DrawingDimAlignAudit.CATScript` | 最终交付单文件宏（纯 ASCII、无 BOM、CRLF、`Language=\"VBSCRIPT\"`、`Const SCRIPT_VERSION = \"v0.1\"`） |\n| `README.md` | 中文用户手册（入口、版本、适用文档、首次加载、参数预设、颜色分级、CSV 列说明、确认/取消/保存方式与边界说明） |\n| `测试样件/F43_BracketPart.CATPart` | 只读 3D 基准支架零件（台阶/通孔/圆角/倒角/斜面，几何真值精确可知） |\n| `测试样件/F43_MessyDims_Benchmark.CATDrawing` | 核心正控综合工程图（关联 `F43_BracketPart.CATPart`，含 1:1 正视图 + 1:2 俯视图，植入错位/逆序/重叠/异常公差/封闭尺寸链/超限小数位/假尺寸及角度半径保护对照） |\n| `测试样件/F43_Clean_NegativeControl.CATDrawing` | 负控洁净工程图（已合规排布、0 缺陷、用于零误报与幂等性验证） |\n| `测试样件/F43_EdgeCases.CATDrawing` | 边界样件（含锁定视图、空视图、纯非线性尺寸视图，用于验证跳过保护、`SHEET`/`SEL` 模式） |\n| `验收记录/f43_machine.py` | 可重复执行的无弹窗 CATIA V5 实机探测与自动验证脚本（支持 `probe` / `verify`） |\n| `验收记录/自动验证.md` | 机器自动验证报告（含环境、SHA-256、M0–M7 实测表、嵌入整理前后 2D 工程图高清截图） |\n| `验收记录/人工验收清单.md` | 操作参考与交互核查清单（菜单、弹窗、确认/取消路径，不阻塞发布） |\n| `验收记录/机验产物/` | 留存关键机验整理后的 `.CATDrawing`、关联 `.CATPart` 副本及 UTF-8 BOM CSV（不纳入 `03_发布包/`） |\n| `验收记录/机验截图/` | `ActiveWindow.ActiveViewer.CaptureToFile` 截取的整理前后 2D 工程图及局部特写对比图 |\n| `验收记录/机验数据/` | M0 接口探测与各用例 JSON 原始实测数据 |\n\n---\n\n## 4. 核心算法与交互设计\n\n### 4.1 尺寸线自动对齐与国标间距排布算法\n1. **比例与单位归一化**：依据 M0 实测确定视图坐标系与纸面毫米的换算系数 `scaleFactor`（确保在 `1:1`、`1:2`、`2:1` 视图下纸面实测间距均精确等于设定毫米值）。\n2. **视图几何轮廓估计**：综合 `DrawingDimExtLine.GetGeomInfo` 指向零件几何的起点锚点（排除被拉远的尺寸线外端）与视图 `GeometricElements` 的 2D 边界，构造不受错位尺寸污染的视图外轮廓框 `[geoMinX, geoMaxX, geoMinY, geoMaxY]`。\n3. **目标筛选与方向/方位分桶**：\n   - 仅对未锁视图中的正常线性尺寸（`catDimDistance`, `catDimDistanceOffset`, `catDimLength`, `catDimDistanceMin` 及直线型 `catDimDiameter*`，排除 `IsClipped`/`Forshortened`/`CumulateMode`/`HalfDimMode` 及异常 `DimStatus`）执行移动。\n   - 按 `DrawingDimLine.GetDimLineDir` 分组为水平（`TOP` / `BOTTOM`）、垂直（`LEFT` / `RIGHT`）及同倾角斜向组（角度容差 ±2°）。\n4. **区间无碰撞分层与链式共线（GB/T 4458.4）**：\n   - 组内按尺寸轴向跨度 $L = u_{\\max} - u_{\\min}$ **由小到大**排序（确定性次级排序：$u_{\\min}$、名称）。\n   - 贪心分配至最内层无重叠层 $T_k$：\n     - **首尾相接的链式尺寸**（共享界线端点容差 ≤ 0.2 mm）开区间不重叠，自动归入**同一层 $T_k$** 实现严格共线对齐；\n     - **嵌套/平行尺寸**区间重叠，自动由内向外递增排层，严格保证**小尺寸在内、大尺寸在外**，消除尺寸线与界线交叉。\n   - 目标层位坐标：第 $k$ 层距视图轮廓外缘为 $\\text{firstOffsetMm} + k \\cdot \\text{stepSpacingMm}$（默认 `10 + k × 8` mm 纸面值）。\n5. **文字居中与窄段防碰撞**：\n   - 通过 M0 确认的 `MoveValue` 参数同步移动尺寸线与文字至目标层及跨度中点；\n   - 回读 `GetBoundaryBox`，若同层相邻极窄尺寸的文字外框发生碰撞，沿轴向或微调外错避让并重新复核外框。\n\n### 4.2 规范核查规则与分色优先级\n\n| 优先级 | 缺陷代码（`IssueCode`） | 判定规则 | 着色 RGB |\n|---|---|---|---|\n| P1 | `OVERLAP_DIM_DIM` / `OVERLAP_DIM_TEXT` / `OVERLAP_DIM_LINE` | 整理后尺寸文字 `GetBoundaryBox` 与他尺寸文字、视图 `DrawingText` 估算框或他尺寸线相交（相交面积/穿透超阈值） | 亮红 `(220, 0, 0)` |\n| P1 | `FAKE_DIM` / `DIM_STATUS_ABNORMAL` | `FakeDimType <> 0`（假尺寸/手动覆盖），或 `DimStatus` 为未更新/断链/孤立/隐藏几何 | 亮红 `(220, 0, 0)` |\n| P2 | `TOL_INVERTED` / `TOL_ZERO_BAND` / `TOL_INCOMPLETE` / `TOL_BRACKET_UNCLOSED` | `GetTolerances` 数值公差上偏差 < 下偏差、上下偏差均为 0、文本公差代号残缺，或 `BaultText` 括号 `()`/`（）`/`[]` 未闭合、单侧残缺偏差 | 橙黄 `(230, 120, 0)` |\n| P2 | `TOL_CLOSED_CHAIN` | 同视图同轴向内，链式串联尺寸段之和等于某总长尺寸（容差 ≤ 0.01 mm 且共享起止界线坐标），且链上所有尺寸均未标参考括号 `(xx)` | 橙黄 `(230, 120, 0)` |\n| P3 | `PREC_TOO_MANY_DECIMALS` / `PREC_TOL_MISMATCH` | 线性小数位 > `maxLinearDecimals`（默认 2，公差本身需要更细精度时豁免）或角度小数位 > `maxAngleDecimals`（默认 1）；或存在数值公差但主尺寸显示精度粗于公差小数位 | 亮蓝 `(0, 110, 220)` |\n\n- 同一尺寸命中多项缺陷时，**CSV 逐条全部记录**，图纸着色按 `P1 > P2 > P3` 最高优先级显示。\n\n### 4.3 交互流程与无弹窗接口\n- **交互入口 `CATMain`**：\n  1. 校验当前文档为 `CATDrawing`；检测预选尺寸或活动视图。\n  2. `InputBox` 1：作用域与模式（默认 `VIEW;ALL`，可选 `VIEW`/`SHEET`/`SEL` 与 `ALL`/`ALIGN`/`AUDIT`）。\n  3. `InputBox` 2：排布与核查参数（默认 `10;8;2;1;1` = 首层间距 mm; 层间距 mm; 线性最大小数位; 角度最大小数位; 公差精度一致性校验开关）。\n  4. **只读预览弹窗**（`MsgBox vbOKCancel`）：展示扫描统计、拟移动数、链式共线组数、整理前后重叠变化、三大类规范缺陷明细计数与拟输出 CSV 路径；点击“取消”零改动退出。\n  5. 点击“确定”执行排布/着色/写 CSV；途中异常立即回滚已改尺寸的位置与颜色并汇报 `moved / restored / unprocessed`；结束时不保存 `.CATDrawing`，提醒用户目视检查后自行保存或放弃。\n- **无弹窗入口**：\n  - `ProbeVersion()` → 返回 `\"v0.1\"`\n  - `RunDimAlignAuditNoUI(scopeSpec, actionMode, firstOffsetMm, stepSpacingMm, maxLinearDecimals, maxAngleDecimals, tolPrecisionCheck, applyChanges, colorHighlight, csvOutputPath)` → 零弹窗执行，返回单行 ASCII 诊断 `OK|...` 或 `ERR|code=...|msg=...`。\n\n---\n\n## 5. 可重复的 CATIA 实机自动验证计划（M0–M7）\n\n所有验证均在**独立系统临时目录**中复制 `测试样件/`（含 `.CATDrawing` 与关联 `.CATPart`，核验链接指向副本且基准原件只读+前后 SHA-256 一致），使用本机 CATIA V5-6R2023 B33 经 `SystemService.ExecuteScript` 加载最终脚本并设超时：\n\n| 用例 | 覆盖内容 | 量化验收标准 |\n|---|---|---|\n| **M0** | B33 Drafting 接口探测 | 实测 `GetBoundaryBox`、`MoveValue(SubPart)`、`GetDimLine/ExtLine.GetGeomInfo`、1:2 比例坐标关系、`GetTolerances`、`GetFormatPrecision`、`VisPropertySet` 尺寸着色回读、`Viewer2D.CaptureToFile`，保存 `M0.json` |\n| **M1** | 源码字节与原生加载 | 严格 ASCII、无 BOM、CRLF、`Language=\"VBSCRIPT\"`、`Const SCRIPT_VERSION = \"v0.1\"`、`ProbeVersion()` 返回 `v0.1`、记录 SHA-256 |\n| **M2** | 正控综合样件（1:1 + 1:2 双视图） | ① 预览模式 `Saved=True`、0 移动、0 改色、0 CSV；② 写入模式后：链式共线误差 `< 0.05 mm`、层间距精确 `8.0 ± 0.1 mm`（1:1 与 1:2 纸面值均达标）、首层距轮廓 `10.0 ± 0.1 mm`、尺寸间文字重叠降至 `0`、角度/圆角 0 误移、植入的未闭合公差/封闭尺寸链/注释重叠/超限小数位/假尺寸 100% 检出并按 P1/P2/P3 正确着色、UTF-8 BOM CSV 字段完整 |\n| **M3** | 负控洁净样件 | 缺陷数为 `0`、无误标色；二次重复运行验证幂等性（坐标最大漂移 `< 0.05 mm`） |\n| **M4** | 模式隔离（`ALIGN_ONLY` / `AUDIT_ONLY`） | `AUDIT_ONLY` 所有尺寸坐标 0 变动仅着色与出表；`ALIGN_ONLY` 完成排布且 0 改色 |\n| **M5** | 范围与边界（`SHEET` / `SEL` / 锁定视图 / 空视图 / 7mm & 10mm 间距） | 锁定视图 0 变动并计入跳过；空视图不报错；`SEL` 仅移动选中尺寸；7 mm / 10 mm 参数实测间距精确跟随 |\n| **M6** | 负向输入拦截与故障回滚 | `CATPart`/无文档/非法间距/非法小数位/非法路径均返回 `ERR|code=...` 且 0 改动；故障注入在移动并改色部分尺寸后抛错，验证逐项回滚后坐标与原色 100% 恢复并准确报告 `moved/restored/unprocessed` |\n| **M7** | 重开核查、留存件与截图 | 保存关闭重开整理后 `.CATDrawing` 验证位置/颜色持久有效且链接正常；留存 `.CATDrawing` + `.CATPart` + CSV 至 `验收记录/机验产物/`；通过 `ActiveWindow.ActiveViewer.CaptureToFile` 截取整理前后 2D 工程图及局部特写存入 `验收记录/机验截图/` 并嵌入 `验收记录/自动验证.md` |\n\n---\n\n## 6. 待工程师确认的 4 项设计决策\n\n1. **技术路线**：同意采用**纯单文件 ASCII `.CATScript`（零外部依赖）**，而非 `.catvba` 窗体或 Python 免安装引擎？\n2. **国标默认参数**：默认纸面间距设为 **首层 10 mm、层间距 8 mm**（处于国标 7~10 mm 区间，运行时可调），线性默认允许最多 **2 位小数**（公差要求更细精度时自动豁免）、角度默认 **1 位小数**，是否符合团队出图习惯？\n3. **“未闭合公差”核查口径**：同时覆盖 **单尺寸公差残缺/倒置/括号未闭合** 与 **同轴向封闭尺寸链过约束（未标参考括号）**，是否确认保留双口径？\n4. **保护性跳过策略**：角度、圆角半径、倒角、裁剪/缩短/累积/半尺寸及锁定视图中的尺寸默认**仅核查不移动**，是否认可？\n",
         "planUpdatedAt": "2026-12-24T16:14:31.379Z",
-        "planApprovedAt": null,
-        "machineVerifiedAt": null,
-        "machineVerifySummary": null,
+        "planApprovedAt": "2026-12-25T09:28:37.426Z",
+        "machineVerifiedAt": "2026-12-25T10:06:28.170Z",
+        "machineVerifySummary": "CATIA V5-6R2023 B33 SP4 M0-M7 实机机验全部通过并经独立复核（双比例 10/8mm 误差 0mm，互叠 2->0，缺陷 17/17 命中，清洁对照 0 误报，回滚 15/15 位置与 2/2 原色恢复），详见 02_功能项目/F43_工程图尺寸线自动对齐间距整理与规范核查/验收记录/自动验证.md",
         "manualVerifiedAt": null,
         "manualVerifyNote": null,
-        "releasedAt": null,
+        "releasedAt": "2026-12-25T10:06:28.282Z",
         "portableRelease": null,
-        "planVersion": "v0.1"
+        "planVersion": "v0.1",
+        "machineFingerprint": "[[\"F43_DrawingDimAlignAudit.CATScript\",\"B61A11C205B9595CA3DC78DB7308DE673DE00F6F2BB668A4141C918D3FAFCD61\"]]",
+        "manualFingerprint": null,
+        "releaseVersion": "v0.1",
+        "releaseFiles": [
+          {
+            "name": "F43_DrawingDimAlignAudit.CATScript",
+            "path": "03_发布包/F43_工程图尺寸线自动对齐间距整理与规范核查/F43_DrawingDimAlignAudit.CATScript",
+            "version": "v0.1",
+            "sha256": "B61A11C205B9595CA3DC78DB7308DE673DE00F6F2BB668A4141C918D3FAFCD61"
+          }
+        ]
       },
       "manualChecks": {},
       "history": [
@@ -5750,13 +5761,78 @@
           "toStatus": "plan_review",
           "version": "v0.1",
           "note": "v0.1 实施与机验方案已生成，等待确认"
+        },
+        {
+          "at": "2026-12-25T09:28:37.427Z",
+          "actor": "agy",
+          "action": "status",
+          "fromStatus": "plan_review",
+          "toStatus": "implementing",
+          "version": "v0.1",
+          "note": "工程师已确认 v0.1 方案，通过 cospan (gpt-6.3-astra xhigh) 委派 Codex 编码与本机 CATIA 机器验收"
+        },
+        {
+          "at": "2026-12-25T09:29:14.669Z",
+          "actor": "agy",
+          "action": "status",
+          "fromStatus": "implementing",
+          "toStatus": "implementing",
+          "version": "v0.1",
+          "note": "已绑定 Cospan 任务 codex-261225092859-87ecdd (gpt-6.3-astra xhigh)"
+        },
+        {
+          "at": "2026-12-25T09:46:16.338Z",
+          "actor": "codex",
+          "action": "status",
+          "fromStatus": "implementing",
+          "toStatus": "pending_machine_verify",
+          "version": "v0.1",
+          "note": "源码与样件就绪，开始 CATIA V5-6R2023 无弹窗实机自动验证"
+        },
+        {
+          "at": "2026-12-25T10:06:28.170Z",
+          "actor": "agy",
+          "action": "machine-pass",
+          "fromStatus": "pending_machine_verify",
+          "toStatus": "pending_manual_verify",
+          "version": "v0.1",
+          "note": "CATIA V5-6R2023 B33 SP4 M0-M7 实机机验全部通过并经独立复核（双比例 10/8mm 误差 0mm，互叠 2->0，缺陷 17/17 命中，清洁对照 0 误报，回滚 15/15 位置与 2/2 原色恢复），详见 02_功能项目/F43_工程图尺寸线自动对齐间距整理与规范核查/验收记录/自动验证.md"
+        },
+        {
+          "at": "2026-12-25T10:06:28.286Z",
+          "actor": "user",
+          "action": "release",
+          "fromStatus": "pending_manual_verify",
+          "toStatus": "released",
+          "version": "v0.1",
+          "note": "CATIA V5-6R2023 B33 SP4 M0-M7 实机机验全部通过并经独立复核（双比例 10/8mm 误差 0mm，互叠 2->0，缺陷 17/17 命中，清洁对照 0 误报，回滚 15/15 位置与 2/2 原色恢复），详见 02_功能项目/F43_工程图尺寸线自动对齐间距整理与规范核查/验收记录/自动验证.md"
         }
       ],
       "artifacts": {
-        "projectFolder": null,
-        "releaseFolder": null,
-        "sourceScripts": [],
-        "publishedScripts": [],
+        "name": "工程图尺寸线自动对齐间距整理与规范核查",
+        "projectFolder": "F43_工程图尺寸线自动对齐间距整理与规范核查",
+        "releaseFolder": "F43_工程图尺寸线自动对齐间距整理与规范核查",
+        "sourceScripts": [
+          {
+            "name": "F43_DrawingDimAlignAudit.CATScript",
+            "path": "02_功能项目/F43_工程图尺寸线自动对齐间距整理与规范核查/源码/F43_DrawingDimAlignAudit.CATScript",
+            "size": 43187,
+            "mtime": "2026-12-25T09:51:32.498Z",
+            "sha256": "B61A11C205B9595CA3DC78DB7308DE673DE00F6F2BB668A4141C918D3FAFCD61",
+            "version": "v0.1"
+          }
+        ],
+        "publishedScripts": [
+          {
+            "name": "F43_DrawingDimAlignAudit.CATScript",
+            "path": "03_发布包/F43_工程图尺寸线自动对齐间距整理与规范核查/F43_DrawingDimAlignAudit.CATScript",
+            "size": 43187,
+            "mtime": "2026-12-25T10:06:28.286Z",
+            "sha256": "B61A11C205B9595CA3DC78DB7308DE673DE00F6F2BB668A4141C918D3FAFCD61",
+            "version": "v0.1",
+            "matchesSource": true
+          }
+        ],
         "sourceRuntime": {
           "exists": false,
           "path": null,
@@ -5773,16 +5849,220 @@
           "matchesSource": true
         },
         "portablePackages": [],
-        "samples": [],
-        "documents": [],
-        "machineReports": [],
-        "manualDocument": null,
-        "manualChecklist": [],
-        "acceptanceFiles": [],
-        "releaseReadme": null
+        "samples": [
+          {
+            "name": "F43_BracketPart.CATPart",
+            "path": "02_功能项目/F43_工程图尺寸线自动对齐间距整理与规范核查/测试样件/F43_BracketPart.CATPart",
+            "size": 86564,
+            "mtime": "2026-12-25T09:50:39.171Z"
+          },
+          {
+            "name": "F43_Clean_NegativeControl.CATDrawing",
+            "path": "02_功能项目/F43_工程图尺寸线自动对齐间距整理与规范核查/测试样件/F43_Clean_NegativeControl.CATDrawing",
+            "size": 469747,
+            "mtime": "2026-12-25T09:50:39.171Z"
+          },
+          {
+            "name": "F43_EdgeCases.CATDrawing",
+            "path": "02_功能项目/F43_工程图尺寸线自动对齐间距整理与规范核查/测试样件/F43_EdgeCases.CATDrawing",
+            "size": 481850,
+            "mtime": "2026-12-25T09:50:39.172Z"
+          },
+          {
+            "name": "F43_MessyDims_Benchmark.CATDrawing",
+            "path": "02_功能项目/F43_工程图尺寸线自动对齐间距整理与规范核查/测试样件/F43_MessyDims_Benchmark.CATDrawing",
+            "size": 527259,
+            "mtime": "2026-12-25T09:50:39.169Z"
+          }
+        ],
+        "documents": [
+          {
+            "name": "README.md",
+            "path": "02_功能项目/F43_工程图尺寸线自动对齐间距整理与规范核查/README.md",
+            "size": 11227,
+            "mtime": "2026-12-25T10:06:05.418Z",
+            "text": "# F43 工程图尺寸线自动对齐、间距整理与规范核查\n\n**v0.1 · CATDrawing · CATIA V5-6R2023 B33 SP4 实测**\n\n用于出图前整理同一视图内的尺寸：将首尾相接的线性尺寸排到同一层，让较短的尺寸靠近零件，将较长的总尺寸排到外层。宏按视图比例换算纸面毫米，列出公差、假尺寸、精度及重叠风险。它不修改尺寸值、公差或注释内容，也不替代工程师审图。\n\n## F43_DrawingDimAlignAudit.CATScript\n\n| 项目 | 内容 |\n|---|---|\n| 唯一运行文件 | [F43_DrawingDimAlignAudit.CATScript](../../02_功能项目/F43_工程图尺寸线自动对齐间距整理与规范核查/源码/F43_DrawingDimAlignAudit.CATScript) |\n| 入口 | 交互 `CATMain`；自动化 `ProbeVersion`、`RunDimAlignAuditNoUI` |\n| 运行条件 | Windows CATIA V5 Drafting、系统 VBScript、Scripting、ADODB.Stream。无需 Python、Excel、安装包或网络 |\n| 适用范围 | 当前活动 CATDrawing 的活动图纸页。一次只处理一张图；不适用于 CATPart、CATProduct 或 3D 标注 |\n| 验收资料 | 已通过 CATIA V5-6R2023 B33 SP4 无弹窗实机自动验证（M0–M7）。见[自动验证报告](../../02_功能项目/F43_工程图尺寸线自动对齐间距整理与规范核查/验收记录/自动验证.md)与[人工验收清单](../../02_功能项目/F43_工程图尺寸线自动对齐间距整理与规范核查/验收记录/人工验收清单.md) |\n\n### 首次使用\n\n1. 先保存工作图或另存副本。练习时把[测试样件](../../02_功能项目/F43_工程图尺寸线自动对齐间距整理与规范核查/测试样件/)中的工程图与同名配套零件一起复制到空目录，去掉**副本**只读属性，先开 `F43_BracketPart.CATPart`，再开 `F43_MessyDims_Benchmark.CATDrawing`。检查两个生成视图的链接均指向副本。不要同时打开两套同名零件。\n2. 在 CATIA 中打开“工具 → 宏 → 宏…”（`Alt+F8`），进入“宏库”，选择“目录”，在“添加现有库”中选择**包含脚本的目录**（正式使用选本发布子目录，开发复验选项目 `源码` 目录），不要把单个文件当目录。返回宏列表，选 `F43_DrawingDimAlignAudit.CATScript`，运行。\n3. 对单视图，先双击激活工作视图；对预选范围，先按住 `Ctrl` 点选要处理的尺寸对象（不是尺寸旁的注释）。第一个输入框用英文分号分开范围与模式，例如 `SHEET;ALL`。第二框输入 `10;8;2;1;1`。\n4. 核对预览中的视图数、锁定数、尺寸数、预计移动数、共线链组、重叠变化、各级命中条数、预计标色数及报告路径。预览是按现有文字框平移的预测，实际报告以移动后重新读取的位置为准。任一输入框取消或留空、预览选取消，都不移动、不改色、不写文件。预览默认按钮是取消。\n5. 选确定才写入。对基准图应见 15 个尺寸移动，前视图和俯视图各有一条三段链及外层总尺寸；两对尺寸文字重叠消除。`REF` 注释仍与一处尺寸相交，另一处上下偏差文字碰到外层尺寸线。请对照 CSV 复核，不要把“尺寸互叠为 0”理解为“图纸无问题”。\n6. 宏**不会保存或关闭图纸**。检查后选择保存、另存或放弃；放弃关闭将同时丢失这张图中其他未保存的修改。CSV 与图纸保存相互独立。若涉及已有颜色，优先在副本上核查，宏不会清除上轮颜色或恢复更早版本的配色。\n\n### 范围和模式\n\n| 输入 | 说明 |\n|---|---|\n| `VIEW` | 当前工作视图；主视图、背景视图不接受，默认选普通工作视图 |\n| `SHEET` | 活动页的工作视图；主视图和背景视图按 ViewType 排除。活动视图为两者之一时默认此范围 |\n| `SEL` | 活动页预选的尺寸，按所属视图分组。有预选尺寸时默认此项；其他对象不作为目标。未选尺寸可参与轮廓、碰撞和尺寸链判断，但不移动、不标色、不写其独立行 |\n| `ALL` | 默认。整理位置，按最终结果核查、标色、写 CSV |\n| `ALIGN` | 只整理，不改色；交互运行写位置 CSV，不做公差和注释审查。自动化传空路径可不出表 |\n| `AUDIT` | 不移动尺寸；核查现有状态，标色并写 CSV。只想看原图风险时优先选此模式 |\n\n锁定视图计入 `locked`，其中尺寸在核查模式下只读核查，**不移动也不标色**。空工作视图可正常返回零目标。模式名仅接受上表三个值，不使用 `ALIGN_ONLY`、`AUDIT_ONLY`。\n\n### 参数 `10;8;2;1;1`\n\n| 顺序 | 含义 | 默认与边界 |\n|---|---|---|\n| 1 | 估计轮廓到首层尺寸线的纸面距离 | 10 mm，2～100 |\n| 2 | 相邻平行层的纸面间距 | 8 mm，2～100；项目采用 7～10 mm 作为常用区间 |\n| 3 | 线性、半径、直径主值最大小数位数 | 2，整数 0～6 |\n| 4 | 角度主值最大小数位数 | 1，整数 0～6 |\n| 5 | 对照数值公差与主值显示精度 | 1 开、0 关；不影响倒置、零带宽等检查 |\n\n这些是本次按 GB/T 4458.4 尺寸标注习惯约定的**项目预设**，不是对所有图幅、单位或行业的强制判定。按企业标准、字高及图面空间调整。例如 `10;10;2;1;1` 可放宽层间距，给双行公差留出空间。\n\n### 哪些尺寸会移动\n\n仅处理能读到两条界线、单段尺寸线且状态正常的距离、偏置距离、长度或最小距离。角度、半径、直径（包括引线型）、倒角、曲线、裁剪、缩短、累积、半尺寸、异常状态及其他不满足条件的标注保留原位置，仍可参与审查。不能可靠读取必要几何时停止，不盲猜位置。\n\n轮廓来自尺寸界线几何端和可用的二维点、线、圆边界，不用含文字的 `DrawingView.Size`。按水平、垂直、平行斜向分组，方向容差约 2°；同侧按投影长度、起点、名称升序。投影端点在纸面 0.2 mm 内接触可共层，重叠段排外层。文字按跨度居中，窄链允许有限沿线避让，回读未消除的风险由报告提示。斜线保持本身角度，不旋转几何。\n\n**边界**：缺少外缘锚点、裁剪生成视图、圆弧按整圆估界、辅助几何超界，均可能使估计轮廓与真实轮廓不同。主要检查同一视图，不做跨视图、图框、表格、符号或页边界避让。旋转文字用外接框，注释宽度按字号、锚点、角度、换行、可用折行宽度和中西文字宽估算，不是字形轮廓检测。角度弧不当作直线弦段。尺寸链基于同视图、同轴向的投影与公称值，不判断设计意图；同一总尺寸找到一条满足条件的链即报告。请复核重叠候选和封闭链。\n\n### 颜色和问题代码\n\n每条命中写一行。同一尺寸多项命中只用最高优先级着色；以 `GetRealColor` 返回的实际 RGB 为准。CATIA 的假尺寸、诊断显示、选中高亮等可能覆盖屏幕观感。\n\n| 优先级 | 实际 RGB | 代码与判定 |\n|---|---|---|\n| P1 红 | 220, 0, 0 | `OVERLAP_DIM_DIM` 尺寸文字框相交；`OVERLAP_DIM_TEXT` 碰注释；`OVERLAP_DIM_LINE` 其他尺寸线穿过文字框；`FAKE_DIM` 数值或文本替代；`DIM_STATUS_ABNORMAL` 状态为 1、4、9、10 |\n| P2 橙 | 230, 120, 0 | `TOL_INVERTED` 上偏差小于下偏差；`TOL_ZERO_BAND` 两者均为 0；`TOL_INCOMPLETE` 配合等级缺项/异常、手写偏差残缺；`TOL_BRACKET_UNCLOSED` 前后缀、上下附文或替代文本括号不匹配；`TOL_CLOSED_CHAIN` 两段以上连续尺寸与总尺寸同时闭合且无参考括号 |\n| P3 蓝 | 0, 110, 220 | `PREC_TOO_MANY_DECIMALS` 主值精度超限；`PREC_TOL_MISMATCH` 数值公差要求比主值更细的精度 |\n\n例：线性上限 2 位，公差为 ±0.005 时，3 位主值自动豁免；2 位主值在第 5 项开启时会提示精度不匹配。封闭链端点与公称和容差为模型 0.01 mm，普通或全角圆括号标注的参考尺寸不参与。仅提示，不自动把任何尺寸改为参考尺寸。\n\n### CSV 与异常处理\n\n交互默认在图纸目录生成 `<图名>_F43.csv`，未保存的新图使用系统临时目录；重名时递增 `_01`、`_02` 等，不覆盖已有报告。格式为 UTF-8 BOM、逗号分隔、CRLF。打开[实测 CSV](../../02_功能项目/F43_工程图尺寸线自动对齐间距整理与规范核查/验收记录/机验产物/F43_ALL.csv)可查看示例。\n\n```text\nRecordID,ViewName,ViewScale,DimName,DimType,NominalValue,Action,SideBucket,TierIndex,BeforeX,BeforeY,AfterX,AfterY,ShiftMm,IssueSeverity,IssueCode,IssueDetail,Suggestion\n```\n\n`DimType` 为 CATIA 枚举，`NominalValue` 是 API 原公称值（长度 mm、角度 rad），不是替代字符串。`Action` 为 MOVE / KEEP / PROTECTED / LOCKED，`TierIndex` 从 0 起，未排层时为空。Before/After 是文字框中心的视图坐标，`ShiftMm` 是该中心位移的纸面毫米值，不是层距。`IssueDetail` 附原始与最终的尺寸互叠对数、注释重叠数、压线数。无命中尺寸保留一行，问题级别和代码为空。注意同一对尺寸互叠按一对统计，CSV 对两端分别记项。\n\n脚本在写前读取位置和原色，位置写入后回读，按实际框重审，再写颜色和报告。中途出错即停止，逆序尝试恢复位置和原色。`restored` 和 `restoredColors` 是回读确认数，`unprocessed` 是尚未完成最终处理的目标数，`remaining` 列出名称，`review` 列出未能确认恢复的对象与原值。即使回滚读数吻合，CATIA 仍可能把文档标为已修改；请检查后再决定是否保存。\n\n### 无弹窗调用\n\n`ProbeVersion()` 返回 `v0.1`。使用 CATIA `SystemService.ExecuteScript`，目录宏库类型为 `1`，按位置传入十项参数：\n\n```text\nRunDimAlignAuditNoUI(scopeSpec, actionMode, firstOffsetMm, stepSpacingMm,\n                     maxLinearDecimals, maxAngleDecimals, tolPrecisionCheck,\n                     applyChanges, colorHighlight, csvOutputPath)\n```\n\n示例：先传 `(\"SHEET\",\"ALL\",10,8,2,1,1,0,1,\"\")` 只读预览；确认后再传 `(\"SHEET\",\"ALL\",10,8,2,1,1,1,1,\"D:\\Reports\\bracket.csv\")`。目录必须已存在，文件必须不存在；即使预览也会校验非空路径。`applyChanges=0` 不写图也不写 CSV；`1` 执行。`colorHighlight=0` 保留颜色；`1` 在核查模式允许改色。空路径始终跳过 CSV。\n\n返回单行 ASCII `OK|version=v0.1|...` 或 `ERR|code=...|msg=...`，不弹框、不等用户选择。`before/after` 为尺寸互叠对数，`textBefore/textAfter` 和 `lineBefore/lineAfter` 分列注释与压线；预览时右值为预计数。`P1/P2/P3` 是命中条数，`highlights` 是预计涉及的可写尺寸数，`painted` 是实际改色数。错误时先查 `stage`、`hr`、`failed`、`review`，不要自动保存或重试。\n\n脚本、样件、机验环境和具体回读请见[验证报告](../../02_功能项目/F43_工程图尺寸线自动对齐间距整理与规范核查/验收记录/自动验证.md)。[机验工具](../../02_功能项目/F43_工程图尺寸线自动对齐间距整理与规范核查/验收记录/f43_machine.py)只用于构造和复验样件，不是运行依赖。\n"
+          }
+        ],
+        "machineReports": [
+          {
+            "name": "自动验证.md",
+            "path": "02_功能项目/F43_工程图尺寸线自动对齐间距整理与规范核查/验收记录/自动验证.md",
+            "size": 14860,
+            "mtime": "2026-12-25T10:03:27.334Z",
+            "text": "# F43 v0.1 · CATIA 工程图尺寸整理与核查实机记录\n\n**2026-12-25，上海时间。M0～M7 全部通过。** 目标为 Windows 上的 CATIA P3 V5-6R2023 B33 SP4，中文界面。只验证本次样件及下列入口，不承诺其他 Release。按本次委派停在 `pending_machine_verify`，未登记发布、未推送。\n\n| 核心结果 | 实测 |\n|---|---|\n| 1:1、1:2 首层 / 层距 | 两视图均 10.000 / 8.000 mm，纸面误差都是 0.000 mm |\n| 同层与居中 | 两组三段链共线误差、跨度方向文字中心误差均为 0.000 mm；另有前视图下方四段链 |\n| 基准图 | 18 个尺寸，移动 15 个，角度、半径、倒角未移动。尺寸文字互叠 2 对 → 0 对 |\n| 核查 | P1/P2/P3 分别 3/12/2 条，17 条预期命中全部匹配；13 个尺寸按最高级别标色。清洁图 0 命中 |\n| 仍需目视处理 | `REF` 注释冲突 1→1；双行偏差文字压总尺寸线 0→1。两项均检出，宏不改注释、公差或标注内容 |\n| 回滚与重开 | 故障后 15/15 位置及 2/2 原色恢复，最大点差约 0.0000002384 mm。两份留存工程图重开后点差 0、变色 0，链接均正确 |\n\n## 环境与复验方法\n\n- 可执行文件 `D:\\Program Files\\Dassault Systemes\\B33\\win_b64\\code\\bin\\CNEXT.exe`，文件版本 `5.33.0.22133`。CATEnv `CATIA_P3.V5-6R2023.B33`。会话用 `SystemConfiguration.Release=33`、`ServicePack=4` 确认。\n- 使用[机验工具](f43_machine.py)创建专用会话，通过每轮独立的 ROT 文件标记交接应用对象，不在用户已有会话中执行。启动等待上限 95 秒，每个工作进程上限 420 秒；禁用文件警告。每个图纸用例都在 `TemporaryDirectory` 复制工程图及配套 CATPart，校验哈希，先开副本零件再开图，逐生成视图检查 `GenerativeBehavior.Document.Parent.FullName` 指向同目录副本。无链接的边界图检查为 0 个生成视图。\n- 机验独立调用 `SystemService.ExecuteScript(目录, 1, 文件名, 入口, 参数组)`。用另外的 COM 读数代码核对尺寸线两端、文字框四角、真实 RGB、主值及公差等。点差为对应点欧氏距离乘有效视图比例后的最大值；不依赖宏自报的移动数。截图来自 `ActiveWindow.ActiveViewer.CaptureToFile(5, ...)`，未用手绘图代替。只在机验工具中对副本 `SaveAs`，成品宏没有保存动作。\n- 复验依赖本机 CATIA、Python、pywin32 和 Pillow；这些不是宏依赖。进入本目录执行如下命令。复验会刷新本目录的机验数据、同名截图和机验产物，请先移走个人改过的留存件。`build` 只用于空样件目录下的首次构造，常规复验不要运行。\n\n```powershell\npython -B .\\f43_machine.py probe\npython -B .\\f43_machine.py verify\n```\n\n## 只读样件指纹\n\n四件均为本次用 B33 SP4 生成、保存、置 Windows 只读；同版在副本上打开实测。基准件未参与写入，机验前后仅有一组相同的 SHA-256，逐项记录在 [M7](机验数据/M7.json)。\n\n| 文件及初始状态 | SHA-256（前 = 后） |\n|---|---|\n| [F43_BracketPart.CATPart](../测试样件/F43_BracketPart.CATPart) · XY 台阶轮廓、斜面、R6、C4、五通孔、36 mm 凸台 | `B59F6300C87F59EBA3A6AF613E38BE55292B12983455DADDD47EAAA22E577CFD` |\n| [F43_MessyDims_Benchmark.CATDrawing](../测试样件/F43_MessyDims_Benchmark.CATDrawing) · 关联前视图与俯视图，内外倒置、错层、重叠及三类问题 | `54107809191409C194B4FFA2C5DFC7B10E414E0B23F3BFCDB25085A3C4E99C86` |\n| [F43_Clean_NegativeControl.CATDrawing](../测试样件/F43_Clean_NegativeControl.CATDrawing) · 4 个已整理尺寸，带参考括号的总尺寸 | `33458A494162328D1416E87B877CA878315BB1208ABED81C8832AC16E6E25BAE` |\n| [F43_EdgeCases.CATDrawing](../测试样件/F43_EdgeCases.CATDrawing) · 锁定、空、仅非线性、选择与斜向四个工作视图 | `9B79934C2F44A9A4B8954E46FA89CD2C3BFFF8F3284258CA36B26EFDDCCA0967` |\n\n基准图使用真实生成投影，在对应视图内配合二维点、边线、圆等创建原生 `DrawingDimension`。这能复测标注布局与图纸对零件的链接，不等同于验证修改三维形状后所有标注会随 B-Rep 边重定位。\n\n## M0 · 接口探测通过\n\n[原始读数 M0.json](机验数据/M0.json) · [探测图](机验截图/M0.jpg)。先在 B33 进行接口探测再实现宏；最终用独立 `probe` 复跑。在两个视图分别对水平、垂直、斜向线性尺寸测试四种 SubPart，24 组前后读数，`DimAngleBehavior=0`。\n\n| 接口 | B33 SP4 实测结论 |\n|---|---|\n| `GetBoundaryBox` | 八数为视图局部四角，不保证按多边形环向排序。水平例目标 Y=50：1:1 框 Y=52～55.5，1:2 框 Y=54～61。视图高 3.5 / 7 均为纸面 3.5 mm。文字中心不等于尺寸线位置 |\n| `GetDimLine.GetGeomInfo` | 前四数为局部线段端点。两种比例 H 均 (10,50)→(70,50)，V 均 (−20,20)→(−20,80)，斜线均约 (0,40)→(60,70)。实际点序可反向，先规范化切向 |\n| `GetDimLineDir` | 普通表示实测返回 `−2147467259`，不能拿返回的 `(0,0)` 当方向；从 `GetGeomInfo` 两端差归一化计算方向 |\n| `GetDimExtLine.GetGeomInfo(1/2, …)` | 水平例分别以 (10,20)、(70,20) 开头，线移至 Y=50 后两组首点仍不动；后续有零和空位。取各组首对数作几何锚点，补充 `GeometricElements` 可读点、线端及圆心/半径，对法向投影取包络 |\n| `DrawingView.Size` | 返回含注释和外伸尺寸的图纸范围。例 1:1 为 [35.85,131.93,55,151.93]，1:2 为 [205.85,256.93,62.5,114.33]。不把它用作轮廓 |\n| `MoveValue` | `0` 同移动线和值；`1` 沿线移值不移线；`2` 改线的法向位置并保留文字沿线位置；`−1` 可改文字离线位置、保持线。采用 `0`，保留样式法向偏移，按切向居中并回读。纸面偏移除以有效 `view.Scale` 即局部移动量 |\n| 公差和格式 | 默认水平例类型 0、精度步长 0.01、格式 `NUM.DIMM`、格式类型 1、FakeDimType=0、替代串 `*Fake*`、状态 6。自定义例 `GetTolerances` 得 `1,TOL_NUM2,空,空,0.005,−0.005,0`，精度 0.001，`GetBaultText` 返回 `(`、`)`、`U`、`L`，替代文本 `TEST`、类型 2、状态 2 |\n| 颜色 | `GetRealColor` 状态 0，黑→(220,0,0)→黑。`GetRealInheritance(2,…)` 对本批尺寸返回状态 1（未定义）、值 0，不把它解释为可验证的继承标志。脚本在未定义时传 0；M6 另验证两组非黑原色。结论限真实 RGB，不声称可恢复未暴露的继承状态 |\n| 2D 截图 | 工程图活动查看器 COM 类型名实际为 `SpecsViewer`，可使用 `Viewpoint2D`、`Reframe`、`CaptureToFile`。JPEG 1555×844，Pillow 解码并检查非空白，M7 同时核对全图和局部图 |\n\n## M1 · 文件与原生加载通过\n\n[受测脚本](../源码/F43_DrawingDimAlignAudit.CATScript) · [M1.json](机验数据/M1.json)。`v0.1`，**43,187 字节**，SHA-256 `B61A11C205B9595CA3DC78DB7308DE673DE00F6F2BB668A4141C918D3FAFCD61`。全 ASCII，无 BOM，无 NUL，CRLF 1,001 个，孤立 CR / LF 均 0。前两行逐字节为 `Language=\"VBSCRIPT\"`、`Const SCRIPT_VERSION = \"v0.1\"`。原生 `ProbeVersion()` 返回 `v0.1`。M1～M7 JSON 均绑定此指纹；M6 注入脚本另列。\n\n## M2 · 双比例基准通过\n\n[M2.json](机验数据/M2.json) · [完整报告 CSV](机验产物/F43_ALL.csv)。`SHEET;ALL`，参数 `10;8;2;1;1`。只读预览后 `Saved=True`，所有尺寸线和文字框最大点差 0、颜色变化 0、CSV 未创建；预计与写后核查的数量一致。写入移动 15，标色 13。总尺寸 `F_Total`、`T_Total` 均在对应三段链外侧。\n\n| 视图 | 模型轮廓上缘 | 三段局部 Y | 总尺寸局部 Y | 首层纸面 / 误差 | 层距纸面 / 误差 | 共线 / 居中误差 |\n|---|---:|---|---:|---|---|---|\n| Front View 1:1 | 80 | 90 / 90 / 90 | 98 | 10 / 0 mm | 8 / 0 mm | 0 / 0 mm |\n| Top View 1:2 | 36 | 56 / 56 / 56 | 72 | 10 / 0 mm | 8 / 0 mm | 0 / 0 mm |\n\n按独立读数核对：`(56−36)×0.5=10`，`(72−56)×0.5=8`，满足 ±0.1 mm 及共线、居中误差 <0.05 mm。原 `F_B ↔ F_Total`、`T_B ↔ T_Total` 两对文字框相交，写后 0 对。角度 4、半径 5、倒角 14 各一个，位置点差 0 mm，颜色不变。\n\n| 基准目标 | 实测代码与判定 | 最终 RGB |\n|---|---|---|\n| `F_A` | 缺右括号 `TOL_BRACKET_UNCLOSED`，另中封闭链 | 230,120,0 |\n| `F_B` | 公称 40 替代为 41，`FAKE_DIM`；另中封闭链 | 220,0,0 |\n| `F_C` | −0.02 < +0.03，`TOL_INVERTED`；双行偏差与总线 `OVERLAP_DIM_LINE`；另中封闭链 | 220,0,0 |\n| `F_Total`、`T_A/B/C/Total` | 与上述三段共 8 条 `TOL_CLOSED_CHAIN`，两视图均为 60+40+60=160 | 230,120,0 |\n| `F_Zero`、`F_Partial` | 分别为 0/0 `TOL_ZERO_BAND`、上附文 +0.1 下附文为空 `TOL_INCOMPLETE` | 230,120,0 |\n| `F_Note` | 与 REF 注释相交 `OVERLAP_DIM_TEXT` | 220,0,0 |\n| `F_Precision`、`F_Mismatch` | 分别为 3>2 `PREC_TOO_MANY_DECIMALS`、±0.005 对 0.01 `PREC_TOL_MISMATCH` | 0,110,220 |\n| `F_Exempt` | 主值 0.001，公差 ±0.005，按细公差豁免，无命中 | 保持原色 |\n\n按预设的对象名、问题代码集合和总条数逐项比对，17/17 命中，无额外问题行。P1 3、P2 12、P3 2 是条数；最高优先级红 3、橙 8、蓝 2 是对象数。主报告 4,778 字节，UTF-8 BOM，18 列、22 条数据（17 条问题及 5 条无命中）；检查连续 ID、列名、对象、比例、公称、前后位置、位移、级别、中文建议和真实颜色。SHA-256 `4A1ACCEC225B6C626A57C5B3A42785542B51CF4BB03D63B7C41CEDB424B45460`。\n\n## M3～M5 · 对照、模式和范围通过\n\n| 用例 | 预期与实测 |\n|---|---|\n| [M3 清洁图](机验数据/M3.json) | `VIEW;ALL` 连跑两次，4 个尺寸，参考总长不报封闭链。两轮均 0 命中、0 移动、0 改色，`Saved=True`，第二轮最大漂移 0 mm。[CSV](机验产物/F43_Clean.csv) |\n| [M4 仅核查](机验数据/M4.json) | `AUDIT` 点差 0，改色 13，P1/P2/P3=6/12/2。两对互叠各按两端记录 `OVERLAP_DIM_DIM`，CSV 25 行数据。[CSV](机验产物/F43_AUDIT.csv) |\n| [M4 仅整理](机验数据/M4.json) | `ALIGN` 移动 15，改色 0，互叠 2→0，两视图均为 10/8 mm。CSV 18 行数据，不输出规范问题。[CSV](机验产物/F43_ALIGN.csv) |\n| [M5 页范围](机验数据/M5.json) | 4 个工作视图、8 个尺寸，1 个锁定视图。锁定视图假尺寸 `L_One` 可查，2 个锁定、2 个非线性尺寸点差与改色均 0。斜向尺寸法向首距 10.000 mm。空视图正常返回 0，主视图指定 VIEW 返回 `ERR code=VIEW`。[CSV](机验产物/F43_Edge.csv) |\n| M5 预选 | `SEL;ALIGN` 只选 `S_Small` 和 `S_Long`，2 个目标移到 Y=22、30；选择顺序保留，其他 6 个点差及改色均 0 |\n| M5 自定义 | 步长 7 时前视/俯视总线 Y=97/70，纸面均 7；步长 10 时 Y=100/76，纸面均 10。首距均 10，链误差均 0。另将页比例调为 0.5，视图有效比例变为 0.5、0.25，首距仍各 10 mm，故不重复乘页比例 |\n\n## M6 · 拒绝输入与故障回滚通过\n\n[M6.json](机验数据/M6.json)。无文档、仅 CATPart 分别返回 `NO_DOC`、`DOC_TYPE`；工程图再测 12 项：间距 1.9 和 101、首距非数字、小数位 2.5 或 7、公差开关 2、非法模式、非法范围、空选集、目标已存在、非 CSV、目录不存在。全部为单行 `ERR`，图仍为已保存状态，坐标和颜色无变化，已有哨兵文件保持不变，没有创建非法目标。\n\n仅在临时脚本中，完成第二个目标标色后注入 `Err.Raise 517`，故障副本 SHA-256 `9D73731B8D63CCBD8F713851820DD56DB5F4EBFAF2377C2CBFAF286B6DC75B29`。先把 `F_A`、`F_B` 原色设为 (36,72,108)、(68,32,96)，排除只恢复为黑色的假阳性。两阶段先移位再着色，故障点 `highlight/F_B`，已移 15、恢复 15，已标色 2、恢复原色 2，剩余 16 个目标未完成最终处理，`review` 为空，未生成故障 CSV。对 18 个对象逐点比对，最大差 `2.3841860041784457e−7 mm`，RGB 差异 0。回滚不等于清除 CATIA 的文档修改标记。\n\n## M7 · 重开、链接与留存通过\n\n[M7.json：前后指纹、截图和全部产物哈希](机验数据/M7.json) · [机验产物目录](机验产物/)。原临时副本已关闭并清理，再打开[留存零件](机验产物/F43_BracketPart.CATPart)，分别重开[综合整理图](机验产物/F43_Aligned.CATDrawing)及[只核查图](机验产物/F43_AuditOnly.CATDrawing)。两图各 2 个生成视图指向留存目录中的零件；位置最大差 0 mm、真实颜色变化 0，主值及格式元数据一致。留存零件哈希同基准；4 个只读源文件哈希前后一致。工作进程退出前文档数为 0，专用会话已退出。留存件仅供核查，不属于发布包。\n\n## 图面回读\n\n**整理前 · 全图**。注意两视图中部的短尺寸和总尺寸挤在同一位置。\n\n![整理前全图](机验截图/before.jpg)\n\n**整理后 · 全图**。链段在同层，总尺寸在外；比较两种比例的纸面距离。\n\n![整理后全图](机验截图/after.jpg)\n\n**前视图局部 · 整理前**\n\n![整理前局部](机验截图/before_detail.jpg)\n\n**前视图局部 · 整理后**。红色风险包括右上偏差压线、右下 REF 注释重叠。假尺寸受 CATIA 诊断显示影响，截图观感可能非纯红，真实 RGB 已另行读取。\n\n![整理后局部](机验截图/after_detail.jpg)\n\n## 依据与覆盖边界\n\n台账参考为 Eng-Tips / Drafting 专业宏思路，无指定仓库或固定版本。本次在线查阅 CAA V5 Automation 的 [DrawingDimension](https://catiadesign.org/_doc/V5Automation/generated/interfaces/DraftingInterfaces/interface_DrawingDimension_32350.htm)、[DrawingDimLine](https://catiadesign.org/_doc/V5Automation/generated/interfaces/DraftingInterfaces/interface_DrawingDimLine_28729.htm)、[DrawingDimExtLine](https://www.catia-v5-help.anarkia333data.center/online/interfaces/DraftingInterfaces/interface_DrawingDimExtLine_33307.htm) 及 [DrawingDimensions](https://www.catia-v5-help.anarkia333data.center/online/interfaces/DraftingInterfaces/interface_DrawingDimensions_34190.htm) 接口说明，结合本机 `DraftingTypeLib.tlb`、`InfTypeLib.tlb` 和 M0 实测。未引入上游源码。比例换算、包络估算、链式分层、规则核查、中文报告和回滚为本功能实现。\n\n机验通过的范围是上述样件、原生加载及无弹窗入口。没有自动操作宏菜单、中文输入框、确认/取消、保存/放弃等交互；见[人工验收清单](人工验收清单.md)。未逐一制造所有异常 DimStatus、裁剪/缩短/半尺寸/累积、每种配合等级及字体组合。外接框、未知生成轮廓与有限文字避让均有边界，不能作为完整国标合规认证。\n"
+          }
+        ],
+        "machineOutputs": [
+          {
+            "name": "F43_Aligned.CATDrawing",
+            "path": "02_功能项目/F43_工程图尺寸线自动对齐间距整理与规范核查/验收记录/机验产物/F43_Aligned.CATDrawing",
+            "size": 527154,
+            "mtime": "2026-12-25T09:56:34.799Z"
+          },
+          {
+            "name": "F43_AuditOnly.CATDrawing",
+            "path": "02_功能项目/F43_工程图尺寸线自动对齐间距整理与规范核查/验收记录/机验产物/F43_AuditOnly.CATDrawing",
+            "size": 527518,
+            "mtime": "2026-12-25T09:56:47.172Z"
+          },
+          {
+            "name": "F43_BracketPart.CATPart",
+            "path": "02_功能项目/F43_工程图尺寸线自动对齐间距整理与规范核查/验收记录/机验产物/F43_BracketPart.CATPart",
+            "size": 86564,
+            "mtime": "2026-12-25T09:56:34.799Z"
+          }
+        ],
+        "machineScreenshots": [
+          {
+            "name": "after_detail.jpg",
+            "path": "02_功能项目/F43_工程图尺寸线自动对齐间距整理与规范核查/验收记录/机验截图/after_detail.jpg",
+            "size": 148973,
+            "mtime": "2026-12-25T09:56:34.765Z"
+          },
+          {
+            "name": "after.jpg",
+            "path": "02_功能项目/F43_工程图尺寸线自动对齐间距整理与规范核查/验收记录/机验截图/after.jpg",
+            "size": 238295,
+            "mtime": "2026-12-25T09:56:34.423Z"
+          },
+          {
+            "name": "before_detail.jpg",
+            "path": "02_功能项目/F43_工程图尺寸线自动对齐间距整理与规范核查/验收记录/机验截图/before_detail.jpg",
+            "size": 148766,
+            "mtime": "2026-12-25T09:56:30.928Z"
+          },
+          {
+            "name": "before.jpg",
+            "path": "02_功能项目/F43_工程图尺寸线自动对齐间距整理与规范核查/验收记录/机验截图/before.jpg",
+            "size": 238507,
+            "mtime": "2026-12-25T09:56:30.593Z"
+          },
+          {
+            "name": "M0.jpg",
+            "path": "02_功能项目/F43_工程图尺寸线自动对齐间距整理与规范核查/验收记录/机验截图/M0.jpg",
+            "size": 213555,
+            "mtime": "2026-12-25T09:52:35.716Z"
+          }
+        ],
+        "manualDocument": {
+          "name": "人工验收清单.md",
+          "path": "02_功能项目/F43_工程图尺寸线自动对齐间距整理与规范核查/验收记录/人工验收清单.md",
+          "size": 2130,
+          "mtime": "2026-12-25T10:01:14.439Z",
+          "text": "# F43 v0.1 交互验收清单\n\n以下是工程师操作参考，不是已通过的人工记录。机验只执行原生版本探针及无弹窗入口。请在独立目录使用[样件副本](../测试样件/)，不要编辑基准件；关联工程图先打开同目录的 `F43_BracketPart.CATPart`。\n\n| 步骤 | 操作与预期 | 实测 |\n|---|---|---|\n| 1 | 按[首次使用](../README.md#首次使用)添加目录宏库；无图或仅开 CATPart 时运行，收到中文工程图提示，无写入 | 待验 |\n| 2 | 在普通工作视图、主视图或背景视图、预选尺寸三种情况下运行，默认分别为 `VIEW;ALL`、`SHEET;ALL`、`SEL;ALL`；查看中文与标点 | 待验 |\n| 3 | 分别取消第一个输入框、第二个输入框、只读预览；对比位置、颜色和报告目录，均不发生改变 | 待验 |\n| 4 | 输入 `VIEW;ABC`、`10;1;2;1;1`、非整数小数位，确认预检提示错误，不改图；在主视图指定 `VIEW` 应拒绝 | 待验 |\n| 5 | 在基准图预览 `SHEET;ALL`、`10;8;2;1;1`：18 尺寸、预计移动 15、共线链 3 组，互叠 2→0，P1/P2/P3 为 3/12/2，标色 13；确认后按[前后截图](自动验证.md#图面回读)检查 | 待验 |\n| 6 | 区分实际 RGB 与 CATIA 假尺寸诊断叠色；核对 `F_C`、`F_Note` 仍有压线和注释冲突。检查中文 CSV 建议、一物多行、文件名递增且不覆盖 | 待验 |\n| 7 | 分别在新副本使用 `SHEET;ALIGN` 和 `SHEET;AUDIT`，应只移动或只标色。边界图 Ctrl 选 `S_Small`、`S_Long` 后 `SEL;ALIGN`，验证保留选择、其余尺寸不动 | 待验 |\n| 8 | 清洁图连续运行两次，检查带参考括号总尺寸无误报。新建未保存工程图时，预览报告路径应位于临时目录 | 待验 |\n| 9 | 确认宏结束时图纸仍开着且没有自动保存。另存、关闭重开后核对尺寸、颜色和零件链接；放弃前确认同图其他未保存编辑也会丢失 | 待验 |\n\n记录时填写 CATIA 版本、图纸、视图、参数、预期、实测及问题截图。发现自动结果不适用时先保留截图与 CSV，不要直接覆盖生产图。\n"
+        },
+        "manualChecklist": [
+          {
+            "index": 1,
+            "label": "1",
+            "detail": "",
+            "expected": "按[首次使用](../README.md#首次使用)添加目录宏库；无图或仅开 CATPart 时运行，收到中文工程图提示，无写入",
+            "actual": "待验",
+            "passed": false
+          },
+          {
+            "index": 2,
+            "label": "2",
+            "detail": "",
+            "expected": "在普通工作视图、主视图或背景视图、预选尺寸三种情况下运行，默认分别为 `VIEW;ALL`、`SHEET;ALL`、`SEL;ALL`；查看中文与标点",
+            "actual": "待验",
+            "passed": false
+          },
+          {
+            "index": 3,
+            "label": "3",
+            "detail": "",
+            "expected": "分别取消第一个输入框、第二个输入框、只读预览；对比位置、颜色和报告目录，均不发生改变",
+            "actual": "待验",
+            "passed": false
+          },
+          {
+            "index": 4,
+            "label": "4",
+            "detail": "",
+            "expected": "输入 `VIEW;ABC`、`10;1;2;1;1`、非整数小数位，确认预检提示错误，不改图；在主视图指定 `VIEW` 应拒绝",
+            "actual": "待验",
+            "passed": false
+          },
+          {
+            "index": 5,
+            "label": "5",
+            "detail": "",
+            "expected": "在基准图预览 `SHEET;ALL`、`10;8;2;1;1`：18 尺寸、预计移动 15、共线链 3 组，互叠 2→0，P1/P2/P3 为 3/12/2，标色 13；确认后按[前后截图](自动验证.md#图面回读)检查",
+            "actual": "待验",
+            "passed": false
+          },
+          {
+            "index": 6,
+            "label": "6",
+            "detail": "",
+            "expected": "区分实际 RGB 与 CATIA 假尺寸诊断叠色；核对 `F_C`、`F_Note` 仍有压线和注释冲突。检查中文 CSV 建议、一物多行、文件名递增且不覆盖",
+            "actual": "待验",
+            "passed": false
+          },
+          {
+            "index": 7,
+            "label": "7",
+            "detail": "",
+            "expected": "分别在新副本使用 `SHEET;ALIGN` 和 `SHEET;AUDIT`，应只移动或只标色。边界图 Ctrl 选 `S_Small`、`S_Long` 后 `SEL;ALIGN`，验证保留选择、其余尺寸不动",
+            "actual": "待验",
+            "passed": false
+          },
+          {
+            "index": 8,
+            "label": "8",
+            "detail": "",
+            "expected": "清洁图连续运行两次，检查带参考括号总尺寸无误报。新建未保存工程图时，预览报告路径应位于临时目录",
+            "actual": "待验",
+            "passed": false
+          },
+          {
+            "index": 9,
+            "label": "9",
+            "detail": "",
+            "expected": "确认宏结束时图纸仍开着且没有自动保存。另存、关闭重开后核对尺寸、颜色和零件链接；放弃前确认同图其他未保存编辑也会丢失",
+            "actual": "待验",
+            "passed": false
+          }
+        ],
+        "acceptanceFiles": [
+          {
+            "name": "发布记录.md",
+            "path": "02_功能项目/F43_工程图尺寸线自动对齐间距整理与规范核查/验收记录/发布记录.md",
+            "size": 568,
+            "mtime": "2026-12-25T10:06:28.287Z"
+          },
+          {
+            "name": "人工验收清单.md",
+            "path": "02_功能项目/F43_工程图尺寸线自动对齐间距整理与规范核查/验收记录/人工验收清单.md",
+            "size": 2130,
+            "mtime": "2026-12-25T10:01:14.439Z"
+          },
+          {
+            "name": "自动验证.md",
+            "path": "02_功能项目/F43_工程图尺寸线自动对齐间距整理与规范核查/验收记录/自动验证.md",
+            "size": 14860,
+            "mtime": "2026-12-25T10:03:27.334Z"
+          },
+          {
+            "name": "f43_machine.py",
+            "path": "02_功能项目/F43_工程图尺寸线自动对齐间距整理与规范核查/验收记录/f43_machine.py",
+            "size": 38168,
+            "mtime": "2026-12-25T09:56:11.474Z"
+          }
+        ],
+        "releaseReadme": {
+          "name": "README.md",
+          "path": "03_发布包/F43_工程图尺寸线自动对齐间距整理与规范核查/README.md",
+          "size": 11227,
+          "mtime": "2026-12-25T10:06:28.285Z",
+          "text": "# F43 工程图尺寸线自动对齐、间距整理与规范核查\n\n**v0.1 · CATDrawing · CATIA V5-6R2023 B33 SP4 实测**\n\n用于出图前整理同一视图内的尺寸：将首尾相接的线性尺寸排到同一层，让较短的尺寸靠近零件，将较长的总尺寸排到外层。宏按视图比例换算纸面毫米，列出公差、假尺寸、精度及重叠风险。它不修改尺寸值、公差或注释内容，也不替代工程师审图。\n\n## F43_DrawingDimAlignAudit.CATScript\n\n| 项目 | 内容 |\n|---|---|\n| 唯一运行文件 | [F43_DrawingDimAlignAudit.CATScript](../../02_功能项目/F43_工程图尺寸线自动对齐间距整理与规范核查/源码/F43_DrawingDimAlignAudit.CATScript) |\n| 入口 | 交互 `CATMain`；自动化 `ProbeVersion`、`RunDimAlignAuditNoUI` |\n| 运行条件 | Windows CATIA V5 Drafting、系统 VBScript、Scripting、ADODB.Stream。无需 Python、Excel、安装包或网络 |\n| 适用范围 | 当前活动 CATDrawing 的活动图纸页。一次只处理一张图；不适用于 CATPart、CATProduct 或 3D 标注 |\n| 验收资料 | 已通过 CATIA V5-6R2023 B33 SP4 无弹窗实机自动验证（M0–M7）。见[自动验证报告](../../02_功能项目/F43_工程图尺寸线自动对齐间距整理与规范核查/验收记录/自动验证.md)与[人工验收清单](../../02_功能项目/F43_工程图尺寸线自动对齐间距整理与规范核查/验收记录/人工验收清单.md) |\n\n### 首次使用\n\n1. 先保存工作图或另存副本。练习时把[测试样件](../../02_功能项目/F43_工程图尺寸线自动对齐间距整理与规范核查/测试样件/)中的工程图与同名配套零件一起复制到空目录，去掉**副本**只读属性，先开 `F43_BracketPart.CATPart`，再开 `F43_MessyDims_Benchmark.CATDrawing`。检查两个生成视图的链接均指向副本。不要同时打开两套同名零件。\n2. 在 CATIA 中打开“工具 → 宏 → 宏…”（`Alt+F8`），进入“宏库”，选择“目录”，在“添加现有库”中选择**包含脚本的目录**（正式使用选本发布子目录，开发复验选项目 `源码` 目录），不要把单个文件当目录。返回宏列表，选 `F43_DrawingDimAlignAudit.CATScript`，运行。\n3. 对单视图，先双击激活工作视图；对预选范围，先按住 `Ctrl` 点选要处理的尺寸对象（不是尺寸旁的注释）。第一个输入框用英文分号分开范围与模式，例如 `SHEET;ALL`。第二框输入 `10;8;2;1;1`。\n4. 核对预览中的视图数、锁定数、尺寸数、预计移动数、共线链组、重叠变化、各级命中条数、预计标色数及报告路径。预览是按现有文字框平移的预测，实际报告以移动后重新读取的位置为准。任一输入框取消或留空、预览选取消，都不移动、不改色、不写文件。预览默认按钮是取消。\n5. 选确定才写入。对基准图应见 15 个尺寸移动，前视图和俯视图各有一条三段链及外层总尺寸；两对尺寸文字重叠消除。`REF` 注释仍与一处尺寸相交，另一处上下偏差文字碰到外层尺寸线。请对照 CSV 复核，不要把“尺寸互叠为 0”理解为“图纸无问题”。\n6. 宏**不会保存或关闭图纸**。检查后选择保存、另存或放弃；放弃关闭将同时丢失这张图中其他未保存的修改。CSV 与图纸保存相互独立。若涉及已有颜色，优先在副本上核查，宏不会清除上轮颜色或恢复更早版本的配色。\n\n### 范围和模式\n\n| 输入 | 说明 |\n|---|---|\n| `VIEW` | 当前工作视图；主视图、背景视图不接受，默认选普通工作视图 |\n| `SHEET` | 活动页的工作视图；主视图和背景视图按 ViewType 排除。活动视图为两者之一时默认此范围 |\n| `SEL` | 活动页预选的尺寸，按所属视图分组。有预选尺寸时默认此项；其他对象不作为目标。未选尺寸可参与轮廓、碰撞和尺寸链判断，但不移动、不标色、不写其独立行 |\n| `ALL` | 默认。整理位置，按最终结果核查、标色、写 CSV |\n| `ALIGN` | 只整理，不改色；交互运行写位置 CSV，不做公差和注释审查。自动化传空路径可不出表 |\n| `AUDIT` | 不移动尺寸；核查现有状态，标色并写 CSV。只想看原图风险时优先选此模式 |\n\n锁定视图计入 `locked`，其中尺寸在核查模式下只读核查，**不移动也不标色**。空工作视图可正常返回零目标。模式名仅接受上表三个值，不使用 `ALIGN_ONLY`、`AUDIT_ONLY`。\n\n### 参数 `10;8;2;1;1`\n\n| 顺序 | 含义 | 默认与边界 |\n|---|---|---|\n| 1 | 估计轮廓到首层尺寸线的纸面距离 | 10 mm，2～100 |\n| 2 | 相邻平行层的纸面间距 | 8 mm，2～100；项目采用 7～10 mm 作为常用区间 |\n| 3 | 线性、半径、直径主值最大小数位数 | 2，整数 0～6 |\n| 4 | 角度主值最大小数位数 | 1，整数 0～6 |\n| 5 | 对照数值公差与主值显示精度 | 1 开、0 关；不影响倒置、零带宽等检查 |\n\n这些是本次按 GB/T 4458.4 尺寸标注习惯约定的**项目预设**，不是对所有图幅、单位或行业的强制判定。按企业标准、字高及图面空间调整。例如 `10;10;2;1;1` 可放宽层间距，给双行公差留出空间。\n\n### 哪些尺寸会移动\n\n仅处理能读到两条界线、单段尺寸线且状态正常的距离、偏置距离、长度或最小距离。角度、半径、直径（包括引线型）、倒角、曲线、裁剪、缩短、累积、半尺寸、异常状态及其他不满足条件的标注保留原位置，仍可参与审查。不能可靠读取必要几何时停止，不盲猜位置。\n\n轮廓来自尺寸界线几何端和可用的二维点、线、圆边界，不用含文字的 `DrawingView.Size`。按水平、垂直、平行斜向分组，方向容差约 2°；同侧按投影长度、起点、名称升序。投影端点在纸面 0.2 mm 内接触可共层，重叠段排外层。文字按跨度居中，窄链允许有限沿线避让，回读未消除的风险由报告提示。斜线保持本身角度，不旋转几何。\n\n**边界**：缺少外缘锚点、裁剪生成视图、圆弧按整圆估界、辅助几何超界，均可能使估计轮廓与真实轮廓不同。主要检查同一视图，不做跨视图、图框、表格、符号或页边界避让。旋转文字用外接框，注释宽度按字号、锚点、角度、换行、可用折行宽度和中西文字宽估算，不是字形轮廓检测。角度弧不当作直线弦段。尺寸链基于同视图、同轴向的投影与公称值，不判断设计意图；同一总尺寸找到一条满足条件的链即报告。请复核重叠候选和封闭链。\n\n### 颜色和问题代码\n\n每条命中写一行。同一尺寸多项命中只用最高优先级着色；以 `GetRealColor` 返回的实际 RGB 为准。CATIA 的假尺寸、诊断显示、选中高亮等可能覆盖屏幕观感。\n\n| 优先级 | 实际 RGB | 代码与判定 |\n|---|---|---|\n| P1 红 | 220, 0, 0 | `OVERLAP_DIM_DIM` 尺寸文字框相交；`OVERLAP_DIM_TEXT` 碰注释；`OVERLAP_DIM_LINE` 其他尺寸线穿过文字框；`FAKE_DIM` 数值或文本替代；`DIM_STATUS_ABNORMAL` 状态为 1、4、9、10 |\n| P2 橙 | 230, 120, 0 | `TOL_INVERTED` 上偏差小于下偏差；`TOL_ZERO_BAND` 两者均为 0；`TOL_INCOMPLETE` 配合等级缺项/异常、手写偏差残缺；`TOL_BRACKET_UNCLOSED` 前后缀、上下附文或替代文本括号不匹配；`TOL_CLOSED_CHAIN` 两段以上连续尺寸与总尺寸同时闭合且无参考括号 |\n| P3 蓝 | 0, 110, 220 | `PREC_TOO_MANY_DECIMALS` 主值精度超限；`PREC_TOL_MISMATCH` 数值公差要求比主值更细的精度 |\n\n例：线性上限 2 位，公差为 ±0.005 时，3 位主值自动豁免；2 位主值在第 5 项开启时会提示精度不匹配。封闭链端点与公称和容差为模型 0.01 mm，普通或全角圆括号标注的参考尺寸不参与。仅提示，不自动把任何尺寸改为参考尺寸。\n\n### CSV 与异常处理\n\n交互默认在图纸目录生成 `<图名>_F43.csv`，未保存的新图使用系统临时目录；重名时递增 `_01`、`_02` 等，不覆盖已有报告。格式为 UTF-8 BOM、逗号分隔、CRLF。打开[实测 CSV](../../02_功能项目/F43_工程图尺寸线自动对齐间距整理与规范核查/验收记录/机验产物/F43_ALL.csv)可查看示例。\n\n```text\nRecordID,ViewName,ViewScale,DimName,DimType,NominalValue,Action,SideBucket,TierIndex,BeforeX,BeforeY,AfterX,AfterY,ShiftMm,IssueSeverity,IssueCode,IssueDetail,Suggestion\n```\n\n`DimType` 为 CATIA 枚举，`NominalValue` 是 API 原公称值（长度 mm、角度 rad），不是替代字符串。`Action` 为 MOVE / KEEP / PROTECTED / LOCKED，`TierIndex` 从 0 起，未排层时为空。Before/After 是文字框中心的视图坐标，`ShiftMm` 是该中心位移的纸面毫米值，不是层距。`IssueDetail` 附原始与最终的尺寸互叠对数、注释重叠数、压线数。无命中尺寸保留一行，问题级别和代码为空。注意同一对尺寸互叠按一对统计，CSV 对两端分别记项。\n\n脚本在写前读取位置和原色，位置写入后回读，按实际框重审，再写颜色和报告。中途出错即停止，逆序尝试恢复位置和原色。`restored` 和 `restoredColors` 是回读确认数，`unprocessed` 是尚未完成最终处理的目标数，`remaining` 列出名称，`review` 列出未能确认恢复的对象与原值。即使回滚读数吻合，CATIA 仍可能把文档标为已修改；请检查后再决定是否保存。\n\n### 无弹窗调用\n\n`ProbeVersion()` 返回 `v0.1`。使用 CATIA `SystemService.ExecuteScript`，目录宏库类型为 `1`，按位置传入十项参数：\n\n```text\nRunDimAlignAuditNoUI(scopeSpec, actionMode, firstOffsetMm, stepSpacingMm,\n                     maxLinearDecimals, maxAngleDecimals, tolPrecisionCheck,\n                     applyChanges, colorHighlight, csvOutputPath)\n```\n\n示例：先传 `(\"SHEET\",\"ALL\",10,8,2,1,1,0,1,\"\")` 只读预览；确认后再传 `(\"SHEET\",\"ALL\",10,8,2,1,1,1,1,\"D:\\Reports\\bracket.csv\")`。目录必须已存在，文件必须不存在；即使预览也会校验非空路径。`applyChanges=0` 不写图也不写 CSV；`1` 执行。`colorHighlight=0` 保留颜色；`1` 在核查模式允许改色。空路径始终跳过 CSV。\n\n返回单行 ASCII `OK|version=v0.1|...` 或 `ERR|code=...|msg=...`，不弹框、不等用户选择。`before/after` 为尺寸互叠对数，`textBefore/textAfter` 和 `lineBefore/lineAfter` 分列注释与压线；预览时右值为预计数。`P1/P2/P3` 是命中条数，`highlights` 是预计涉及的可写尺寸数，`painted` 是实际改色数。错误时先查 `stage`、`hr`、`failed`、`review`，不要自动保存或重试。\n\n脚本、样件、机验环境和具体回读请见[验证报告](../../02_功能项目/F43_工程图尺寸线自动对齐间距整理与规范核查/验收记录/自动验证.md)。[机验工具](../../02_功能项目/F43_工程图尺寸线自动对齐间距整理与规范核查/验收记录/f43_machine.py)只用于构造和复验样件，不是运行依赖。\n"
+        }
       },
       "pendingManualSupplement": false,
-      "initialized": true
+      "initialized": true,
+      "releaseError": ""
     },
     {
       "id": "F44",
@@ -15786,8 +16066,50 @@
         "manualVerifiedAt": null,
         "manualVerifyNote": null,
         "releasedAt": "2026-12-24T17:02:16.496Z",
-        "gitPush": null,
-        "portableRelease": null,
+        "gitPush": {
+          "ok": true,
+          "skipped": false,
+          "status": "pushed",
+          "branch": "main",
+          "remote": "origin",
+          "remoteUrl": "https://github.com/Chenxy1999gds/catia-v5-dev.git",
+          "commit": "73333684c7fbde069a6ed0a870bfe42efdd0c2f6",
+          "shortCommit": "7333368",
+          "committedFiles": [
+            "02_功能项目/F93_Body工作场景极速管理/README.md",
+            "02_功能项目/F93_Body工作场景极速管理/测试样件/F93_LegacyCompat_v1.CATPart",
+            "02_功能项目/F93_Body工作场景极速管理/测试样件/F93_MultiBody_Benchmark150.CATPart",
+            "02_功能项目/F93_Body工作场景极速管理/源码/F93_BodyScenes.catvba",
+            "02_功能项目/F93_Body工作场景极速管理/源码/vba_src/F93_SceneEngine.bas",
+            "02_功能项目/F93_Body工作场景极速管理/源码/vba_src/F93_ScenePanel.frm",
+            "02_功能项目/F93_Body工作场景极速管理/源码/vba_src/build_catvba.py",
+            "02_功能项目/F93_Body工作场景极速管理/验收记录/f93_machine.py",
+            "02_功能项目/F93_Body工作场景极速管理/验收记录/发布记录.md",
+            "02_功能项目/F93_Body工作场景极速管理/验收记录/机验产物/F93_150_After.CATPart",
+            "02_功能项目/F93_Body工作场景极速管理/验收记录/机验产物/F93_Legacy_After.CATPart",
+            "02_功能项目/F93_Body工作场景极速管理/验收记录/机验截图/M3_Boolean_after.jpg",
+            "02_功能项目/F93_Body工作场景极速管理/验收记录/机验截图/M3_Boolean_before.jpg",
+            "02_功能项目/F93_Body工作场景极速管理/验收记录/机验截图/M8_A.jpg",
+            "02_功能项目/F93_Body工作场景极速管理/验收记录/机验截图/M8_All.jpg",
+            "02_功能项目/F93_Body工作场景极速管理/验收记录/机验截图/M8_B.jpg",
+            "02_功能项目/F93_Body工作场景极速管理/验收记录/机验截图/M8_Back_B.jpg",
+            "02_功能项目/F93_Body工作场景极速管理/验收记录/机验截图/M8_Only.jpg",
+            "02_功能项目/F93_Body工作场景极速管理/验收记录/机验数据.json",
+            "02_功能项目/F93_Body工作场景极速管理/验收记录/自动验证.md",
+            "03_发布包/F93_Body工作场景极速管理/F93_BodyScenes.catvba",
+            "03_发布包/F93_Body工作场景极速管理/README.md",
+            "03_发布包/README.md",
+            "04_流程管理/data/catalog.json",
+            "README.md"
+          ],
+          "pushedAt": "2026-12-24T17:02:21.641Z"
+        },
+        "portableRelease": {
+          "ok": true,
+          "skipped": true,
+          "status": "skipped",
+          "reason": "无免安装压缩包"
+        },
         "planVersion": "v0.1",
         "machineFingerprint": "[[\"F93_BodyScenes.catvba\",\"B8DD7609F93C7B207E0F9DED51A9B6578E5A2F4D00F1CCD52C3BF06DAAD3C259\"]]",
         "manualFingerprint": null,
@@ -15892,6 +16214,15 @@
           "toStatus": "released",
           "version": "v0.1",
           "note": "CATIA V5-6R2023 B33 SP4 实机 M1-M8 全部通过，150-Body 切换单次均耗时 162.7ms（提速 53.49x，全量 Body 遍历 0 次、GetShow 0 次、SetShow <= 2 次），Antigravity 独立复核源码、SHA-256 与 3D 截图无误，自动正式发布"
+        },
+        {
+          "at": "2026-12-24T17:02:21.652Z",
+          "actor": "agy",
+          "action": "git-push",
+          "fromStatus": "released",
+          "toStatus": "released",
+          "version": "v0.1",
+          "note": "origin/main · 7333368"
         }
       ],
       "artifacts": {
@@ -16646,5 +16977,5 @@
     }
   ],
   "createdAt": "2026-12-06T05:22:55.505Z",
-  "updatedAt": "2026-12-24T17:02:16.595Z"
+  "updatedAt": "2026-12-25T10:06:28.371Z"
 }

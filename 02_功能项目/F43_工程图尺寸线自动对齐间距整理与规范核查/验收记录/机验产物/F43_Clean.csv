@@ -1,0 +1,5 @@
+﻿RecordID,ViewName,ViewScale,DimName,DimType,NominalValue,Action,SideBucket,TierIndex,BeforeX,BeforeY,AfterX,AfterY,ShiftMm,IssueSeverity,IssueCode,IssueDetail,Suggestion
+"1","Front View","1","Clean_A","0","100","KEEP","TOP","0","50","93.75","50","93.75","0","","","; overlaps(dim/text/line)=0/0/0->0/0/0","目视复核"
+"2","Front View","1","Clean_B","0","60","KEEP","TOP","0","130","93.75","130","93.75","0","","","; overlaps(dim/text/line)=0/0/0->0/0/0","目视复核"
+"3","Front View","1","Clean_Ref","0","160","KEEP","TOP","1","80","101.75","80","101.75","0","","","; overlaps(dim/text/line)=0/0/0->0/0/0","目视复核"
+"4","Front View","1","Clean_H","0","80","KEEP","LEFT","0","-13.75","40","-13.75","40","0","","","; overlaps(dim/text/line)=0/0/0->0/0/0","目视复核"

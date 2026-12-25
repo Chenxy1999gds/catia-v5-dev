@@ -1,0 +1,1900 @@
+{
+  "reopened": {
+    "F43_Aligned.CATDrawing": {
+      "links": {
+        "Front View": "E:\\CATIA Developent\\02_功能项目\\F43_工程图尺寸线自动对齐间距整理与规范核查\\验收记录\\机验产物\\F43_BracketPart.CATPart",
+        "Top View": "E:\\CATIA Developent\\02_功能项目\\F43_工程图尺寸线自动对齐间距整理与规范核查\\验收记录\\机验产物\\F43_BracketPart.CATPart"
+      },
+      "delta": {
+        "maxPaperMm": 0.0,
+        "changedColors": []
+      },
+      "readback": {
+        "F_A": {
+          "view": "Front View",
+          "scale": 1.0,
+          "kind": 0,
+          "box": [
+            27.2250000238419,
+            92.0,
+            32.7749999761581,
+            92.0,
+            27.2250000238419,
+            95.5,
+            32.7749999761581,
+            95.5
+          ],
+          "line": [
+            60.0,
+            90.0,
+            0.0,
+            90.0
+          ],
+          "color": [
+            230,
+            120,
+            0,
+            0,
+            0,
+            1
+          ],
+          "meta": {
+            "tolType": "0",
+            "tolName": "",
+            "upper": "",
+            "lower": "",
+            "dUp": "0",
+            "dLow": "0",
+            "mode": "0",
+            "before": "(",
+            "after": "",
+            "top": "",
+            "bottom": "",
+            "precision": "0.01",
+            "format": "NUM.DIMM",
+            "formatType": "1",
+            "fakeType": "0",
+            "fakeValue": "*Fake*",
+            "status": "6",
+            "nominal": "60.0000000000003"
+          }
+        },
+        "F_B": {
+          "view": "Front View",
+          "scale": 1.0,
+          "kind": 0,
+          "box": [
+            78.6700000762939,
+            92.0,
+            81.3299999237061,
+            92.0,
+            78.6700000762939,
+            95.5,
+            81.3299999237061,
+            95.5
+          ],
+          "line": [
+            100.0,
+            90.0,
+            60.0,
+            90.0
+          ],
+          "color": [
+            220,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          "meta": {
+            "tolType": "0",
+            "tolName": "",
+            "upper": "",
+            "lower": "",
+            "dUp": "0",
+            "dLow": "0",
+            "mode": "0",
+            "before": "",
+            "after": "",
+            "top": "",
+            "bottom": "",
+            "precision": "0.01",
+            "format": "NUM.DIMM",
+            "formatType": "1",
+            "fakeType": "1",
+            "fakeValue": "41",
+            "status": "2",
+            "nominal": "40.0000000000002"
+          }
+        },
+        "F_C": {
+          "view": "Front View",
+          "scale": 1.0,
+          "kind": 0,
+          "box": [
+            123.580999922752,
+            92.0,
+            136.419000077248,
+            92.0,
+            123.580999922752,
+            99.0000000953674,
+            136.419000077248,
+            99.0000000953674
+          ],
+          "line": [
+            160.0,
+            90.0,
+            100.0,
+            90.0
+          ],
+          "color": [
+            220,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          "meta": {
+            "tolType": "1",
+            "tolName": "TOL_NUM2",
+            "upper": "",
+            "lower": "",
+            "dUp": "-0.02",
+            "dLow": "0.03",
+            "mode": "0",
+            "before": "",
+            "after": "",
+            "top": "",
+            "bottom": "",
+            "precision": "0.01",
+            "format": "NUM.DIMM",
+            "formatType": "1",
+            "fakeType": "0",
+            "fakeValue": "*Fake*",
+            "status": "6",
+            "nominal": "60.0000000000003"
+          }
+        },
+        "F_Total": {
+          "view": "Front View",
+          "scale": 1.0,
+          "kind": 0,
+          "box": [
+            77.6549999713898,
+            100.0,
+            82.3450000286102,
+            100.0,
+            77.6549999713898,
+            103.5,
+            82.3450000286102,
+            103.5
+          ],
+          "line": [
+            160.0,
+            98.0,
+            0.0,
+            98.0
+          ],
+          "color": [
+            230,
+            120,
+            0,
+            0,
+            0,
+            1
+          ],
+          "meta": {
+            "tolType": "0",
+            "tolName": "",
+            "upper": "",
+            "lower": "",
+            "dUp": "0",
+            "dLow": "0",
+            "mode": "0",
+            "before": "",
+            "after": "",
+            "top": "",
+            "bottom": "",
+            "precision": "0.01",
+            "format": "NUM.DIMM",
+            "formatType": "1",
+            "fakeType": "0",
+            "fakeValue": "*Fake*",
+            "status": "6",
+            "nominal": "160.000000000001"
+          }
+        },
+        "F_Zero": {
+          "view": "Front View",
+          "scale": 1.0,
+          "kind": 0,
+          "box": [
+            10.4849999666214,
+            -8.0,
+            19.5150000333786,
+            -8.0,
+            10.4849999666214,
+            -4.5,
+            19.5150000333786,
+            -4.5
+          ],
+          "line": [
+            30.0,
+            -10.0,
+            0.0,
+            -10.0
+          ],
+          "color": [
+            230,
+            120,
+            0,
+            0,
+            0,
+            1
+          ],
+          "meta": {
+            "tolType": "1",
+            "tolName": "TOL_NUM2",
+            "upper": "",
+            "lower": "",
+            "dUp": "0",
+            "dLow": "0",
+            "mode": "0",
+            "before": "",
+            "after": "",
+            "top": "",
+            "bottom": "",
+            "precision": "0.01",
+            "format": "NUM.DIMM",
+            "formatType": "1",
+            "fakeType": "0",
+            "fakeValue": "*Fake*",
+            "status": "6",
+            "nominal": "30.0000000000002"
+          }
+        },
+        "F_Partial": {
+          "view": "Front View",
+          "scale": 1.0,
+          "kind": 0,
+          "box": [
+            51.8500001430511,
+            -8.0,
+            58.1499998569489,
+            -8.0,
+            51.8500001430511,
+            3.99999999999999,
+            58.1499998569489,
+            3.99999999999999
+          ],
+          "line": [
+            80.0,
+            -10.0,
+            30.0,
+            -10.0
+          ],
+          "color": [
+            230,
+            120,
+            0,
+            0,
+            0,
+            1
+          ],
+          "meta": {
+            "tolType": "0",
+            "tolName": "",
+            "upper": "",
+            "lower": "",
+            "dUp": "0",
+            "dLow": "0",
+            "mode": "0",
+            "before": "",
+            "after": "",
+            "top": "+0.1",
+            "bottom": "",
+            "precision": "0.01",
+            "format": "NUM.DIMM",
+            "formatType": "1",
+            "fakeType": "0",
+            "fakeValue": "*Fake*",
+            "status": "6",
+            "nominal": "50.0000000000003"
+          }
+        },
+        "F_Precision": {
+          "view": "Front View",
+          "scale": 1.0,
+          "kind": 0,
+          "box": [
+            103.09249997139,
+            -8.0,
+            106.90750002861,
+            -8.0,
+            103.09249997139,
+            -4.5,
+            106.90750002861,
+            -4.5
+          ],
+          "line": [
+            130.0,
+            -10.0,
+            80.0,
+            -10.0
+          ],
+          "color": [
+            0,
+            110,
+            220,
+            0,
+            0,
+            1
+          ],
+          "meta": {
+            "tolType": "0",
+            "tolName": "",
+            "upper": "",
+            "lower": "",
+            "dUp": "0",
+            "dLow": "0",
+            "mode": "0",
+            "before": "",
+            "after": "",
+            "top": "",
+            "bottom": "",
+            "precision": "0.001",
+            "format": "NUM.DIMM",
+            "formatType": "1",
+            "fakeType": "0",
+            "fakeValue": "*Fake*",
+            "status": "6",
+            "nominal": "50.0000000000003"
+          }
+        },
+        "F_Note": {
+          "view": "Front View",
+          "scale": 1.0,
+          "kind": 0,
+          "box": [
+            141.144999980927,
+            -8.0,
+            144.855000019073,
+            -8.0,
+            141.144999980927,
+            -4.5,
+            144.855000019073,
+            -4.5
+          ],
+          "line": [
+            156.0,
+            -10.0,
+            130.0,
+            -10.0
+          ],
+          "color": [
+            220,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          "meta": {
+            "tolType": "0",
+            "tolName": "",
+            "upper": "",
+            "lower": "",
+            "dUp": "0",
+            "dLow": "0",
+            "mode": "0",
+            "before": "",
+            "after": "",
+            "top": "",
+            "bottom": "",
+            "precision": "0.01",
+            "format": "NUM.DIMM",
+            "formatType": "1",
+            "fakeType": "0",
+            "fakeValue": "*Fake*",
+            "status": "6",
+            "nominal": "26.0000000000001"
+          }
+        },
+        "F_Mismatch": {
+          "view": "Front View",
+          "scale": 1.0,
+          "kind": 0,
+          "box": [
+            168.0,
+            17.7104999542236,
+            168.0,
+            30.2895000457764,
+            164.5,
+            17.7104999542236,
+            164.5,
+            30.2895000457764
+          ],
+          "line": [
+            170.0,
+            44.0,
+            170.0,
+            4.0
+          ],
+          "color": [
+            0,
+            110,
+            220,
+            0,
+            0,
+            1
+          ],
+          "meta": {
+            "tolType": "1",
+            "tolName": "TOL_NUM2",
+            "upper": "",
+            "lower": "",
+            "dUp": "0.005",
+            "dLow": "-0.005",
+            "mode": "0",
+            "before": "",
+            "after": "",
+            "top": "",
+            "bottom": "",
+            "precision": "0.01",
+            "format": "NUM.DIMM",
+            "formatType": "1",
+            "fakeType": "0",
+            "fakeValue": "*Fake*",
+            "status": "6",
+            "nominal": "40.0000000000002"
+          }
+        },
+        "F_Exempt": {
+          "view": "Front View",
+          "scale": 1.0,
+          "kind": 0,
+          "box": [
+            -12.0,
+            32.5537499904633,
+            -12.0,
+            47.4462500095367,
+            -15.5,
+            32.5537499904633,
+            -15.5,
+            47.4462500095367
+          ],
+          "line": [
+            -10.0,
+            80.0,
+            -10.0,
+            0.0
+          ],
+          "color": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          "meta": {
+            "tolType": "1",
+            "tolName": "TOL_NUM2",
+            "upper": "",
+            "lower": "",
+            "dUp": "0.005",
+            "dLow": "-0.005",
+            "mode": "0",
+            "before": "",
+            "after": "",
+            "top": "",
+            "bottom": "",
+            "precision": "0.001",
+            "format": "NUM.DIMM",
+            "formatType": "1",
+            "fakeType": "0",
+            "fakeValue": "*Fake*",
+            "status": "6",
+            "nominal": "80.0000000000004"
+          }
+        },
+        "Radius": {
+          "view": "Front View",
+          "scale": 1.0,
+          "kind": 5,
+          "box": [
+            49.1709814589822,
+            48.6213582030878,
+            52.33668382269,
+            46.3350176070766,
+            51.2201983974375,
+            51.4587355024874,
+            54.3859007611453,
+            49.1723949064761
+          ],
+          "line": [
+            30.0,
+            60.0,
+            36.485433827199,
+            55.3160755692451
+          ],
+          "color": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          "meta": {
+            "tolType": "0",
+            "tolName": "",
+            "upper": "",
+            "lower": "",
+            "dUp": "0",
+            "dLow": "0",
+            "mode": "0",
+            "before": "",
+            "after": "",
+            "top": "",
+            "bottom": "",
+            "precision": "0.01",
+            "format": "NUM.DIMM",
+            "formatType": "1",
+            "fakeType": "0",
+            "fakeValue": "*Fake*",
+            "status": "6",
+            "nominal": "8.00000000000004"
+          }
+        },
+        "Angle": {
+          "view": "Front View",
+          "scale": 1.0,
+          "kind": 4,
+          "box": [
+            132.297541873006,
+            70.2976979031933,
+            141.617866650343,
+            65.2138843881225,
+            134.308720821913,
+            73.9848593094072,
+            143.62904559925,
+            68.9010457943364
+          ],
+          "line": [
+            149.059928172283,
+            44.0,
+            110.099252925444,
+            64.8511206118336
+          ],
+          "color": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          "meta": {
+            "tolType": "0",
+            "tolName": "",
+            "upper": "",
+            "lower": "",
+            "dUp": "0",
+            "dLow": "0",
+            "mode": "0",
+            "before": "",
+            "after": "",
+            "top": "",
+            "bottom": "",
+            "precision": "0.1",
+            "format": "NUM.ADMS",
+            "formatType": "1",
+            "fakeType": "0",
+            "fakeValue": "*Fake*",
+            "status": "6",
+            "nominal": "2.15879893034248"
+          }
+        },
+        "Chamfer": {
+          "view": "Front View",
+          "scale": 1.0,
+          "kind": 14,
+          "box": [
+            181.414213557263,
+            -14.5857864325162,
+            187.247844523125,
+            -20.4194173983787,
+            183.889087291415,
+            -12.1109126983633,
+            189.722718257278,
+            -17.9445436642257
+          ],
+          "line": [
+            162.0,
+            2.0,
+            160.0,
+            3.99999999999999
+          ],
+          "color": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          "meta": {
+            "tolType": "0",
+            "tolName": "",
+            "upper": "",
+            "lower": "",
+            "dUp": "0",
+            "dLow": "0",
+            "mode": "0",
+            "before": "",
+            "after": "",
+            "top": "",
+            "bottom": "",
+            "precision": "0.01",
+            "format": "NUM.DIMM",
+            "formatType": "1",
+            "fakeType": "0",
+            "fakeValue": "*Fake*",
+            "status": "6",
+            "nominal": "4.00000000000002"
+          }
+        },
+        "T_A": {
+          "view": "Top View",
+          "scale": 0.5,
+          "kind": 0,
+          "box": [
+            26.2200000286102,
+            60.0,
+            33.7799999713898,
+            60.0,
+            26.2200000286102,
+            67.0,
+            33.7799999713898,
+            67.0
+          ],
+          "line": [
+            60.0,
+            56.0,
+            0.0,
+            56.0
+          ],
+          "color": [
+            230,
+            120,
+            0,
+            0,
+            0,
+            1
+          ],
+          "meta": {
+            "tolType": "0",
+            "tolName": "",
+            "upper": "",
+            "lower": "",
+            "dUp": "0",
+            "dLow": "0",
+            "mode": "0",
+            "before": "",
+            "after": "",
+            "top": "",
+            "bottom": "",
+            "precision": "0.01",
+            "format": "NUM.DIMM",
+            "formatType": "1",
+            "fakeType": "0",
+            "fakeValue": "*Fake*",
+            "status": "6",
+            "nominal": "60.0000000000003"
+          }
+        },
+        "T_B": {
+          "view": "Top View",
+          "scale": 0.5,
+          "kind": 0,
+          "box": [
+            75.9400000572205,
+            60.0,
+            84.0599999427795,
+            60.0,
+            75.9400000572205,
+            67.0,
+            84.0599999427795,
+            67.0
+          ],
+          "line": [
+            100.0,
+            56.0,
+            60.0,
+            56.0
+          ],
+          "color": [
+            230,
+            120,
+            0,
+            0,
+            0,
+            1
+          ],
+          "meta": {
+            "tolType": "0",
+            "tolName": "",
+            "upper": "",
+            "lower": "",
+            "dUp": "0",
+            "dLow": "0",
+            "mode": "0",
+            "before": "",
+            "after": "",
+            "top": "",
+            "bottom": "",
+            "precision": "0.01",
+            "format": "NUM.DIMM",
+            "formatType": "1",
+            "fakeType": "0",
+            "fakeValue": "*Fake*",
+            "status": "6",
+            "nominal": "40.0000000000002"
+          }
+        },
+        "T_C": {
+          "view": "Top View",
+          "scale": 0.5,
+          "kind": 0,
+          "box": [
+            126.22000002861,
+            60.0,
+            133.77999997139,
+            60.0,
+            126.22000002861,
+            67.0,
+            133.77999997139,
+            67.0
+          ],
+          "line": [
+            160.0,
+            56.0,
+            100.0,
+            56.0
+          ],
+          "color": [
+            230,
+            120,
+            0,
+            0,
+            0,
+            1
+          ],
+          "meta": {
+            "tolType": "0",
+            "tolName": "",
+            "upper": "",
+            "lower": "",
+            "dUp": "0",
+            "dLow": "0",
+            "mode": "0",
+            "before": "",
+            "after": "",
+            "top": "",
+            "bottom": "",
+            "precision": "0.01",
+            "format": "NUM.DIMM",
+            "formatType": "1",
+            "fakeType": "0",
+            "fakeValue": "*Fake*",
+            "status": "6",
+            "nominal": "60.0000000000003"
+          }
+        },
+        "T_Total": {
+          "view": "Top View",
+          "scale": 0.5,
+          "kind": 0,
+          "box": [
+            75.3099999427795,
+            76.0,
+            84.6900000572205,
+            76.0,
+            75.3099999427795,
+            83.0,
+            84.6900000572205,
+            83.0
+          ],
+          "line": [
+            160.0,
+            72.0,
+            0.0,
+            72.0
+          ],
+          "color": [
+            230,
+            120,
+            0,
+            0,
+            0,
+            1
+          ],
+          "meta": {
+            "tolType": "0",
+            "tolName": "",
+            "upper": "",
+            "lower": "",
+            "dUp": "0",
+            "dLow": "0",
+            "mode": "0",
+            "before": "",
+            "after": "",
+            "top": "",
+            "bottom": "",
+            "precision": "0.01",
+            "format": "NUM.DIMM",
+            "formatType": "1",
+            "fakeType": "0",
+            "fakeValue": "*Fake*",
+            "status": "6",
+            "nominal": "160.000000000001"
+          }
+        },
+        "T_Depth": {
+          "view": "Top View",
+          "scale": 0.5,
+          "kind": 0,
+          "box": [
+            176.0,
+            14.3949999809265,
+            176.0,
+            21.6050000190735,
+            169.0,
+            14.3949999809265,
+            169.0,
+            21.6050000190735
+          ],
+          "line": [
+            180.0,
+            36.0,
+            180.0,
+            0.0
+          ],
+          "color": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          "meta": {
+            "tolType": "0",
+            "tolName": "",
+            "upper": "",
+            "lower": "",
+            "dUp": "0",
+            "dLow": "0",
+            "mode": "0",
+            "before": "",
+            "after": "",
+            "top": "",
+            "bottom": "",
+            "precision": "0.01",
+            "format": "NUM.DIMM",
+            "formatType": "1",
+            "fakeType": "0",
+            "fakeValue": "*Fake*",
+            "status": "6",
+            "nominal": "36.0000000000002"
+          }
+        }
+      },
+      "tiers": {
+        "Front View": {
+          "scale": 1.0,
+          "contour": 80.0,
+          "lineY": [
+            90.0,
+            90.0,
+            90.0,
+            98.0
+          ],
+          "offsetsMm": [
+            10.0,
+            10.0,
+            10.0,
+            18.0
+          ],
+          "spacingMm": 8.0,
+          "maxCenterErrorMm": 0.0,
+          "chainErrorMm": 0.0
+        },
+        "Top View": {
+          "scale": 0.5,
+          "contour": 36.0,
+          "lineY": [
+            56.0,
+            56.0,
+            56.0,
+            72.0
+          ],
+          "offsetsMm": [
+            10.0,
+            10.0,
+            10.0,
+            18.0
+          ],
+          "spacingMm": 8.0,
+          "maxCenterErrorMm": 0.0,
+          "chainErrorMm": 0.0
+        }
+      }
+    },
+    "F43_AuditOnly.CATDrawing": {
+      "links": {
+        "Front View": "E:\\CATIA Developent\\02_功能项目\\F43_工程图尺寸线自动对齐间距整理与规范核查\\验收记录\\机验产物\\F43_BracketPart.CATPart",
+        "Top View": "E:\\CATIA Developent\\02_功能项目\\F43_工程图尺寸线自动对齐间距整理与规范核查\\验收记录\\机验产物\\F43_BracketPart.CATPart"
+      },
+      "delta": {
+        "maxPaperMm": 0.0,
+        "changedColors": []
+      },
+      "readback": {
+        "F_A": {
+          "view": "Front View",
+          "scale": 1.0,
+          "kind": 0,
+          "box": [
+            22.3400000333786,
+            111.0,
+            27.8899999856949,
+            111.0,
+            22.3400000333786,
+            114.5,
+            27.8899999856949,
+            114.5
+          ],
+          "line": [
+            60.0,
+            109.0,
+            0.0,
+            109.0
+          ],
+          "color": [
+            230,
+            120,
+            0,
+            0,
+            0,
+            1
+          ],
+          "meta": {
+            "tolType": "0",
+            "tolName": "",
+            "upper": "",
+            "lower": "",
+            "dUp": "0",
+            "dLow": "0",
+            "mode": "0",
+            "before": "(",
+            "after": "",
+            "top": "",
+            "bottom": "",
+            "precision": "0.01",
+            "format": "NUM.DIMM",
+            "formatType": "1",
+            "fakeType": "0",
+            "fakeValue": "*Fake*",
+            "status": "6",
+            "nominal": "60.0000000000003"
+          }
+        },
+        "F_B": {
+          "view": "Front View",
+          "scale": 1.0,
+          "kind": 0,
+          "box": [
+            78.6700000762939,
+            87.0,
+            81.3299999237061,
+            87.0,
+            78.6700000762939,
+            90.5,
+            81.3299999237061,
+            90.5
+          ],
+          "line": [
+            100.0,
+            85.0,
+            60.0,
+            85.0
+          ],
+          "color": [
+            220,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          "meta": {
+            "tolType": "0",
+            "tolName": "",
+            "upper": "",
+            "lower": "",
+            "dUp": "0",
+            "dLow": "0",
+            "mode": "0",
+            "before": "",
+            "after": "",
+            "top": "",
+            "bottom": "",
+            "precision": "0.01",
+            "format": "NUM.DIMM",
+            "formatType": "1",
+            "fakeType": "1",
+            "fakeValue": "41",
+            "status": "2",
+            "nominal": "40.0000000000002"
+          }
+        },
+        "F_C": {
+          "view": "Front View",
+          "scale": 1.0,
+          "kind": 0,
+          "box": [
+            130.580999922752,
+            104.0,
+            143.419000077248,
+            104.0,
+            130.580999922752,
+            111.000000095367,
+            143.419000077248,
+            111.000000095367
+          ],
+          "line": [
+            160.0,
+            102.0,
+            100.0,
+            102.0
+          ],
+          "color": [
+            230,
+            120,
+            0,
+            0,
+            0,
+            1
+          ],
+          "meta": {
+            "tolType": "1",
+            "tolName": "TOL_NUM2",
+            "upper": "",
+            "lower": "",
+            "dUp": "-0.02",
+            "dLow": "0.03",
+            "mode": "0",
+            "before": "",
+            "after": "",
+            "top": "",
+            "bottom": "",
+            "precision": "0.01",
+            "format": "NUM.DIMM",
+            "formatType": "1",
+            "fakeType": "0",
+            "fakeValue": "*Fake*",
+            "status": "6",
+            "nominal": "60.0000000000003"
+          }
+        },
+        "F_Total": {
+          "view": "Front View",
+          "scale": 1.0,
+          "kind": 0,
+          "box": [
+            77.6549999713898,
+            87.4,
+            82.3450000286102,
+            87.4,
+            77.6549999713898,
+            90.9,
+            82.3450000286102,
+            90.9
+          ],
+          "line": [
+            160.0,
+            85.4,
+            0.0,
+            85.4
+          ],
+          "color": [
+            220,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          "meta": {
+            "tolType": "0",
+            "tolName": "",
+            "upper": "",
+            "lower": "",
+            "dUp": "0",
+            "dLow": "0",
+            "mode": "0",
+            "before": "",
+            "after": "",
+            "top": "",
+            "bottom": "",
+            "precision": "0.01",
+            "format": "NUM.DIMM",
+            "formatType": "1",
+            "fakeType": "0",
+            "fakeValue": "*Fake*",
+            "status": "6",
+            "nominal": "160.000000000001"
+          }
+        },
+        "F_Zero": {
+          "view": "Front View",
+          "scale": 1.0,
+          "kind": 0,
+          "box": [
+            6.4849999666214,
+            -24.0,
+            15.5150000333786,
+            -24.0,
+            6.4849999666214,
+            -20.5,
+            15.5150000333786,
+            -20.5
+          ],
+          "line": [
+            30.0,
+            -26.0,
+            0.0,
+            -26.0
+          ],
+          "color": [
+            230,
+            120,
+            0,
+            0,
+            0,
+            1
+          ],
+          "meta": {
+            "tolType": "1",
+            "tolName": "TOL_NUM2",
+            "upper": "",
+            "lower": "",
+            "dUp": "0",
+            "dLow": "0",
+            "mode": "0",
+            "before": "",
+            "after": "",
+            "top": "",
+            "bottom": "",
+            "precision": "0.01",
+            "format": "NUM.DIMM",
+            "formatType": "1",
+            "fakeType": "0",
+            "fakeValue": "*Fake*",
+            "status": "6",
+            "nominal": "30.0000000000002"
+          }
+        },
+        "F_Partial": {
+          "view": "Front View",
+          "scale": 1.0,
+          "kind": 0,
+          "box": [
+            46.8500001430511,
+            -14.0,
+            53.1499998569489,
+            -14.0,
+            46.8500001430511,
+            -2.00000000000001,
+            53.1499998569489,
+            -2.00000000000001
+          ],
+          "line": [
+            80.0,
+            -16.0,
+            30.0,
+            -16.0
+          ],
+          "color": [
+            230,
+            120,
+            0,
+            0,
+            0,
+            1
+          ],
+          "meta": {
+            "tolType": "0",
+            "tolName": "",
+            "upper": "",
+            "lower": "",
+            "dUp": "0",
+            "dLow": "0",
+            "mode": "0",
+            "before": "",
+            "after": "",
+            "top": "+0.1",
+            "bottom": "",
+            "precision": "0.01",
+            "format": "NUM.DIMM",
+            "formatType": "1",
+            "fakeType": "0",
+            "fakeValue": "*Fake*",
+            "status": "6",
+            "nominal": "50.0000000000003"
+          }
+        },
+        "F_Precision": {
+          "view": "Front View",
+          "scale": 1.0,
+          "kind": 0,
+          "box": [
+            108.09249997139,
+            -21.0,
+            111.90750002861,
+            -21.0,
+            108.09249997139,
+            -17.5,
+            111.90750002861,
+            -17.5
+          ],
+          "line": [
+            130.0,
+            -23.0,
+            80.0,
+            -23.0
+          ],
+          "color": [
+            0,
+            110,
+            220,
+            0,
+            0,
+            1
+          ],
+          "meta": {
+            "tolType": "0",
+            "tolName": "",
+            "upper": "",
+            "lower": "",
+            "dUp": "0",
+            "dLow": "0",
+            "mode": "0",
+            "before": "",
+            "after": "",
+            "top": "",
+            "bottom": "",
+            "precision": "0.001",
+            "format": "NUM.DIMM",
+            "formatType": "1",
+            "fakeType": "0",
+            "fakeValue": "*Fake*",
+            "status": "6",
+            "nominal": "50.0000000000003"
+          }
+        },
+        "F_Note": {
+          "view": "Front View",
+          "scale": 1.0,
+          "kind": 0,
+          "box": [
+            142.144999980927,
+            -6.0,
+            145.855000019073,
+            -6.0,
+            142.144999980927,
+            -2.5,
+            145.855000019073,
+            -2.5
+          ],
+          "line": [
+            156.0,
+            -8.0,
+            130.0,
+            -8.0
+          ],
+          "color": [
+            220,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          "meta": {
+            "tolType": "0",
+            "tolName": "",
+            "upper": "",
+            "lower": "",
+            "dUp": "0",
+            "dLow": "0",
+            "mode": "0",
+            "before": "",
+            "after": "",
+            "top": "",
+            "bottom": "",
+            "precision": "0.01",
+            "format": "NUM.DIMM",
+            "formatType": "1",
+            "fakeType": "0",
+            "fakeValue": "*Fake*",
+            "status": "6",
+            "nominal": "26.0000000000001"
+          }
+        },
+        "F_Mismatch": {
+          "view": "Front View",
+          "scale": 1.0,
+          "kind": 0,
+          "box": [
+            183.0,
+            20.7104999542236,
+            183.0,
+            33.2895000457764,
+            179.5,
+            20.7104999542236,
+            179.5,
+            33.2895000457764
+          ],
+          "line": [
+            185.0,
+            44.0,
+            185.0,
+            4.0
+          ],
+          "color": [
+            0,
+            110,
+            220,
+            0,
+            0,
+            1
+          ],
+          "meta": {
+            "tolType": "1",
+            "tolName": "TOL_NUM2",
+            "upper": "",
+            "lower": "",
+            "dUp": "0.005",
+            "dLow": "-0.005",
+            "mode": "0",
+            "before": "",
+            "after": "",
+            "top": "",
+            "bottom": "",
+            "precision": "0.01",
+            "format": "NUM.DIMM",
+            "formatType": "1",
+            "fakeType": "0",
+            "fakeValue": "*Fake*",
+            "status": "6",
+            "nominal": "40.0000000000002"
+          }
+        },
+        "F_Exempt": {
+          "view": "Front View",
+          "scale": 1.0,
+          "kind": 0,
+          "box": [
+            -19.0,
+            43.5537499904633,
+            -19.0,
+            58.4462500095367,
+            -22.5,
+            43.5537499904633,
+            -22.5,
+            58.4462500095367
+          ],
+          "line": [
+            -17.0,
+            80.0,
+            -17.0,
+            0.0
+          ],
+          "color": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          "meta": {
+            "tolType": "1",
+            "tolName": "TOL_NUM2",
+            "upper": "",
+            "lower": "",
+            "dUp": "0.005",
+            "dLow": "-0.005",
+            "mode": "0",
+            "before": "",
+            "after": "",
+            "top": "",
+            "bottom": "",
+            "precision": "0.001",
+            "format": "NUM.DIMM",
+            "formatType": "1",
+            "fakeType": "0",
+            "fakeValue": "*Fake*",
+            "status": "6",
+            "nominal": "80.0000000000004"
+          }
+        },
+        "Radius": {
+          "view": "Front View",
+          "scale": 1.0,
+          "kind": 5,
+          "box": [
+            49.1709814589822,
+            48.6213582030878,
+            52.33668382269,
+            46.3350176070766,
+            51.2201983974375,
+            51.4587355024874,
+            54.3859007611453,
+            49.1723949064761
+          ],
+          "line": [
+            30.0,
+            60.0,
+            36.485433827199,
+            55.3160755692451
+          ],
+          "color": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          "meta": {
+            "tolType": "0",
+            "tolName": "",
+            "upper": "",
+            "lower": "",
+            "dUp": "0",
+            "dLow": "0",
+            "mode": "0",
+            "before": "",
+            "after": "",
+            "top": "",
+            "bottom": "",
+            "precision": "0.01",
+            "format": "NUM.DIMM",
+            "formatType": "1",
+            "fakeType": "0",
+            "fakeValue": "*Fake*",
+            "status": "6",
+            "nominal": "8.00000000000004"
+          }
+        },
+        "Angle": {
+          "view": "Front View",
+          "scale": 1.0,
+          "kind": 4,
+          "box": [
+            132.297541873006,
+            70.2976979031933,
+            141.617866650343,
+            65.2138843881225,
+            134.308720821913,
+            73.9848593094072,
+            143.62904559925,
+            68.9010457943364
+          ],
+          "line": [
+            149.059928172283,
+            44.0,
+            110.099252925444,
+            64.8511206118336
+          ],
+          "color": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          "meta": {
+            "tolType": "0",
+            "tolName": "",
+            "upper": "",
+            "lower": "",
+            "dUp": "0",
+            "dLow": "0",
+            "mode": "0",
+            "before": "",
+            "after": "",
+            "top": "",
+            "bottom": "",
+            "precision": "0.1",
+            "format": "NUM.ADMS",
+            "formatType": "1",
+            "fakeType": "0",
+            "fakeValue": "*Fake*",
+            "status": "6",
+            "nominal": "2.15879893034248"
+          }
+        },
+        "Chamfer": {
+          "view": "Front View",
+          "scale": 1.0,
+          "kind": 14,
+          "box": [
+            181.414213557263,
+            -14.5857864325162,
+            187.247844523125,
+            -20.4194173983787,
+            183.889087291415,
+            -12.1109126983633,
+            189.722718257278,
+            -17.9445436642257
+          ],
+          "line": [
+            162.0,
+            2.0,
+            160.0,
+            3.99999999999999
+          ],
+          "color": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          "meta": {
+            "tolType": "0",
+            "tolName": "",
+            "upper": "",
+            "lower": "",
+            "dUp": "0",
+            "dLow": "0",
+            "mode": "0",
+            "before": "",
+            "after": "",
+            "top": "",
+            "bottom": "",
+            "precision": "0.01",
+            "format": "NUM.DIMM",
+            "formatType": "1",
+            "fakeType": "0",
+            "fakeValue": "*Fake*",
+            "status": "6",
+            "nominal": "4.00000000000002"
+          }
+        },
+        "T_A": {
+          "view": "Top View",
+          "scale": 0.5,
+          "kind": 0,
+          "box": [
+            22.2200000286102,
+            98.0,
+            29.7799999713898,
+            98.0,
+            22.2200000286102,
+            105.0,
+            29.7799999713898,
+            105.0
+          ],
+          "line": [
+            60.0,
+            94.0,
+            0.0,
+            94.0
+          ],
+          "color": [
+            230,
+            120,
+            0,
+            0,
+            0,
+            1
+          ],
+          "meta": {
+            "tolType": "0",
+            "tolName": "",
+            "upper": "",
+            "lower": "",
+            "dUp": "0",
+            "dLow": "0",
+            "mode": "0",
+            "before": "",
+            "after": "",
+            "top": "",
+            "bottom": "",
+            "precision": "0.01",
+            "format": "NUM.DIMM",
+            "formatType": "1",
+            "fakeType": "0",
+            "fakeValue": "*Fake*",
+            "status": "6",
+            "nominal": "60.0000000000003"
+          }
+        },
+        "T_B": {
+          "view": "Top View",
+          "scale": 0.5,
+          "kind": 0,
+          "box": [
+            75.9400000572205,
+            50.0,
+            84.0599999427795,
+            50.0,
+            75.9400000572205,
+            57.0,
+            84.0599999427795,
+            57.0
+          ],
+          "line": [
+            100.0,
+            46.0,
+            60.0,
+            46.0
+          ],
+          "color": [
+            220,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          "meta": {
+            "tolType": "0",
+            "tolName": "",
+            "upper": "",
+            "lower": "",
+            "dUp": "0",
+            "dLow": "0",
+            "mode": "0",
+            "before": "",
+            "after": "",
+            "top": "",
+            "bottom": "",
+            "precision": "0.01",
+            "format": "NUM.DIMM",
+            "formatType": "1",
+            "fakeType": "0",
+            "fakeValue": "*Fake*",
+            "status": "6",
+            "nominal": "40.0000000000002"
+          }
+        },
+        "T_C": {
+          "view": "Top View",
+          "scale": 0.5,
+          "kind": 0,
+          "box": [
+            133.22000002861,
+            84.0,
+            140.77999997139,
+            84.0,
+            133.22000002861,
+            91.0,
+            140.77999997139,
+            91.0
+          ],
+          "line": [
+            160.0,
+            80.0,
+            100.0,
+            80.0
+          ],
+          "color": [
+            230,
+            120,
+            0,
+            0,
+            0,
+            1
+          ],
+          "meta": {
+            "tolType": "0",
+            "tolName": "",
+            "upper": "",
+            "lower": "",
+            "dUp": "0",
+            "dLow": "0",
+            "mode": "0",
+            "before": "",
+            "after": "",
+            "top": "",
+            "bottom": "",
+            "precision": "0.01",
+            "format": "NUM.DIMM",
+            "formatType": "1",
+            "fakeType": "0",
+            "fakeValue": "*Fake*",
+            "status": "6",
+            "nominal": "60.0000000000003"
+          }
+        },
+        "T_Total": {
+          "view": "Top View",
+          "scale": 0.5,
+          "kind": 0,
+          "box": [
+            75.3099999427795,
+            50.8,
+            84.6900000572205,
+            50.8,
+            75.3099999427795,
+            57.8,
+            84.6900000572205,
+            57.8
+          ],
+          "line": [
+            160.0,
+            46.8,
+            0.0,
+            46.8
+          ],
+          "color": [
+            220,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          "meta": {
+            "tolType": "0",
+            "tolName": "",
+            "upper": "",
+            "lower": "",
+            "dUp": "0",
+            "dLow": "0",
+            "mode": "0",
+            "before": "",
+            "after": "",
+            "top": "",
+            "bottom": "",
+            "precision": "0.01",
+            "format": "NUM.DIMM",
+            "formatType": "1",
+            "fakeType": "0",
+            "fakeValue": "*Fake*",
+            "status": "6",
+            "nominal": "160.000000000001"
+          }
+        },
+        "T_Depth": {
+          "view": "Top View",
+          "scale": 0.5,
+          "kind": 0,
+          "box": [
+            194.0,
+            14.3949999809265,
+            194.0,
+            21.6050000190735,
+            187.0,
+            14.3949999809265,
+            187.0,
+            21.6050000190735
+          ],
+          "line": [
+            198.0,
+            36.0,
+            198.0,
+            0.0
+          ],
+          "color": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          "meta": {
+            "tolType": "0",
+            "tolName": "",
+            "upper": "",
+            "lower": "",
+            "dUp": "0",
+            "dLow": "0",
+            "mode": "0",
+            "before": "",
+            "after": "",
+            "top": "",
+            "bottom": "",
+            "precision": "0.01",
+            "format": "NUM.DIMM",
+            "formatType": "1",
+            "fakeType": "0",
+            "fakeValue": "*Fake*",
+            "status": "6",
+            "nominal": "36.0000000000002"
+          }
+        }
+      }
+    }
+  },
+  "screenshots": {
+    "before": {
+      "full": [
+        "SpecsViewer",
+        [
+          1555,
+          844
+        ],
+        "A520DA024D0CA3B2BE80A56438E65E8F4AAE45915A533482D5D0CE2518BE7BAC"
+      ],
+      "frameOrigin": "212.100006103516,146.400009155273",
+      "zoom": 0.006552082020789385,
+      "detail": [
+        "SpecsViewer",
+        [
+          1555,
+          844
+        ],
+        "B9C4B5222338F22BF001861F5479085C07224C7DA72535EA01EA302B19E8F5C1"
+      ]
+    },
+    "after": {
+      "full": [
+        "SpecsViewer",
+        [
+          1555,
+          844
+        ],
+        "214E82E929E4744F1B7BD711408757BC8CFB3A07BEFEADDF94020DBF5E1D0363"
+      ],
+      "frameOrigin": "212.100006103516,146.400009155273",
+      "zoom": 0.006552082486450672,
+      "detail": [
+        "SpecsViewer",
+        [
+          1555,
+          844
+        ],
+        "46A344B498C0BCCEA59150212C11FA8484E0BF47EC4F44AAF07C8042FEAF3EB1"
+      ]
+    }
+  },
+  "beforeHashes": {
+    "F43_BracketPart.CATPart": "B59F6300C87F59EBA3A6AF613E38BE55292B12983455DADDD47EAAA22E577CFD",
+    "F43_MessyDims_Benchmark.CATDrawing": "54107809191409C194B4FFA2C5DFC7B10E414E0B23F3BFCDB25085A3C4E99C86",
+    "F43_Clean_NegativeControl.CATDrawing": "33458A494162328D1416E87B877CA878315BB1208ABED81C8832AC16E6E25BAE",
+    "F43_EdgeCases.CATDrawing": "9B79934C2F44A9A4B8954E46FA89CD2C3BFFF8F3284258CA36B26EFDDCCA0967"
+  },
+  "afterHashes": {
+    "F43_BracketPart.CATPart": "B59F6300C87F59EBA3A6AF613E38BE55292B12983455DADDD47EAAA22E577CFD",
+    "F43_MessyDims_Benchmark.CATDrawing": "54107809191409C194B4FFA2C5DFC7B10E414E0B23F3BFCDB25085A3C4E99C86",
+    "F43_Clean_NegativeControl.CATDrawing": "33458A494162328D1416E87B877CA878315BB1208ABED81C8832AC16E6E25BAE",
+    "F43_EdgeCases.CATDrawing": "9B79934C2F44A9A4B8954E46FA89CD2C3BFFF8F3284258CA36B26EFDDCCA0967"
+  },
+  "retained": {
+    "F43_ALIGN.csv": "4C65B74922117BE53AA71255ED2803E70C975C9C632165E3981FA31F53A4374E",
+    "F43_Aligned.CATDrawing": "A7E38EC8D3CA8B2DCFE879AFAB6EB37C873C4F530470C2AA6E8A861A870CE6FC",
+    "F43_ALL.csv": "4A1ACCEC225B6C626A57C5B3A42785542B51CF4BB03D63B7C41CEDB424B45460",
+    "F43_AUDIT.csv": "3D2E4A247AF500E8C79A11908053C4BD0F6781060FF0BA340229BA2B9829EBC5",
+    "F43_AuditOnly.CATDrawing": "5B78C48654AE7EDB85A0A91F60F2AF86378B93BCD1ADFED506F86EC69F392304",
+    "F43_BracketPart.CATPart": "B59F6300C87F59EBA3A6AF613E38BE55292B12983455DADDD47EAAA22E577CFD",
+    "F43_Clean.csv": "CD7DCAF5250BB6ADC28E8F122537F4FB4F5673BAA0B9EDF8F8C2249F2E3636E8",
+    "F43_Edge.csv": "F3049437A0728A602866A98DFA88808179DDEC8055B2A83C011F361D0B509B8F"
+  },
+  "openDocuments": 0,
+  "time": "2026-12-25T17:58:05.638006+08:00",
+  "release": "V5-6R2023 B33 SP4",
+  "sha256": "B61A11C205B9595CA3DC78DB7308DE673DE00F6F2BB668A4141C918D3FAFCD61"
+}
