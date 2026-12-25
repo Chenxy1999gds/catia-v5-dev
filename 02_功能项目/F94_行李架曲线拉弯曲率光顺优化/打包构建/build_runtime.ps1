@@ -16,9 +16,18 @@ try {
         & $py -m PyInstaller --noconfirm --distpath runtime --workpath build "$PSScriptRoot\F94_Engine.spec"
         if ($LASTEXITCODE) {throw "build"}
     }
-    & ".\runtime\F94_Engine\F94_Engine.exe" --self-check
-    if ($LASTEXITCODE) {throw "self-check"}
-    & $py -c "import zipfile,pathlib; P=pathlib.Path; z=zipfile.ZipFile('打包构建/F94_v0.1_免安装.zip','w',zipfile.ZIP_DEFLATED); z.write('README.md'); [z.write(f,f.name) for f in P('源码').glob('F94_*.CATScript')]; [z.write(f) for f in sorted(P('runtime/F94_Engine').rglob('*')) if f.is_file()]; z.close()"
+    $checkFile = [IO.Path]::GetTempFileName()
+    try {
+        & ".\runtime\F94_Engine\F94_Engine.exe" --self-check --json $checkFile
+        if ($LASTEXITCODE) {throw "self-check"}
+        $probe = [IO.File]::ReadAllText($checkFile, [Text.Encoding]::UTF8)
+        $info = $probe | ConvertFrom-Json
+    } finally {
+        Remove-Item -LiteralPath $checkFile
+    }
+    if (!$info.ok -or !$info.frozen -or $info.version -ne 'v0.2') {throw "Unexpected F94 engine version"}
+    $probe
+    & $py -c "import zipfile,pathlib; P=pathlib.Path; z=zipfile.ZipFile('打包构建/F94_v0.2_免安装.zip','w',zipfile.ZIP_DEFLATED); z.write('README.md'); [z.write(f,f.name) for f in P('源码').glob('F94_*.CATScript')]; [z.write(f) for f in sorted(P('runtime/F94_Engine').rglob('*')) if f.is_file()]; z.close()"
     if ($LASTEXITCODE) {throw "zip"}
 } finally {
     Pop-Location

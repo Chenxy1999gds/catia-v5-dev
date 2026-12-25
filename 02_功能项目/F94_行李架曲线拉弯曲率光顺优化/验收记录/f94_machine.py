@@ -40,7 +40,7 @@ def isolated(folder):
     token = folder / "F94_session.txt"
     token.write_text("F94", encoding="ascii")
     macro = folder / "F94_Handshake.CATScript"
-    macro.write_bytes(('Language="VBSCRIPT"\r\nConst SCRIPT_VERSION = "v0.1"\r\n'
+    macro.write_bytes(('Language="VBSCRIPT"\r\nConst SCRIPT_VERSION = "v0.2"\r\n'
                        'Sub CATMain()\r\nOn Error Resume Next\r\nDim bag\r\n'
                        'Set bag = GetObject(CATIA.SystemService.Environ("F94_SESSION_FILE"))\r\n'
                        'bag.Add "app", CATIA\r\nEnd Sub\r\n').encode("ascii"))
@@ -49,7 +49,8 @@ def isolated(folder):
     ticket = rot.Register(1, broker._oleobj_, pythoncom.CreateFileMoniker(str(token)))
     before = set(win32process.EnumProcesses())
     try:
-        child = dict(os.environ, F94_SESSION_FILE=str(token), __COMPAT_LAYER="RunAsInvoker")
+        child = dict(clean_env(), F94_SESSION_FILE=str(token), F94_HOME=str(folder/"portable"),
+                     __COMPAT_LAYER="RunAsInvoker")
         args = [str(exe), "-run", 'CNEXT.exe -macro "' + str(macro) + '"', "-env", env.stem,
                 "-direnv", str(env.parent), "-nowindow"]
         proc = subprocess.Popen(args, env=child, cwd=folder, creationflags=subprocess.CREATE_NO_WINDOW)
@@ -83,7 +84,7 @@ REAL = "F94_J08_RoofRail_FrontRear.CATPart"
 SYN = "F94_Synthetic_G3_Validation.CATPart"
 MAIN = "F94_CurveFairing.CATScript"
 EXE = "runtime/F94_Engine/F94_Engine.exe"
-ZIP = ROOT/"打包构建/F94_v0.1_免安装.zip"
+ZIP = ROOT/"打包构建/F94_v0.2_免安装.zip"
 
 
 def select(doc, *objects):
@@ -233,12 +234,12 @@ def portable(folder):
         check(sha(source) == sha(lib/key), key)
         if key.endswith(".CATScript"):
             b = source.read_bytes()
-            check(b.startswith(b'Language="VBSCRIPT"\r\nConst SCRIPT_VERSION = "v0.1"\r\n')
+            check(b.startswith(b'Language="VBSCRIPT"\r\nConst SCRIPT_VERSION = "v0.2"\r\n')
                   and not re.search(rb"(?<!\r)\n|\r(?!\n)", b) and b.decode('gbk').encode('gbk')==b, key)
     proc = subprocess.run([str(lib/EXE),"--self-check"], cwd=lib, env=clean_env(), capture_output=True, timeout=30)
     check(proc.returncode==0, (proc.stdout,proc.stderr))
     info = json.loads(proc.stdout)
-    check(info["ok"] and info["frozen"] and info["version"]=="v0.1" and Path(info["engine"])==lib/EXE
+    check(info["ok"] and info["frozen"] and info["version"]=="v0.2" and Path(info["engine"])==lib/EXE
           and Path(info["bridge"]) == lib/engine.BRIDGE, info)
     return dict(self_check=info, path=clean_env()["PATH"], hashes={f:sha(p) for f,p in files.items()},
                 zip_sha256=sha(ZIP), zip_bytes=ZIP.stat().st_size)
@@ -249,7 +250,7 @@ def native(app, folder):
     def run(script, func, *args):
         return app.SystemService.ExecuteScript(str(lib), 1, script, func, args)
     for f in [MAIN, engine.BRIDGE]:
-        check(run(f, "Probe", "")=="v0.1",f)
+        check(run(f, "Probe", "")=="v0.2",f)
     cmd = run(MAIN,"ResolveLaunchCommand",str(lib),False)
     check(cmd.startswith("OK|exe|") and str(lib/EXE) in cmd, cmd)
     return cmd
@@ -359,12 +360,12 @@ def tree_check(app, doc, index, extrapol=False):
     return blue, kept, metrics
 
 
-def audit(app, doc, folder, case, r, key):
+def audit(app, doc, folder, case, r, key, geometry=None):
     """No bridge calls. Query actual geometry and re-export only the pasted datum."""
     n = r["degree"]
     idx = int(r["catia"]["index"])
     blue, kept, metrics = tree_check(app,doc,idx,r["extension"]>0)
-    orig, a, ep = inputs(doc,key)
+    orig, a, ep = geometry or inputs(doc,key)
     x0, a0 = xyz(app,doc,ep), xyz(app,doc,a)
     check((a0[0]-x0[0])*(1 if key=="Front" else -1)>0, "方向")
     poles, exported = inspect_step(app,doc,blue,folder/(case+"_blue.stp"),n)
@@ -458,6 +459,307 @@ def signature(app, doc, key):
     return (c.Name, length(doc,c),properties(app, doc,c),xyz(app,doc,a).tolist(),xyz(app,doc,ep).tolist())
 
 
+def surface_inputs(app,d):
+    sel = select(d)
+    sel.Search("Topology.CGMEdge,all")
+    spa = d.GetWorkbench("SPAWorkbench")
+    edges = [sel.Item2(i).Value for i in range(1,sel.Count2+1)
+             if abs(spa.GetMeasurable(sel.Item2(i).Reference).Length-396.19)<.01]
+    edge = next(o for o in edges if ev(app,"Test=TypeName(a0)",o)=="TriDimFeatEdge")
+    sel.Clear()
+    sel.Search("Topology.CGMVertex,all")
+    v = ev(app, """Dim pt(2)
+Set s=a0.Selection
+For i=1 To s.Count2
+    a0.GetWorkbench("SPAWorkbench").GetMeasurable(s.Item2(i).Reference).GetPoint pt
+    If Abs(pt(0)-2831.72356)<0.001 And InStr(TypeName(s.Item2(i).Value),"TriDim")>0 Then
+        Set Test=s.Item2(i).Value
+        Exit For
+    End If
+Next""",d)
+    sel.Clear()
+    return edge,v
+
+
+def window_owner(hwnd):
+    import win32process
+    return win32process.GetWindowThreadProcessId(hwnd)[1]
+
+
+def windows(pid):
+    import win32gui
+    result = []
+    def visit(h, _):
+        if window_owner(h)==pid and win32gui.IsWindowVisible(h):
+            result.append(h)
+    win32gui.EnumWindows(visit,None)
+    return result
+
+
+def status_text(frame):
+    """Read only the private B33 status bar, including text owned by another process."""
+    import ctypes
+    import win32gui as gui
+    bars = []
+    def visit(h, _):
+        if gui.GetClassName(h)=="msctls_statusbar32" and gui.IsWindowVisible(h):
+            bars.append(h)
+    gui.EnumChildWindows(frame,visit,None)
+    result=[]
+    for h in bars:
+        text=ctypes.create_unicode_buffer(1024)
+        ctypes.windll.user32.SendMessageTimeoutW(ctypes.c_void_p(h),13,len(text),text,2,150,None)
+        result.append(text.value)
+    return " ".join(result)
+
+
+def guarded_pick(frame, pid, prompt, action):
+    """Observe the modal loop independently. Never synthesize global keyboard input."""
+    import threading
+    import win32con as wc
+    import win32gui as gui
+    check(window_owner(frame)==pid,"CATIA PID changed")
+    state={"prompt":None,"escape":False,"errors":[],"frame":frame}
+    stop=threading.Event()
+    def watch():
+        started=time.monotonic()
+        try:
+            while not stop.is_set():
+                check(window_owner(frame)==pid,"会话窗口变化")
+                for h in windows(pid):
+                    title=gui.GetWindowText(h)
+                    if "CATScriptErrorMessages" in title or "ScriptingERR" in title:
+                        state["errors"].append(title)
+                        if window_owner(h)==pid:
+                            gui.PostMessage(h,wc.WM_CLOSE,0,0)
+                        return
+                text=status_text(frame)
+                if prompt in text or time.monotonic()-started>8:
+                    state["prompt"]=text
+                    check(window_owner(frame)==pid,"拒绝向非测试窗口发送 Esc")
+                    gui.PostMessage(frame,wc.WM_KEYDOWN,wc.VK_ESCAPE,0x00010001)
+                    gui.PostMessage(frame,wc.WM_KEYUP,wc.VK_ESCAPE,0xc0010001)
+                    state["escape"]=True
+                    if stop.wait(.8):
+                        return
+                stop.wait(.05)
+        except Exception as exc:
+            state["errors"].append(str(exc))
+    thread=threading.Thread(target=watch,daemon=True)
+    thread.start()
+    try:
+        ret=action()
+    finally:
+        stop.set()
+        thread.join(2)
+    check(not thread.is_alive() and not state["errors"],state)
+    return ret,state
+
+
+def panel_test(app,doc,folder,pid,items):
+    """Verify exact child image, visible top-level window, foreground, topmost release and clean close."""
+    import psutil
+    import win32gui as gui
+    import win32con as wc
+    lib=folder/"portable"
+    expected=lib/EXE
+    parent=psutil.Process(pid)
+    previous={p.pid for p in parent.children()}
+    check(select(doc,*items).Count2==3,"未能预选三个对象")
+    app.SystemService.ExecuteScript(str(lib),1,MAIN,"CATMain",())
+    deadline=time.monotonic()+50
+    proc=None
+    handle=None
+    meta={}
+    try:
+        while time.monotonic()<deadline:
+            if proc is None:
+                for child in parent.children():
+                    if child.pid not in previous and Path(child.exe())==expected:
+                        proc=child
+                        break
+            if proc is not None:
+                check(proc.is_running(),"面板出现前引擎已退出")
+                for h in windows(proc.pid):
+                    title=gui.GetWindowText(h)
+                    if gui.GetClassName(h)=="TkTopLevel" and "F94" in title and engine.VERSION in title:
+                        handle=h
+                        break
+                if handle:
+                    break
+            time.sleep(.04)
+        check(handle is not None,"未显示 v0.2 面板")
+        path=proc.environ()["PATH"]
+        check(not re.search("python|anaconda|[.]venv",path,re.I),path)
+        foreground=False
+        topmost=False
+        for _ in range(25):
+            check(window_owner(handle)==proc.pid and gui.IsWindowVisible(handle), "面板不可见")
+            foreground |= gui.GetForegroundWindow()==handle
+            topmost |= bool(gui.GetWindowLong(handle,wc.GWL_EXSTYLE)&wc.WS_EX_TOPMOST)
+            time.sleep(.05)
+        x,y,x1,y1=gui.GetWindowRect(handle)
+        released=not bool(gui.GetWindowLong(handle,wc.GWL_EXSTYLE)&wc.WS_EX_TOPMOST)
+        meta=dict(pid=proc.pid,parent=pid,exe=proc.exe(),path=path,hwnd=handle,
+                  title=gui.GetWindowText(handle),width=x1-x,height=y1-y,visible=bool(gui.IsWindowVisible(handle)),
+                  foreground=foreground,topmost=topmost,released=released)
+        check(meta["visible"] and x1-x>400 and y1-y>250 and topmost and released and foreground,meta)
+    finally:
+        if handle and gui.IsWindow(handle) and window_owner(handle)==proc.pid:
+            gui.PostMessage(handle,wc.WM_CLOSE,0,0)
+            meta["exit_code"]=proc.wait(15)
+            check(not proc.is_running() and not gui.IsWindow(handle) and meta["exit_code"]==0,meta)
+    check(doc.Saved and doc.Selection.Count2==0,"关闭面板后输入状态发生改变")
+    return meta
+
+
+def make_join(app,doc):
+    p=doc.Part
+    base,anchor,ep=inputs(doc,"Front")
+    group=p.HybridBodies.Add()
+    group.Name="F94_M5_Inputs"
+    p.InWorkObject=group
+    f=p.HybridShapeFactory
+    ref=p.CreateReferenceFromObject
+    def add(obj,name):
+        group.AppendHybridShape(obj)
+        obj.Name=name
+        p.UpdateObject(obj)
+        return obj
+    ext_pt=add(f.AddNewPointCoord(2815.6,574.36,1576.95),"M5_End")
+    lead=add(f.AddNewLinePtPt(ref(ext_pt),ref(ep)),"M5_Lead")
+    curve=f.AddNewJoin(ref(lead),ref(base))
+    curve.SetConnex(True)
+    curve.SetSimplify(False)
+    curve.SetDeviation(.001)
+    add(curve,"M5_Join")
+    ext=add(f.AddNewExtremum(ref(curve),f.AddNewDirectionByCoord(1.,0.,0.),0),"M5_Extremum")
+    p.Update()
+    hide(doc,lead,ext_pt,ext)
+    return curve,ep,ext
+
+
+def wire_vertices(app,doc,curve):
+    sel=select(doc,curve)
+    sel.Search("Topology.CGMVertex,sel")
+    values=[sel.Item2(i).Value for i in range(1,sel.Count2+1)]
+    info=ev(app,"""Dim pt(2)
+Set s=a0.Selection
+For i=1 To s.Count2
+    a0.GetWorkbench("SPAWorkbench").GetMeasurable(s.Item2(i).Reference).GetPoint pt
+    Test=Test & TypeName(s.Item2(i).Value) & "|" & Join(pt,",") & ";"
+Next""",doc)
+    sel.Clear()
+    data=[(name,[float(x) for x in pt.split(",")]) for name,pt in
+          (row.split("|") for row in info.rstrip(";").split(";"))]
+    check(len(data)==3 and sum(t.startswith("NotWireBoundary") for t,_ in data)==1,data)
+    idx=min(range(len(data)),key=lambda i:data[i][1][0])
+    check(data[idx][0].startswith("ZeroDimFeatVertex") and abs(data[idx][1][0]-2815.6)<.001,data)
+    return values[idx],data
+
+
+def interaction(app,folder,pid,doc,done):
+    lib=folder/"portable"
+    frame=ev(app,'Set Test=CreateObject("MSAPC.Apc.7.1")').hWnd
+    check(window_owner(frame)==pid,"未匹配隔离进程")
+    def run(name):
+        return app.SystemService.ExecuteScript(str(lib),1,MAIN,name,())
+    cf,pf=run("CurveFilters"),run("PointFilters")
+    check(tuple(cf)==("MonoDim","Edge") and tuple(pf)==("Point","ZeroDim","Vertex"),(cf,pf))
+    hide(doc,doc.Part.HybridBodies.Item(1),hidden=False)
+    make_join(app,doc)
+    doc.Save()
+    doc.Activate()
+    group=doc.Part.HybridBodies.Item("F94_M5_Inputs")
+    curve=group.HybridShapes.Item("M5_Join")
+    extremum=group.HybridShapes.Item("M5_Extremum")
+    vertex,vertices=wire_vertices(app,doc,curve)
+    c,a,ep=inputs(doc,"Front")
+    edge,surface_vertex=surface_inputs(app,doc)
+    surface=doc.Part.HybridBodies.Item(1).HybridShapes.Item("OPEN_SHELL #41")
+    def snapshot():
+        return (doc.Saved,doc.Part.HybridBodies.Count,doc.Part.Parameters.Count,group.HybridShapes.Count,
+                length(doc,curve),signature(app,doc,"Front"),sha(Path(doc.FullName)))
+    original=snapshot()
+    check(original[0],"测试副本未保存")
+    tests={}
+    def pick(name,obj,filters,expected):
+        check(select(doc,obj).Count2==1,name)
+        prompt="F94-I1-"+name
+        def action():
+            # B33 Evaluate cannot marshal a nested Python SAFEARRAY. Split the exact macro values in VB.
+            return ev(app,"""Dim sel
+Set sel=CATIA.ActiveDocument.Selection
+filters=Split(a0,"|")
+status=sel.SelectElement2(filters,a1,True)
+Test=status
+If status="Normal" Then Test=Test & "|" & TypeName(sel.Item2(1).Value) & "|" & sel.Item2(1).Type""",
+                      "|".join(filters),prompt)
+        reply,guard=guarded_pick(frame,pid,prompt,action)
+        pieces=reply.split("|")
+        item=None
+        if expected:
+            check(pieces[0]=="Normal" and pieces[1]==expected and not guard["escape"],(name,reply,guard))
+            item=doc.Selection.Item2(1).Value
+        else:
+            check(reply=="Cancel" and guard["escape"] and prompt in guard["prompt"],(reply,guard))
+        doc.Selection.Clear()
+        tests[name]=dict(result=pieces[0],object_type=pieces[1] if expected else "HybridShapeSurfaceExplicit",
+                         matched=pieces[2] if expected else None,guard=guard)
+        return item
+
+    pick("Front",c,cf,"HybridShapeCurveExplicit")
+    whole=pick("Join",curve,cf,"HybridShapeAssemble")
+    selected_edge=pick("SurfaceEdge",edge,cf,"TriDimFeatEdge")
+    anchor=pick("Front_A",a,pf,"HybridShapePointOnCurve")
+    pick("Extremum",extremum,pf,"HybridShapeExtremum")
+    endpoint=pick("JoinVertex",vertex,pf,"ZeroDimFeatVertexOrWireBoundaryMonoDimFeatVertex")
+    selected_vertex=pick("SurfaceVertex",surface_vertex,pf,"TriDimFeatVertexOrBiDimFeatVertex")
+    pick("SurfaceRejected",surface,cf,None)
+    check(snapshot()==original,"I1 改动文档")
+    check(tests["Join"]["matched"]=="MonoDim" and tests["Extremum"]["matched"]=="ZeroDim",tests)
+    check(all(tests[k]["matched"]=="Vertex" for k in ("JoinVertex","SurfaceVertex")),tests)
+    done("I1",dict(curve=cf,point=pf,tests=tests,unchanged=True))
+
+    select(doc)
+    check(doc.Selection.Count2==0 and "1/3" not in status_text(frame),"I2 初始状态")
+    _,esc=guarded_pick(frame,pid,"1/3",lambda: run("CATMain"))
+    check(esc["escape"] and "1/3" in esc["prompt"] and doc.Selection.Count2==0 and snapshot()==original,esc)
+    done("I2",dict(**esc,unchanged=True))
+
+    panels={}
+    for label,items in [("Front",[c,a,ep]),("SurfaceEdge",[selected_edge,anchor,selected_vertex])]:
+        panels[label]=panel_test(app,doc,folder,pid,items)
+        check(snapshot()==original,"I3 关闭后文档改变")
+        print("I3",label,panels[label],flush=True)
+    done("I3",dict(panels=panels,unchanged=True))
+
+    capture(app,doc,"Front",folder,"M5","Before")
+    # Reuse the actual SelectElement2 values, long after Clear and the two interactive launches.
+    r=invoke(app,folder,doc,[whole,anchor,endpoint],"M5")
+    check(r["ok"] and r.get("catia",{}).get("index")==1,r.get("error"))
+    check(original[4]==length(doc,curve) and original[5]==signature(app,doc,"Front"),"M5 输入变化")
+    r["vertices"]=vertices
+    r["input_length"]=original[4]
+    r["source_unchanged"]=True
+    hide(doc,doc.Part.HybridBodies.Item(1))
+    doc.Part.Update()
+    capture(app,doc,"Front",folder,"M5","After")
+    result=folder/"M5_After.CATPart"
+    doc.SaveAs(str(result))
+    doc.Close()
+    doc=app.Documents.Open(str(result))
+    doc.Part.Update()
+    curve=doc.Part.HybridBodies.Item("F94_M5_Inputs").HybridShapes.Item("M5_Join")
+    _,points=wire_vertices(app,doc,curve)
+    check(points==vertices and abs(length(doc,curve)-original[4])<1e-6,"M5 重开后顶点或长度变化")
+    anchor=inputs(doc,"Front")[1]
+    ep=doc.Part.HybridBodies.Item("F94_M5_Inputs").HybridShapes.Item("M5_End")
+    r["audit"]=audit(app,doc,folder,"M5",r,"Front",(curve,anchor,ep))
+    doc.Close()
+    done("M5",r)
+
+
 def test_cases(app,folder,record):
     def open_copy(name, prefix):
         path = folder/(prefix+"_"+name)
@@ -468,6 +770,7 @@ def test_cases(app,folder,record):
         record[case]=result
         (folder/"progress.json").write_text(json.dumps(record, ensure_ascii=False,indent=2), encoding="utf-8")
         print(case,"PASS",flush=True)
+    interaction(app,folder,record["pid"],open_copy(REAL,"Interactive"),done)
     for case,key in [("M1","Front"),("M2","Rear")]:
         d = open_copy(REAL,case)
         before = signature(app,d,key)
@@ -555,24 +858,7 @@ def test_cases(app,folder,record):
     # Native topology, not the explicit inputs. Use the existing A on the corresponding edge.
     d = open_copy(REAL,"Edge")
     hide(d, d.Part.HybridBodies.Item(1), hidden=False)
-    sel = select(d)
-    sel.Search("Topology.CGMEdge,all")
-    spa = d.GetWorkbench("SPAWorkbench")
-    edges = [sel.Item2(i).Value for i in range(1,sel.Count2+1)
-             if abs(spa.GetMeasurable(sel.Item2(i).Reference).Length-396.19)<.01]
-    edge = next(o for o in edges if ev(app,"Test=TypeName(a0)",o)=="TriDimFeatEdge")
-    sel.Clear()
-    sel.Search("Topology.CGMVertex,all")
-    v = ev(app, """Dim pt(2)
-Set s=a0.Selection
-For i=1 To s.Count2
-    a0.GetWorkbench("SPAWorkbench").GetMeasurable(s.Item2(i).Reference).GetPoint pt
-    If Abs(pt(0)-2831.72356)<0.001 And InStr(TypeName(s.Item2(i).Value),"TriDim")>0 Then
-        Set Test=s.Item2(i).Value
-        Exit For
-    End If
-Next""",d)
-    sel.Clear()
+    edge,v=surface_inputs(app,d)
     result=invoke(app,folder,d,[edge,inputs(d,"Front")[1],v],"Edge")
     check(result["ok"] and result["catia"]["endpoint"]<.001,"边线与顶点")
     tree_check(app,d,1)
@@ -585,7 +871,7 @@ def worker(folder, create=False):
     files=[RAW, BASE/REAL, BASE/SYN]
     if not create:
         check(all(not f.stat().st_mode & stat.S_IWRITE for f in files[1:]), "样件应为只读")
-        record=dict(date=dt.datetime.now().isoformat(timespec='seconds'),version="v0.1",environment="V5-6R2023 B33 SP4",
+        record=dict(date=dt.datetime.now().isoformat(timespec='seconds'),version="v0.2",environment="V5-6R2023 B33 SP4",
                     folder=str(folder),inputs={f.name:sha(f) for f in files},V0=portable(folder))
     app,pid=isolated(folder)
     check(app.Visible and not app.Documents.Count,"非空会话")
@@ -614,7 +900,7 @@ def worker(folder, create=False):
         time.sleep(.15)
     check(pid not in win32process.EnumProcesses(),"隔离会话未退出")
     (folder/"verified.json").write_text(json.dumps(record,ensure_ascii=False,indent=2),encoding="utf-8")
-    print("V0 M1 M2 M3 M4 Edge PASS",flush=True)
+    print("V0 I1 I2 I3 M1 M2 M3 M4 M5 Edge PASS",flush=True)
 
 
 if __name__ == "__main__":

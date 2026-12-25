@@ -1,17 +1,23 @@
-# F94 行李架曲线拉弯曲率光顺优化 · v0.1
+# F94 行李架曲线拉弯曲率光顺优化 · v0.2
 
 在 CATPart 中重做一条开放线框或边线的端部。输入顺序为待调曲线、分界点 A、待调端点。端点至 A 必须沿整车绝对 X 严格单调，正反向均可。原曲线与两点保持原样，保留段由原线直接切分。适合先检查铝型材拉弯趋势，再用接合整线扫掠或建面。本工具不会修改 A 面。
 
+## v0.2 交互修复
+
+修复 B33 未预选时提示“不支持 Curve 自动对象名称”的问题。第一步使用 MonoDim、Edge，优先拾取整个线框，也接受曲面边。第二、三步使用 Point、ZeroDim、Vertex，支持显式点、极值点、曲线与曲面顶点。多段 Join 请在树上选整条曲线，端点须是整条曲线的起点或终点，不能选中间接缝。若 CATIA 将整条 Join 和它自身的顶点合并为同一预选项，清空选择后启动宏，再按“1/3、2/3、3/3”逐步拾取。也可以预选独立的端点特征。
+
+从旧版升级时完整解压到单独目录，确认宏库和引擎路径指向同一份 v0.2。面板打开后短暂置前并自动解除置顶。若仍看到旧报错或旧版标题，请检查宏库中是否仍挂载旧目录。
+
 ## 免安装使用
 
-1. 在 Windows x64 本地目录完整解压 `F94_v0.1_免安装.zip`。保留两个宏、此说明与 `runtime/F94_Engine/` 的相对位置。目标环境为中文 CATIA V5-6R2023 B33 SP4，需有 GSD、SPA 测量与 STEP 读入能力。无需另装 Python 或联网。
+1. 在 Windows x64 本地目录完整解压 `F94_v0.2_免安装.zip`。保留两个宏、此说明与 `runtime/F94_Engine/` 的相对位置。目标环境为中文 CATIA V5-6R2023 B33 SP4，需有 GSD、SPA 测量与 STEP 读入能力。无需另装 Python 或联网。
 2. 在 CATIA 按 Alt+F8，进入“宏库”，选择“目录”，添加**直接含两个 CATScript 的文件夹**。源码版添加项目的“源码”目录。两个脚本为简体中文 CP936、无 BOM、CRLF。
 3. 首次若提示定位引擎，选择 `runtime\F94_Engine\F94_Engine.exe`。可设置 F94_HOME 指向宏目录。显式 F94_ENGINE_EXE 优先，其次是同目录或上级的免安装引擎和记忆路径，最后才尝试带源码的 Python 环境。多套版本并存时移除旧宏库或清空旧环境变量。
 4. 建议先另存工作副本。运行期间保持此零件活动，勿切换文档、编辑输入或使用剪贴板。临时几何复制会覆盖系统剪贴板。CATIA 与引擎需以相同权限运行。
 
 ## F94_CurveFairing.CATScript
 
-**交互入口 CATMain，v0.1。** 仅适用于活动 CATPart。在结构树按住 Ctrl 依次选 3 项后运行，或清空选择再运行，按状态栏逐项点选。第三项可选点特征或曲线端顶点。拾取中按 Esc 即取消。若多个边具有相同端点，先提取为开放的显式曲线。
+**交互入口 CATMain，v0.2。** 仅适用于活动 CATPart。在结构树按住 Ctrl 依次选 3 项后运行，或清空选择再运行，按状态栏逐项点选。第三项可选点特征或曲线端顶点。拾取中按 Esc 即取消。若多个边具有相同端点，先提取为开放的显式曲线。
 
 在配套基准件的可写副本中，可选 `F94_Inputs` 下的 `Front → Front_A → Front_E`，或 `Rear → Rear_A → Rear_E`。实车前端按弧长 320 mm 取 A，后端按 300 mm 取 A。原 A 面在隐藏集中。基准件另存于工程目录的“测试样件”，免安装包不含车辆数据。
 
@@ -30,7 +36,7 @@
 
 ## F94_CatiaBridge.CATScript
 
-**无弹窗接口，v0.1。** CATMain 为空入口，不必直接运行。由引擎在启动宏传来的同一 CATPart 会话通过 SystemService.ExecuteScript 调用。Sample(curve,anchor,endpoint) 从三个选中对象获取引用，在临时零件副本中采样并关闭。WriteResult(curve,anchor,endpoint,path,ext) 仅供引擎校验通过后调用，导入单段 AP214，粘贴无链接结果，检查端点、Split 方向和 Join 长度。ext 为 0 表示不创建延伸。桥接写入失败时尝试删除本轮结果集，若提示未清理，请检查该集后决定是否放弃副本。
+**无弹窗接口，v0.2。** CATMain 为空入口，不必直接运行。由引擎在启动宏传来的同一 CATPart 会话通过 SystemService.ExecuteScript 调用。Sample(curve,anchor,endpoint) 从三个选中对象获取引用，在临时零件副本中采样并关闭。WriteResult(curve,anchor,endpoint,path,ext) 仅供引擎校验通过后调用，导入单段 AP214，粘贴无链接结果，检查端点、Split 方向和 Join 长度。ext 为 0 表示不创建延伸。桥接写入失败时尝试删除本轮结果集，若提示未清理，请检查该集后决定是否放弃副本。
 
 ## 自动化与构建
 
@@ -39,5 +45,5 @@ Python + NumPy 执行共享 X 控制距的多起点搜索、G3 闭式消元及�
 - 在解压目录运行 `runtime\F94_Engine\F94_Engine.exe --self-check`，成功时 JSON 含 ok、version、frozen、bridge 和运行路径。
 - 无头调用示例为 `F94_Engine.exe --headless --session <临时凭据路径> --radius 300 400 --degree 6 --extrema 0 --max-dkds 2e-5 --target 1 --output-extrapol --extension 100 --write --json result.json`。不带 --write 只预览。--degree 0 为自动。超限时 exceeds_target_dev 为 true，无 catia 写入回执。输入异常返回中文 error 和退出码 2。
 - 凭据需由调用方为本次运行新建，内容为 ASCII F94。调用方在引擎启动后以同目录入口宏的 ConnectSession 传入凭据路径、零件文档、曲线、点 A 和端点 COM 对象。禁止用全局活动对象替代。完整示例见项目“验收记录/f94_machine.py”。无人值守调用应设置超时。
-- 在工程根目录使用带 Tcl/Tk 的 64 位 Python 3.12，运行 `powershell -ExecutionPolicy Bypass -File .\打包构建\build_runtime.ps1`。脚本创建独立 .venv，读取两份依赖清单，按 spec 构建 onedir，自检并打 ZIP。仅改宏或说明可加 -ZipOnly。机验驱动在装有 pywin32、NumPy 和 Pillow 的测试环境执行 `python -B 验收记录/f94_machine.py`，仅在外部临时副本运行。
-- 若无法启动，先看自检与宏路径。若导入失败，检查 STEP 许可与工作目录权限。若无解，先把 A 移至曲率稳定区，核对最小半径及变化率。错误提示后勿盲目保存。菜单拾取、Esc、面板缩放和用户保存选择另行人工核对。
+- 在工程根目录使用带 Tcl/Tk 的 64 位 Python 3.12，运行 `powershell -ExecutionPolicy Bypass -File .\打包构建\build_runtime.ps1`。脚本创建独立 .venv，读取两份依赖清单，按 spec 构建 onedir，自检并打 ZIP。仅改宏或说明可加 -ZipOnly。机验驱动在装有 pywin32、NumPy、psutil 和 Pillow 的测试环境执行 `python -B 验收记录/f94_machine.py`，仅在外部临时副本运行。
+- 若无法启动，先看自检与宏路径。若导入失败，检查 STEP 许可与工作目录权限。若无解，先把 A 移至曲率稳定区，核对最小半径及变化率。错误提示后勿盲目保存。机验覆盖真实过滤器、空选择启动与 Esc、预选启动面板及关闭。鼠标逐步点选、面板缩放、人工确认写入与保存选择另行核对。

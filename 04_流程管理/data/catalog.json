@@ -16475,7 +16475,7 @@
       "excelStatus": "",
       "excelNotes": "",
       "status": "released",
-      "version": "v0.1",
+      "version": "v0.2",
       "userRequirement": "针对行李架拉弯工艺对空间曲线局部区间[端点,点A]进行XY/ZX双平面曲率光顺，点A严格G3、端点严格G0、严禁反弯、至多1个平滑单峰/谷、Rmin默认250mm可调、曲率变化率默认不限可按需输入，硬光顺优先下极小化3D最大法向偏差(目标0-1mm)，输出精确单段5/6阶新蓝线与Join整线。",
       "lastError": "",
       "reworkNote": "",
@@ -16483,16 +16483,16 @@
         "agyConversationId": "980ae98b-23a6-4c8d-aeeb-f820ffd9b7c1",
         "agyConversationTitle": null,
         "agyRunState": null,
-        "cospanJobId": "codex-261225112217-b229b0",
+        "cospanJobId": "codex-261225125905-a2bccb",
         "cospanSessionId": "01a2acef-fe5e-7e80-b8c0-3d6ea01ce399",
         "planMarkdown": "# F94 行李架曲线拉弯曲率光顺优化 — 技术方案与验收标准（v0.1）\n\n## 1. 目标与工程场景\n\n- **业务场景**：汽车行李架（长条形外饰 A 面，如基准件 `J08 K4.5 A SURFACE.CATPart`）铝型材**拉弯工艺**曲线造型优化。待调曲线整体沿整车绝对坐标系 X 轴延伸，主体段顺滑，但两端局部区间（`[端点, 点A]`）常存在反弯（曲率变号）、急弯尖峰（$R$ 骤降）和曲率梳波动，导致拉弯起皱、回弹突变与端部工艺延伸发散。\n- **核心目标**：人工选定**待调曲线**、**点 A**、**端点**后，在绝对坐标系 **XY 平面（Y 向曲率）**与 **ZX 平面（Z 向曲率）**分别执行硬约束曲率光顺优化，输出与原曲线 3D 法向偏差尽量小（目标 0~1 mm）的**精确单段 5 阶 / 6 阶 3D Bezier 新光顺曲线（蓝线）**及与点 A 另一侧保留原曲线 **Join 后的整线**。\n- **关于“端部曲率延伸（黄线）”的处理**：在“端点 G0 严格固定、切向/曲率自由放开 + 点 A 严格 G3”条件下，求解与分割投影**不依赖**原曲线端部曲率延伸（避免原端点毛刺经曲率延伸放大干扰优化）；默认不在结构树保留黄线，但在求解时顺带监控端点曲率变化趋势以保证后续拉弯端部延伸顺畅，并提供默认关闭的可选项“额外输出端部曲率延伸检查线”。\n\n---\n\n## 2. 输入、参数与输出规范\n\n### 2.1 交互输入\n- **必选几何（支持预选或运行后依次拾取，任意一步按 Esc 安全取消且不改模）**：\n  1. **待调曲线**：开放空间曲线（HybridShape 线框曲线 / 边界提取线 / Explicit 曲线等），在 `[端点, 点A]` 区间沿绝对 X 轴单调（前、后端正反 X 向均支持）；\n  2. **点 A**：位于待调曲线上的分界点（点 A 另一侧原曲线保持完全不变）；\n  3. **端点**：待调曲线两端点之一（支持选取显式点特征或曲线端点顶点；自动校验端点落于曲线起/终点，并据此判定前/后端方向）。\n- **可调工艺参数（紧凑中文参数面板，均带默认值支持一键确认；无头模式通过 CLI 参数传入）**：\n  | 参数 | 默认值 | 说明 |\n  | --- | --- | --- |\n  | 最小弯曲半径 $R_{\\min}$ | `250 mm` | XY、ZX 平面硬下限（支持统一设置或勾选分填 $R_{\\min,XY}$ / $R_{\\min,ZX}$） |\n  | 最大曲率变化率 $|d\\kappa/ds|_{\\max}$ | 空（不限） | 默认不卡硬上限；有工艺要求时输入正值（单位 $\\text{mm}^{-2}$）即作为硬约束生效 |\n  | 3D 最大法向偏差目标 $\\delta_{\\max}$ | `1.0 mm` | 硬光顺优先前提下的目标参考线（策略 1：可行域内求最小偏差，超限时醒目提示） |\n  | 曲率单调性模式 | `≤1 个平滑单峰/谷` | 允许严格单调（0 极值）或最多 1 个极值，严禁过峰/谷后再次变向（可选切为“严格单调 0 极值”） |\n  | 单段阶次模式 | `自动（5→6 阶）` | 优先 5 阶单段；若 6 阶能使无解转有解或显著降低 3D 偏差则自动采用 6 阶（可选固定 5 阶 / 固定 6 阶） |\n  | 额外输出端部曲率延伸检查线 | 关闭 | 默认关闭保持结构树极简；开启时可设延伸长度（默认 `100 mm`） |\n\n### 2.2 边界与光顺判定条件（全部在 XY、ZX 绝对平面分别严格校验）\n1. **点 A 衔接（接原红线）**：严格 **G3 连续**（位置 G0、切向 G1、曲率 $\\kappa$ G2、曲率变化率 $d\\kappa/ds$ G3 与点 A 保留侧原曲线精确匹配）。\n2. **端点约束**：**位置严格 G0 固定**在原端点（实测距离 $< 0.001\\text{ mm}$），切向与曲率自由放开。\n3. **严禁非预期反弯（硬红线）**：以点 A 处曲率符号 $\\sigma = \\operatorname{sign}(\\kappa_A)$ 为基准（若 $|\\kappa_A| < 10^{-6}\\text{ mm}^{-1}$ 则按原段主弯方向定号），全段满足 $\\sigma \\cdot \\kappa(s) \\ge 0$，曲率梳零过零变号。\n4. **单调 / 至多单峰单谷（硬红线）**：曲率导数 $\\kappa'(s)$ 在内部至多 1 次变号（允许严格单调或单一平滑拱/谷，**严禁 2 次及以上变向/波浪**）。\n5. **最小弯曲半径（硬红线）**：全段 $|R(s)| = 1/|\\kappa(s)| \\ge R_{\\min}$（默认 250 mm）。\n6. **曲率变化率**：用户留空时不卡硬上限，但目标函数附带极小权重最小曲率变化能量 $\\int (d\\kappa/ds)^2 ds$ 使曲率梳柔和无尖峰；用户输入上限时作为硬约束校验。\n7. **策略 1（硬光顺优先，压小 3D 偏差）**：仅在满足 1~6 全部硬判据的可行解中最小化 **3D 最大法向偏差**（辅以 RMS 偏差与轻微曲率变化能量）；若可行域最优偏差仍 $> \\delta_{\\max}$，在预览报告中明确标示实际偏差与瓶颈项（如 XY 还是 ZX 触发反弯/$R_{\\min}$），由工程师决定“仍写入”或“取消并移动点 A/调整参数”，**绝不静默输出不光顺曲线**。\n\n### 2.3 CATIA 输出结果（极简干净结构树，不改动原曲线）\n在当前 CATPart 中新建自动编号几何图形集 `F94_曲线光顺结果_N`（不覆盖历史运行结果），默认仅保留用户指定的 2 个可见几何结果：\n1. **`F94_新光顺曲线_N`**（蓝色 `RGB(0,112,255)`）：精确单段 5 阶或 6 阶 3D Bezier 曲线（CATIA 原生识别为 1 段 5/6 阶，无多余内节点）；\n2. **`F94_接合整线_N`**：将 `F94_新光顺曲线_N` 与点 A 另一侧保留原曲线通过 `HybridShapeAssemble`（Join，G0/G1 连续校验，合并公差 `0.001 mm`）生成的整条曲线（用于 Join 的内部保留段 `Split` 自动折叠/隐藏在内部子集 `F94_内部参考` 中，保持用户工作视图极简；原始待调曲线保持原样不被破坏）。\n- 同步在 `F94_曲线光顺结果_N`（或面板报告）展示完整量化对比（优化前后 3D 最大/RMS 偏差、Y/Z 分向偏差、阶次与段数、点 A 实测 G0/G1/G2/G3 误差、端点 G0 误差、XY/ZX 反弯数、极值数、最小弯曲半径 $R_{\\min}$、最大 $|d\\kappa/ds|$ 及改善倍数）。\n\n---\n\n## 3. 技术路线与核心算法设计\n\n### 3.1 技术选型：CATScript 入口与桥接 + Python 免安装计算引擎（沿用 F89 成熟架构）\n- **选型依据**：需要高精度 G3 边界微分提取、带硬约束的非线性全局+局部寻优（NumPy/SciPy），以及通过标准 STEP AP214 `B_SPLINE_CURVE_WITH_KNOTS`（`.PIECEWISE_BEZIER_KNOTS.`）向 CATIA 注入**精确单段 5/6 阶 Bezier**（纯 VBScript 无法可靠求解非线性约束优化，且 GSD `AddNewSpline` 会生成多段样条而非单段低阶 Bezier）。\n- **免安装交付**：使用 PyInstaller `--onedir` 构建 Windows x64 引擎至 `runtime/F94_Engine/F94_Engine.exe`，支持 `--self-check` 与无 Python/Anaconda 环境直接运行；打包为 `打包构建/F94_v0.1_免安装.zip`。\n\n### 3.2 核心数学模型（共用单调参数化 $x(t)$ 的精确单段 3D Bezier）\n1. **点 A 精确 G3 微分提取**：在 CATIA 中沿待调曲线在点 A 保留侧做局部高密度采样（靠近点 A 加密采样），按绝对坐标投影到 XY/ZX 平面，采用以点 A 为锚点的加权高阶局部拟合（带拟合残差自检）精确提取 $(y_A, y'_A, y''_A, y'''_A)$ 与 $(z_A, z'_A, z''_A, z'''_A)$；兼容前后端（$x_0 < x_A$ 与 $x_0 > x_A$）。\n2. **精确单段参数化表达**：\n   $$P(t) = \\sum_{i=0}^{n} (x_i, y_i, z_i) B_{i,n}(t), \\quad t \\in [0, 1], \\quad n \\in \\{5, 6\\}$$\n   - 控制点 X 坐标严格单调（通过归一化正区间权重 $w_k \\ge 0.04$ 参数化，杜绝打结与退化），XY 投影 $(x(t), y(t))$ 与 ZX 投影 $(x(t), z(t))$ **共用同一 $x(t)$**，从而保证 3D 曲线天然就是**精确单段 $n$ 阶 3D Bezier**（避免 CATIA `Combine` 产生多段碎弧）；\n   - 通过链式法则在 $t = 1$（点 A）闭式消元求解后 4 个控制点 $(y_{n-3}\\dots y_n)$ 与 $(z_{n-3}\\dots z_n)$，**数学精确锁死点 A 的 G3 连续**；\n   - 固定 $(x_0, y_0, z_0)$ 为原端点，**数学精确锁死端点 G0 位置**。\n3. **两阶段硬约束可行域寻优**：\n   - **阶段 1（固定 $x$ 分布下的 2D 解耦全局初值搜索）**：对多组典型 $x$ 分布（均匀、端点加密、点 A 加密及拉丁超立方采样），XY 与 ZX 完全解耦成仅 1 维（5 阶）或 2 维（6 阶）子问题，快速扫出严格满足“无反弯 + 极值 $\\le 1$ + $R \\ge R_{\\min}$ + 可选 $|d\\kappa/ds|$”的可行种子；\n   - **阶段 2（联合精优 3D 最大法向偏差）**：以阶段 1 可行种子出发，对共享 $x$ 分布与 $(y_{\\text{free}}, z_{\\text{free}})$ 做联合精优（Nelder-Mead / Powell / 差分进化兜底），在 401 点密集网格上严格校验无反弯、单峰/单调、$R_{\\min}$、$|d\\kappa/ds|$ 及精确点到折线/曲线的 3D 最大法向偏差，保证任何输出均硬性合规。\n4. **精确注入 CATIA 与无缝 Join**：\n   - 将求解得到的 6 个（5 阶）或 7 个（6 阶）控制点写入标准 STEP AP214 单段 Bezier 文件，经 `CATIA.Documents.Open`（按 F89 已验证的 B33 `ActiveDocument` 兼容模式）→ `Copy` → `PasteSpecial(\"CATPrtResultWithOutLink\")` 写入目标 CATPart 的 `F94_曲线光顺结果_N`，再通过 `AddNewSplit` + `AddNewAssemble` 完成与保留原红线的 Join 整线构建。\n\n---\n\n## 4. 项目文件规划\n\n所有开发文件均位于 `E:\\CATIA Developent\\02_功能项目\\F94_行李架曲线拉弯曲率光顺优化\\`：\n- `源码/F94_CurveFairing.CATScript`：交互主宏（`CATMain` 入口，ASCII/CP936 无 BOM、CRLF、`Language=\"VBSCRIPT\"`、`Const SCRIPT_VERSION = \"v0.1\"`，无类型 `Selection`、选曲/选点/取消处理、定位并启动 `F94_Engine.exe`）\n- `源码/F94_CatiaBridge.CATScript`：CATIA 无弹窗桥接宏（采样待调曲线/点 A/端点、校验拓扑、STEP 单段曲线导入粘贴、蓝色着色、Split + Join 整线、回读 CATIA 实测几何指标，供引擎通过 `ExecuteScript` 调用）\n- `源码/F94_FairingEngine.py`：核心计算、Tkinter 参数与结果预览界面（含 XY/ZX 曲率梳对比简图）、CLI 无头接口（`--self-check` / `--headless`）与 STEP 单段 Bezier 生成器\n- `打包构建/F94_Engine.spec`、`打包构建/build_runtime.ps1`：PyInstaller `--onedir` 打包与免安装 ZIP 构建脚本\n- `runtime/F94_Engine/F94_Engine.exe`（不入 Git，发布时镜像至 `03_发布包/` 并上传 GitHub Releases）\n- `测试样件/`（只读基准件）：\n  - `F94_J08_RoofRail_FrontRear.CATPart`：基于用户真实件 `J08 K4.5 A SURFACE.CATPart` 提取前后段待调长边曲线及典型点 A、端点构造的实车基准件\n  - `F94_Synthetic_G3_Validation.CATPart`：带解析 G3 主体 + 已知端部反弯与 $R<250\\text{ mm}$ 尖峰的受控基准件（含正反 X 方向、超差边界与非单调 X 异常用例）\n- `README.md`：完整中文使用说明（含免安装解压、宏库挂载、对象拾取、参数含义、预期结果、故障排查及无弹窗自动化接口）\n- `验收记录/自动验证.md`、`验收记录/机验产物/*.CATPart`、`验收记录/机验截图/*.jpg`\n\n---\n\n## 5. CATIA 实机自动验证计划（无人值守，临时副本隔离）\n\n1. **格式与运行时自检**：校验 `.CATScript` 无 BOM / CRLF / `Language=\"VBSCRIPT\"` / `SCRIPT_VERSION`；将 `F94_v0.1_免安装.zip` 解压至工作区外独立目录，在移除 Python/Anaconda 的干净 PATH 下执行 `F94_Engine.exe --self-check` 通过。\n2. **M1 实车 J08 前段标准工况**（默认参数：R250、不限变化率、≤1 单峰、自动 5→6 阶）：验证输出仅含可见的蓝线 + Join 整线；CATIA 回读端点 G0 误差 $< 0.001\\text{ mm}$；点 A 实测 G0 $< 0.001\\text{ mm}$、G1 $< 0.05^\\circ$、G2/G3 与保留红线连续；XY/ZX 均 0 反弯、极值 $\\le 1$、$R_{\\min} \\ge 250\\text{ mm}$；3D 最大法向偏差 $\\le 1.0\\text{ mm}$ 且显著优于原曲线缺陷；Join 整线在 CATIA 内无报错更新。\n3. **M2 实车 J08 后端（反向 X）工况**：验证从大 X 端点向小 X 点 A 的反向求解同样精确收敛且 Join 无误。\n4. **M3 解析受控件严格回归（含单段阶次与 $R_{\\min}$ / $|d\\kappa/ds|$ 参数生效检验）**：\n   - 验证固定 5 阶与自动 5→6 阶行为；\n   - 验证 STEP 导入曲线确为单段 5 阶或 6 阶且原待调曲线未被修改；\n   - 验证开启“严格单调 0 极值”与显式输入 $|d\\kappa/ds|_{\\max}$ 上限时，结果严格服从新阈值；\n   - 验证开启可选“输出端部曲率延伸检查线”时正确生成且关闭时不产生多余特征。\n5. **M4 超差与异常边界保护**：\n   - 在含大反弯唇边导致任何无反弯解均 $> 1.0\\text{ mm}$ 的实车边（如 J08 另一侧长边）上，验证引擎准确报出实际可达最小偏差与超差提示，不输出带反弯的不合格曲线；\n   - 测试点 A 不在曲线上、端点非曲线端点、非 CATPart 文档、X 向折返曲线等异常输入，验证均返回明确中文错误且零改模。\n6. **可视化留证**：留存关键用例 `.CATPart` 至 `验收记录/机验产物/`，并通过 `ActiveWindow.ActiveViewer.CaptureToFile` 截取光顺前后 3D 视图（及 XY/ZX 曲率对比图）存入 `验收记录/机验截图/` 并嵌入 `验收记录/自动验证.md`。\n\n---\n\n## 6. 本期边界（Out of Scope）\n- 暂不自动修改/重建原 3D 曲面（仅针对选定曲线完成光顺与 Join，供工程师后续扫掠/建面）；\n- 第一版投影平面固定为绝对坐标系 XY 与 ZX（面向沿 X 向延伸的行李架/纵向长条件），暂不包含自定义局部轴系或横向 Y 主导件切换；\n- 真实鼠标交互拾取、窗口缩放与 Esc 取消路径记入 README 人工复核步骤，不阻塞机验自动发布。\n",
         "planUpdatedAt": "2026-12-25T11:18:33.917Z",
         "planApprovedAt": "2026-12-25T11:20:54.684Z",
-        "machineVerifiedAt": "2026-12-25T11:52:04.240Z",
-        "machineVerifySummary": "CATIA V5-6R2023 B33 SP4 独立隔离机验（V0/M1~M4+曲面边顶点用例）与脱离 Python 免安装自检全部通过，独立复核源码、STEP 单段保阶回导、SHA-256 与前后曲率对比证据无误，自动正式发布",
+        "machineVerifiedAt": "2026-12-25T13:11:47.635Z",
+        "machineVerifySummary": "v0.2 修复 SelectElement2 Curve 过滤器 ScriptingERR_1002，增强面板置前并补齐 I1-I3 真实交互与 M5 多段曲线机验回归，CATIA B33 SP4 全量通过并独立复核一致，自动发布 v0.2",
         "manualVerifiedAt": null,
         "manualVerifyNote": null,
-        "releasedAt": "2026-12-25T11:52:05.006Z",
+        "releasedAt": "2026-12-25T13:11:48.434Z",
         "gitPush": {
           "ok": true,
           "skipped": false,
@@ -16500,56 +16500,14 @@
           "branch": "main",
           "remote": "origin",
           "remoteUrl": "https://github.com/Chenxy1999gds/catia-v5-dev.git",
-          "commit": "36633d373caf1f72fd11a59027c4086aea26bd7c",
-          "shortCommit": "36633d3",
+          "commit": "8247271a179d379519fa8d9984122a077a0c08dd",
+          "shortCommit": "8247271",
           "committedFiles": [
-            "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/README.md",
-            "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/打包构建/F94_Engine.spec",
-            "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/打包构建/build_runtime.ps1",
-            "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/打包构建/requirements-build.txt",
-            "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/测试样件/F94_J08_RoofRail_FrontRear.CATPart",
-            "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/测试样件/F94_Synthetic_G3_Validation.CATPart",
-            "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/源码/F94_CatiaBridge.CATScript",
-            "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/源码/F94_CurveFairing.CATScript",
-            "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/源码/F94_FairingEngine.py",
-            "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/源码/requirements.txt",
-            "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/验收记录/f94_machine.py",
-            "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/验收记录/f94_report.py",
-            "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/验收记录/发布记录.md",
-            "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/验收记录/机验产物/M1_After.CATPart",
-            "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/验收记录/机验产物/M1_blue.stp",
-            "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/验收记录/机验产物/M2_After.CATPart",
-            "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/验收记录/机验产物/M2_blue.stp",
-            "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/验收记录/机验产物/M3_5_blue.stp",
-            "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/验收记录/机验产物/M3_6_blue.stp",
-            "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/验收记录/机验产物/M3_After.CATPart",
-            "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/验收记录/机验产物/M3_auto_blue.stp",
-            "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/验收记录/机验截图/M1_After_detail.jpg",
-            "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/验收记录/机验截图/M1_After_overall.jpg",
-            "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/验收记录/机验截图/M1_Before_detail.jpg",
-            "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/验收记录/机验截图/M1_Before_overall.jpg",
-            "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/验收记录/机验截图/M1_comb.png",
-            "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/验收记录/机验截图/M2_After_detail.jpg",
-            "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/验收记录/机验截图/M2_After_overall.jpg",
-            "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/验收记录/机验截图/M2_Before_detail.jpg",
-            "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/验收记录/机验截图/M2_Before_overall.jpg",
-            "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/验收记录/机验截图/M2_comb.png",
-            "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/验收记录/机验截图/M3_5_comb.png",
-            "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/验收记录/机验截图/M3_6_comb.png",
-            "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/验收记录/机验截图/M3_auto_comb.png",
-            "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/验收记录/机验截图/M4_Lip_comb.png",
-            "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/验收记录/机验数据.json",
-            "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/验收记录/自动验证.md",
-            "03_发布包/F94_行李架曲线拉弯曲率光顺优化/F94_CatiaBridge.CATScript",
-            "03_发布包/F94_行李架曲线拉弯曲率光顺优化/F94_CurveFairing.CATScript",
-            "03_发布包/F94_行李架曲线拉弯曲率光顺优化/F94_FairingEngine.py",
-            "03_发布包/F94_行李架曲线拉弯曲率光顺优化/README.md",
-            "03_发布包/F94_行李架曲线拉弯曲率光顺优化/requirements.txt",
             "03_发布包/README.md",
             "04_流程管理/data/catalog.json",
             "README.md"
           ],
-          "pushedAt": "2026-12-25T11:52:11.136Z"
+          "pushedAt": "2026-12-25T11:52:34.948Z"
         },
         "portableRelease": {
           "ok": true,
@@ -16566,27 +16524,27 @@
           "uploadedAt": "2026-12-25T11:52:25Z"
         },
         "planVersion": "v0.1",
-        "machineFingerprint": "[[\"F94_CatiaBridge.CATScript\",\"CC27608B65D1BFA42514C2BDBB654E496CF51AB14C8937988C97024A93F5A365\"],[\"F94_CurveFairing.CATScript\",\"888C28FE49BBD402E4A0FC755AD20C5E4CD89C269023C157FF2DA1B125AA9DD3\"],[\"F94_FairingEngine.py\",\"B8D30AB4DCCF2E2C731BE35F61C8D2C52A49CBA42154B49B8A60533B2BBDB587\"]]",
+        "machineFingerprint": "[[\"F94_CatiaBridge.CATScript\",\"7BFC206E44E54A1B8E06AF118C74FFB36277DC8FC51339AF1BB57E3C4CE05487\"],[\"F94_CurveFairing.CATScript\",\"205F4C2A3C75C794CA6D2240AD3566C4B3B603ABAA91DA4BA704492F86802D3A\"],[\"F94_FairingEngine.py\",\"1C42E745EC9158BA67B25F6F5A1E12990F9230AE36B7B07A417D8753B2950E76\"]]",
         "manualFingerprint": null,
-        "releaseVersion": "v0.1",
+        "releaseVersion": "v0.2",
         "releaseFiles": [
           {
             "name": "F94_CatiaBridge.CATScript",
             "path": "03_发布包/F94_行李架曲线拉弯曲率光顺优化/F94_CatiaBridge.CATScript",
-            "version": "v0.1",
-            "sha256": "CC27608B65D1BFA42514C2BDBB654E496CF51AB14C8937988C97024A93F5A365"
+            "version": "v0.2",
+            "sha256": "7BFC206E44E54A1B8E06AF118C74FFB36277DC8FC51339AF1BB57E3C4CE05487"
           },
           {
             "name": "F94_CurveFairing.CATScript",
             "path": "03_发布包/F94_行李架曲线拉弯曲率光顺优化/F94_CurveFairing.CATScript",
-            "version": "v0.1",
-            "sha256": "888C28FE49BBD402E4A0FC755AD20C5E4CD89C269023C157FF2DA1B125AA9DD3"
+            "version": "v0.2",
+            "sha256": "205F4C2A3C75C794CA6D2240AD3566C4B3B603ABAA91DA4BA704492F86802D3A"
           },
           {
             "name": "F94_FairingEngine.py",
             "path": "03_发布包/F94_行李架曲线拉弯曲率光顺优化/F94_FairingEngine.py",
-            "version": "v0.1",
-            "sha256": "B8D30AB4DCCF2E2C731BE35F61C8D2C52A49CBA42154B49B8A60533B2BBDB587"
+            "version": "v0.2",
+            "sha256": "1C42E745EC9158BA67B25F6F5A1E12990F9230AE36B7B07A417D8753B2950E76"
           }
         ]
       },
@@ -16681,6 +16639,60 @@
           "toStatus": "released",
           "version": "v0.1",
           "note": "F94-v0.1 · https://github.com/Chenxy1999gds/catia-v5-dev/releases/tag/F94-v0.1"
+        },
+        {
+          "at": "2026-12-25T11:52:34.959Z",
+          "actor": "codex",
+          "action": "git-push",
+          "fromStatus": "released",
+          "toStatus": "released",
+          "version": "v0.1",
+          "note": "origin/main · 8247271"
+        },
+        {
+          "at": "2026-12-25T12:54:28.020Z",
+          "actor": "user",
+          "action": "issue-rework",
+          "fromStatus": "released",
+          "toStatus": "implementing",
+          "version": "v0.1",
+          "note": "用户实机运行 F94_CurveFairing.CATScript 报 ScriptingERR_1002（第26行）：不支持 Curve 自动对象名称。原因为 SelectElement2 过滤器使用了 CATIA V5 不支持的 Curve 类型名，且机验未覆盖交互入口的 SelectElement2 过滤器解析与弹窗启动路径。需排查全部过滤器名与交互窗口启动，修复升级 v0.2 并补齐交互路径实机回归。"
+        },
+        {
+          "at": "2026-12-25T12:59:17.346Z",
+          "actor": "agy",
+          "action": "status",
+          "fromStatus": "implementing",
+          "toStatus": "implementing",
+          "version": "v0.2",
+          "note": "已延续原 Codex 会话修复 SelectElement2 过滤器与交互链路并升级至 v0.2"
+        },
+        {
+          "at": "2026-12-25T13:01:53.385Z",
+          "actor": "codex",
+          "action": "status",
+          "fromStatus": "implementing",
+          "toStatus": "pending_machine_verify",
+          "version": "v0.2",
+          "note": "F94 v0.2 过滤器与交互链路修复完成，开始 B33 全量及交互回归机验"
+        },
+        {
+          "at": "2026-12-25T13:11:47.635Z",
+          "actor": "codex",
+          "action": "machine-pass",
+          "fromStatus": "pending_machine_verify",
+          "toStatus": "pending_manual_verify",
+          "version": "v0.2",
+          "note": "v0.2 修复 SelectElement2 Curve 过滤器 ScriptingERR_1002，增强面板置前并补齐 I1-I3 真实交互与 M5 多段曲线机验回归，CATIA B33 SP4 全量通过并独立复核一致，自动发布 v0.2"
+        },
+        {
+          "at": "2026-12-25T13:11:48.446Z",
+          "actor": "user",
+          "action": "release",
+          "fromStatus": "pending_manual_verify",
+          "toStatus": "released",
+          "version": "v0.2",
+          "note": "v0.2 修复 SelectElement2 Curve 过滤器 ScriptingERR_1002，增强面板置前并补齐 I1-I3 真实交互与 M5 多段曲线机验回归，CATIA B33 SP4 全量通过并独立复核一致，自动发布 v0.2"
         }
       ],
       "artifacts": {
@@ -16692,25 +16704,25 @@
             "name": "F94_CatiaBridge.CATScript",
             "path": "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/源码/F94_CatiaBridge.CATScript",
             "size": 13404,
-            "mtime": "2026-12-25T11:46:47.779Z",
-            "sha256": "CC27608B65D1BFA42514C2BDBB654E496CF51AB14C8937988C97024A93F5A365",
-            "version": "v0.1"
+            "mtime": "2026-12-25T13:00:50.113Z",
+            "sha256": "7BFC206E44E54A1B8E06AF118C74FFB36277DC8FC51339AF1BB57E3C4CE05487",
+            "version": "v0.2"
           },
           {
             "name": "F94_CurveFairing.CATScript",
             "path": "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/源码/F94_CurveFairing.CATScript",
-            "size": 9601,
-            "mtime": "2026-12-25T11:34:46.010Z",
-            "sha256": "888C28FE49BBD402E4A0FC755AD20C5E4CD89C269023C157FF2DA1B125AA9DD3",
-            "version": "v0.1"
+            "size": 9843,
+            "mtime": "2026-12-25T13:00:49.878Z",
+            "sha256": "205F4C2A3C75C794CA6D2240AD3566C4B3B603ABAA91DA4BA704492F86802D3A",
+            "version": "v0.2"
           },
           {
             "name": "F94_FairingEngine.py",
             "path": "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/源码/F94_FairingEngine.py",
-            "size": 31458,
-            "mtime": "2026-12-25T11:43:27.170Z",
-            "sha256": "B8D30AB4DCCF2E2C731BE35F61C8D2C52A49CBA42154B49B8A60533B2BBDB587",
-            "version": "v0.1"
+            "size": 31918,
+            "mtime": "2026-12-25T13:00:50.344Z",
+            "sha256": "1C42E745EC9158BA67B25F6F5A1E12990F9230AE36B7B07A417D8753B2950E76",
+            "version": "v0.2"
           }
         ],
         "publishedScripts": [
@@ -16718,27 +16730,27 @@
             "name": "F94_CatiaBridge.CATScript",
             "path": "03_发布包/F94_行李架曲线拉弯曲率光顺优化/F94_CatiaBridge.CATScript",
             "size": 13404,
-            "mtime": "2026-12-25T11:52:05.008Z",
-            "sha256": "CC27608B65D1BFA42514C2BDBB654E496CF51AB14C8937988C97024A93F5A365",
-            "version": "v0.1",
+            "mtime": "2026-12-25T13:11:48.442Z",
+            "sha256": "7BFC206E44E54A1B8E06AF118C74FFB36277DC8FC51339AF1BB57E3C4CE05487",
+            "version": "v0.2",
             "matchesSource": true
           },
           {
             "name": "F94_CurveFairing.CATScript",
             "path": "03_发布包/F94_行李架曲线拉弯曲率光顺优化/F94_CurveFairing.CATScript",
-            "size": 9601,
-            "mtime": "2026-12-25T11:52:05.010Z",
-            "sha256": "888C28FE49BBD402E4A0FC755AD20C5E4CD89C269023C157FF2DA1B125AA9DD3",
-            "version": "v0.1",
+            "size": 9843,
+            "mtime": "2026-12-25T13:11:48.443Z",
+            "sha256": "205F4C2A3C75C794CA6D2240AD3566C4B3B603ABAA91DA4BA704492F86802D3A",
+            "version": "v0.2",
             "matchesSource": true
           },
           {
             "name": "F94_FairingEngine.py",
             "path": "03_发布包/F94_行李架曲线拉弯曲率光顺优化/F94_FairingEngine.py",
-            "size": 31458,
-            "mtime": "2026-12-25T11:52:05.010Z",
-            "sha256": "B8D30AB4DCCF2E2C731BE35F61C8D2C52A49CBA42154B49B8A60533B2BBDB587",
-            "version": "v0.1",
+            "size": 31918,
+            "mtime": "2026-12-25T13:11:48.444Z",
+            "sha256": "1C42E745EC9158BA67B25F6F5A1E12990F9230AE36B7B07A417D8753B2950E76",
+            "version": "v0.2",
             "matchesSource": true
           }
         ],
@@ -16746,14 +16758,14 @@
           "exists": true,
           "path": "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/runtime",
           "fileCount": 1044,
-          "totalBytes": 62050957,
+          "totalBytes": 62051296,
           "executables": [
             {
               "name": "F94_Engine.exe",
               "relPath": "F94_Engine/F94_Engine.exe",
               "path": "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/runtime/F94_Engine/F94_Engine.exe",
-              "size": 4926034,
-              "sha256": "9F0AB5A72CE765A96A7DE6999FDE1F49CCFB2A4DB028CDC47C3A55021CC749CB"
+              "size": 4926373,
+              "sha256": "B49502461EAF93BC7CF8FEDD0FA2EE26F5BB6D9B1AD9BA3E603240769C5F868E"
             }
           ]
         },
@@ -16761,14 +16773,14 @@
           "exists": true,
           "path": "03_发布包/F94_行李架曲线拉弯曲率光顺优化/runtime",
           "fileCount": 1044,
-          "totalBytes": 62050957,
+          "totalBytes": 62051296,
           "executables": [
             {
               "name": "F94_Engine.exe",
               "relPath": "F94_Engine/F94_Engine.exe",
               "path": "03_发布包/F94_行李架曲线拉弯曲率光顺优化/runtime/F94_Engine/F94_Engine.exe",
-              "size": 4926034,
-              "sha256": "9F0AB5A72CE765A96A7DE6999FDE1F49CCFB2A4DB028CDC47C3A55021CC749CB",
+              "size": 4926373,
+              "sha256": "B49502461EAF93BC7CF8FEDD0FA2EE26F5BB6D9B1AD9BA3E603240769C5F868E",
               "matchesSource": true
             }
           ],
@@ -16776,11 +16788,11 @@
         },
         "portablePackages": [
           {
-            "name": "F94_v0.1_免安装.zip",
-            "path": "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/打包构建/F94_v0.1_免安装.zip",
-            "size": 25032693,
-            "mtime": "2026-12-25T11:46:50.758Z",
-            "version": "v0.1"
+            "name": "F94_v0.2_免安装.zip",
+            "path": "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/打包构建/F94_v0.2_免安装.zip",
+            "size": 25033444,
+            "mtime": "2026-12-25T13:06:59.536Z",
+            "version": "v0.2"
           }
         ],
         "samples": [
@@ -16801,18 +16813,18 @@
           {
             "name": "README.md",
             "path": "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/README.md",
-            "size": 6636,
-            "mtime": "2026-12-25T11:46:48.223Z",
-            "text": "# F94 行李架曲线拉弯曲率光顺优化 · v0.1\r\n\r\n在 CATPart 中重做一条开放线框或边线的端部。输入顺序为待调曲线、分界点 A、待调端点。端点至 A 必须沿整车绝对 X 严格单调，正反向均可。原曲线与两点保持原样，保留段由原线直接切分。适合先检查铝型材拉弯趋势，再用接合整线扫掠或建面。本工具不会修改 A 面。\r\n\r\n## 免安装使用\r\n\r\n1. 在 Windows x64 本地目录完整解压 `F94_v0.1_免安装.zip`。保留两个宏、此说明与 `runtime/F94_Engine/` 的相对位置。目标环境为中文 CATIA V5-6R2023 B33 SP4，需有 GSD、SPA 测量与 STEP 读入能力。无需另装 Python 或联网。\r\n2. 在 CATIA 按 Alt+F8，进入“宏库”，选择“目录”，添加**直接含两个 CATScript 的文件夹**。源码版添加项目的“源码”目录。两个脚本为简体中文 CP936、无 BOM、CRLF。\r\n3. 首次若提示定位引擎，选择 `runtime\\F94_Engine\\F94_Engine.exe`。可设置 F94_HOME 指向宏目录。显式 F94_ENGINE_EXE 优先，其次是同目录或上级的免安装引擎和记忆路径，最后才尝试带源码的 Python 环境。多套版本并存时移除旧宏库或清空旧环境变量。\r\n4. 建议先另存工作副本。运行期间保持此零件活动，勿切换文档、编辑输入或使用剪贴板。临时几何复制会覆盖系统剪贴板。CATIA 与引擎需以相同权限运行。\r\n\r\n## F94_CurveFairing.CATScript\r\n\r\n**交互入口 CATMain，v0.1。** 仅适用于活动 CATPart。在结构树按住 Ctrl 依次选 3 项后运行，或清空选择再运行，按状态栏逐项点选。第三项可选点特征或曲线端顶点。拾取中按 Esc 即取消。若多个边具有相同端点，先提取为开放的显式曲线。\r\n\r\n在配套基准件的可写副本中，可选 `F94_Inputs` 下的 `Front → Front_A → Front_E`，或 `Rear → Rear_A → Rear_E`。实车前端按弧长 320 mm 取 A，后端按 300 mm 取 A。原 A 面在隐藏集中。基准件另存于工程目录的“测试样件”，免安装包不含车辆数据。\r\n\r\n|面板项|默认值与使用方法|\r\n|---|---|\r\n|最小半径|250 mm。勾选单独设置 ZX 后，例如 XY 300、ZX 400。|\r\n|变化率|留空不限。填入 2e-5 即对两投影的最大绝对 dκ/ds 施加 0.00002 mm⁻² 上限。|\r\n|偏差目标|1.0 mm。超出则显示主导平面与搜索结果，禁用写入。向内移动 A 后重新选择。|\r\n|曲率趋势|允许至多一个平滑峰谷，可改为严格单调。两平面均禁止真实反弯。|\r\n|阶次|自动同时评估 5 和 6 阶。5 阶已在 0.05 mm 内或与 6 阶相差不超过 10% 且不超过 0.05 mm 时优先 5 阶。可固定阶次。|\r\n|检查线|默认关闭。开启时按端部曲率延伸，默认 100 mm。|\r\n\r\n点击“计算预览”。红色为原线、蓝色为候选线，曲率梳横轴从端点至 A，两线按相同的绝对 X 进度展示，纵轴为带符号投影曲率。偏差采用三维双向最近距离，Y/Z 为残差分量。G1 单位为度，G2、G3 分别为曲率与变化率绝对差。预览以 CATIA 保留侧实测点拟合的局部导数为基准，显示候选曲线对该基准的衔接误差。改变参数后须重新计算。\r\n\r\n仅“写入 CATIA”会创建 `F94_曲线光顺结果_N`。默认可见蓝色加粗的 `F94_新光顺曲线_N` 和 `F94_接合整线_N`。Join 中的原线 Split 位于隐藏的 `F94_内部参考`。若勾选检查线，为避免 CATIA 延伸时改写蓝线的底层节点，宏会在隐藏子集中另放同控制点的独立支撑副本。视图区还会看到黄色 `F94_端部曲率延伸检查_N`。整线与蓝线部分重叠，可切换显示核对。写入后显示实测端点、A 点误差与整线长度，不自动保存。检查后自行保存或另存。放弃关闭将一并丢失本零件其他未保存编辑。预览时取消或关闭面板不创建结果。\r\n\r\n## F94_CatiaBridge.CATScript\r\n\r\n**无弹窗接口，v0.1。** CATMain 为空入口，不必直接运行。由引擎在启动宏传来的同一 CATPart 会话通过 SystemService.ExecuteScript 调用。Sample(curve,anchor,endpoint) 从三个选中对象获取引用，在临时零件副本中采样并关闭。WriteResult(curve,anchor,endpoint,path,ext) 仅供引擎校验通过后调用，导入单段 AP214，粘贴无链接结果，检查端点、Split 方向和 Join 长度。ext 为 0 表示不创建延伸。桥接写入失败时尝试删除本轮结果集，若提示未清理，请检查该集后决定是否放弃副本。\r\n\r\n## 自动化与构建\r\n\r\nPython + NumPy 执行共享 X 控制距的多起点搜索、G3 闭式消元及双向偏差计算，Tkinter 同屏校验并绘图。候选解在 401 点和曲率、变化率驻点再检。最小偏差是数值搜索找到的最佳值，不保证全局最优。原曲线以弧长采样重建，极短突变、尖点、跨接缝或保留侧过短时应另选 A。几何衔接精度受输入、拟合与 CATIA 导入容差影响。\r\n\r\n- 在解压目录运行 `runtime\\F94_Engine\\F94_Engine.exe --self-check`，成功时 JSON 含 ok、version、frozen、bridge 和运行路径。\r\n- 无头调用示例为 `F94_Engine.exe --headless --session <临时凭据路径> --radius 300 400 --degree 6 --extrema 0 --max-dkds 2e-5 --target 1 --output-extrapol --extension 100 --write --json result.json`。不带 --write 只预览。--degree 0 为自动。超限时 exceeds_target_dev 为 true，无 catia 写入回执。输入异常返回中文 error 和退出码 2。\r\n- 凭据需由调用方为本次运行新建，内容为 ASCII F94。调用方在引擎启动后以同目录入口宏的 ConnectSession 传入凭据路径、零件文档、曲线、点 A 和端点 COM 对象。禁止用全局活动对象替代。完整示例见项目“验收记录/f94_machine.py”。无人值守调用应设置超时。\r\n- 在工程根目录使用带 Tcl/Tk 的 64 位 Python 3.12，运行 `powershell -ExecutionPolicy Bypass -File .\\打包构建\\build_runtime.ps1`。脚本创建独立 .venv，读取两份依赖清单，按 spec 构建 onedir，自检并打 ZIP。仅改宏或说明可加 -ZipOnly。机验驱动在装有 pywin32、NumPy 和 Pillow 的测试环境执行 `python -B 验收记录/f94_machine.py`，仅在外部临时副本运行。\r\n- 若无法启动，先看自检与宏路径。若导入失败，检查 STEP 许可与工作目录权限。若无解，先把 A 移至曲率稳定区，核对最小半径及变化率。错误提示后勿盲目保存。菜单拾取、Esc、面板缩放和用户保存选择另行人工核对。\r\n"
+            "size": 7561,
+            "mtime": "2026-12-25T13:06:56.902Z",
+            "text": "# F94 行李架曲线拉弯曲率光顺优化 · v0.2\r\n\r\n在 CATPart 中重做一条开放线框或边线的端部。输入顺序为待调曲线、分界点 A、待调端点。端点至 A 必须沿整车绝对 X 严格单调，正反向均可。原曲线与两点保持原样，保留段由原线直接切分。适合先检查铝型材拉弯趋势，再用接合整线扫掠或建面。本工具不会修改 A 面。\r\n\r\n## v0.2 交互修复\r\n\r\n修复 B33 未预选时提示“不支持 Curve 自动对象名称”的问题。第一步使用 MonoDim、Edge，优先拾取整个线框，也接受曲面边。第二、三步使用 Point、ZeroDim、Vertex，支持显式点、极值点、曲线与曲面顶点。多段 Join 请在树上选整条曲线，端点须是整条曲线的起点或终点，不能选中间接缝。若 CATIA 将整条 Join 和它自身的顶点合并为同一预选项，清空选择后启动宏，再按“1/3、2/3、3/3”逐步拾取。也可以预选独立的端点特征。\r\n\r\n从旧版升级时完整解压到单独目录，确认宏库和引擎路径指向同一份 v0.2。面板打开后短暂置前并自动解除置顶。若仍看到旧报错或旧版标题，请检查宏库中是否仍挂载旧目录。\r\n\r\n## 免安装使用\r\n\r\n1. 在 Windows x64 本地目录完整解压 `F94_v0.2_免安装.zip`。保留两个宏、此说明与 `runtime/F94_Engine/` 的相对位置。目标环境为中文 CATIA V5-6R2023 B33 SP4，需有 GSD、SPA 测量与 STEP 读入能力。无需另装 Python 或联网。\r\n2. 在 CATIA 按 Alt+F8，进入“宏库”，选择“目录”，添加**直接含两个 CATScript 的文件夹**。源码版添加项目的“源码”目录。两个脚本为简体中文 CP936、无 BOM、CRLF。\r\n3. 首次若提示定位引擎，选择 `runtime\\F94_Engine\\F94_Engine.exe`。可设置 F94_HOME 指向宏目录。显式 F94_ENGINE_EXE 优先，其次是同目录或上级的免安装引擎和记忆路径，最后才尝试带源码的 Python 环境。多套版本并存时移除旧宏库或清空旧环境变量。\r\n4. 建议先另存工作副本。运行期间保持此零件活动，勿切换文档、编辑输入或使用剪贴板。临时几何复制会覆盖系统剪贴板。CATIA 与引擎需以相同权限运行。\r\n\r\n## F94_CurveFairing.CATScript\r\n\r\n**交互入口 CATMain，v0.2。** 仅适用于活动 CATPart。在结构树按住 Ctrl 依次选 3 项后运行，或清空选择再运行，按状态栏逐项点选。第三项可选点特征或曲线端顶点。拾取中按 Esc 即取消。若多个边具有相同端点，先提取为开放的显式曲线。\r\n\r\n在配套基准件的可写副本中，可选 `F94_Inputs` 下的 `Front → Front_A → Front_E`，或 `Rear → Rear_A → Rear_E`。实车前端按弧长 320 mm 取 A，后端按 300 mm 取 A。原 A 面在隐藏集中。基准件另存于工程目录的“测试样件”，免安装包不含车辆数据。\r\n\r\n|面板项|默认值与使用方法|\r\n|---|---|\r\n|最小半径|250 mm。勾选单独设置 ZX 后，例如 XY 300、ZX 400。|\r\n|变化率|留空不限。填入 2e-5 即对两投影的最大绝对 dκ/ds 施加 0.00002 mm⁻² 上限。|\r\n|偏差目标|1.0 mm。超出则显示主导平面与搜索结果，禁用写入。向内移动 A 后重新选择。|\r\n|曲率趋势|允许至多一个平滑峰谷，可改为严格单调。两平面均禁止真实反弯。|\r\n|阶次|自动同时评估 5 和 6 阶。5 阶已在 0.05 mm 内或与 6 阶相差不超过 10% 且不超过 0.05 mm 时优先 5 阶。可固定阶次。|\r\n|检查线|默认关闭。开启时按端部曲率延伸，默认 100 mm。|\r\n\r\n点击“计算预览”。红色为原线、蓝色为候选线，曲率梳横轴从端点至 A，两线按相同的绝对 X 进度展示，纵轴为带符号投影曲率。偏差采用三维双向最近距离，Y/Z 为残差分量。G1 单位为度，G2、G3 分别为曲率与变化率绝对差。预览以 CATIA 保留侧实测点拟合的局部导数为基准，显示候选曲线对该基准的衔接误差。改变参数后须重新计算。\r\n\r\n仅“写入 CATIA”会创建 `F94_曲线光顺结果_N`。默认可见蓝色加粗的 `F94_新光顺曲线_N` 和 `F94_接合整线_N`。Join 中的原线 Split 位于隐藏的 `F94_内部参考`。若勾选检查线，为避免 CATIA 延伸时改写蓝线的底层节点，宏会在隐藏子集中另放同控制点的独立支撑副本。视图区还会看到黄色 `F94_端部曲率延伸检查_N`。整线与蓝线部分重叠，可切换显示核对。写入后显示实测端点、A 点误差与整线长度，不自动保存。检查后自行保存或另存。放弃关闭将一并丢失本零件其他未保存编辑。预览时取消或关闭面板不创建结果。\r\n\r\n## F94_CatiaBridge.CATScript\r\n\r\n**无弹窗接口，v0.2。** CATMain 为空入口，不必直接运行。由引擎在启动宏传来的同一 CATPart 会话通过 SystemService.ExecuteScript 调用。Sample(curve,anchor,endpoint) 从三个选中对象获取引用，在临时零件副本中采样并关闭。WriteResult(curve,anchor,endpoint,path,ext) 仅供引擎校验通过后调用，导入单段 AP214，粘贴无链接结果，检查端点、Split 方向和 Join 长度。ext 为 0 表示不创建延伸。桥接写入失败时尝试删除本轮结果集，若提示未清理，请检查该集后决定是否放弃副本。\r\n\r\n## 自动化与构建\r\n\r\nPython + NumPy 执行共享 X 控制距的多起点搜索、G3 闭式消元及双向偏差计算，Tkinter 同屏校验并绘图。候选解在 401 点和曲率、变化率驻点再检。最小偏差是数值搜索找到的最佳值，不保证全局最优。原曲线以弧长采样重建，极短突变、尖点、跨接缝或保留侧过短时应另选 A。几何衔接精度受输入、拟合与 CATIA 导入容差影响。\r\n\r\n- 在解压目录运行 `runtime\\F94_Engine\\F94_Engine.exe --self-check`，成功时 JSON 含 ok、version、frozen、bridge 和运行路径。\r\n- 无头调用示例为 `F94_Engine.exe --headless --session <临时凭据路径> --radius 300 400 --degree 6 --extrema 0 --max-dkds 2e-5 --target 1 --output-extrapol --extension 100 --write --json result.json`。不带 --write 只预览。--degree 0 为自动。超限时 exceeds_target_dev 为 true，无 catia 写入回执。输入异常返回中文 error 和退出码 2。\r\n- 凭据需由调用方为本次运行新建，内容为 ASCII F94。调用方在引擎启动后以同目录入口宏的 ConnectSession 传入凭据路径、零件文档、曲线、点 A 和端点 COM 对象。禁止用全局活动对象替代。完整示例见项目“验收记录/f94_machine.py”。无人值守调用应设置超时。\r\n- 在工程根目录使用带 Tcl/Tk 的 64 位 Python 3.12，运行 `powershell -ExecutionPolicy Bypass -File .\\打包构建\\build_runtime.ps1`。脚本创建独立 .venv，读取两份依赖清单，按 spec 构建 onedir，自检并打 ZIP。仅改宏或说明可加 -ZipOnly。机验驱动在装有 pywin32、NumPy、psutil 和 Pillow 的测试环境执行 `python -B 验收记录/f94_machine.py`，仅在外部临时副本运行。\r\n- 若无法启动，先看自检与宏路径。若导入失败，检查 STEP 许可与工作目录权限。若无解，先把 A 移至曲率稳定区，核对最小半径及变化率。错误提示后勿盲目保存。机验覆盖真实过滤器、空选择启动与 Esc、预选启动面板及关闭。鼠标逐步点选、面板缩放、人工确认写入与保存选择另行核对。\r\n"
           }
         ],
         "machineReports": [
           {
             "name": "自动验证.md",
             "path": "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/验收记录/自动验证.md",
-            "size": 13548,
-            "mtime": "2026-12-25T11:49:30.498Z",
-            "text": "# F94 行李架曲线拉弯曲率光顺优化 · v0.1 自动验证\r\n\r\n**V0、M1–M4 及曲面边与顶点附加用例通过。** 2026-12-25 19:46:59，Windows x64，CATIA V5-6R2023 B33 SP4。本次仅提交本地机验材料，未登记机验结果、未发布。\r\n\r\n[使用说明](../README.md) · [免安装 ZIP](../打包构建/F94_v0.1_免安装.zip) · [机验原始数据](机验数据.json) · [隔离驱动](f94_machine.py) · [报告生成器](f94_report.py)\r\n\r\n## 实车与解析件量化结果\r\n\r\n距离与半径单位为 mm。M1–M3 以保存后重开、独立回读的结果为准。M4 唇边行仅显示被拦截的数值候选，未生成任何几何。最大值取原线到蓝线及反向两者较大值。Y 与 Z 为垂足残差分量的绝对最大值。\r\n\r\n|用例|阶次 × 段|最大 / RMS|原→新 / 新→原|Y / Z|XY / ZX 最小半径|XY / ZX 反弯|XY / ZX 极值|求解秒|\r\n|---|---|---:|---:|---:|---:|---:|---:|---:|\r\n|M1|5 × 1|0.002060 / 0.001338|0.002059 / 0.002060|0.001498 / 0.001858|2540.58 / 827.21|0 / 0|1 / 1|0.77|\r\n|M2|5 × 1|0.013657 / 0.009085|0.013657 / 0.013656|0.013628 / 0.005172|7290.68 / 1619.68|0 / 0|1 / 1|0.85|\r\n|M3_5|5 × 1|0.139605 / 0.065700|0.139605 / 0.139602|0.121257 / 0.074653|1496.28 / 1884.72|0 / 0|0 / 0|0.24|\r\n|M3_6|6 × 1|0.133037 / 0.057395|0.133037 / 0.133015|0.112214 / 0.071446|1496.28 / 1884.72|0 / 0|0 / 0|0.61|\r\n|M3_auto|5 × 1|0.139605 / 0.065700|0.139605 / 0.139602|0.121257 / 0.074653|1496.28 / 1884.72|0 / 0|0 / 0|0.71|\r\n|M4_Lip|5 × 1|5.582507 / 0.676763|5.582507 / 3.971677|5.581402 / 0.197748|1500.77 / 1891.16|0 / 0|0 / 0|0.80|\r\n\r\n### 阶次选择与预览值\r\n\r\n下表为引擎搜索值。自动模式按 0.05 mm 与 10% 的偏好规则选择，所选值可略高于另一个可行阶次。固定阶次时仅搜索指定阶次。独立复测的采样密度更高，读数见上表。\r\n\r\n|用例|5 阶最大偏差|6 阶最大偏差|所选阶次|拟合残差 (mm)|\r\n|---|---:|---:|---:|---:|\r\n|M1|0.002047|0.000247|5|4.33e-08|\r\n|M2|0.013657|0.006453|5|1.13e-07|\r\n|M3_5|0.139989|—|5|1.56e-13|\r\n|M3_6|—|0.136864|6|7.23e-13|\r\n|M3_auto|0.139989|0.137904|5|1.56e-13|\r\n|M4_Lip|5.582507|5.560680|5|5.75e-13|\r\n\r\n### 端点、保留段与接合整线\r\n\r\n验收上限为端点及点 A 各 0.001 mm、切向 0.05°、G2 相对差 2%、Join 长度差 0.01 mm。本轮另以 1×10⁻⁷ mm⁻² 检查 G3 绝对差。表中 G2、G3 均取两平面的较大误差。\r\n\r\n|用例|端点误差|A 点 G0|G1 (°)|G2 相对差|G3 绝对差|蓝线 + 保留段|整线|长度差|回导节点重数|\r\n|---|---:|---:|---:|---:|---:|---:|---:|---:|---|\r\n|[M1](机验产物/M1_blue.stp)|0|0|3.56e-07|0.00062571%|8.32e-10|320.00039 + 76.19296|396.19334|1.42e-14|6,6|\r\n|[M2](机验产物/M2_blue.stp)|0|0|7.94e-07|0.013522%|1.32e-09|299.99970 + 91.82960|391.82930|1.42e-14|6,6|\r\n|[M3_5](机验产物/M3_5_blue.stp)|3.03e-14|0|9.44e-11|4.0617e-09%|1.15e-15|309.98528 + 117.19955|427.18483|1.42e-14|6,6|\r\n|[M3_6](机验产物/M3_6_blue.stp)|1.32e-15|0|1.42e-10|6.5973e-09%|1.98e-16|309.98915 + 117.19955|427.18870|1.42e-14|7,7|\r\n|[M3_auto](机验产物/M3_auto_blue.stp)|3.03e-14|0|9.44e-11|4.0617e-09%|1.15e-15|309.98528 + 117.19955|427.18483|1.42e-14|6,6|\r\n\r\n### 原曲线与候选线的投影比较\r\n\r\n原线变化率与极值来自测点局部拟合，容易受原始面裁剪误差、采样间距和噪声影响。两投影分别使用 (x,y) 与 (x,z)，从端点走向 A。峰值变化率单位为 mm⁻²。改善倍数按原线峰值除以新线峰值计算。\r\n\r\n|用例|平面|反弯|极值|最小半径|峰值变化率|改善倍数|\r\n|---|---|---:|---:|---:|---:|---:|\r\n|M1|XY|0 → 0|4 → 1|2537.40 → 2540.58|4.192e-05 → 2.282e-06|18.4×|\r\n|M1|ZX|0 → 0|1 → 1|827.20 → 827.21|8.384e-06 → 6.712e-06|1.25×|\r\n|M2|XY|1 → 0|1 → 1|6594.55 → 7290.69|5.377e-06 → 2.059e-06|2.61×|\r\n|M2|ZX|0 → 0|5 → 1|1623.63 → 1619.68|8.904e-07 → 8.906e-07|1×|\r\n|M3_5|XY|1 → 0|2 → 0|16.16 → 1496.28|0.01998 → 1.534e-05|1.3e+03×|\r\n|M3_5|ZX|1 → 0|2 → 0|24.74 → 1884.72|0.01362 → 1.026e-05|1.33e+03×|\r\n|M3_6|XY|1 → 0|2 → 0|16.16 → 1496.28|0.01998 → 1.224e-05|1.63e+03×|\r\n|M3_6|ZX|1 → 0|2 → 0|24.74 → 1884.72|0.01362 → 1.059e-05|1.29e+03×|\r\n|M3_auto|XY|1 → 0|2 → 0|16.16 → 1496.28|0.01998 → 1.534e-05|1.3e+03×|\r\n|M3_auto|ZX|1 → 0|2 → 0|24.74 → 1884.72|0.01362 → 1.026e-05|1.33e+03×|\r\n|M4_Lip|XY|4 → 0|3 → 0|0.17 → 1500.77|174.9 → 1.048e-05|1.67e+07×|\r\n|M4_Lip|ZX|2 → 0|3 → 0|1.65 → 1891.16|0.8657 → 6.043e-06|1.43e+05×|\r\n\r\n## 用例、环境与执行范围\r\n\r\n- V0 以 CATSTART 和 RunAsInvoker 创建独立可见会话，临时 Moniker 交接，新 PID 为 44204。启动时为空会话，核对 B33 SP4 后才打开副本，结束时已退出。驱动总超时 650 秒，单次引擎等待 85 秒。\r\n- 解压运行路径为 `C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F94_machine_xnu3emsc\\portable\\runtime\\F94_Engine\\F94_Engine.exe`。PATH 仅含 `C:\\WINDOWS\\System32;C:\\WINDOWS`，剥离 Python、Anaconda、虚拟环境与 Tcl/Tk 环境变量。自检、两个脚本的 Probe、ResolveLaunchCommand 和全部无头用例均从该 ZIP 解压目录运行。未用系统 Python 代替引擎。外部机验驱动使用 Python。两宏 CP936 无损往返、无 BOM、CRLF、首行与版本通过，脚本与 EXE 均核对了源码或构建目录和解压副本哈希。\r\n- 两份基准件均由 B33 SP4 制作、保存和打开，设为只读。每轮只打开临时副本。桌面原件只用于复制和哈希核对，原作者保存版本未确认。初始几何均无 F94 结果集。\r\n- M1、M2 使用 [J08 双端基准件](../测试样件/F94_J08_RoofRail_FrontRear.CATPart)。从隐藏的 OPEN_SHELL #41 对应长边提取显式曲线。Front、Rear 分别沿正、负 X，按弧长 320、300 mm 分界。默认 R250、变化率不限、允许一个峰谷、自动阶次、目标 1 mm。原曲线名称、长度、样式和两点坐标不变。\r\n- M3 使用 [解析基准件](../测试样件/F94_Synthetic_G3_Validation.CATPart)。主段 y=0.00025x²+1.1×10⁻⁷x³，z=−0.0002x²−8×10⁻⁸x³，前 18 mm 的 6 阶段第二控制点扰动产生反弯和急弯。后端反转 X 并平移 Y。同一文档按固定 5、固定 6、自动顺序生成三个编号，保存重开后逐个复验。固定两组均限零极值。第一组设 XY 300、ZX 400、变化率上限 2×10⁻⁵，并开启 100 mm 曲率延伸，回读 ContinuityType=1 及黄色 RGB(255,200,0)。其余组均无延伸。\r\n- 每组默认仅有蓝线和整线可见。回读蓝色 RGB(0,112,255)、宽度 2、隐藏子集与一个 Split、Join 的 Connex 和 TangencyContinuity 为真、合并距离 0.001 mm，检查更新状态与长度。独立导出蓝线至临时单曲线 CATPart 后转 STEP，核对唯一 B 样条、阶次、控制点数、端点重数和无内部节点。\r\n- 附加用例以 J08 曲面原生边 TriDimFeatEdge 和端顶点输入，成功写入，端点误差 9.44e-13 mm。\r\n\r\n### M4 拦截与阈值反证\r\n\r\nLip 样件使用大反向唇边，exceeds_target_dev = true。XY 偏差主导，原段反弯 4 次、极值 3 个。在 G3、无反弯、极值和半径约束下自动选阶结果 5.5825 mm 超出目标，禁止写入。建议向内移动点 A 后重试。 原 CATPart 的 Saved 状态、几何集数、参数数、输入特征数与对照曲线签名保持一致。下列测试均无写入，产品文档另核对保存状态和子产品数。\r\n\r\n|输入或约束|返回信息|\r\n|---|---|\r\n|NonCurve |F94 处理失败：请选择开放线框曲线或单条边线|\r\n|OffCurve |F94 处理失败：点 A 不在待调曲线上|\r\n|NotEndpoint |F94 处理失败：端点不是曲线起点或终点|\r\n|Coincident |F94 处理失败：点 A 须在曲线内部且不能与端点重合|\r\n|Fold |F94 处理失败：待调段沿绝对 X 方向不严格单调，存在折返或垂直段|\r\n|Rate --max-dkds 1e-10|F94 处理失败：未找到满足硬约束的解，请检查点 A 保留侧曲率、变化率及主弯方向，尝试移动点 A|\r\n|RadiusXY --radius 1000000 250|F94 处理失败：未找到满足硬约束的解，请检查点 A 保留侧曲率、变化率及主弯方向，尝试移动点 A|\r\n|RadiusZX --radius 250 1000000|F94 处理失败：未找到满足硬约束的解，请检查点 A 保留侧曲率、变化率及主弯方向，尝试移动点 A|\r\n|Product |F94 处理失败：当前活动文档不是 CATPart|\r\n\r\n## 数值方法与限制\r\n\r\n从原端点至 A 获取 141 个等弧长测点，保留侧另取 A 和 64 个局部加密点，最多覆盖 110 mm。用锚定的加权六次多项式与多窗口交叉校验估计微分，拟合残差要求低于 0.001 mm。共享单调 X 的 5 或 6 阶控制多边形以链式法则锁定 A 处三阶导数。先按 X 分布解耦扫搜，再联合微调，最终双向点到折线复核。401 点之外还评估曲率和变化率驻点。求解秒数仅包含引擎数值计算，不含 CATIA 文档操作、采样与导入。\r\n\r\n独立审计从保存件回读蓝线 161 个测点、保留 Split 91 个测点和原线 601 个测点。以回导控制点的 4001 点投影复核硬约束，另对保留侧做七次拟合。远端裁剪顶点可能偏离支撑线一个建模公差，故拟合排除远离 A 的最后一个顶点，保留 A。三维偏差按 3201 点折线复算，和预览用的 1601 点 Hermite 重采样值有离散差异。G3 的数学锁定对象是保留侧拟合微分，实际数值见回读表。极短局部波动可能落在原线采样间隔内，离散多起点搜索不构成全局最优证明。\r\n\r\nB33 直接对蓝线做曲率延伸会在无界支撑上增加外部节点。交付版仅当开启检查线时，在隐藏集中从同一 STEP 独立导入延伸支撑，蓝线回导仍按完整支撑仅含两个节点验收。临时采样会使用系统剪贴板。原生宏加载、会话传递与无头几何路径已测。菜单、真实鼠标拾取、Esc、面板缩放、确认与取消按钮及人工保存决定仍需人工检查。\r\n\r\n本地参考为 F89 v0.3 的启动与 STEP 回退流程、F93 的独立 CATSTART 会话。导航记录无指定外部代码库。已在线查阅 pycatia 汇编的 CAA 接口说明，涉及 [Join 检查](https://pycatia.readthedocs.io/en/latest/api/pycatia/hybrid_shape_interfaces/hybrid_shape_assemble.html)、[Split 方向](https://pycatia.readthedocs.io/en/latest/api/pycatia/hybrid_shape_interfaces/hybrid_shape_split.html)、[曲率延伸](https://pycatia.readthedocs.io/en/latest/api/pycatia/hybrid_shape_interfaces/hybrid_shape_extrapol.html)。运行时使用 pywin32，几何结果以本机 B33 读数为准。\r\n\r\n## 原生视图与曲率梳\r\n\r\n整体图显示参考 A 面，局部图隐藏参考面与另一条长边并重新居中。图像由 ActiveViewer.CaptureToFile 直接生成。实车曲线偏差远小于整体视图的单个像素，颜色和曲率梳可辅助判断，具体数值见上表。\r\n\r\n### M1　实车前端\r\n\r\n[打开结果件](机验产物/M1_After.CATPart)\r\n\r\n|写入前|写入后|\r\n|---|---|\r\n|![整体前](机验截图/M1_Before_overall.jpg)|![整体后](机验截图/M1_After_overall.jpg)|\r\n|![局部前](机验截图/M1_Before_detail.jpg)|![局部后](机验截图/M1_After_detail.jpg)|\r\n\r\n![实车前端曲率对比](机验截图/M1_comb.png)\r\n\r\n### M2　实车后端\r\n\r\n[打开结果件](机验产物/M2_After.CATPart)\r\n\r\n|写入前|写入后|\r\n|---|---|\r\n|![整体前](机验截图/M2_Before_overall.jpg)|![整体后](机验截图/M2_After_overall.jpg)|\r\n|![局部前](机验截图/M2_Before_detail.jpg)|![局部后](机验截图/M2_After_detail.jpg)|\r\n\r\n![实车后端曲率对比](机验截图/M2_comb.png)\r\n\r\n### M3_5　解析前端 · 固定 5 阶\r\n\r\n[打开含三个独立结果集的解析件](机验产物/M3_After.CATPart)\r\n\r\n![解析前端 · 固定 5 阶曲率对比](机验截图/M3_5_comb.png)\r\n\r\n### M3_6　解析后端 · 固定 6 阶\r\n\r\n\r\n![解析后端 · 固定 6 阶曲率对比](机验截图/M3_6_comb.png)\r\n\r\n### M3_auto　解析前端 · 自动\r\n\r\n\r\n![解析前端 · 自动曲率对比](机验截图/M3_auto_comb.png)\r\n\r\n### M4_Lip　超差唇边 · 未写入\r\n\r\n\r\n![超差唇边 · 未写入曲率对比](机验截图/M4_Lip_comb.png)\r\n\r\n## SHA-256 校验\r\n\r\n输入、打包交付件及机验文件均绑定本轮实测。解压副本经逐项比对。截图与各输出文件的完整校验值另见机验数据。\r\n\r\n|文件|SHA-256|\r\n|---|---|\r\n|`J08 K4.5 A SURFACE.CATPart`|`3f23eab4f8053606028a8b1e706b61802412770ccf12fb30148e08805bea5f74`|\r\n|`F94_J08_RoofRail_FrontRear.CATPart`|`000e37a26b114763ffc342e0afb61d8e4c4ff2ad9ea7873c77ff920c2d04b847`|\r\n|`F94_Synthetic_G3_Validation.CATPart`|`1d9dbf0c38ee794d654c99bf797e3cf56a9125b9a8baacb1a713aeba2b34598e`|\r\n|`F94_CurveFairing.CATScript`|`888c28fe49bbd402e4a0fc755ad20c5e4cd89c269023c157ff2da1b125aa9dd3`|\r\n|`F94_CatiaBridge.CATScript`|`cc27608b65d1bfa42514c2bdbb654e496cf51ab14c8937988c97024a93f5a365`|\r\n|`runtime/F94_Engine/F94_Engine.exe`|`9f0ab5a72ce765a96a7de6999fde1f49ccfb2a4db028cdc47c3a55021cc749cb`|\r\n|`README.md`|`4dd44c43600694b3286aa4d9a5a638f530e6c834fa8222c73f2a8bf38afb7df9`|\r\n|`F94_FairingEngine.py`|`b8d30ab4dccf2e2c731be35f61c8d2c52a49cba42154b49b8a60533b2bbdb587`|\r\n|`f94_machine.py`|`7f420b079eb5513db13cdb6fc527f9712c5d6c837cc42351648d01c74644dd3c`|\r\n|`f94_report.py`|`de21d0915e20b15730ba81aefae0f4d832a6a9b96d69c46b1bf2976894ddff9f`|\r\n|`F94_v0.1_免安装.zip`|`0ec83d2951d85964b5d2343f0819c17d1dd0d1cf951aef7b61a7bbf656e039d7`|\r\n"
+            "size": 17969,
+            "mtime": "2026-12-25T13:10:17.038Z",
+            "text": "# F94 行李架曲线拉弯曲率光顺优化 · v0.2 自动验证\r\n\r\n**V0、I1–I3、M1–M5 及 Edge 全部通过。** 2026-12-25 21:07:07，Windows x64，CATIA V5-6R2023 B33 SP4。本次仅提交本地机验材料，未登记机验结果、未发布。\r\n\r\n[使用说明](../README.md) · [免安装 ZIP](../打包构建/F94_v0.2_免安装.zip) · [机验原始数据](机验数据.json) · [隔离驱动](f94_machine.py) · [报告生成器](f94_report.py)\r\n\r\n## v0.2 缺陷与交互回归\r\n\r\nv0.1 基线为 Git 提交 `8247271`，归档标签为 `F94-v0.1`。旧宏在零预选时把不受支持的 Curve 传入 SelectElement2，触发 ScriptingERR_1002。旧机验直接调用引擎和会话交接，跳过了 CATMain 的拾取分支。本版将实际过滤器和完整入口一并纳入回归，固定文件名与 CATMain 保持不变。\r\n\r\n### I1　实际宏的选择过滤器\r\n\r\n通过 ExecuteScript 调用解压版宏的 CurveFilters() 与 PointFilters()，分别读到 `MonoDim, Edge` 和 `Point, ZeroDim, Vertex`。逐项预选一个对象，按原顺序把返回值传给 B33 的 SelectElement2，允许使用当前选择。下表列出 CATIA 实际返回值与命中类型。\r\n\r\n|对象|实际对象类型|返回值|命中过滤器|\r\n|---|---|---|---|\r\n|Front|`HybridShapeCurveExplicit`|Normal|MonoDim|\r\n|Join|`HybridShapeAssemble`|Normal|MonoDim|\r\n|SurfaceEdge|`TriDimFeatEdge`|Normal|MonoDim|\r\n|Front_A|`HybridShapePointOnCurve`|Normal|Point|\r\n|Extremum|`HybridShapeExtremum`|Normal|ZeroDim|\r\n|JoinVertex|`ZeroDimFeatVertexOrWireBoundaryMonoDimFeatVertex`|Normal|Vertex|\r\n|SurfaceVertex|`TriDimFeatVertexOrBiDimFeatVertex`|Normal|Vertex|\r\n|SurfaceRejected|`HybridShapeSurfaceExplicit`|Cancel|未命中，等待后按 Esc|\r\n\r\n整张 OPEN_SHELL #41 未被接受。监测到 CATIA 仍在等待选择，向隔离窗口定向发送 Esc 后返回 Cancel。其余 7 项均返回 Normal。多段线框返回整个 HybridShapeAssemble，未降为局部子边。所有测试均未检测到脚本错误框。\r\n\r\n### I2　空预选调用 CATMain\r\n\r\n清空选择后从解压目录通过 ExecuteScript 运行 CATMain。隔离窗口句柄 2301164，原生状态栏实测为“1/3 请选择待调开放曲线或边线”。仅向该进程的窗口投递 VK_ESCAPE 按下与释放。宏正常返回，选择数为 0，脚本错误框记录 0 条，零件未修改。\r\n\r\n### I3　预选三项启动 Tk 面板\r\n\r\n在隔离进程内设置 F94_HOME 指向解压目录，调用入口宏 CATMain，实际经 WScript.Shell 启动 EXE。以下两次分别使用 Front、Front_A、Front_E 和原生曲面边、Front_A、曲面顶点。核对引擎父进程为本轮 CNEXT，映像路径与解压 EXE 一致，进程 PATH 不含 Python、Anaconda 或 .venv。引擎自带的 pywin32 目录随运行时加载。\r\n\r\n|预选|引擎 PID|窗口句柄|标题|尺寸 px|可见 / 前台|短暂置顶 / 已释放|退出码|\r\n|---|---:|---:|---|---:|---|---|---:|\r\n|Front|14264|5578516|F94  ·  行李架曲线拉弯光顺   v0.2|809 × 437|True / True|True / True|0|\r\n|SurfaceEdge|23632|2889946|F94  ·  行李架曲线拉弯光顺   v0.2|809 × 437|True / True|True / True|0|\r\n\r\nWM_CLOSE 均只投递给已核对 PID 的 TkTopLevel。窗口消失、引擎退出后核对 Saved、几何集数、参数数、输入特征数、曲线长度及样式、原始点坐标和副本文件哈希，均保持不变。\r\n\r\n### M5　含内部顶点的多段线与原生端顶点\r\n\r\n在 J08 的 Front 起端接入一段直线，关闭 Join 简化，形成总长 414.243604 mm 的两段线。读取到两个线端顶点与一个 NotWireBoundaryMonoDimFeatVertex 内部顶点。复用 I1 逐项拾取且已清空选择的 Join、Front_A、线端顶点对象，经过 ConnectSession 和桥接宏，完整求解并写入。保存、重开后核对原线长度和三个顶点，再独立量测、回导蓝线。结果见下表。\r\n\r\n## 实车与解析件量化结果\r\n\r\n距离与半径单位为 mm。M1–M3 与 M5 以保存后重开、独立回读的结果为准。M4 唇边行仅显示被拦截的数值候选，未生成任何几何。最大值取原线到蓝线及反向两者较大值。Y 与 Z 为垂足残差分量的绝对最大值。\r\n\r\n|用例|阶次 × 段|最大 / RMS|原→新 / 新→原|Y / Z|XY / ZX 最小半径|XY / ZX 反弯|XY / ZX 极值|求解秒|\r\n|---|---|---:|---:|---:|---:|---:|---:|---:|\r\n|M1|5 × 1|0.002060 / 0.001338|0.002059 / 0.002060|0.001498 / 0.001858|2540.58 / 827.21|0 / 0|1 / 1|0.77|\r\n|M2|5 × 1|0.013657 / 0.009085|0.013657 / 0.013656|0.013628 / 0.005172|7290.68 / 1619.68|0 / 0|1 / 1|0.79|\r\n|M3_5|5 × 1|0.139605 / 0.065700|0.139605 / 0.139602|0.121257 / 0.074653|1496.28 / 1884.72|0 / 0|0 / 0|0.21|\r\n|M3_6|6 × 1|0.133037 / 0.057395|0.133037 / 0.133015|0.112214 / 0.071446|1496.28 / 1884.72|0 / 0|0 / 0|0.49|\r\n|M3_auto|5 × 1|0.139605 / 0.065700|0.139605 / 0.139602|0.121257 / 0.074653|1496.28 / 1884.72|0 / 0|0 / 0|0.76|\r\n|M5|6 × 1|0.055813 / 0.038555|0.055813 / 0.055744|0.055149 / 0.034154|2569.81 / 822.77|0 / 0|1 / 1|0.76|\r\n|M4_Lip|5 × 1|5.582507 / 0.676763|5.582507 / 3.971677|5.581402 / 0.197748|1500.77 / 1891.16|0 / 0|0 / 0|0.76|\r\n\r\n### 阶次选择与预览值\r\n\r\n下表为引擎搜索值。自动模式按 0.05 mm 与 10% 的偏好规则选择，所选值可略高于另一个可行阶次。固定阶次时仅搜索指定阶次。独立复测的采样密度更高，读数见上表。\r\n\r\n|用例|5 阶最大偏差|6 阶最大偏差|所选阶次|拟合残差 (mm)|\r\n|---|---:|---:|---:|---:|\r\n|M1|0.002047|0.000247|5|4.33e-08|\r\n|M2|0.013657|0.006453|5|1.13e-07|\r\n|M3_5|0.139989|—|5|1.56e-13|\r\n|M3_6|—|0.136864|6|7.23e-13|\r\n|M3_auto|0.139989|0.137904|5|1.56e-13|\r\n|M5|0.067603|0.052981|6|4.33e-08|\r\n|M4_Lip|5.582507|5.560680|5|5.75e-13|\r\n\r\n### 端点、保留段与接合整线\r\n\r\n验收上限为端点及点 A 各 0.001 mm、切向 0.05°、G2 相对差 2%、Join 长度差 0.01 mm。本轮另以 1×10⁻⁷ mm⁻² 检查 G3 绝对差。表中 G2、G3 均取两平面的较大误差。\r\n\r\n|用例|端点误差|A 点 G0|G1 (°)|G2 相对差|G3 绝对差|蓝线 + 保留段|整线|长度差|回导节点重数|\r\n|---|---:|---:|---:|---:|---:|---:|---:|---:|---|\r\n|[M1](机验产物/M1_blue.stp)|0|0|3.56e-07|0.00062571%|8.32e-10|320.00039 + 76.19296|396.19334|1.42e-14|6,6|\r\n|[M2](机验产物/M2_blue.stp)|0|0|7.94e-07|0.013522%|1.32e-09|299.99970 + 91.82960|391.82930|1.42e-14|6,6|\r\n|[M3_5](机验产物/M3_5_blue.stp)|3.03e-14|0|9.44e-11|4.0617e-09%|1.15e-15|309.98528 + 117.19955|427.18483|1.42e-14|6,6|\r\n|[M3_6](机验产物/M3_6_blue.stp)|1.32e-15|0|1.42e-10|6.5973e-09%|1.98e-16|309.98915 + 117.19955|427.18870|1.42e-14|7,7|\r\n|[M3_auto](机验产物/M3_auto_blue.stp)|3.03e-14|0|9.44e-11|4.0617e-09%|1.15e-15|309.98528 + 117.19955|427.18483|1.42e-14|6,6|\r\n|[M5](机验产物/M5_blue.stp)|0|0|3.51e-07|0.00062577%|8.32e-10|338.04595 + 76.19296|414.23891|1.42e-14|7,7|\r\n\r\n### 原曲线与候选线的投影比较\r\n\r\n原线变化率与极值来自测点局部拟合，容易受原始面裁剪误差、采样间距和噪声影响。两投影分别使用 (x,y) 与 (x,z)，从端点走向 A。峰值变化率单位为 mm⁻²。改善倍数按原线峰值除以新线峰值计算。\r\n\r\n|用例|平面|反弯|极值|最小半径|峰值变化率|改善倍数|\r\n|---|---|---:|---:|---:|---:|---:|\r\n|M1|XY|0 → 0|4 → 1|2537.40 → 2540.58|4.192e-05 → 2.282e-06|18.4×|\r\n|M1|ZX|0 → 0|1 → 1|827.20 → 827.21|8.384e-06 → 6.712e-06|1.25×|\r\n|M2|XY|1 → 0|1 → 1|6594.55 → 7290.69|5.377e-06 → 2.059e-06|2.61×|\r\n|M2|ZX|0 → 0|5 → 1|1623.63 → 1619.68|8.904e-07 → 8.906e-07|1×|\r\n|M3_5|XY|1 → 0|2 → 0|16.16 → 1496.28|0.01998 → 1.534e-05|1.3e+03×|\r\n|M3_5|ZX|1 → 0|2 → 0|24.74 → 1884.72|0.01362 → 1.026e-05|1.33e+03×|\r\n|M3_6|XY|1 → 0|2 → 0|16.16 → 1496.28|0.01998 → 1.224e-05|1.63e+03×|\r\n|M3_6|ZX|1 → 0|2 → 0|24.74 → 1884.72|0.01362 → 1.059e-05|1.29e+03×|\r\n|M3_auto|XY|1 → 0|2 → 0|16.16 → 1496.28|0.01998 → 1.534e-05|1.3e+03×|\r\n|M3_auto|ZX|1 → 0|2 → 0|24.74 → 1884.72|0.01362 → 1.026e-05|1.33e+03×|\r\n|M5|XY|4 → 0|6 → 1|333.40 → 2569.81|0.002104 → 6.006e-06|350×|\r\n|M5|ZX|4 → 0|6 → 1|827.19 → 822.77|0.0003487 → 1.155e-05|30.2×|\r\n|M4_Lip|XY|4 → 0|3 → 0|0.17 → 1500.77|174.9 → 1.048e-05|1.67e+07×|\r\n|M4_Lip|ZX|2 → 0|3 → 0|1.65 → 1891.16|0.8657 → 6.043e-06|1.43e+05×|\r\n\r\n## 用例、环境与执行范围\r\n\r\n- V0 以 CATSTART 和 RunAsInvoker 创建独立可见会话，临时 Moniker 交接，新 PID 为 30364。启动时为空会话，核对 B33 SP4 后才打开副本，结束时已退出。驱动总超时 650 秒，单次引擎等待 85 秒。\r\n- 解压运行路径为 `C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F94_machine_fh4uzt4_\\portable\\runtime\\F94_Engine\\F94_Engine.exe`。PATH 仅含 `C:\\WINDOWS\\System32;C:\\WINDOWS`，剥离 Python、Anaconda、虚拟环境与 Tcl/Tk 环境变量。自检、两个脚本的 Probe、ResolveLaunchCommand 和全部无头用例均从该 ZIP 解压目录运行。未用系统 Python 代替引擎。外部机验驱动使用 Python。两宏 CP936 无损往返、无 BOM、CRLF、首行与版本通过，脚本与 EXE 均核对了源码或构建目录和解压副本哈希。\r\n- 两份基准件均由 B33 SP4 制作、保存和打开，设为只读。每轮只打开临时副本。本轮对桌面原件仅做只读哈希核对，原作者保存版本未确认。初始几何均无 F94 结果集。\r\n- M1、M2 使用 [J08 双端基准件](../测试样件/F94_J08_RoofRail_FrontRear.CATPart)。从隐藏的 OPEN_SHELL #41 对应长边提取显式曲线。Front、Rear 分别沿正、负 X，按弧长 320、300 mm 分界。默认 R250、变化率不限、允许一个峰谷、自动阶次、目标 1 mm。原曲线名称、长度、样式和两点坐标不变。\r\n- M3 使用 [解析基准件](../测试样件/F94_Synthetic_G3_Validation.CATPart)。主段 y=0.00025x²+1.1×10⁻⁷x³，z=−0.0002x²−8×10⁻⁸x³，前 18 mm 的 6 阶段第二控制点扰动产生反弯和急弯。后端反转 X 并平移 Y。同一文档按固定 5、固定 6、自动顺序生成三个编号，保存重开后逐个复验。固定两组均限零极值。第一组设 XY 300、ZX 400、变化率上限 2×10⁻⁵，并开启 100 mm 曲率延伸，回读 ContinuityType=1 及黄色 RGB(255,200,0)。其余组均无延伸。\r\n- 每组默认仅有蓝线和整线可见。回读蓝色 RGB(0,112,255)、宽度 2、隐藏子集与一个 Split、Join 的 Connex 和 TangencyContinuity 为真、合并距离 0.001 mm，检查更新状态与长度。独立导出蓝线至临时单曲线 CATPart 后转 STEP，核对唯一 B 样条、阶次、控制点数、端点重数和无内部节点。\r\n- 附加用例以 J08 曲面原生边 TriDimFeatEdge 和端顶点输入，成功写入，端点误差 9.44e-13 mm。\r\n\r\n### M4 拦截与阈值反证\r\n\r\nLip 样件使用大反向唇边，exceeds_target_dev = true。XY 偏差主导，原段反弯 4 次、极值 3 个。在 G3、无反弯、极值和半径约束下自动选阶结果 5.5825 mm 超出目标，禁止写入。建议向内移动点 A 后重试。 原 CATPart 的 Saved 状态、几何集数、参数数、输入特征数与对照曲线签名保持一致。下列测试均无写入，产品文档另核对保存状态和子产品数。\r\n\r\n|输入或约束|返回信息|\r\n|---|---|\r\n|NonCurve |F94 处理失败：请选择开放线框曲线或单条边线|\r\n|OffCurve |F94 处理失败：点 A 不在待调曲线上|\r\n|NotEndpoint |F94 处理失败：端点不是曲线起点或终点|\r\n|Coincident |F94 处理失败：点 A 须在曲线内部且不能与端点重合|\r\n|Fold |F94 处理失败：待调段沿绝对 X 方向不严格单调，存在折返或垂直段|\r\n|Rate --max-dkds 1e-10|F94 处理失败：未找到满足硬约束的解，请检查点 A 保留侧曲率、变化率及主弯方向，尝试移动点 A|\r\n|RadiusXY --radius 1000000 250|F94 处理失败：未找到满足硬约束的解，请检查点 A 保留侧曲率、变化率及主弯方向，尝试移动点 A|\r\n|RadiusZX --radius 250 1000000|F94 处理失败：未找到满足硬约束的解，请检查点 A 保留侧曲率、变化率及主弯方向，尝试移动点 A|\r\n|Product |F94 处理失败：当前活动文档不是 CATPart|\r\n\r\n## 数值方法与限制\r\n\r\n从原端点至 A 获取 141 个等弧长测点，保留侧另取 A 和 64 个局部加密点，最多覆盖 110 mm。用锚定的加权六次多项式与多窗口交叉校验估计微分，拟合残差要求低于 0.001 mm。共享单调 X 的 5 或 6 阶控制多边形以链式法则锁定 A 处三阶导数。先按 X 分布解耦扫搜，再联合微调，最终双向点到折线复核。401 点之外还评估曲率和变化率驻点。求解秒数仅包含引擎数值计算，不含 CATIA 文档操作、采样与导入。\r\n\r\n独立审计从保存件回读蓝线 161 个测点、保留 Split 91 个测点和原线 601 个测点。以回导控制点的 4001 点投影复核硬约束，另对保留侧做七次拟合。远端裁剪顶点可能偏离支撑线一个建模公差，故拟合排除远离 A 的最后一个顶点，保留 A。三维偏差按 3201 点折线复算，和预览用的 1601 点 Hermite 重采样值有离散差异。G3 的数学锁定对象是保留侧拟合微分，实际数值见回读表。极短局部波动可能落在原线采样间隔内，离散多起点搜索不构成全局最优证明。\r\n\r\nB33 直接对蓝线做曲率延伸会在无界支撑上增加外部节点。交付版仅当开启检查线时，在隐藏集中从同一 STEP 独立导入延伸支撑，蓝线回导仍按完整支撑仅含两个节点验收。临时采样会使用系统剪贴板。原生宏加载、会话传递与无头几何路径已测。本轮 I2 已实测第一步 Esc，I3 已实测标题栏关闭。连续三次真实鼠标拾取、第 2、3 步 Esc、面板缩放、预览及写入按钮、人工保存决定仍需人工检查。\r\n\r\n本地参考为 F89 v0.3 的启动与 STEP 回退流程、F93 的独立 CATSTART 会话。导航记录无指定外部代码库。已在线查阅 pycatia 汇编的 CAA 接口说明，涉及 [选择与过滤](https://pycatia.readthedocs.io/en/latest/api/pycatia/in_interfaces/selection.html)、[Join 检查](https://pycatia.readthedocs.io/en/latest/api/pycatia/hybrid_shape_interfaces/hybrid_shape_assemble.html)、[Split 方向](https://pycatia.readthedocs.io/en/latest/api/pycatia/hybrid_shape_interfaces/hybrid_shape_split.html)、[曲率延伸](https://pycatia.readthedocs.io/en/latest/api/pycatia/hybrid_shape_interfaces/hybrid_shape_extrapol.html)。运行时使用 pywin32，几何结果以本机 B33 读数为准。\r\n\r\n## 原生视图与曲率梳\r\n\r\n整体图显示参考 A 面，局部图隐藏参考面与另一条长边并重新居中。图像由 ActiveViewer.CaptureToFile 直接生成。实车曲线偏差远小于整体视图的单个像素，颜色和曲率梳可辅助判断，具体数值见上表。\r\n\r\n### M1　实车前端\r\n\r\n[打开结果件](机验产物/M1_After.CATPart)\r\n\r\n|写入前|写入后|\r\n|---|---|\r\n|![整体前](机验截图/M1_Before_overall.jpg)|![整体后](机验截图/M1_After_overall.jpg)|\r\n|![局部前](机验截图/M1_Before_detail.jpg)|![局部后](机验截图/M1_After_detail.jpg)|\r\n\r\n![实车前端曲率对比](机验截图/M1_comb.png)\r\n\r\n### M2　实车后端\r\n\r\n[打开结果件](机验产物/M2_After.CATPart)\r\n\r\n|写入前|写入后|\r\n|---|---|\r\n|![整体前](机验截图/M2_Before_overall.jpg)|![整体后](机验截图/M2_After_overall.jpg)|\r\n|![局部前](机验截图/M2_Before_detail.jpg)|![局部后](机验截图/M2_After_detail.jpg)|\r\n\r\n![实车后端曲率对比](机验截图/M2_comb.png)\r\n\r\n### M3_5　解析前端 · 固定 5 阶\r\n\r\n[打开含三个独立结果集的解析件](机验产物/M3_After.CATPart)\r\n\r\n![解析前端 · 固定 5 阶曲率对比](机验截图/M3_5_comb.png)\r\n\r\n### M3_6　解析后端 · 固定 6 阶\r\n\r\n\r\n![解析后端 · 固定 6 阶曲率对比](机验截图/M3_6_comb.png)\r\n\r\n### M3_auto　解析前端 · 自动\r\n\r\n\r\n![解析前端 · 自动曲率对比](机验截图/M3_auto_comb.png)\r\n\r\n### M5　多段 Join 与曲线端顶点\r\n\r\n[打开结果件](机验产物/M5_After.CATPart)\r\n\r\n|写入前|写入后|\r\n|---|---|\r\n|![整体前](机验截图/M5_Before_overall.jpg)|![整体后](机验截图/M5_After_overall.jpg)|\r\n|![局部前](机验截图/M5_Before_detail.jpg)|![局部后](机验截图/M5_After_detail.jpg)|\r\n\r\n![多段 Join 与曲线端顶点曲率对比](机验截图/M5_comb.png)\r\n\r\n### M4_Lip　超差唇边 · 未写入\r\n\r\n\r\n![超差唇边 · 未写入曲率对比](机验截图/M4_Lip_comb.png)\r\n\r\n## SHA-256 校验\r\n\r\n输入、打包交付件及机验文件均绑定本轮实测。解压副本经逐项比对。截图与各输出文件的完整校验值另见机验数据。\r\n\r\n|文件|SHA-256|\r\n|---|---|\r\n|`J08 K4.5 A SURFACE.CATPart`|`3f23eab4f8053606028a8b1e706b61802412770ccf12fb30148e08805bea5f74`|\r\n|`F94_J08_RoofRail_FrontRear.CATPart`|`000e37a26b114763ffc342e0afb61d8e4c4ff2ad9ea7873c77ff920c2d04b847`|\r\n|`F94_Synthetic_G3_Validation.CATPart`|`1d9dbf0c38ee794d654c99bf797e3cf56a9125b9a8baacb1a713aeba2b34598e`|\r\n|`F94_CurveFairing.CATScript`|`205f4c2a3c75c794ca6d2240ad3566c4b3b603abaa91da4ba704492f86802d3a`|\r\n|`F94_CatiaBridge.CATScript`|`7bfc206e44e54a1b8e06af118c74ffb36277dc8fc51339af1bb57e3c4ce05487`|\r\n|`runtime/F94_Engine/F94_Engine.exe`|`b49502461eaf93bc7cf8fedd0fa2ee26f5bb6d9b1ad9ba3e603240769c5f868e`|\r\n|`README.md`|`af19a9e9e3154769ab3155f77a0aca01c36fd28ca356aea6e7c18053b5c02e4a`|\r\n|`F94_FairingEngine.py`|`1c42e745ec9158ba67b25f6f5a1e12990f9230ae36b7b07a417d8753b2950e76`|\r\n|`f94_machine.py`|`3c24cfb70aff59054b2cafd76e6f77bb1c35748ea45ddb8876b45135795c4345`|\r\n|`f94_report.py`|`c43c9ace4d65c4690f68eb192e11303cad1172ab1aed69cfadebe5529dc1f62a`|\r\n|`F94_v0.2_免安装.zip`|`1b254c560a715ed9242cb2dd7d08c9c30d78f843f7c3c4f0f451d86be68b05d1`|\r\n"
           }
         ],
         "machineOutputs": [
@@ -16820,135 +16832,177 @@
             "name": "M1_After.CATPart",
             "path": "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/验收记录/机验产物/M1_After.CATPart",
             "size": 295024,
-            "mtime": "2026-12-25T11:49:30.472Z"
+            "mtime": "2026-12-25T13:10:17.008Z"
           },
           {
             "name": "M1_blue.stp",
             "path": "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/验收记录/机验产物/M1_blue.stp",
-            "size": 4217,
-            "mtime": "2026-12-25T11:49:30.477Z"
+            "size": 4216,
+            "mtime": "2026-12-25T13:10:17.013Z"
           },
           {
             "name": "M2_After.CATPart",
             "path": "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/验收记录/机验产物/M2_After.CATPart",
-            "size": 294463,
-            "mtime": "2026-12-25T11:49:30.474Z"
+            "size": 294469,
+            "mtime": "2026-12-25T13:10:17.009Z"
           },
           {
             "name": "M2_blue.stp",
             "path": "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/验收记录/机验产物/M2_blue.stp",
-            "size": 4220,
-            "mtime": "2026-12-25T11:49:30.477Z"
+            "size": 4219,
+            "mtime": "2026-12-25T13:10:17.013Z"
           },
           {
             "name": "M3_5_blue.stp",
             "path": "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/验收记录/机验产物/M3_5_blue.stp",
-            "size": 4211,
-            "mtime": "2026-12-25T11:49:30.478Z"
+            "size": 4210,
+            "mtime": "2026-12-25T13:10:17.014Z"
           },
           {
             "name": "M3_6_blue.stp",
             "path": "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/验收记录/机验产物/M3_6_blue.stp",
-            "size": 4277,
-            "mtime": "2026-12-25T11:49:30.479Z"
+            "size": 4276,
+            "mtime": "2026-12-25T13:10:17.015Z"
           },
           {
             "name": "M3_After.CATPart",
             "path": "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/验收记录/机验产物/M3_After.CATPart",
-            "size": 77950,
-            "mtime": "2026-12-25T11:49:30.475Z"
+            "size": 77954,
+            "mtime": "2026-12-25T13:10:17.010Z"
           },
           {
             "name": "M3_auto_blue.stp",
             "path": "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/验收记录/机验产物/M3_auto_blue.stp",
-            "size": 4214,
-            "mtime": "2026-12-25T11:49:30.480Z"
+            "size": 4213,
+            "mtime": "2026-12-25T13:10:17.016Z"
+          },
+          {
+            "name": "M5_After.CATPart",
+            "path": "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/验收记录/机验产物/M5_After.CATPart",
+            "size": 302760,
+            "mtime": "2026-12-25T13:10:17.011Z"
+          },
+          {
+            "name": "M5_blue.stp",
+            "path": "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/验收记录/机验产物/M5_blue.stp",
+            "size": 4263,
+            "mtime": "2026-12-25T13:10:17.016Z"
           }
         ],
         "machineScreenshots": [
           {
             "name": "M1_After_detail.jpg",
             "path": "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/验收记录/机验截图/M1_After_detail.jpg",
-            "size": 38591,
-            "mtime": "2026-12-25T11:49:30.456Z"
+            "size": 37611,
+            "mtime": "2026-12-25T13:10:16.988Z"
           },
           {
             "name": "M1_After_overall.jpg",
             "path": "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/验收记录/机验截图/M1_After_overall.jpg",
-            "size": 54503,
-            "mtime": "2026-12-25T11:49:30.457Z"
+            "size": 53479,
+            "mtime": "2026-12-25T13:10:16.989Z"
           },
           {
             "name": "M1_Before_detail.jpg",
             "path": "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/验收记录/机验截图/M1_Before_detail.jpg",
-            "size": 38353,
-            "mtime": "2026-12-25T11:49:30.458Z"
+            "size": 37270,
+            "mtime": "2026-12-25T13:10:16.990Z"
           },
           {
             "name": "M1_Before_overall.jpg",
             "path": "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/验收记录/机验截图/M1_Before_overall.jpg",
-            "size": 54569,
-            "mtime": "2026-12-25T11:49:30.460Z"
+            "size": 53539,
+            "mtime": "2026-12-25T13:10:16.991Z"
           },
           {
             "name": "M1_comb.png",
             "path": "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/验收记录/机验截图/M1_comb.png",
-            "size": 90111,
-            "mtime": "2026-12-25T11:49:30.466Z"
+            "size": 90168,
+            "mtime": "2026-12-25T13:10:16.999Z"
           },
           {
             "name": "M2_After_detail.jpg",
             "path": "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/验收记录/机验截图/M2_After_detail.jpg",
-            "size": 40013,
-            "mtime": "2026-12-25T11:49:30.461Z"
+            "size": 38988,
+            "mtime": "2026-12-25T13:10:16.992Z"
           },
           {
             "name": "M2_After_overall.jpg",
             "path": "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/验收记录/机验截图/M2_After_overall.jpg",
-            "size": 54434,
-            "mtime": "2026-12-25T11:49:30.463Z"
+            "size": 53324,
+            "mtime": "2026-12-25T13:10:16.992Z"
           },
           {
             "name": "M2_Before_detail.jpg",
             "path": "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/验收记录/机验截图/M2_Before_detail.jpg",
-            "size": 39615,
-            "mtime": "2026-12-25T11:49:30.464Z"
+            "size": 38615,
+            "mtime": "2026-12-25T13:10:16.994Z"
           },
           {
             "name": "M2_Before_overall.jpg",
             "path": "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/验收记录/机验截图/M2_Before_overall.jpg",
-            "size": 54569,
-            "mtime": "2026-12-25T11:49:30.465Z"
+            "size": 53539,
+            "mtime": "2026-12-25T13:10:16.995Z"
           },
           {
             "name": "M2_comb.png",
             "path": "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/验收记录/机验截图/M2_comb.png",
-            "size": 90460,
-            "mtime": "2026-12-25T11:49:30.467Z"
+            "size": 90756,
+            "mtime": "2026-12-25T13:10:17.001Z"
           },
           {
             "name": "M3_5_comb.png",
             "path": "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/验收记录/机验截图/M3_5_comb.png",
-            "size": 86541,
-            "mtime": "2026-12-25T11:49:30.468Z"
+            "size": 86858,
+            "mtime": "2026-12-25T13:10:17.001Z"
           },
           {
             "name": "M3_6_comb.png",
             "path": "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/验收记录/机验截图/M3_6_comb.png",
-            "size": 87012,
-            "mtime": "2026-12-25T11:49:30.469Z"
+            "size": 87327,
+            "mtime": "2026-12-25T13:10:17.002Z"
           },
           {
             "name": "M3_auto_comb.png",
             "path": "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/验收记录/机验截图/M3_auto_comb.png",
-            "size": 86709,
-            "mtime": "2026-12-25T11:49:30.470Z"
+            "size": 87024,
+            "mtime": "2026-12-25T13:10:17.003Z"
           },
           {
             "name": "M4_Lip_comb.png",
             "path": "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/验收记录/机验截图/M4_Lip_comb.png",
-            "size": 86606,
-            "mtime": "2026-12-25T11:49:30.471Z"
+            "size": 86649,
+            "mtime": "2026-12-25T13:10:17.004Z"
+          },
+          {
+            "name": "M5_After_detail.jpg",
+            "path": "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/验收记录/机验截图/M5_After_detail.jpg",
+            "size": 37864,
+            "mtime": "2026-12-25T13:10:16.996Z"
+          },
+          {
+            "name": "M5_After_overall.jpg",
+            "path": "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/验收记录/机验截图/M5_After_overall.jpg",
+            "size": 53326,
+            "mtime": "2026-12-25T13:10:16.997Z"
+          },
+          {
+            "name": "M5_Before_detail.jpg",
+            "path": "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/验收记录/机验截图/M5_Before_detail.jpg",
+            "size": 38830,
+            "mtime": "2026-12-25T13:10:16.997Z"
+          },
+          {
+            "name": "M5_Before_overall.jpg",
+            "path": "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/验收记录/机验截图/M5_Before_overall.jpg",
+            "size": 53357,
+            "mtime": "2026-12-25T13:10:16.998Z"
+          },
+          {
+            "name": "M5_comb.png",
+            "path": "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/验收记录/机验截图/M5_comb.png",
+            "size": 95912,
+            "mtime": "2026-12-25T13:10:17.006Z"
           }
         ],
         "manualDocument": null,
@@ -16957,40 +17011,40 @@
           {
             "name": "发布记录.md",
             "path": "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/验收记录/发布记录.md",
-            "size": 979,
-            "mtime": "2026-12-25T11:52:05.012Z"
+            "size": 2791,
+            "mtime": "2026-12-25T13:11:48.446Z"
           },
           {
             "name": "机验数据.json",
             "path": "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/验收记录/机验数据.json",
-            "size": 687915,
-            "mtime": "2026-12-25T11:49:30.497Z"
+            "size": 791683,
+            "mtime": "2026-12-25T13:10:17.037Z"
           },
           {
             "name": "自动验证.md",
             "path": "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/验收记录/自动验证.md",
-            "size": 13548,
-            "mtime": "2026-12-25T11:49:30.498Z"
+            "size": 17969,
+            "mtime": "2026-12-25T13:10:17.038Z"
           },
           {
             "name": "f94_machine.py",
             "path": "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/验收记录/f94_machine.py",
-            "size": 27766,
-            "mtime": "2026-12-25T11:46:48.000Z"
+            "size": 40324,
+            "mtime": "2026-12-25T13:06:57.441Z"
           },
           {
             "name": "f94_report.py",
             "path": "02_功能项目/F94_行李架曲线拉弯曲率光顺优化/验收记录/f94_report.py",
-            "size": 15086,
-            "mtime": "2026-12-25T11:48:34.395Z"
+            "size": 19026,
+            "mtime": "2026-12-25T13:07:41.250Z"
           }
         ],
         "releaseReadme": {
           "name": "README.md",
           "path": "03_发布包/F94_行李架曲线拉弯曲率光顺优化/README.md",
-          "size": 6636,
-          "mtime": "2026-12-25T11:52:05.008Z",
-          "text": "# F94 行李架曲线拉弯曲率光顺优化 · v0.1\r\n\r\n在 CATPart 中重做一条开放线框或边线的端部。输入顺序为待调曲线、分界点 A、待调端点。端点至 A 必须沿整车绝对 X 严格单调，正反向均可。原曲线与两点保持原样，保留段由原线直接切分。适合先检查铝型材拉弯趋势，再用接合整线扫掠或建面。本工具不会修改 A 面。\r\n\r\n## 免安装使用\r\n\r\n1. 在 Windows x64 本地目录完整解压 `F94_v0.1_免安装.zip`。保留两个宏、此说明与 `runtime/F94_Engine/` 的相对位置。目标环境为中文 CATIA V5-6R2023 B33 SP4，需有 GSD、SPA 测量与 STEP 读入能力。无需另装 Python 或联网。\r\n2. 在 CATIA 按 Alt+F8，进入“宏库”，选择“目录”，添加**直接含两个 CATScript 的文件夹**。源码版添加项目的“源码”目录。两个脚本为简体中文 CP936、无 BOM、CRLF。\r\n3. 首次若提示定位引擎，选择 `runtime\\F94_Engine\\F94_Engine.exe`。可设置 F94_HOME 指向宏目录。显式 F94_ENGINE_EXE 优先，其次是同目录或上级的免安装引擎和记忆路径，最后才尝试带源码的 Python 环境。多套版本并存时移除旧宏库或清空旧环境变量。\r\n4. 建议先另存工作副本。运行期间保持此零件活动，勿切换文档、编辑输入或使用剪贴板。临时几何复制会覆盖系统剪贴板。CATIA 与引擎需以相同权限运行。\r\n\r\n## F94_CurveFairing.CATScript\r\n\r\n**交互入口 CATMain，v0.1。** 仅适用于活动 CATPart。在结构树按住 Ctrl 依次选 3 项后运行，或清空选择再运行，按状态栏逐项点选。第三项可选点特征或曲线端顶点。拾取中按 Esc 即取消。若多个边具有相同端点，先提取为开放的显式曲线。\r\n\r\n在配套基准件的可写副本中，可选 `F94_Inputs` 下的 `Front → Front_A → Front_E`，或 `Rear → Rear_A → Rear_E`。实车前端按弧长 320 mm 取 A，后端按 300 mm 取 A。原 A 面在隐藏集中。基准件另存于工程目录的“测试样件”，免安装包不含车辆数据。\r\n\r\n|面板项|默认值与使用方法|\r\n|---|---|\r\n|最小半径|250 mm。勾选单独设置 ZX 后，例如 XY 300、ZX 400。|\r\n|变化率|留空不限。填入 2e-5 即对两投影的最大绝对 dκ/ds 施加 0.00002 mm⁻² 上限。|\r\n|偏差目标|1.0 mm。超出则显示主导平面与搜索结果，禁用写入。向内移动 A 后重新选择。|\r\n|曲率趋势|允许至多一个平滑峰谷，可改为严格单调。两平面均禁止真实反弯。|\r\n|阶次|自动同时评估 5 和 6 阶。5 阶已在 0.05 mm 内或与 6 阶相差不超过 10% 且不超过 0.05 mm 时优先 5 阶。可固定阶次。|\r\n|检查线|默认关闭。开启时按端部曲率延伸，默认 100 mm。|\r\n\r\n点击“计算预览”。红色为原线、蓝色为候选线，曲率梳横轴从端点至 A，两线按相同的绝对 X 进度展示，纵轴为带符号投影曲率。偏差采用三维双向最近距离，Y/Z 为残差分量。G1 单位为度，G2、G3 分别为曲率与变化率绝对差。预览以 CATIA 保留侧实测点拟合的局部导数为基准，显示候选曲线对该基准的衔接误差。改变参数后须重新计算。\r\n\r\n仅“写入 CATIA”会创建 `F94_曲线光顺结果_N`。默认可见蓝色加粗的 `F94_新光顺曲线_N` 和 `F94_接合整线_N`。Join 中的原线 Split 位于隐藏的 `F94_内部参考`。若勾选检查线，为避免 CATIA 延伸时改写蓝线的底层节点，宏会在隐藏子集中另放同控制点的独立支撑副本。视图区还会看到黄色 `F94_端部曲率延伸检查_N`。整线与蓝线部分重叠，可切换显示核对。写入后显示实测端点、A 点误差与整线长度，不自动保存。检查后自行保存或另存。放弃关闭将一并丢失本零件其他未保存编辑。预览时取消或关闭面板不创建结果。\r\n\r\n## F94_CatiaBridge.CATScript\r\n\r\n**无弹窗接口，v0.1。** CATMain 为空入口，不必直接运行。由引擎在启动宏传来的同一 CATPart 会话通过 SystemService.ExecuteScript 调用。Sample(curve,anchor,endpoint) 从三个选中对象获取引用，在临时零件副本中采样并关闭。WriteResult(curve,anchor,endpoint,path,ext) 仅供引擎校验通过后调用，导入单段 AP214，粘贴无链接结果，检查端点、Split 方向和 Join 长度。ext 为 0 表示不创建延伸。桥接写入失败时尝试删除本轮结果集，若提示未清理，请检查该集后决定是否放弃副本。\r\n\r\n## 自动化与构建\r\n\r\nPython + NumPy 执行共享 X 控制距的多起点搜索、G3 闭式消元及双向偏差计算，Tkinter 同屏校验并绘图。候选解在 401 点和曲率、变化率驻点再检。最小偏差是数值搜索找到的最佳值，不保证全局最优。原曲线以弧长采样重建，极短突变、尖点、跨接缝或保留侧过短时应另选 A。几何衔接精度受输入、拟合与 CATIA 导入容差影响。\r\n\r\n- 在解压目录运行 `runtime\\F94_Engine\\F94_Engine.exe --self-check`，成功时 JSON 含 ok、version、frozen、bridge 和运行路径。\r\n- 无头调用示例为 `F94_Engine.exe --headless --session <临时凭据路径> --radius 300 400 --degree 6 --extrema 0 --max-dkds 2e-5 --target 1 --output-extrapol --extension 100 --write --json result.json`。不带 --write 只预览。--degree 0 为自动。超限时 exceeds_target_dev 为 true，无 catia 写入回执。输入异常返回中文 error 和退出码 2。\r\n- 凭据需由调用方为本次运行新建，内容为 ASCII F94。调用方在引擎启动后以同目录入口宏的 ConnectSession 传入凭据路径、零件文档、曲线、点 A 和端点 COM 对象。禁止用全局活动对象替代。完整示例见项目“验收记录/f94_machine.py”。无人值守调用应设置超时。\r\n- 在工程根目录使用带 Tcl/Tk 的 64 位 Python 3.12，运行 `powershell -ExecutionPolicy Bypass -File .\\打包构建\\build_runtime.ps1`。脚本创建独立 .venv，读取两份依赖清单，按 spec 构建 onedir，自检并打 ZIP。仅改宏或说明可加 -ZipOnly。机验驱动在装有 pywin32、NumPy 和 Pillow 的测试环境执行 `python -B 验收记录/f94_machine.py`，仅在外部临时副本运行。\r\n- 若无法启动，先看自检与宏路径。若导入失败，检查 STEP 许可与工作目录权限。若无解，先把 A 移至曲率稳定区，核对最小半径及变化率。错误提示后勿盲目保存。菜单拾取、Esc、面板缩放和用户保存选择另行人工核对。\r\n"
+          "size": 7561,
+          "mtime": "2026-12-25T13:11:48.440Z",
+          "text": "# F94 行李架曲线拉弯曲率光顺优化 · v0.2\r\n\r\n在 CATPart 中重做一条开放线框或边线的端部。输入顺序为待调曲线、分界点 A、待调端点。端点至 A 必须沿整车绝对 X 严格单调，正反向均可。原曲线与两点保持原样，保留段由原线直接切分。适合先检查铝型材拉弯趋势，再用接合整线扫掠或建面。本工具不会修改 A 面。\r\n\r\n## v0.2 交互修复\r\n\r\n修复 B33 未预选时提示“不支持 Curve 自动对象名称”的问题。第一步使用 MonoDim、Edge，优先拾取整个线框，也接受曲面边。第二、三步使用 Point、ZeroDim、Vertex，支持显式点、极值点、曲线与曲面顶点。多段 Join 请在树上选整条曲线，端点须是整条曲线的起点或终点，不能选中间接缝。若 CATIA 将整条 Join 和它自身的顶点合并为同一预选项，清空选择后启动宏，再按“1/3、2/3、3/3”逐步拾取。也可以预选独立的端点特征。\r\n\r\n从旧版升级时完整解压到单独目录，确认宏库和引擎路径指向同一份 v0.2。面板打开后短暂置前并自动解除置顶。若仍看到旧报错或旧版标题，请检查宏库中是否仍挂载旧目录。\r\n\r\n## 免安装使用\r\n\r\n1. 在 Windows x64 本地目录完整解压 `F94_v0.2_免安装.zip`。保留两个宏、此说明与 `runtime/F94_Engine/` 的相对位置。目标环境为中文 CATIA V5-6R2023 B33 SP4，需有 GSD、SPA 测量与 STEP 读入能力。无需另装 Python 或联网。\r\n2. 在 CATIA 按 Alt+F8，进入“宏库”，选择“目录”，添加**直接含两个 CATScript 的文件夹**。源码版添加项目的“源码”目录。两个脚本为简体中文 CP936、无 BOM、CRLF。\r\n3. 首次若提示定位引擎，选择 `runtime\\F94_Engine\\F94_Engine.exe`。可设置 F94_HOME 指向宏目录。显式 F94_ENGINE_EXE 优先，其次是同目录或上级的免安装引擎和记忆路径，最后才尝试带源码的 Python 环境。多套版本并存时移除旧宏库或清空旧环境变量。\r\n4. 建议先另存工作副本。运行期间保持此零件活动，勿切换文档、编辑输入或使用剪贴板。临时几何复制会覆盖系统剪贴板。CATIA 与引擎需以相同权限运行。\r\n\r\n## F94_CurveFairing.CATScript\r\n\r\n**交互入口 CATMain，v0.2。** 仅适用于活动 CATPart。在结构树按住 Ctrl 依次选 3 项后运行，或清空选择再运行，按状态栏逐项点选。第三项可选点特征或曲线端顶点。拾取中按 Esc 即取消。若多个边具有相同端点，先提取为开放的显式曲线。\r\n\r\n在配套基准件的可写副本中，可选 `F94_Inputs` 下的 `Front → Front_A → Front_E`，或 `Rear → Rear_A → Rear_E`。实车前端按弧长 320 mm 取 A，后端按 300 mm 取 A。原 A 面在隐藏集中。基准件另存于工程目录的“测试样件”，免安装包不含车辆数据。\r\n\r\n|面板项|默认值与使用方法|\r\n|---|---|\r\n|最小半径|250 mm。勾选单独设置 ZX 后，例如 XY 300、ZX 400。|\r\n|变化率|留空不限。填入 2e-5 即对两投影的最大绝对 dκ/ds 施加 0.00002 mm⁻² 上限。|\r\n|偏差目标|1.0 mm。超出则显示主导平面与搜索结果，禁用写入。向内移动 A 后重新选择。|\r\n|曲率趋势|允许至多一个平滑峰谷，可改为严格单调。两平面均禁止真实反弯。|\r\n|阶次|自动同时评估 5 和 6 阶。5 阶已在 0.05 mm 内或与 6 阶相差不超过 10% 且不超过 0.05 mm 时优先 5 阶。可固定阶次。|\r\n|检查线|默认关闭。开启时按端部曲率延伸，默认 100 mm。|\r\n\r\n点击“计算预览”。红色为原线、蓝色为候选线，曲率梳横轴从端点至 A，两线按相同的绝对 X 进度展示，纵轴为带符号投影曲率。偏差采用三维双向最近距离，Y/Z 为残差分量。G1 单位为度，G2、G3 分别为曲率与变化率绝对差。预览以 CATIA 保留侧实测点拟合的局部导数为基准，显示候选曲线对该基准的衔接误差。改变参数后须重新计算。\r\n\r\n仅“写入 CATIA”会创建 `F94_曲线光顺结果_N`。默认可见蓝色加粗的 `F94_新光顺曲线_N` 和 `F94_接合整线_N`。Join 中的原线 Split 位于隐藏的 `F94_内部参考`。若勾选检查线，为避免 CATIA 延伸时改写蓝线的底层节点，宏会在隐藏子集中另放同控制点的独立支撑副本。视图区还会看到黄色 `F94_端部曲率延伸检查_N`。整线与蓝线部分重叠，可切换显示核对。写入后显示实测端点、A 点误差与整线长度，不自动保存。检查后自行保存或另存。放弃关闭将一并丢失本零件其他未保存编辑。预览时取消或关闭面板不创建结果。\r\n\r\n## F94_CatiaBridge.CATScript\r\n\r\n**无弹窗接口，v0.2。** CATMain 为空入口，不必直接运行。由引擎在启动宏传来的同一 CATPart 会话通过 SystemService.ExecuteScript 调用。Sample(curve,anchor,endpoint) 从三个选中对象获取引用，在临时零件副本中采样并关闭。WriteResult(curve,anchor,endpoint,path,ext) 仅供引擎校验通过后调用，导入单段 AP214，粘贴无链接结果，检查端点、Split 方向和 Join 长度。ext 为 0 表示不创建延伸。桥接写入失败时尝试删除本轮结果集，若提示未清理，请检查该集后决定是否放弃副本。\r\n\r\n## 自动化与构建\r\n\r\nPython + NumPy 执行共享 X 控制距的多起点搜索、G3 闭式消元及双向偏差计算，Tkinter 同屏校验并绘图。候选解在 401 点和曲率、变化率驻点再检。最小偏差是数值搜索找到的最佳值，不保证全局最优。原曲线以弧长采样重建，极短突变、尖点、跨接缝或保留侧过短时应另选 A。几何衔接精度受输入、拟合与 CATIA 导入容差影响。\r\n\r\n- 在解压目录运行 `runtime\\F94_Engine\\F94_Engine.exe --self-check`，成功时 JSON 含 ok、version、frozen、bridge 和运行路径。\r\n- 无头调用示例为 `F94_Engine.exe --headless --session <临时凭据路径> --radius 300 400 --degree 6 --extrema 0 --max-dkds 2e-5 --target 1 --output-extrapol --extension 100 --write --json result.json`。不带 --write 只预览。--degree 0 为自动。超限时 exceeds_target_dev 为 true，无 catia 写入回执。输入异常返回中文 error 和退出码 2。\r\n- 凭据需由调用方为本次运行新建，内容为 ASCII F94。调用方在引擎启动后以同目录入口宏的 ConnectSession 传入凭据路径、零件文档、曲线、点 A 和端点 COM 对象。禁止用全局活动对象替代。完整示例见项目“验收记录/f94_machine.py”。无人值守调用应设置超时。\r\n- 在工程根目录使用带 Tcl/Tk 的 64 位 Python 3.12，运行 `powershell -ExecutionPolicy Bypass -File .\\打包构建\\build_runtime.ps1`。脚本创建独立 .venv，读取两份依赖清单，按 spec 构建 onedir，自检并打 ZIP。仅改宏或说明可加 -ZipOnly。机验驱动在装有 pywin32、NumPy、psutil 和 Pillow 的测试环境执行 `python -B 验收记录/f94_machine.py`，仅在外部临时副本运行。\r\n- 若无法启动，先看自检与宏路径。若导入失败，检查 STEP 许可与工作目录权限。若无解，先把 A 移至曲率稳定区，核对最小半径及变化率。错误提示后勿盲目保存。机验覆盖真实过滤器、空选择启动与 Esc、预选启动面板及关闭。鼠标逐步点选、面板缩放、人工确认写入与保存选择另行核对。\r\n"
         }
       },
       "pendingManualSupplement": false,
@@ -17578,5 +17632,5 @@
     }
   ],
   "createdAt": "2026-12-06T05:22:55.505Z",
-  "updatedAt": "2026-12-25T11:52:30.416Z"
+  "updatedAt": "2026-12-25T13:11:48.565Z"
 }

@@ -13,7 +13,7 @@ from itertools import product
 
 import numpy as np
 
-VERSION = "v0.1"
+VERSION = "v0.2"
 BRIDGE = "F94_CatiaBridge.CATScript"
 PLANES = ("XY", "ZX")
 
@@ -511,6 +511,7 @@ def panel(job):
     import tkinter as tk
     from tkinter import ttk, messagebox
     root = tk.Tk()
+    root.withdraw()
     root.title("F94  ·  行李架曲线拉弯光顺   "+VERSION)
     root.option_add("*Font", ("Microsoft YaHei UI", 9))
     root.configure(background="#f3f6fa")
@@ -617,7 +618,16 @@ def panel(job):
         var.trace_add("write", reset)
     reset()
     root.bind("<Escape>", lambda _: root.destroy())
-    root.after(20, root.lift)
+    def present():
+        # The launcher hides the console. Raise the panel briefly, then restore ordinary Z order.
+        root.deiconify()
+        root.lift()
+        root.attributes("-topmost", True)
+        root.focus_force()
+        root.after(650, lambda: root.attributes("-topmost", False))
+
+    root.update_idletasks()
+    root.after_idle(present)
     root.mainloop()
 
 
@@ -668,7 +678,7 @@ def main():
         r = dict(ok=False, error="F94 处理失败："+str(exc))
         if args.from_catia:
             from tkinter import messagebox
-            messagebox.showerror("F94", r["error"])
+            messagebox.showerror("F94 "+VERSION, r["error"]+"\n请确认选取顺序为曲线、分界点 A、端点，且原零件仍为活动文档。")
     text = json.dumps(r, ensure_ascii=False, allow_nan=False)
     if args.json:
         args.json.write_text(text, encoding="utf-8")

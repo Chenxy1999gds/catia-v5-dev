@@ -1,13 +1,22 @@
 Language="VBSCRIPT"
-Const SCRIPT_VERSION = "v0.1"
+Const SCRIPT_VERSION = "v0.2"
+
+Function CurveFilters()
+    CurveFilters = Array("MonoDim", "Edge")
+End Function
+
+Function PointFilters()
+    PointFilters = Array("Point", "ZeroDim", "Vertex")
+End Function
 
 Sub CATMain()
     Dim sel
-    Dim d, curve, a, ep, resolved, fields, fs, shell, token, file, status, i, items(2), filters, prompt
+    Dim d, resolved, fields, fs, shell, token, file, status, i, items(2), prompt
     If CATIA.Documents.Count = 0 Then MsgBox "请先打开 CATPart。", 48, "F94" : Exit Sub
     Set d = CATIA.ActiveDocument
     If TypeName(d) <> "PartDocument" Then MsgBox "当前活动文档不是 CATPart。", 48, "F94" : Exit Sub
     Set sel = d.Selection
+    ' Store the selected feature or Boundary itself, never retain a SelectedElement after Clear.
     If sel.Count2 = 3 Then
         For i = 0 To 2
             Set items(i) = sel.Item2(i+1).Value
@@ -16,14 +25,13 @@ Sub CATMain()
         For i = 0 To 2
             sel.Clear
             If i = 0 Then
-                filters = Array("Curve","Edge")
                 prompt = "1/3 请选择待调开放曲线或边线"
+                status = sel.SelectElement2(CurveFilters(), prompt, False)
             Else
-                filters = Array("Point","Vertex")
                 If i = 1 Then prompt = "2/3 请选择曲线上分界点 A"
                 If i = 2 Then prompt = "3/3 请选择待调端点"
+                status = sel.SelectElement2(PointFilters(), prompt, False)
             End If
-            status = sel.SelectElement2(filters,prompt,False)
             If status <> "Normal" Then sel.Clear : Exit Sub
             Set items(i) = sel.Item2(1).Value
         Next
@@ -171,7 +179,7 @@ Function ResolveLaunchCommand(overrideDir, allowPrompt)
             Next
         End If
     End If
-    ResolveLaunchCommand = "ERROR|F94_CatiaBridge.CATScript missing. Add the F94 directory to macro libraries or set F94_HOME."
+    ResolveLaunchCommand = "ERROR|未找到 F94_CatiaBridge.CATScript。请添加完整解压目录为宏库，或设置 F94_HOME。"
     If d = "" Then
         If Not allowPrompt Or home <> "" Then Exit Function
         chosen = ChooseEngine()
@@ -211,7 +219,7 @@ Function ResolveLaunchCommand(overrideDir, allowPrompt)
             End If
         Next
     End If
-    ResolveLaunchCommand = "ERROR|No compatible F94_Engine.exe or python.exe with a local F94 script."
+    ResolveLaunchCommand = "ERROR|未找到匹配的引擎。请完整解压免安装包，检查 runtime 目录或源码版 Python 环境。"
     If Not allowPrompt Then Exit Function
     chosen = ChooseEngine()
     If chosen = "" Then ResolveLaunchCommand = "ERROR|Cancelled" : Exit Function

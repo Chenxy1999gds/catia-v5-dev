@@ -1,5 +1,5 @@
 Language="VBSCRIPT"
-Const SCRIPT_VERSION = "v0.1"
+Const SCRIPT_VERSION = "v0.2"
 
 Sub CATMain()
     ' Noninteractive bridge. Use F94_CurveFairing for selection.
