@@ -1,0 +1,31 @@
+{
+  "result": "OK|controls=34|overlap=0|bounds=0|pairs=11|busy=blocked|OK|preview=APPLY|scope=ALL_SHEETS|targets=10|W=7|NW=3|skipped=8|SKIP_PRESERVED_GREEN=1|SKIP_BASIC_FRAME=1|SKIP_REFERENCE=1|SKIP_EXISTING_TOL=1|SKIP_NON_LINEAR=2|SKIP_RADIUS_EXCLUDED=1|SKIP_OUT_OF_RANGE=1|塑料模塑件，蓝标按 NW  |  区分 W/NW  |  0 < L <= 400 mm|超限或不适用 Sheet.2/Length limits/Range450 450 mm|W120 120 mm W ±0.57|NW60 60 mm NW ±0.57|W45 45 mm W ±0.31|W15 15 mm W ±0.22|W2_5 2.5 mm W ±0.07|warnings=|FormsDelta=0",
+  "saved": true,
+  "at": "2026-12-25T23:44:54.674416+08:00",
+  "macro": "EA95D8B1EAF6EB9EDFAD43F4389626C9034A47404AECD7BB04DCC505BE9B00EF",
+  "group": "M7",
+  "session": {
+    "pid": 53772,
+    "counts": [
+      0,
+      0
+    ],
+    "exited": true,
+    "folder": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F33_M7_mg87s4qy",
+    "deleted": true
+  },
+  "baselines": {
+    "F33_PlasticBracket_Sample.CATPart": {
+      "sha256": "C4BE16CB64E6A3D0C772AC8ED9C926E2E2D91B84ACFBF9DB2DBAE2D7D12435B8",
+      "readOnly": true
+    },
+    "F33_PlasticBracket_Sample.CATDrawing": {
+      "sha256": "580FED7B6C1D5F526D76385FA2C6DE083557DA1383EDE8ADD1DE0C113E83904F",
+      "readOnly": true
+    },
+    "F33_EnterpriseCustom_Demo.ini": {
+      "sha256": "5577A05C8B43DFEEBA6C9E381A5DCF3633E8048E0141F9A326392C954AF9F71F",
+      "readOnly": true
+    }
+  }
+}

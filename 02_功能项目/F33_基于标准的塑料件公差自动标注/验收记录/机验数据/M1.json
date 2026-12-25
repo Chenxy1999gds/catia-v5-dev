@@ -1,0 +1,98 @@
+{
+  "build": {
+    "modules": {
+      "F33_TolView.frm": {
+        "equal": true,
+        "lines": 238,
+        "sha256": "92F12C82CF0C3984415655E9BCDD9C378EE5423400888D96F9198DD9D0A7FA62"
+      },
+      "F33_TolTables.bas": {
+        "equal": true,
+        "lines": 298,
+        "sha256": "2411C1C586F30A4B8BE17C5586AF57B19A651DF1EF0D34F03868164845750757"
+      },
+      "F33_TolEvents.cls": {
+        "equal": true,
+        "lines": 41,
+        "sha256": "F65AB5CCE26FFAFD9C3C06DB59D13E4C5A2276AFA3C1CF44A71866C9D89C4302"
+      },
+      "F33_TolCore.bas": {
+        "equal": true,
+        "lines": 471,
+        "sha256": "10A4101939B0E116E561A768B2DD5EB6B8905E6CF166F3C953E97EDB12E41384"
+      }
+    },
+    "compiled": true,
+    "references": [
+      "VBA",
+      "CATIA_APP_ITF",
+      "stdole",
+      "MSForms"
+    ]
+  },
+  "final": {
+    "modules": {
+      "F33_TolView.frm": {
+        "equal": true,
+        "lines": 238,
+        "sha256": "92F12C82CF0C3984415655E9BCDD9C378EE5423400888D96F9198DD9D0A7FA62"
+      },
+      "F33_TolTables.bas": {
+        "equal": true,
+        "lines": 298,
+        "sha256": "2411C1C586F30A4B8BE17C5586AF57B19A651DF1EF0D34F03868164845750757"
+      },
+      "F33_TolEvents.cls": {
+        "equal": true,
+        "lines": 41,
+        "sha256": "F65AB5CCE26FFAFD9C3C06DB59D13E4C5A2276AFA3C1CF44A71866C9D89C4302"
+      },
+      "F33_TolCore.bas": {
+        "equal": true,
+        "lines": 471,
+        "sha256": "10A4101939B0E116E561A768B2DD5EB6B8905E6CF166F3C953E97EDB12E41384"
+      }
+    },
+    "compiled": true,
+    "references": [
+      "VBA",
+      "CATIA_APP_ITF",
+      "stdole",
+      "MSForms"
+    ]
+  },
+  "version": "v0.1",
+  "vba": "7.1.1105",
+  "python": "3.12.7 | packaged by Anaconda, Inc. | (main, Oct  4 2024, 13:17:27) [MSC v.1929 64 bit (AMD64)]",
+  "ascii": true,
+  "bom": false,
+  "crlf": true,
+  "frx": false,
+  "at": "2026-12-25T23:40:19.676274+08:00",
+  "macro": "EA95D8B1EAF6EB9EDFAD43F4389626C9034A47404AECD7BB04DCC505BE9B00EF",
+  "group": "M1",
+  "session": {
+    "pid": 19072,
+    "counts": [
+      0,
+      0
+    ],
+    "exited": true,
+    "folder": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F33_M1_llaiogw5",
+    "deleted": true
+  },
+  "baselines": {
+    "F33_PlasticBracket_Sample.CATPart": {
+      "sha256": "C4BE16CB64E6A3D0C772AC8ED9C926E2E2D91B84ACFBF9DB2DBAE2D7D12435B8",
+      "readOnly": true
+    },
+    "F33_PlasticBracket_Sample.CATDrawing": {
+      "sha256": "580FED7B6C1D5F526D76385FA2C6DE083557DA1383EDE8ADD1DE0C113E83904F",
+      "readOnly": true
+    },
+    "F33_EnterpriseCustom_Demo.ini": {
+      "sha256": "5577A05C8B43DFEEBA6C9E381A5DCF3633E8048E0141F9A326392C954AF9F71F",
+      "readOnly": true
+    }
+  }
+}

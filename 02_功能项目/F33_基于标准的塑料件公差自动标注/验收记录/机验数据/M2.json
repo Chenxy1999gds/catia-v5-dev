@@ -1,0 +1,2155 @@
+{
+  "preview": "OK|preview=APPLY|scope=ALL_SHEETS|targets=10|W=7|NW=3|skipped=8|SKIP_PRESERVED_GREEN=1|SKIP_BASIC_FRAME=1|SKIP_REFERENCE=1|SKIP_EXISTING_TOL=1|SKIP_NON_LINEAR=2|SKIP_RADIUS_EXCLUDED=1|SKIP_OUT_OF_RANGE=1|塑料模塑件，蓝标按 NW  |  区分 W/NW  |  0 < L <= 400 mm|超限或不适用 Sheet.2/Length limits/Range450 450 mm|W120 120 mm W ±0.57|NW60 60 mm NW ±0.57|W45 45 mm W ±0.31|W15 15 mm W ±0.22|W2_5 2.5 mm W ±0.07|warnings=",
+  "previewSaved": true,
+  "previewUnchanged": true,
+  "result": "OK|modified=10|scope=ALL_SHEETS|targets=10|W=7|NW=3|skipped=8|SKIP_PRESERVED_GREEN=1|SKIP_BASIC_FRAME=1|SKIP_REFERENCE=1|SKIP_EXISTING_TOL=1|SKIP_NON_LINEAR=2|SKIP_RADIUS_EXCLUDED=1|SKIP_OUT_OF_RANGE=1|塑料模塑件，蓝标按 NW  |  区分 W/NW  |  0 < L <= 400 mm|超限或不适用 Sheet.2/Length limits/Range450 450 mm|W120 120 mm W ±0.57|NW60 60 mm NW ±0.57|W45 45 mm W ±0.31|W15 15 mm W ±0.22|W2_5 2.5 mm W ±0.07|warnings=",
+  "links": {
+    "Front View": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F33_M2_hq5ccrpj\\ISO\\F33_PlasticBracket_Sample.CATPart",
+    "Top View": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F33_M2_hq5ccrpj\\ISO\\F33_PlasticBracket_Sample.CATPart"
+  },
+  "reopenedLinks": {
+    "Front View": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F33_M2_hq5ccrpj\\ISO\\F33_PlasticBracket_Sample.CATPart",
+    "Top View": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F33_M2_hq5ccrpj\\ISO\\F33_PlasticBracket_Sample.CATPart"
+  },
+  "before": {
+    "BG_Control": {
+      "kind": 2,
+      "mm": 30.0000000000002,
+      "frame": 0,
+      "tol": [
+        0,
+        "",
+        "",
+        "",
+        0.0,
+        0.0,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "W120": {
+      "kind": 0,
+      "mm": 120.000000000001,
+      "frame": 0,
+      "tol": [
+        0,
+        "",
+        "",
+        "",
+        0.0,
+        0.0,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "NW60": {
+      "kind": 0,
+      "mm": 60.0000000000003,
+      "frame": 0,
+      "tol": [
+        0,
+        "",
+        "",
+        "",
+        0.0,
+        0.0,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        255
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "W45": {
+      "kind": 0,
+      "mm": 45.0000000000002,
+      "frame": 0,
+      "tol": [
+        0,
+        "",
+        "",
+        "",
+        0.0,
+        0.0,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "W15": {
+      "kind": 0,
+      "mm": 15.0000000000001,
+      "frame": 0,
+      "tol": [
+        0,
+        "",
+        "",
+        "",
+        0.0,
+        0.0,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "W2_5": {
+      "kind": 0,
+      "mm": 2.50000000000001,
+      "frame": 0,
+      "tol": [
+        0,
+        "",
+        "",
+        "",
+        0.0,
+        0.0,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "W0_8": {
+      "kind": 0,
+      "mm": 0.800000000000001,
+      "frame": 0,
+      "tol": [
+        0,
+        "",
+        "",
+        "",
+        0.0,
+        0.0,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "D12": {
+      "kind": 9,
+      "mm": 12.0000000000001,
+      "frame": 0,
+      "tol": [
+        0,
+        "",
+        "",
+        "",
+        0.0,
+        0.0,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "Green35": {
+      "kind": 0,
+      "mm": 35.0000000000002,
+      "frame": 0,
+      "tol": [
+        0,
+        "",
+        "",
+        "",
+        0.0,
+        0.0,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        255,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "Basic50": {
+      "kind": 0,
+      "mm": 50.0000000000003,
+      "frame": 5,
+      "tol": [
+        0,
+        "",
+        "",
+        "",
+        0.0,
+        0.0,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "Ref18": {
+      "kind": 0,
+      "mm": 18.0000000000001,
+      "frame": 0,
+      "tol": [
+        0,
+        "",
+        "",
+        "",
+        0.0,
+        0.0,
+        0
+      ],
+      "bault": [
+        "(",
+        ")",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "Existing40": {
+      "kind": 0,
+      "mm": 40.0000000000002,
+      "frame": 0,
+      "tol": [
+        1,
+        "TOL_NUM2",
+        "",
+        "",
+        0.05,
+        -0.05,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "Angle45": {
+      "kind": 4,
+      "mm": 0.785398163397457,
+      "frame": 0,
+      "tol": [
+        0,
+        "",
+        "",
+        "",
+        0.0,
+        0.0,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "R3": {
+      "kind": 5,
+      "mm": 3.00000000000002,
+      "frame": 0,
+      "tol": [
+        0,
+        "",
+        "",
+        "",
+        0.0,
+        0.0,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "C2": {
+      "kind": 14,
+      "mm": 2.0,
+      "frame": 0,
+      "tol": [
+        0,
+        "",
+        "",
+        "",
+        0.0,
+        0.0,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "NW25": {
+      "kind": 0,
+      "mm": 25.0000000000001,
+      "frame": 0,
+      "tol": [
+        0,
+        "",
+        "",
+        "",
+        0.0,
+        0.0,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        255
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "Range200": {
+      "kind": 2,
+      "mm": 200.000000000001,
+      "frame": 0,
+      "tol": [
+        0,
+        "",
+        "",
+        "",
+        0.0,
+        0.0,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "Range300": {
+      "kind": 2,
+      "mm": 300.000000000002,
+      "frame": 0,
+      "tol": [
+        0,
+        "",
+        "",
+        "",
+        0.0,
+        0.0,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        255
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "Range450": {
+      "kind": 2,
+      "mm": 450.000000000002,
+      "frame": 0,
+      "tol": [
+        0,
+        "",
+        "",
+        "",
+        0.0,
+        0.0,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    }
+  },
+  "after": {
+    "BG_Control": {
+      "kind": 2,
+      "mm": 30.0000000000002,
+      "frame": 0,
+      "tol": [
+        0,
+        "",
+        "",
+        "",
+        0.0,
+        0.0,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "W120": {
+      "kind": 0,
+      "mm": 120.000000000001,
+      "frame": 0,
+      "tol": [
+        1,
+        "TOL_NUM2",
+        "",
+        "",
+        0.57,
+        -0.57,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "NW60": {
+      "kind": 0,
+      "mm": 60.0000000000003,
+      "frame": 0,
+      "tol": [
+        1,
+        "TOL_NUM2",
+        "",
+        "",
+        0.57,
+        -0.57,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        255
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "W45": {
+      "kind": 0,
+      "mm": 45.0000000000002,
+      "frame": 0,
+      "tol": [
+        1,
+        "TOL_NUM2",
+        "",
+        "",
+        0.31,
+        -0.31,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "W15": {
+      "kind": 0,
+      "mm": 15.0000000000001,
+      "frame": 0,
+      "tol": [
+        1,
+        "TOL_NUM2",
+        "",
+        "",
+        0.22,
+        -0.22,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "W2_5": {
+      "kind": 0,
+      "mm": 2.50000000000001,
+      "frame": 0,
+      "tol": [
+        1,
+        "TOL_NUM2",
+        "",
+        "",
+        0.07,
+        -0.07,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "W0_8": {
+      "kind": 0,
+      "mm": 0.800000000000001,
+      "frame": 0,
+      "tol": [
+        1,
+        "TOL_NUM2",
+        "",
+        "",
+        0.05,
+        -0.05,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "D12": {
+      "kind": 9,
+      "mm": 12.0000000000001,
+      "frame": 0,
+      "tol": [
+        1,
+        "TOL_NUM2",
+        "",
+        "",
+        0.22,
+        -0.22,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "Green35": {
+      "kind": 0,
+      "mm": 35.0000000000002,
+      "frame": 0,
+      "tol": [
+        0,
+        "",
+        "",
+        "",
+        0.0,
+        0.0,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        255,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "Basic50": {
+      "kind": 0,
+      "mm": 50.0000000000003,
+      "frame": 5,
+      "tol": [
+        0,
+        "",
+        "",
+        "",
+        0.0,
+        0.0,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "Ref18": {
+      "kind": 0,
+      "mm": 18.0000000000001,
+      "frame": 0,
+      "tol": [
+        0,
+        "",
+        "",
+        "",
+        0.0,
+        0.0,
+        0
+      ],
+      "bault": [
+        "(",
+        ")",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "Existing40": {
+      "kind": 0,
+      "mm": 40.0000000000002,
+      "frame": 0,
+      "tol": [
+        1,
+        "TOL_NUM2",
+        "",
+        "",
+        0.05,
+        -0.05,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "Angle45": {
+      "kind": 4,
+      "mm": 0.785398163397457,
+      "frame": 0,
+      "tol": [
+        0,
+        "",
+        "",
+        "",
+        0.0,
+        0.0,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "R3": {
+      "kind": 5,
+      "mm": 3.00000000000002,
+      "frame": 0,
+      "tol": [
+        0,
+        "",
+        "",
+        "",
+        0.0,
+        0.0,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "C2": {
+      "kind": 14,
+      "mm": 2.0,
+      "frame": 0,
+      "tol": [
+        0,
+        "",
+        "",
+        "",
+        0.0,
+        0.0,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "NW25": {
+      "kind": 0,
+      "mm": 25.0000000000001,
+      "frame": 0,
+      "tol": [
+        1,
+        "TOL_NUM2",
+        "",
+        "",
+        0.31,
+        -0.31,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        255
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "Range200": {
+      "kind": 2,
+      "mm": 200.000000000001,
+      "frame": 0,
+      "tol": [
+        1,
+        "TOL_NUM2",
+        "",
+        "",
+        0.93,
+        -0.93,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "Range300": {
+      "kind": 2,
+      "mm": 300.000000000002,
+      "frame": 0,
+      "tol": [
+        1,
+        "TOL_NUM2",
+        "",
+        "",
+        1.15,
+        -1.15,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        255
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "Range450": {
+      "kind": 2,
+      "mm": 450.000000000002,
+      "frame": 0,
+      "tol": [
+        0,
+        "",
+        "",
+        "",
+        0.0,
+        0.0,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    }
+  },
+  "reopened": {
+    "BG_Control": {
+      "kind": 2,
+      "mm": 30.0000000000002,
+      "frame": 0,
+      "tol": [
+        0,
+        "",
+        "",
+        "",
+        0.0,
+        0.0,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "W120": {
+      "kind": 0,
+      "mm": 120.000000000001,
+      "frame": 0,
+      "tol": [
+        1,
+        "TOL_NUM2",
+        "",
+        "",
+        0.57,
+        -0.57,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "NW60": {
+      "kind": 0,
+      "mm": 60.0000000000003,
+      "frame": 0,
+      "tol": [
+        1,
+        "TOL_NUM2",
+        "",
+        "",
+        0.57,
+        -0.57,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        255
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "W45": {
+      "kind": 0,
+      "mm": 45.0000000000002,
+      "frame": 0,
+      "tol": [
+        1,
+        "TOL_NUM2",
+        "",
+        "",
+        0.31,
+        -0.31,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "W15": {
+      "kind": 0,
+      "mm": 15.0000000000001,
+      "frame": 0,
+      "tol": [
+        1,
+        "TOL_NUM2",
+        "",
+        "",
+        0.22,
+        -0.22,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "W2_5": {
+      "kind": 0,
+      "mm": 2.50000000000001,
+      "frame": 0,
+      "tol": [
+        1,
+        "TOL_NUM2",
+        "",
+        "",
+        0.07,
+        -0.07,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "W0_8": {
+      "kind": 0,
+      "mm": 0.800000000000001,
+      "frame": 0,
+      "tol": [
+        1,
+        "TOL_NUM2",
+        "",
+        "",
+        0.05,
+        -0.05,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "D12": {
+      "kind": 9,
+      "mm": 12.0000000000001,
+      "frame": 0,
+      "tol": [
+        1,
+        "TOL_NUM2",
+        "",
+        "",
+        0.22,
+        -0.22,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "Green35": {
+      "kind": 0,
+      "mm": 35.0000000000002,
+      "frame": 0,
+      "tol": [
+        0,
+        "",
+        "",
+        "",
+        0.0,
+        0.0,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        255,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "Basic50": {
+      "kind": 0,
+      "mm": 50.0000000000003,
+      "frame": 5,
+      "tol": [
+        0,
+        "",
+        "",
+        "",
+        0.0,
+        0.0,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "Ref18": {
+      "kind": 0,
+      "mm": 18.0000000000001,
+      "frame": 0,
+      "tol": [
+        0,
+        "",
+        "",
+        "",
+        0.0,
+        0.0,
+        0
+      ],
+      "bault": [
+        "(",
+        ")",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "Existing40": {
+      "kind": 0,
+      "mm": 40.0000000000002,
+      "frame": 0,
+      "tol": [
+        1,
+        "TOL_NUM2",
+        "",
+        "",
+        0.05,
+        -0.05,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "Angle45": {
+      "kind": 4,
+      "mm": 0.785398163397457,
+      "frame": 0,
+      "tol": [
+        0,
+        "",
+        "",
+        "",
+        0.0,
+        0.0,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "R3": {
+      "kind": 5,
+      "mm": 3.00000000000002,
+      "frame": 0,
+      "tol": [
+        0,
+        "",
+        "",
+        "",
+        0.0,
+        0.0,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "C2": {
+      "kind": 14,
+      "mm": 2.0,
+      "frame": 0,
+      "tol": [
+        0,
+        "",
+        "",
+        "",
+        0.0,
+        0.0,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "NW25": {
+      "kind": 0,
+      "mm": 25.0000000000001,
+      "frame": 0,
+      "tol": [
+        1,
+        "TOL_NUM2",
+        "",
+        "",
+        0.31,
+        -0.31,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        255
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "Range200": {
+      "kind": 2,
+      "mm": 200.000000000001,
+      "frame": 0,
+      "tol": [
+        1,
+        "TOL_NUM2",
+        "",
+        "",
+        0.93,
+        -0.93,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "Range300": {
+      "kind": 2,
+      "mm": 300.000000000002,
+      "frame": 0,
+      "tol": [
+        1,
+        "TOL_NUM2",
+        "",
+        "",
+        1.15,
+        -1.15,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        255
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "Range450": {
+      "kind": 2,
+      "mm": 450.000000000002,
+      "frame": 0,
+      "tol": [
+        0,
+        "",
+        "",
+        "",
+        0.0,
+        0.0,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    }
+  },
+  "note": [
+    "一般公差：ISO 20457:2018 - TG6（蓝标/活动模按 NW 执行）"
+  ],
+  "csv": [
+    {
+      "Sheet": "Sheet.1",
+      "View": "Front View",
+      "DimName": "W120",
+      "DimType": "0",
+      "NominalMm": "120",
+      "MoldClass": "W",
+      "OldTolType": "0",
+      "OldTolName": "",
+      "OldUp": "0",
+      "OldLow": "0",
+      "NewTolStyle": "TOL_NUM2",
+      "NewUp": "0.57",
+      "NewLow": "-0.57",
+      "OldRGB": "0,0,0",
+      "NewRGB": "0,0,0",
+      "Action": "APPLY",
+      "Reason": ""
+    },
+    {
+      "Sheet": "Sheet.1",
+      "View": "Front View",
+      "DimName": "NW60",
+      "DimType": "0",
+      "NominalMm": "60",
+      "MoldClass": "NW",
+      "OldTolType": "0",
+      "OldTolName": "",
+      "OldUp": "0",
+      "OldLow": "0",
+      "NewTolStyle": "TOL_NUM2",
+      "NewUp": "0.57",
+      "NewLow": "-0.57",
+      "OldRGB": "0,0,255",
+      "NewRGB": "0,0,255",
+      "Action": "APPLY",
+      "Reason": ""
+    },
+    {
+      "Sheet": "Sheet.1",
+      "View": "Front View",
+      "DimName": "W45",
+      "DimType": "0",
+      "NominalMm": "45",
+      "MoldClass": "W",
+      "OldTolType": "0",
+      "OldTolName": "",
+      "OldUp": "0",
+      "OldLow": "0",
+      "NewTolStyle": "TOL_NUM2",
+      "NewUp": "0.31",
+      "NewLow": "-0.31",
+      "OldRGB": "0,0,0",
+      "NewRGB": "0,0,0",
+      "Action": "APPLY",
+      "Reason": ""
+    },
+    {
+      "Sheet": "Sheet.1",
+      "View": "Front View",
+      "DimName": "W15",
+      "DimType": "0",
+      "NominalMm": "15",
+      "MoldClass": "W",
+      "OldTolType": "0",
+      "OldTolName": "",
+      "OldUp": "0",
+      "OldLow": "0",
+      "NewTolStyle": "TOL_NUM2",
+      "NewUp": "0.22",
+      "NewLow": "-0.22",
+      "OldRGB": "0,0,0",
+      "NewRGB": "0,0,0",
+      "Action": "APPLY",
+      "Reason": ""
+    },
+    {
+      "Sheet": "Sheet.1",
+      "View": "Front View",
+      "DimName": "W2_5",
+      "DimType": "0",
+      "NominalMm": "2.5",
+      "MoldClass": "W",
+      "OldTolType": "0",
+      "OldTolName": "",
+      "OldUp": "0",
+      "OldLow": "0",
+      "NewTolStyle": "TOL_NUM2",
+      "NewUp": "0.07",
+      "NewLow": "-0.07",
+      "OldRGB": "0,0,0",
+      "NewRGB": "0,0,0",
+      "Action": "APPLY",
+      "Reason": ""
+    },
+    {
+      "Sheet": "Sheet.1",
+      "View": "Front View",
+      "DimName": "W0_8",
+      "DimType": "0",
+      "NominalMm": "0.8",
+      "MoldClass": "W",
+      "OldTolType": "0",
+      "OldTolName": "",
+      "OldUp": "0",
+      "OldLow": "0",
+      "NewTolStyle": "TOL_NUM2",
+      "NewUp": "0.05",
+      "NewLow": "-0.05",
+      "OldRGB": "0,0,0",
+      "NewRGB": "0,0,0",
+      "Action": "APPLY",
+      "Reason": ""
+    },
+    {
+      "Sheet": "Sheet.1",
+      "View": "Front View",
+      "DimName": "D12",
+      "DimType": "9",
+      "NominalMm": "12",
+      "MoldClass": "W",
+      "OldTolType": "0",
+      "OldTolName": "",
+      "OldUp": "0",
+      "OldLow": "0",
+      "NewTolStyle": "TOL_NUM2",
+      "NewUp": "0.22",
+      "NewLow": "-0.22",
+      "OldRGB": "0,0,0",
+      "NewRGB": "0,0,0",
+      "Action": "APPLY",
+      "Reason": ""
+    },
+    {
+      "Sheet": "Sheet.1",
+      "View": "Front View",
+      "DimName": "Green35",
+      "DimType": "0",
+      "NominalMm": "35",
+      "MoldClass": "W",
+      "OldTolType": "0",
+      "OldTolName": "",
+      "OldUp": "0",
+      "OldLow": "0",
+      "NewTolStyle": "",
+      "NewUp": "0",
+      "NewLow": "0",
+      "OldRGB": "0,255,0",
+      "NewRGB": "0,255,0",
+      "Action": "SKIP",
+      "Reason": "SKIP_PRESERVED_GREEN"
+    },
+    {
+      "Sheet": "Sheet.1",
+      "View": "Front View",
+      "DimName": "Basic50",
+      "DimType": "0",
+      "NominalMm": "50",
+      "MoldClass": "W",
+      "OldTolType": "0",
+      "OldTolName": "",
+      "OldUp": "0",
+      "OldLow": "0",
+      "NewTolStyle": "",
+      "NewUp": "0",
+      "NewLow": "0",
+      "OldRGB": "0,0,0",
+      "NewRGB": "0,0,0",
+      "Action": "SKIP",
+      "Reason": "SKIP_BASIC_FRAME"
+    },
+    {
+      "Sheet": "Sheet.1",
+      "View": "Front View",
+      "DimName": "Ref18",
+      "DimType": "0",
+      "NominalMm": "18",
+      "MoldClass": "W",
+      "OldTolType": "0",
+      "OldTolName": "",
+      "OldUp": "0",
+      "OldLow": "0",
+      "NewTolStyle": "",
+      "NewUp": "0",
+      "NewLow": "0",
+      "OldRGB": "0,0,0",
+      "NewRGB": "0,0,0",
+      "Action": "SKIP",
+      "Reason": "SKIP_REFERENCE"
+    },
+    {
+      "Sheet": "Sheet.1",
+      "View": "Front View",
+      "DimName": "Existing40",
+      "DimType": "0",
+      "NominalMm": "40",
+      "MoldClass": "W",
+      "OldTolType": "1",
+      "OldTolName": "TOL_NUM2",
+      "OldUp": "0.05",
+      "OldLow": "-0.05",
+      "NewTolStyle": "TOL_NUM2",
+      "NewUp": "0.05",
+      "NewLow": "-0.05",
+      "OldRGB": "0,0,0",
+      "NewRGB": "0,0,0",
+      "Action": "SKIP",
+      "Reason": "SKIP_EXISTING_TOL"
+    },
+    {
+      "Sheet": "Sheet.1",
+      "View": "Front View",
+      "DimName": "Angle45",
+      "DimType": "4",
+      "NominalMm": "0.785398163",
+      "MoldClass": "W",
+      "OldTolType": "0",
+      "OldTolName": "",
+      "OldUp": "0",
+      "OldLow": "0",
+      "NewTolStyle": "",
+      "NewUp": "0",
+      "NewLow": "0",
+      "OldRGB": "0,0,0",
+      "NewRGB": "0,0,0",
+      "Action": "SKIP",
+      "Reason": "SKIP_NON_LINEAR"
+    },
+    {
+      "Sheet": "Sheet.1",
+      "View": "Front View",
+      "DimName": "R3",
+      "DimType": "5",
+      "NominalMm": "3",
+      "MoldClass": "W",
+      "OldTolType": "0",
+      "OldTolName": "",
+      "OldUp": "0",
+      "OldLow": "0",
+      "NewTolStyle": "",
+      "NewUp": "0",
+      "NewLow": "0",
+      "OldRGB": "0,0,0",
+      "NewRGB": "0,0,0",
+      "Action": "SKIP",
+      "Reason": "SKIP_RADIUS_EXCLUDED"
+    },
+    {
+      "Sheet": "Sheet.1",
+      "View": "Front View",
+      "DimName": "C2",
+      "DimType": "14",
+      "NominalMm": "2",
+      "MoldClass": "W",
+      "OldTolType": "0",
+      "OldTolName": "",
+      "OldUp": "0",
+      "OldLow": "0",
+      "NewTolStyle": "",
+      "NewUp": "0",
+      "NewLow": "0",
+      "OldRGB": "0,0,0",
+      "NewRGB": "0,0,0",
+      "Action": "SKIP",
+      "Reason": "SKIP_NON_LINEAR"
+    },
+    {
+      "Sheet": "Sheet.1",
+      "View": "Top View",
+      "DimName": "NW25",
+      "DimType": "0",
+      "NominalMm": "25",
+      "MoldClass": "NW",
+      "OldTolType": "0",
+      "OldTolName": "",
+      "OldUp": "0",
+      "OldLow": "0",
+      "NewTolStyle": "TOL_NUM2",
+      "NewUp": "0.31",
+      "NewLow": "-0.31",
+      "OldRGB": "0,0,255",
+      "NewRGB": "0,0,255",
+      "Action": "APPLY",
+      "Reason": ""
+    },
+    {
+      "Sheet": "Sheet.2",
+      "View": "Length limits",
+      "DimName": "Range200",
+      "DimType": "2",
+      "NominalMm": "200",
+      "MoldClass": "W",
+      "OldTolType": "0",
+      "OldTolName": "",
+      "OldUp": "0",
+      "OldLow": "0",
+      "NewTolStyle": "TOL_NUM2",
+      "NewUp": "0.93",
+      "NewLow": "-0.93",
+      "OldRGB": "0,0,0",
+      "NewRGB": "0,0,0",
+      "Action": "APPLY",
+      "Reason": ""
+    },
+    {
+      "Sheet": "Sheet.2",
+      "View": "Length limits",
+      "DimName": "Range300",
+      "DimType": "2",
+      "NominalMm": "300",
+      "MoldClass": "NW",
+      "OldTolType": "0",
+      "OldTolName": "",
+      "OldUp": "0",
+      "OldLow": "0",
+      "NewTolStyle": "TOL_NUM2",
+      "NewUp": "1.15",
+      "NewLow": "-1.15",
+      "OldRGB": "0,0,255",
+      "NewRGB": "0,0,255",
+      "Action": "APPLY",
+      "Reason": ""
+    },
+    {
+      "Sheet": "Sheet.2",
+      "View": "Length limits",
+      "DimName": "Range450",
+      "DimType": "2",
+      "NominalMm": "450",
+      "MoldClass": "W",
+      "OldTolType": "0",
+      "OldTolName": "",
+      "OldUp": "0",
+      "OldLow": "0",
+      "NewTolStyle": "",
+      "NewUp": "0",
+      "NewLow": "0",
+      "OldRGB": "0,0,0",
+      "NewRGB": "0,0,0",
+      "Action": "SKIP",
+      "Reason": "SKIP_OUT_OF_RANGE"
+    }
+  ],
+  "shots": {
+    "before": {
+      "full": {
+        "size": [
+          3475,
+          1804
+        ],
+        "sha256": "787E5CB33C48AE45A53DEE2BD1273DD943228A7D724A9C7FED42C8E608DFF6A3",
+        "origin": "212,146",
+        "zoom": 0.006599000189453363,
+        "viewer": "SpecsViewer"
+      },
+      "detail": {
+        "size": [
+          3475,
+          1804
+        ],
+        "sha256": "52EC6B858D2DD8E4180A78A29B4F9B09470D66FEC0ECCA5F0177E195BEA77963",
+        "origin": "158,204",
+        "zoom": 0.013527950271964073,
+        "viewer": "SpecsViewer"
+      }
+    },
+    "after": {
+      "full": {
+        "size": [
+          3475,
+          1804
+        ],
+        "sha256": "179EC5E20E4C456E1F4A45685EC7F55E5969B7D3337F2E6BB1927146958612E4",
+        "origin": "212,146",
+        "zoom": 0.006599000189453363,
+        "viewer": "SpecsViewer"
+      },
+      "detail": {
+        "size": [
+          3475,
+          1804
+        ],
+        "sha256": "14052A87A565FE1B509D3A22DE72317C46B13F2FEB32F296E0766E498B871239",
+        "origin": "158,204",
+        "zoom": 0.013527950271964073,
+        "viewer": "SpecsViewer"
+      }
+    }
+  },
+  "hashes": {
+    "F33_PlasticBracket_Sample.CATDrawing": "6F4E9D65CAE7453C2A2FCEADAE4470F2398666A6470A77E337584C87895232F5",
+    "F33_PlasticBracket_Sample.CATPart": "C4BE16CB64E6A3D0C772AC8ED9C926E2E2D91B84ACFBF9DB2DBAE2D7D12435B8",
+    "F33_ISO20457_TG6.csv": "6F37747D9E9AD35F57B14C3349E17246A922A7D667309A7EA5121F0ADA333E2A"
+  },
+  "at": "2026-12-25T23:41:11.942135+08:00",
+  "macro": "EA95D8B1EAF6EB9EDFAD43F4389626C9034A47404AECD7BB04DCC505BE9B00EF",
+  "group": "M2",
+  "session": {
+    "pid": 54456,
+    "counts": [
+      0,
+      0
+    ],
+    "exited": true,
+    "folder": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F33_M2_hq5ccrpj",
+    "deleted": true
+  },
+  "baselines": {
+    "F33_PlasticBracket_Sample.CATPart": {
+      "sha256": "C4BE16CB64E6A3D0C772AC8ED9C926E2E2D91B84ACFBF9DB2DBAE2D7D12435B8",
+      "readOnly": true
+    },
+    "F33_PlasticBracket_Sample.CATDrawing": {
+      "sha256": "580FED7B6C1D5F526D76385FA2C6DE083557DA1383EDE8ADD1DE0C113E83904F",
+      "readOnly": true
+    },
+    "F33_EnterpriseCustom_Demo.ini": {
+      "sha256": "5577A05C8B43DFEEBA6C9E381A5DCF3633E8048E0141F9A326392C954AF9F71F",
+      "readOnly": true
+    }
+  }
+}

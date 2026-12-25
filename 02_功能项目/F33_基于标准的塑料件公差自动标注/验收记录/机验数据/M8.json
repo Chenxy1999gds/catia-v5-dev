@@ -1,0 +1,187 @@
+{
+  "before": {
+    "F33_PlasticBracket_Sample.CATPart": {
+      "sha256": "C4BE16CB64E6A3D0C772AC8ED9C926E2E2D91B84ACFBF9DB2DBAE2D7D12435B8",
+      "readOnly": true
+    },
+    "F33_PlasticBracket_Sample.CATDrawing": {
+      "sha256": "580FED7B6C1D5F526D76385FA2C6DE083557DA1383EDE8ADD1DE0C113E83904F",
+      "readOnly": true
+    },
+    "F33_EnterpriseCustom_Demo.ini": {
+      "sha256": "5577A05C8B43DFEEBA6C9E381A5DCF3633E8048E0141F9A326392C954AF9F71F",
+      "readOnly": true
+    }
+  },
+  "after": {
+    "F33_PlasticBracket_Sample.CATPart": {
+      "sha256": "C4BE16CB64E6A3D0C772AC8ED9C926E2E2D91B84ACFBF9DB2DBAE2D7D12435B8",
+      "readOnly": true
+    },
+    "F33_PlasticBracket_Sample.CATDrawing": {
+      "sha256": "580FED7B6C1D5F526D76385FA2C6DE083557DA1383EDE8ADD1DE0C113E83904F",
+      "readOnly": true
+    },
+    "F33_EnterpriseCustom_Demo.ini": {
+      "sha256": "5577A05C8B43DFEEBA6C9E381A5DCF3633E8048E0141F9A326392C954AF9F71F",
+      "readOnly": true
+    }
+  },
+  "sessions": {
+    "M0": {
+      "pid": 54716,
+      "counts": [
+        0,
+        0
+      ],
+      "exited": true,
+      "folder": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F33_M0_ms28a23v",
+      "deleted": true
+    },
+    "M1": {
+      "pid": 19072,
+      "counts": [
+        0,
+        0
+      ],
+      "exited": true,
+      "folder": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F33_M1_llaiogw5",
+      "deleted": true
+    },
+    "M2": {
+      "pid": 54456,
+      "counts": [
+        0,
+        0
+      ],
+      "exited": true,
+      "folder": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F33_M2_hq5ccrpj",
+      "deleted": true
+    },
+    "M3": {
+      "pid": 52596,
+      "counts": [
+        0,
+        0
+      ],
+      "exited": true,
+      "folder": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F33_M3_u42f8xki",
+      "deleted": true
+    },
+    "M4": {
+      "pid": 22652,
+      "counts": [
+        0,
+        0
+      ],
+      "exited": true,
+      "folder": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F33_M4_zl1elfqv",
+      "deleted": true
+    },
+    "M5": {
+      "pid": 15480,
+      "counts": [
+        0,
+        0
+      ],
+      "exited": true,
+      "folder": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F33_M5_k7b5c21y",
+      "deleted": true
+    },
+    "M6": {
+      "pid": 40328,
+      "counts": [
+        0,
+        0
+      ],
+      "exited": true,
+      "folder": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F33_M6_6ko9o338",
+      "deleted": true
+    },
+    "M7": {
+      "pid": 53772,
+      "counts": [
+        0,
+        0
+      ],
+      "exited": true,
+      "folder": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F33_M7_mg87s4qy",
+      "deleted": true
+    },
+    "M8": {
+      "pid": 46052,
+      "counts": [
+        0,
+        0
+      ],
+      "exited": true,
+      "folder": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F33_M8_m55eqg5x",
+      "deleted": true
+    }
+  },
+  "retained": {
+    "Front View": "E:\\CATIA Developent\\02_功能项目\\F33_基于标准的塑料件公差自动标注\\验收记录\\机验产物\\F33_PlasticBracket_Sample.CATPart",
+    "Top View": "E:\\CATIA Developent\\02_功能项目\\F33_基于标准的塑料件公差自动标注\\验收记录\\机验产物\\F33_PlasticBracket_Sample.CATPart"
+  },
+  "pairs": {
+    "full": {
+      "before": {
+        "size": [
+          3475,
+          1804
+        ],
+        "sha256": "787E5CB33C48AE45A53DEE2BD1273DD943228A7D724A9C7FED42C8E608DFF6A3",
+        "origin": "212,146",
+        "zoom": 0.006599000189453363,
+        "viewer": "SpecsViewer"
+      },
+      "after": {
+        "size": [
+          3475,
+          1804
+        ],
+        "sha256": "179EC5E20E4C456E1F4A45685EC7F55E5969B7D3337F2E6BB1927146958612E4",
+        "origin": "212,146",
+        "zoom": 0.006599000189453363,
+        "viewer": "SpecsViewer"
+      },
+      "changedBounds": [
+        584,
+        360,
+        2849,
+        1672
+      ]
+    },
+    "detail": {
+      "before": {
+        "size": [
+          3475,
+          1804
+        ],
+        "sha256": "52EC6B858D2DD8E4180A78A29B4F9B09470D66FEC0ECCA5F0177E195BEA77963",
+        "origin": "158,204",
+        "zoom": 0.013527950271964073,
+        "viewer": "SpecsViewer"
+      },
+      "after": {
+        "size": [
+          3475,
+          1804
+        ],
+        "sha256": "14052A87A565FE1B509D3A22DE72317C46B13F2FEB32F296E0766E498B871239",
+        "origin": "158,204",
+        "zoom": 0.013527950271964073,
+        "viewer": "SpecsViewer"
+      },
+      "changedBounds": [
+        111,
+        496,
+        3216,
+        1585
+      ]
+    }
+  },
+  "at": "2026-12-25T23:45:28.563126+08:00",
+  "macro": "EA95D8B1EAF6EB9EDFAD43F4389626C9034A47404AECD7BB04DCC505BE9B00EF",
+  "group": "M8"
+}

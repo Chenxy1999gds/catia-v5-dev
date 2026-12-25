@@ -1,0 +1,1195 @@
+{
+  "lateFailures": {
+    "create": "ERR|code=WRITE_FAILED|modified=10|restored=10/10|failed=C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F33_M6_6ko9o338\\fault\\lock.csv|unprocessed=0|detail=3004 写入文件失败。|check=|originals=Sheet.1/Front View/W120[0,                ,,,0,0,0/0,0,0,0];Sheet.1/Front View/NW60[0,                ,,,0,0,0/0,0,255,0];Sheet.1/Front View/W45[0,                ,,,0,0,0/0,0,0,0];Sheet.1/Front View/W15[0,                ,,,0,0,0/0,0,0,0];Sheet.1/Front View/W2_5[0,                ,,,0,0,0/0,0,0,0];Sheet.1/Front View/W0_8[0,                ,,,0,0,0/0,0,0,0];Sheet.1/Front View/D12[0,                ,,,0,0,0/0,0,0,0];Sheet.1/Top View/NW25[0,                ,,,0,0,0/0,0,255,0];Sheet.2/Length limits/Range200[0,                ,,,0,0,0/0,0,0,0];Sheet.2/Length limits/Range300[0,                ,,,0,0,0/0,0,255,0];|rollback=Sheet.2/Length limits/Range300;Sheet.2/Length limits/Range200;Sheet.1/Top View/NW25;Sheet.1/Front View/D12;Sheet.1/Front View/W0_8;Sheet.1/Front View/W2_5;Sheet.1/Front View/W15;Sheet.1/Front View/W45;Sheet.1/Front View/NW60;Sheet.1/Front View/W120;|pending=|scope=ALL_SHEETS|targets=10|W=7|NW=3|skipped=8|SKIP_PRESERVED_GREEN=1|SKIP_BASIC_FRAME=1|SKIP_REFERENCE=1|SKIP_EXISTING_TOL=1|SKIP_NON_LINEAR=2|SKIP_RADIUS_EXCLUDED=1|SKIP_OUT_OF_RANGE=1|塑料模塑件，蓝标按 NW  |  区分 W/NW  |  0 < L <= 400 mm|超限或不适用 Sheet.2/Length limits/Range450 450 mm|W120 120 mm W ±0.57|NW60 60 mm NW ±0.57|W45 45 mm W ±0.31|W15 15 mm W ±0.22|W2_5 2.5 mm W ±0.07|warnings=",
+    "update": "ERR|code=WRITE_FAILED|modified=10|restored=10/10|failed=C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F33_M6_6ko9o338\\fault\\lock.csv|unprocessed=0|detail=3004 写入文件失败。|check=|originals=Sheet.1/Front View/W120[0,                ,,,0,0,0/0,0,0,0];Sheet.1/Front View/NW60[0,                ,,,0,0,0/0,0,255,0];Sheet.1/Front View/W45[0,                ,,,0,0,0/0,0,0,0];Sheet.1/Front View/W15[0,                ,,,0,0,0/0,0,0,0];Sheet.1/Front View/W2_5[0,                ,,,0,0,0/0,0,0,0];Sheet.1/Front View/W0_8[0,                ,,,0,0,0/0,0,0,0];Sheet.1/Front View/D12[0,                ,,,0,0,0/0,0,0,0];Sheet.1/Top View/NW25[0,                ,,,0,0,0/0,0,255,0];Sheet.2/Length limits/Range200[0,                ,,,0,0,0/0,0,0,0];Sheet.2/Length limits/Range300[0,                ,,,0,0,0/0,0,255,0];|rollback=Sheet.2/Length limits/Range300;Sheet.2/Length limits/Range200;Sheet.1/Top View/NW25;Sheet.1/Front View/D12;Sheet.1/Front View/W0_8;Sheet.1/Front View/W2_5;Sheet.1/Front View/W15;Sheet.1/Front View/W45;Sheet.1/Front View/NW60;Sheet.1/Front View/W120;|pending=|scope=ALL_SHEETS|targets=10|W=7|NW=3|skipped=8|SKIP_PRESERVED_GREEN=1|SKIP_BASIC_FRAME=1|SKIP_REFERENCE=1|SKIP_EXISTING_TOL=1|SKIP_NON_LINEAR=2|SKIP_RADIUS_EXCLUDED=1|SKIP_OUT_OF_RANGE=1|塑料模塑件，蓝标按 NW  |  区分 W/NW  |  0 < L <= 400 mm|超限或不适用 Sheet.2/Length limits/Range450 450 mm|W120 120 mm W ±0.57|NW60 60 mm NW ±0.57|W45 45 mm W ±0.31|W15 15 mm W ±0.22|W2_5 2.5 mm W ±0.07|warnings="
+  },
+  "errors": {
+    "empty": "ERR|code=INVALID_DOC|warnings=",
+    "part": "ERR|code=INVALID_DOC|warnings=",
+    "{'scope': 'SELECTION'}": "ERR|code=EMPTY_SELECTION|warnings=",
+    "{'std': 'bad'}": "ERR|code=INVALID_STANDARD|warnings=",
+    "{'grade': 'TG1'}": "ERR|code=INVALID_GRADE|warnings=",
+    "{'style': 'bad'}": "ERR|code=INVALID_STYLE|warnings=",
+    "{'rounding': '0.1'}": "ERR|code=INVALID_ROUND|warnings=",
+    "{'scope': 'PAGE'}": "ERR|code=INVALID_SCOPE|warnings=",
+    "{'path': 'C:\\\\Users\\\\Chenxy\\\\AppData\\\\Local\\\\Temp\\\\F33_M6_6ko9o338\\\\fault\\\\absent\\\\bad.csv'}": "ERR|code=INVALID_CSV_PATH|warnings=",
+    "{'path': 'C:\\\\Users\\\\Chenxy\\\\AppData\\\\Local\\\\Temp\\\\F33_M6_6ko9o338\\\\fault\\\\bad.txt'}": "ERR|code=INVALID_CSV_PATH|warnings=",
+    "background": "ERR|code=BACKGROUND_VIEW_FORBIDDEN|warnings=",
+    "backgroundPick": "ERR|code=EMPTY_SELECTION|warnings="
+  },
+  "injectSha": "C826644A14CEA51773584B27E77F413E0C2E776A1693C540108CA4AC84766971",
+  "result": "ERR|code=WRITE_FAILED|modified=3|restored=3/3|failed=Sheet.1/Front View/W45|unprocessed=8|detail=513 Injected after third write|check=|originals=Sheet.1/Front View/W120[1,ANS_NUM2        ,,,0.088,-0.088,0/0,0,0,0];Sheet.1/Front View/NW60[0,                ,,,0,0,0/0,0,255,0];Sheet.1/Front View/W45[0,                ,,,0,0,0/0,0,0,0];|rollback=Sheet.1/Front View/W45;Sheet.1/Front View/NW60;Sheet.1/Front View/W120;|pending=Sheet.1/Front View/W15;Sheet.1/Front View/W2_5;Sheet.1/Front View/W0_8;Sheet.1/Front View/D12;Sheet.1/Front View/Existing40;Sheet.1/Top View/NW25;Sheet.2/Length limits/Range200;Sheet.2/Length limits/Range300;|scope=ALL_SHEETS|targets=11|W=8|NW=3|skipped=7|SKIP_PRESERVED_GREEN=1|SKIP_BASIC_FRAME=1|SKIP_REFERENCE=1|SKIP_NON_LINEAR=2|SKIP_RADIUS_EXCLUDED=1|SKIP_OUT_OF_RANGE=1|塑料模塑件，蓝标按 NW  |  区分 W/NW  |  0 < L <= 400 mm|超限或不适用 Sheet.2/Length limits/Range450 450 mm|W120 120 mm W ±0.57|NW60 60 mm NW ±0.57|W45 45 mm W ±0.31|W15 15 mm W ±0.22|W2_5 2.5 mm W ±0.07|warnings=",
+  "before": {
+    "BG_Control": {
+      "kind": 2,
+      "mm": 30.0000000000002,
+      "frame": 0,
+      "tol": [
+        0,
+        "",
+        "",
+        "",
+        0.0,
+        0.0,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "W120": {
+      "kind": 0,
+      "mm": 120.000000000001,
+      "frame": 0,
+      "tol": [
+        1,
+        "ANS_NUM2",
+        "",
+        "",
+        0.088,
+        -0.088,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "NW60": {
+      "kind": 0,
+      "mm": 60.0000000000003,
+      "frame": 0,
+      "tol": [
+        0,
+        "",
+        "",
+        "",
+        0.0,
+        0.0,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        255
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "W45": {
+      "kind": 0,
+      "mm": 45.0000000000002,
+      "frame": 0,
+      "tol": [
+        0,
+        "",
+        "",
+        "",
+        0.0,
+        0.0,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "W15": {
+      "kind": 0,
+      "mm": 15.0000000000001,
+      "frame": 0,
+      "tol": [
+        0,
+        "",
+        "",
+        "",
+        0.0,
+        0.0,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "W2_5": {
+      "kind": 0,
+      "mm": 2.50000000000001,
+      "frame": 0,
+      "tol": [
+        0,
+        "",
+        "",
+        "",
+        0.0,
+        0.0,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "W0_8": {
+      "kind": 0,
+      "mm": 0.800000000000001,
+      "frame": 0,
+      "tol": [
+        0,
+        "",
+        "",
+        "",
+        0.0,
+        0.0,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "D12": {
+      "kind": 9,
+      "mm": 12.0000000000001,
+      "frame": 0,
+      "tol": [
+        0,
+        "",
+        "",
+        "",
+        0.0,
+        0.0,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "Green35": {
+      "kind": 0,
+      "mm": 35.0000000000002,
+      "frame": 0,
+      "tol": [
+        0,
+        "",
+        "",
+        "",
+        0.0,
+        0.0,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        255,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "Basic50": {
+      "kind": 0,
+      "mm": 50.0000000000003,
+      "frame": 5,
+      "tol": [
+        0,
+        "",
+        "",
+        "",
+        0.0,
+        0.0,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "Ref18": {
+      "kind": 0,
+      "mm": 18.0000000000001,
+      "frame": 0,
+      "tol": [
+        0,
+        "",
+        "",
+        "",
+        0.0,
+        0.0,
+        0
+      ],
+      "bault": [
+        "(",
+        ")",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "Existing40": {
+      "kind": 0,
+      "mm": 40.0000000000002,
+      "frame": 0,
+      "tol": [
+        1,
+        "TOL_NUM2",
+        "",
+        "",
+        0.05,
+        -0.05,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "Angle45": {
+      "kind": 4,
+      "mm": 0.785398163397457,
+      "frame": 0,
+      "tol": [
+        0,
+        "",
+        "",
+        "",
+        0.0,
+        0.0,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "R3": {
+      "kind": 5,
+      "mm": 3.00000000000002,
+      "frame": 0,
+      "tol": [
+        0,
+        "",
+        "",
+        "",
+        0.0,
+        0.0,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "C2": {
+      "kind": 14,
+      "mm": 2.0,
+      "frame": 0,
+      "tol": [
+        0,
+        "",
+        "",
+        "",
+        0.0,
+        0.0,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "NW25": {
+      "kind": 0,
+      "mm": 25.0000000000001,
+      "frame": 0,
+      "tol": [
+        0,
+        "",
+        "",
+        "",
+        0.0,
+        0.0,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        255
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "Range200": {
+      "kind": 2,
+      "mm": 200.000000000001,
+      "frame": 0,
+      "tol": [
+        0,
+        "",
+        "",
+        "",
+        0.0,
+        0.0,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "Range300": {
+      "kind": 2,
+      "mm": 300.000000000002,
+      "frame": 0,
+      "tol": [
+        0,
+        "",
+        "",
+        "",
+        0.0,
+        0.0,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        255
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "Range450": {
+      "kind": 2,
+      "mm": 450.000000000002,
+      "frame": 0,
+      "tol": [
+        0,
+        "",
+        "",
+        "",
+        0.0,
+        0.0,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    }
+  },
+  "after": {
+    "BG_Control": {
+      "kind": 2,
+      "mm": 30.0000000000002,
+      "frame": 0,
+      "tol": [
+        0,
+        "",
+        "",
+        "",
+        0.0,
+        0.0,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "W120": {
+      "kind": 0,
+      "mm": 120.000000000001,
+      "frame": 0,
+      "tol": [
+        1,
+        "ANS_NUM2",
+        "",
+        "",
+        0.088,
+        -0.088,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "NW60": {
+      "kind": 0,
+      "mm": 60.0000000000003,
+      "frame": 0,
+      "tol": [
+        0,
+        "",
+        "",
+        "",
+        0.0,
+        0.0,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        255
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "W45": {
+      "kind": 0,
+      "mm": 45.0000000000002,
+      "frame": 0,
+      "tol": [
+        0,
+        "",
+        "",
+        "",
+        0.0,
+        0.0,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "W15": {
+      "kind": 0,
+      "mm": 15.0000000000001,
+      "frame": 0,
+      "tol": [
+        0,
+        "",
+        "",
+        "",
+        0.0,
+        0.0,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "W2_5": {
+      "kind": 0,
+      "mm": 2.50000000000001,
+      "frame": 0,
+      "tol": [
+        0,
+        "",
+        "",
+        "",
+        0.0,
+        0.0,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "W0_8": {
+      "kind": 0,
+      "mm": 0.800000000000001,
+      "frame": 0,
+      "tol": [
+        0,
+        "",
+        "",
+        "",
+        0.0,
+        0.0,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "D12": {
+      "kind": 9,
+      "mm": 12.0000000000001,
+      "frame": 0,
+      "tol": [
+        0,
+        "",
+        "",
+        "",
+        0.0,
+        0.0,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "Green35": {
+      "kind": 0,
+      "mm": 35.0000000000002,
+      "frame": 0,
+      "tol": [
+        0,
+        "",
+        "",
+        "",
+        0.0,
+        0.0,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        255,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "Basic50": {
+      "kind": 0,
+      "mm": 50.0000000000003,
+      "frame": 5,
+      "tol": [
+        0,
+        "",
+        "",
+        "",
+        0.0,
+        0.0,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "Ref18": {
+      "kind": 0,
+      "mm": 18.0000000000001,
+      "frame": 0,
+      "tol": [
+        0,
+        "",
+        "",
+        "",
+        0.0,
+        0.0,
+        0
+      ],
+      "bault": [
+        "(",
+        ")",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "Existing40": {
+      "kind": 0,
+      "mm": 40.0000000000002,
+      "frame": 0,
+      "tol": [
+        1,
+        "TOL_NUM2",
+        "",
+        "",
+        0.05,
+        -0.05,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "Angle45": {
+      "kind": 4,
+      "mm": 0.785398163397457,
+      "frame": 0,
+      "tol": [
+        0,
+        "",
+        "",
+        "",
+        0.0,
+        0.0,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "R3": {
+      "kind": 5,
+      "mm": 3.00000000000002,
+      "frame": 0,
+      "tol": [
+        0,
+        "",
+        "",
+        "",
+        0.0,
+        0.0,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "C2": {
+      "kind": 14,
+      "mm": 2.0,
+      "frame": 0,
+      "tol": [
+        0,
+        "",
+        "",
+        "",
+        0.0,
+        0.0,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "NW25": {
+      "kind": 0,
+      "mm": 25.0000000000001,
+      "frame": 0,
+      "tol": [
+        0,
+        "",
+        "",
+        "",
+        0.0,
+        0.0,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        255
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "Range200": {
+      "kind": 2,
+      "mm": 200.000000000001,
+      "frame": 0,
+      "tol": [
+        0,
+        "",
+        "",
+        "",
+        0.0,
+        0.0,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "Range300": {
+      "kind": 2,
+      "mm": 300.000000000002,
+      "frame": 0,
+      "tol": [
+        0,
+        "",
+        "",
+        "",
+        0.0,
+        0.0,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        255
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    },
+    "Range450": {
+      "kind": 2,
+      "mm": 450.000000000002,
+      "frame": 0,
+      "tol": [
+        0,
+        "",
+        "",
+        "",
+        0.0,
+        0.0,
+        0
+      ],
+      "bault": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "inherit": 0,
+      "status": [
+        "0",
+        "1"
+      ]
+    }
+  },
+  "recovered": true,
+  "notes": [],
+  "at": "2026-12-25T23:44:19.787858+08:00",
+  "macro": "EA95D8B1EAF6EB9EDFAD43F4389626C9034A47404AECD7BB04DCC505BE9B00EF",
+  "group": "M6",
+  "session": {
+    "pid": 40328,
+    "counts": [
+      0,
+      0
+    ],
+    "exited": true,
+    "folder": "C:\\Users\\Chenxy\\AppData\\Local\\Temp\\F33_M6_6ko9o338",
+    "deleted": true
+  },
+  "baselines": {
+    "F33_PlasticBracket_Sample.CATPart": {
+      "sha256": "C4BE16CB64E6A3D0C772AC8ED9C926E2E2D91B84ACFBF9DB2DBAE2D7D12435B8",
+      "readOnly": true
+    },
+    "F33_PlasticBracket_Sample.CATDrawing": {
+      "sha256": "580FED7B6C1D5F526D76385FA2C6DE083557DA1383EDE8ADD1DE0C113E83904F",
+      "readOnly": true
+    },
+    "F33_EnterpriseCustom_Demo.ini": {
+      "sha256": "5577A05C8B43DFEEBA6C9E381A5DCF3633E8048E0141F9A326392C954AF9F71F",
+      "readOnly": true
+    }
+  }
+}
