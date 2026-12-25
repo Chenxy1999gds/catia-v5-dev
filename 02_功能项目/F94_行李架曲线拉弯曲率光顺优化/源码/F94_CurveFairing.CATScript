@@ -1,5 +1,6 @@
 Language="VBSCRIPT"
-Const SCRIPT_VERSION = "v0.4"
+Const SCRIPT_VERSION = "v0.5"
+Const ENGINE_PROFILE = "default"
 
 Function CurveFilters()
     CurveFilters = Array("MonoDim", "Edge")
@@ -120,7 +121,7 @@ Function Launch(fs, exe, folder)
     If exe = "" Then Exit Function
     If Not fs.FileExists(exe) Then Exit Function
     leaf = LCase(fs.GetFileName(exe))
-    tail = " --from-catia --bridge-dir " & Quote(folder)
+    tail = " --from-catia --profile " & ENGINE_PROFILE & " --bridge-dir " & Quote(folder)
     If leaf = "f94_engine.exe" Then
         Launch = "OK|exe|" & Quote(exe) & tail
     ElseIf leaf = "python.exe" Then

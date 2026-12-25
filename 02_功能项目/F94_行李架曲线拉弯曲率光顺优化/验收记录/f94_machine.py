@@ -40,7 +40,7 @@ def isolated(folder):
     token = folder / "F94_session.txt"
     token.write_text("F94", encoding="ascii")
     macro = folder / "F94_Handshake.CATScript"
-    macro.write_bytes(('Language="VBSCRIPT"\r\nConst SCRIPT_VERSION = "v0.4"\r\n'
+    macro.write_bytes(('Language="VBSCRIPT"\r\nConst SCRIPT_VERSION = "v0.5"\r\n'
                        'Sub CATMain()\r\nOn Error Resume Next\r\nDim bag\r\n'
                        'Set bag = GetObject(CATIA.SystemService.Environ("F94_SESSION_FILE"))\r\n'
                        'bag.Add "app", CATIA\r\nEnd Sub\r\n').encode("ascii"))
@@ -84,8 +84,12 @@ RAW = Path(r"C:\Users\Chenxy\Desktop\新建文件夹\J08 K4.5 A SURFACE.CATPart"
 REAL = "F94_J08_RoofRail_FrontRear.CATPart"
 SYN = "F94_Synthetic_G3_Validation.CATPart"
 MAIN = "F94_CurveFairing.CATScript"
+MINDEV = "F94_CurveFairing_MinDeviation.CATScript"
+ENTRIES = {"default":MAIN,"min-deviation":MINDEV}
+TITLES = {"default":"F94  ·  行李架曲线拉弯光顺   v0.5",
+          "min-deviation":"F94  ·  Curve Fairing (MinDeviation / v0.3)   v0.5"}
 EXE = "runtime/F94_Engine/F94_Engine.exe"
-ZIP = ROOT/"打包构建/F94_v0.4_免安装.zip"
+ZIP = ROOT/"打包构建/F94_v0.5_免安装.zip"
 
 
 def select(doc, *objects):
@@ -229,20 +233,28 @@ def portable(folder):
     check(not lib.is_relative_to(ROOT.parents[1]), lib)
     with zipfile.ZipFile(ZIP) as z:
         z.extractall(lib)
-    files = {MAIN:ROOT/"源码"/MAIN, engine.BRIDGE:ROOT/"源码"/engine.BRIDGE,
+        archive = z.namelist()
+    files = {MAIN:ROOT/"源码"/MAIN, MINDEV:ROOT/"源码"/MINDEV, engine.BRIDGE:ROOT/"源码"/engine.BRIDGE,
              EXE:ROOT/EXE, "README.md":ROOT/"README.md"}
+    manifest = {p.relative_to(ROOT).as_posix():p for p in (ROOT/"runtime/F94_Engine").rglob("*") if p.is_file()}
+    manifest.update(files)
+    check(len(archive)==len(manifest) and set(archive)==set(manifest),"ZIP 目录不完整或含多余项")
+    check([name for name in archive if name.lower().endswith(".exe")]==[EXE],"应只含单个引擎")
+    fingerprints={name:sha(lib/name) for name in sorted(manifest)}
+    check(all(fingerprints[name]==sha(path) for name,path in manifest.items()),"解压文件哈希不一致")
     for key, source in files.items():
         check(sha(source) == sha(lib/key), key)
         if key.endswith(".CATScript"):
             b = source.read_bytes()
-            check(b.startswith(b'Language="VBSCRIPT"\r\nConst SCRIPT_VERSION = "v0.4"\r\n')
+            check(b.startswith(b'Language="VBSCRIPT"\r\nConst SCRIPT_VERSION = "v0.5"\r\n')
                   and not re.search(rb"(?<!\r)\n|\r(?!\n)", b) and b.decode('gbk').encode('gbk')==b, key)
     proc = subprocess.run([str(lib/EXE),"--self-check"], cwd=lib, env=clean_env(), capture_output=True, timeout=30)
     check(proc.returncode==0, (proc.stdout,proc.stderr))
     info = json.loads(proc.stdout)
-    check(info["ok"] and info["frozen"] and info["version"]=="v0.4" and Path(info["engine"])==lib/EXE
+    check(info["ok"] and info["frozen"] and info["version"]=="v0.5" and Path(info["engine"])==lib/EXE
           and Path(info["bridge"]) == lib/engine.BRIDGE, info)
-    return dict(self_check=info, path=clean_env()["PATH"], hashes={f:sha(p) for f,p in files.items()},
+    check(info["profiles"]==list(ENTRIES),info)
+    return dict(self_check=info, file_count=len(archive), manifest=fingerprints, path=clean_env()["PATH"], hashes={f:sha(p) for f,p in files.items()},
                 zip_sha256=sha(ZIP), zip_bytes=ZIP.stat().st_size)
 
 
@@ -250,11 +262,14 @@ def native(app, folder):
     lib = folder/"portable"
     def run(script, func, *args):
         return app.SystemService.ExecuteScript(str(lib), 1, script, func, args)
-    for f in [MAIN, engine.BRIDGE]:
-        check(run(f, "Probe", "")=="v0.4",f)
-    cmd = run(MAIN,"ResolveLaunchCommand",str(lib),False)
-    check(cmd.startswith("OK|exe|") and str(lib/EXE) in cmd, cmd)
-    return cmd
+    for f in [MAIN, MINDEV, engine.BRIDGE]:
+        check(run(f, "Probe", "")=="v0.5",f)
+    commands={}
+    for profile,entry in ENTRIES.items():
+        cmd = run(entry,"ResolveLaunchCommand",str(lib),False)
+        check(cmd.startswith("OK|exe|") and str(lib/EXE) in cmd and f" --profile {profile} " in cmd,cmd)
+        commands[profile]=cmd
+    return commands
 
 
 def inputs(doc, key):
@@ -262,22 +277,28 @@ def inputs(doc, key):
     return [h.Item(key+s) for s in ("","_A","_E")]
 
 
-def invoke(app, folder, doc, items, case, *flags, write=True):
+def invoke(app, folder, doc, items, case, *flags, write=True, profile="default"):
     lib = folder/"portable"
     token = folder/(case+".txt")
     token.write_bytes(b'F94')
     result = folder/(case+".json")
     cmd = [str(lib/EXE),"--headless","--session",str(token),"--json",str(result),*(["--write"] if write else []), *flags]
-    print(case, *flags, flush=True)
+    # Existing default invocations exercise the implicit profile. M7 requests both explicitly.
+    if profile!="default" or case.startswith("M7_"):
+        cmd.extend(["--profile",profile])
+    print(case,profile,*flags,flush=True)
     proc = subprocess.Popen(cmd, cwd=lib, env=clean_env(), stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                             creationflags=subprocess.CREATE_NO_WINDOW)
-    status = app.SystemService.ExecuteScript(str(lib), 1, MAIN, "ConnectSession", (str(token), doc, *items))
+    status = app.SystemService.ExecuteScript(str(lib), 1, ENTRIES[profile], "ConnectSession", (str(token), doc, *items))
     check(status=="OK",status)
     stdout, stderr = proc.communicate(timeout=85)
     check(result.is_file(),(stdout,stderr,proc.returncode))
     r = json.loads(result.read_text(encoding="utf-8"))
     print(case, r.get("catia"), r.get("deviation"), r.get("error"), flush=True)
     check(proc.returncode == (0 if r["ok"] else 2), proc.returncode)
+    if r["ok"]:
+        check(r["profile"]==profile and r["version"]=="v0.5" and
+              r["kernel"]==("v0.4" if profile=="default" else "v0.3"),case)
     return r
 
 
@@ -338,12 +359,14 @@ def inspect_step(app, doc, obj, path, n):
     return poles, dict(degree=n, count=n+1, multiplicities=mult, knots=knots, sha256=sha(path))
 
 
-def tree_check(app, doc, index, extrapol=False):
+def tree_check(app, doc, index, extrapol=False, profile="default"):
     p = doc.Part
-    group = p.HybridBodies.Item(f"F94_曲线光顺结果_{index}")
+    prefix = "F94" if profile=="default" else "F94_MinDeviation"
+    label = "F94_曲线光顺结果" if profile=="default" else "F94_MinDeviation_结果"
+    group = p.HybridBodies.Item(f"{label}_{index}")
     h = group.HybridShapes
     check(h.Count==2+int(extrapol) and group.HybridBodies.Count==1,"输出数量")
-    blue, joined = h.Item(f"F94_新光顺曲线_{index}"), h.Item(f"F94_接合整线_{index}")
+    blue, joined = h.Item(f"{prefix}_新光顺曲线_{index}"), h.Item(f"{prefix}_接合整线_{index}")
     inner = group.HybridBodies.Item("F94_内部参考")
     kept = inner.HybridShapes.Item(1)
     vis = properties(app,doc,blue)
@@ -351,11 +374,12 @@ def tree_check(app, doc, index, extrapol=False):
     check(inner.HybridShapes.Count==1+int(extrapol) and properties(app,doc,inner)[0]==1,"Split 可见性")
     params = ev(app, """Test=TypeName(a0)&"|"&TypeName(a1)&"|"&TypeName(a2)&"|"&CInt(a1.GetConnex())&"|"&CInt(a1.GetTangencyContinuity())&"|"&a1.GetDeviation()""", blue,joined,kept)
     check("CurveExplicit" in params and "Assemble" in params and "Split" in params and params.endswith("|-1|-1|0.001"),params)
-    metrics = dict(blue=length(doc,blue), join=length(doc,joined), kept=length(doc,kept), flags=params, blue_style=vis)
+    metrics = dict(group=group.Name,blue_name=blue.Name,join_name=joined.Name,inner_name=inner.Name,
+                   blue=length(doc,blue), join=length(doc,joined), kept=length(doc,kept), flags=params, blue_style=vis)
     metrics["join_error"] = abs(metrics["join"]-metrics["blue"]-metrics["kept"])
     check(metrics["join_error"] < .01 and all(p.IsUpToDate(o) for o in (blue,kept,joined)),metrics)
     if extrapol:
-        ex = h.Item(f"F94_端部曲率延伸检查_{index}")
+        ex = h.Item(f"{prefix}_端部曲率延伸检查_{index}")
         metrics["extrapol"] = dict(continuity=ex.ContinuityType, length=length(doc, ex), style=properties(app,doc,ex))
         check(ex.ContinuityType==1 and p.IsUpToDate(ex) and metrics["extrapol"]["style"][:4]==[0,255,200,0], metrics)
     return blue, kept, metrics
@@ -365,7 +389,7 @@ def audit(app, doc, folder, case, r, key, geometry=None):
     """No bridge calls. Query actual geometry and re-export only the pasted datum."""
     n = r["degree"]
     idx = int(r["catia"]["index"])
-    blue, kept, metrics = tree_check(app,doc,idx,r["extension"]>0)
+    blue, kept, metrics = tree_check(app,doc,idx,r["extension"]>0,r["profile"])
     orig, a, ep = geometry or inputs(doc,key)
     x0, a0 = xyz(app,doc,ep), xyz(app,doc,a)
     check((a0[0]-x0[0])*(1 if key=="Front" else -1)>0, "方向")
@@ -377,7 +401,8 @@ def audit(app, doc, folder, case, r, key, geometry=None):
     measured = samples(app,doc,blue,160)
     if np.linalg.norm(measured[0]-x0)>np.linalg.norm(measured[-1]-x0):
         measured = measured[::-1]
-    if case.startswith("M6_"):
+    long_rail = case.startswith(("M6_","M7_"))
+    if long_rail:
         ends = samples(app,doc,kept,1)
         reverse = np.linalg.norm(ends[0]-a0)>np.linalg.norm(ends[1]-a0)
         window = 36./metrics["kept"]
@@ -412,7 +437,7 @@ def audit(app, doc, folder, case, r, key, geometry=None):
         extra["transition"] = rail.compare(sys.modules[__name__],key,r,poles,jet,fourth,np.sign(x[-1]))
         compare = extra["transition"]
         now, old = compare["current"],compare["v03"]
-        check(r["version"]=="v0.4" and r["zero_terrace"] and r["deviation"]["max_mm"]<1.,case)
+        check(r["version"]=="v0.5" and r["zero_terrace"] and r["deviation"]["max_mm"]<1.,case)
         for j,plane in enumerate(engine.PLANES):
             a = r["after"][plane]
             check(now["comb_inf"][j]<=now["ext"][j]<=1 and a["ext"]==now["ext"][j]
@@ -427,9 +452,11 @@ def audit(app, doc, folder, case, r, key, geometry=None):
             check(n==5 and r["deviation"]["max_mm"]<=.825 and old["xy_slope"]["drop_100"]>=10,case)
             check(now["max_dkds"][0]*3.8<=old["max_dkds"][0]
                   and now["max_d2kds2"][0]*10<=old["max_d2kds2"][0],(now,old))
-        check(max(c["G3_abs"]) < 3e-8, c)
-        check(engine.valid(*engine.critical_grid(poles),opt).all(),case)
-    native = samples(app,doc,orig,1800 if extra else 600)
+        if case=="M6_FB":
+            check(n==6 and now["ext"][0]==now["comb_inf"][0]==1,case)
+    if long_rail:
+        check(max(c["G3_abs"]) < 3e-8 and engine.valid(*engine.critical_grid(poles),opt).all(),case)
+    native = samples(app,doc,orig,1800 if long_rail else 600)
     if np.linalg.norm(native[-1]-x0)<np.linalg.norm(native[0]-x0):
         native = native[::-1]
     seg = np.argmin(np.linalg.norm(native-a0,axis=1))
@@ -441,7 +468,9 @@ def audit(app, doc, folder, case, r, key, geometry=None):
     u = np.linspace(0.,arc[-1],3201)
     original = np.stack([np.interp(u,arc,col) for col in q.T],axis=1)
     dev = engine.deviation(original,dense)
-    if case.startswith("M6_"):
+    if case in ("M6_FB","M6_RB"):
+        check(abs(dev["max_mm"]-{"M6_FB":.969601,"M6_RB":.811424}[case])<.001,case)
+    if long_rail:
         check(dev["max_mm"]<1. and (case!="M6_RB" or dev["max_mm"]<=.825),dev)
     check(dev["max_mm"]<=r["target"] and abs(dev['max_mm']-r['deviation']['max_mm'])<(.002 if case in ('M1','M2') else .035),dev)
     return dict(tree=metrics, export=exported, pole_delta=pole_delta, geometry_delta=diff,
@@ -588,7 +617,7 @@ def guarded_pick(frame, pid, prompt, action):
     return ret,state
 
 
-def panel_test(app,doc,folder,pid,items):
+def panel_test(app,doc,folder,pid,items,profile):
     """Verify exact child image, visible top-level window, foreground, topmost release and clean close."""
     import psutil
     import win32gui as gui
@@ -598,7 +627,7 @@ def panel_test(app,doc,folder,pid,items):
     parent=psutil.Process(pid)
     previous={p.pid for p in parent.children()}
     check(select(doc,*items).Count2==3,"未能预选三个对象")
-    app.SystemService.ExecuteScript(str(lib),1,MAIN,"CATMain",())
+    app.SystemService.ExecuteScript(str(lib),1,ENTRIES[profile],"CATMain",())
     deadline=time.monotonic()+50
     proc=None
     handle=None
@@ -620,7 +649,7 @@ def panel_test(app,doc,folder,pid,items):
                 if handle:
                     break
             time.sleep(.04)
-        check(handle is not None,"未显示 v0.4 面板")
+        check(handle is not None,"未显示 v0.5 面板")
         path=proc.environ()["PATH"]
         check(not re.search("python|anaconda|[.]venv",path,re.I),path)
         foreground=False
@@ -635,6 +664,10 @@ def panel_test(app,doc,folder,pid,items):
         meta=dict(pid=proc.pid,parent=pid,exe=proc.exe(),path=path,hwnd=handle,
                   title=gui.GetWindowText(handle),width=x1-x,height=y1-y,visible=bool(gui.IsWindowVisible(handle)),
                   foreground=foreground,topmost=topmost,released=released)
+        check(meta["title"]==TITLES[profile],meta)
+        command=proc.cmdline()
+        check(command[command.index("--profile")+1]==profile,command)
+        meta["profile"]=profile
         check(meta["visible"] and x1-x>400 and y1-y>250 and topmost and released and foreground,meta)
     finally:
         if handle and gui.IsWindow(handle) and window_owner(handle)==proc.pid:
@@ -690,12 +723,13 @@ Next""",doc)
     return values[idx],data
 
 
-def interaction(app,folder,pid,doc,done):
+def interaction(app,folder,pid,doc,done,profile):
+    suffix = "" if profile=="default" else "_MinDev"
     lib=folder/"portable"
     frame=ev(app,'Set Test=CreateObject("MSAPC.Apc.7.1")').hWnd
     check(window_owner(frame)==pid,"未匹配隔离进程")
     def run(name):
-        return app.SystemService.ExecuteScript(str(lib),1,MAIN,name,())
+        return app.SystemService.ExecuteScript(str(lib),1,ENTRIES[profile],name,())
     cf,pf=run("CurveFilters"),run("PointFilters")
     check(tuple(cf)==("MonoDim","Edge") and tuple(pf)==("Point","ZeroDim","Vertex"),(cf,pf))
     hide(doc,doc.Part.HybridBodies.Item(1),hidden=False)
@@ -751,21 +785,24 @@ If status="Normal" Then Test=Test & "|" & TypeName(sel.Item2(1).Value) & "|" & s
     check(snapshot()==original,"I1 改动文档")
     check(tests["Join"]["matched"]=="MonoDim" and tests["Extremum"]["matched"]=="ZeroDim",tests)
     check(all(tests[k]["matched"]=="Vertex" for k in ("JoinVertex","SurfaceVertex")),tests)
-    done("I1",dict(curve=cf,point=pf,tests=tests,unchanged=True))
+    done("I1"+suffix,dict(entry=ENTRIES[profile],curve=cf,point=pf,tests=tests,unchanged=True))
 
     select(doc)
     check(doc.Selection.Count2==0 and "1/3" not in status_text(frame),"I2 初始状态")
     _,esc=guarded_pick(frame,pid,"1/3",lambda: run("CATMain"))
     check(esc["escape"] and "1/3" in esc["prompt"] and doc.Selection.Count2==0 and snapshot()==original,esc)
-    done("I2",dict(**esc,unchanged=True))
+    done("I2"+suffix,dict(entry=ENTRIES[profile],**esc,unchanged=True))
 
     panels={}
     for label,items in [("Front",[c,a,ep]),("SurfaceEdge",[selected_edge,anchor,selected_vertex])]:
-        panels[label]=panel_test(app,doc,folder,pid,items)
+        panels[label]=panel_test(app,doc,folder,pid,items,profile)
         check(snapshot()==original,"I3 关闭后文档改变")
         print("I3",label,panels[label],flush=True)
-    done("I3",dict(panels=panels,unchanged=True))
+    done("I3"+suffix,dict(entry=ENTRIES[profile],panels=panels,unchanged=True))
 
+    if profile!="default":
+        doc.Close()
+        return
     capture(app,doc,"Front",folder,"M5","Before")
     # Reuse the actual SelectElement2 values, long after Clear and the two interactive launches.
     r=invoke(app,folder,doc,[whole,anchor,endpoint],"M5")
@@ -802,7 +839,8 @@ def test_cases(app,folder,record):
         record[case]=result
         (folder/"progress.json").write_text(json.dumps(record, ensure_ascii=False,indent=2), encoding="utf-8")
         print(case,"PASS",flush=True)
-    interaction(app,folder,record["pid"],open_copy(REAL,"Interactive"),done)
+    for profile in ENTRIES:
+        interaction(app,folder,record["pid"],open_copy(REAL,"Interactive_"+profile),done,profile)
     for case,key in [("M1","Front"),("M2","Rear")]:
         d = open_copy(REAL,case)
         before = signature(app,d,key)
@@ -897,14 +935,79 @@ def test_cases(app,folder,record):
     d.Close()
     done("Edge",result)
     rail.run(sys.modules[__name__],app,folder,open_copy,done)
+    dual_compare(app,folder,open_copy,done,record)
+
+
+def dual_compare(app,folder,open_copy,done,record):
+    """Run both explicit profiles on identical inputs, then audit four independent trees after reopen."""
+    baseline=json.loads((HERE/"M6_v03.json").read_text(encoding="utf8"))
+    doc=open_copy(rail.LONG,"M7")
+    def signature_full():
+        return [(length(doc,curve),xyz(app,doc,a).tolist(),xyz(app,doc,e).tolist())
+                for curve,a,e in (rail.full_inputs(doc,k) for k in rail.DIST)]
+    original=signature_full()
+    initial=doc.Part.HybridBodies.Count
+    capture(app,doc,"Front",folder,"M7_DualCompare","Before")
+    outputs=[]
+    for idx,key in enumerate(rail.DIST,1):
+        ref="M6_"+key[0]+"B"
+        inputs_full=rail.full_inputs(doc,key)
+        for profile in ENTRIES:
+            classic=profile=="min-deviation"
+            case="M7_"+key[0]+"B_"+("MinDev" if classic else "Default")
+            r=invoke(app,folder,doc,inputs_full,case,profile=profile)
+            check(r["ok"] and r.get("catia",{}).get("index")==idx,(case,r.get("error"),r.get("bottleneck")))
+            expected=baseline[ref] if classic else record[ref]
+            check(r["poles"]==expected["poles"] and r["degree"]==expected["degree"],case+" 内核漂移")
+            check(r["samples"]==record[ref]["samples"] and r["retained"]==record[ref]["retained"],case+" 输入差异")
+            check(r["style"]=="balanced" and r["spans"]==1 and not r["exceeds_target_dev"],case)
+            check(abs(r["catia"]["kept"]+rail.DIST[key]-original[0][0])<.001,case)
+            tree_check(app,doc,idx,False,profile)
+            r.update(span_mm=rail.DIST[key],full_length=original[0][0],reference=ref,identical_poles=True)
+            outputs.append((case,key,r))
+    doc.Part.Update()
+    check(doc.Part.HybridBodies.Count==initial+4 and original==signature_full(),"M7 数量或输入变化")
+    capture(app,doc,"Front",folder,"M7_DualCompare","After")
+    dst=folder/"M7_DualCompare_After.CATPart"
+    doc.SaveAs(str(dst))
+    doc.Close()
+    doc=app.Documents.Open(str(dst))
+    doc.Part.Update()
+    check(doc.Part.HybridBodies.Count==initial+4 and original==signature_full(),"M7 重开异常")
+    groups=[]
+    for case,key,r in outputs:
+        a=audit(app,doc,folder,case,r,key,rail.full_inputs(doc,key))
+        groups.append(a["tree"]["group"])
+        ref=r["reference"]
+        if r["profile"]=="min-deviation":
+            expected=baseline[ref]["deviation"]["max_mm"]
+            check(r["degree"]==6 and a["export"]["multiplicities"]=="7,7",case)
+            check(all(row["reversals"]==0 and row["min_radius"]>=250
+                      for row in a["projections"].values()),case)
+        else:
+            expected=record[ref]["audit"]["deviation"]["max_mm"]
+        delta=abs(expected-a["deviation"]["max_mm"])
+        check(delta<.001,(case,expected,a["deviation"]["max_mm"]))
+        r.update(audit=a,reference_max=expected,reference_delta=delta,source_unchanged=True)
+        done(case,r)
+    check(len(set(groups))==4,groups)
+    doc.Close()
+
+    # Check optional naming and hidden support on a separate disposable part.
+    doc=open_copy(SYN,"M7_extension")
+    ext=invoke(app,folder,doc,inputs(doc,"Front"),"M7_ext","--output-extrapol",profile="min-deviation")
+    check(ext.get("catia",{}).get("index")==1 and ext["extension"]==100,ext.get("error"))
+    _,_,tree=tree_check(app,doc,1,True,"min-deviation")
+    doc.Close()
+    done("M7_MinDev",dict(groups=groups,reopened=True,extension=tree,part=dst.name))
 
 
 def worker(folder, create=False):
     import win32process
-    files=[RAW, BASE/REAL, BASE/SYN, BASE/rail.LONG]
+    files=[BASE/REAL, BASE/SYN, BASE/rail.LONG]
     if not create:
-        check(all(not f.stat().st_mode & stat.S_IWRITE for f in files[1:]), "样件应为只读")
-        record=dict(date=dt.datetime.now().isoformat(timespec='seconds'),version="v0.4",environment="V5-6R2023 B33 SP4",
+        check(all(not f.stat().st_mode & stat.S_IWRITE for f in files), "样件应为只读")
+        record=dict(date=dt.datetime.now().isoformat(timespec='seconds'),version="v0.5",environment="V5-6R2023 B33 SP4",
                     folder=str(folder),inputs={f.name:sha(f) for f in files},V0=portable(folder))
     app,pid=isolated(folder)
     check(app.Visible and not app.Documents.Count,"非空会话")
@@ -933,7 +1036,7 @@ def worker(folder, create=False):
         time.sleep(.15)
     check(pid not in win32process.EnumProcesses(),"隔离会话未退出")
     (folder/"verified.json").write_text(json.dumps(record,ensure_ascii=False,indent=2),encoding="utf-8")
-    print("V0 I1 I2 I3 M1 M2 M3 M4 M5 M6 Edge PASS",flush=True)
+    print("V0 I1 I2 I3 M1 M2 M3 M4 M5 M6 Edge M7_MinDev PASS",flush=True)
 
 
 if __name__ == "__main__":
@@ -942,7 +1045,7 @@ if __name__ == "__main__":
     else:
         folder=Path(tempfile.mkdtemp(prefix="F94_machine_"))
         print(folder,flush=True)
-        subprocess.run([sys.executable,"-B","-u",__file__,"--worker",str(folder),*sys.argv[1:]],timeout=1100,check=True)
+        subprocess.run([sys.executable,"-B","-u",__file__,"--worker",str(folder),*sys.argv[1:]],timeout=1700,check=True)
         if "--create-fixtures" not in sys.argv:
             from f94_report import archive
             archive(folder)

@@ -1,5 +1,5 @@
 Language="VBSCRIPT"
-Const SCRIPT_VERSION = "v0.4"
+Const SCRIPT_VERSION = "v0.5"
 
 Sub CATMain()
     ' Noninteractive bridge. Use F94_CurveFairing for selection.
@@ -268,15 +268,23 @@ Sub Style(doc, obj, red, green, blue, width)
     sel.Clear
 End Sub
 
-Function ExistsGroup(p, n)
+Function GroupLabel(prefix, n)
+    If prefix = "F94_MinDeviation" Then
+        GroupLabel = prefix & "_结果_" & n
+    Else
+        GroupLabel = "F94_曲线光顺结果_" & n
+    End If
+End Function
+
+Function ExistsGroup(p, n, prefix)
     Dim h
     ExistsGroup = False
     For Each h In p.HybridBodies
-        If h.Name = "F94_曲线光顺结果_" & n Then ExistsGroup = True
+        If h.Name = GroupLabel(prefix,n) Then ExistsGroup = True
     Next
 End Function
 
-Function BuildResult(doc, curve, anchor, endpoint, path, ext, group, tmp)
+Function BuildResult(doc, curve, anchor, endpoint, path, ext, group, tmp, prefix)
     Dim p, f, src, ra, re, rc, n, blue, inner, keep, joiner, checkLine, sel
     Dim points, ep, a, vp, other, kept, total, newLen, keepLen, rj, oldLen, i, side
     If TypeName(doc) <> "PartDocument" Then Err.Raise 527, , "请选择 CATPart 文档"
@@ -292,14 +300,14 @@ Function BuildResult(doc, curve, anchor, endpoint, path, ext, group, tmp)
     If Distance(ep,points(1)) < 0.001 Then other = points(0)
     oldLen = LengthOf(doc,src)
     n = 1
-    Do While ExistsGroup(p,n)
+    Do While ExistsGroup(p,n,prefix)
         n = n+1
     Loop
     Set group = p.HybridBodies.Add()
-    group.Name = "F94_曲线光顺结果_" & n
+    group.Name = GroupLabel(prefix,n)
     p.InWorkObject = group
     Set blue = PasteWire(doc,group,path,tmp)
-    blue.Name = "F94_新光顺曲线_" & n
+    blue.Name = prefix & "_新光顺曲线_" & n
     p.UpdateObject blue
     Set rc = p.CreateReferenceFromObject(blue)
     vp = Ends(doc,rc)
@@ -332,7 +340,7 @@ Function BuildResult(doc, curve, anchor, endpoint, path, ext, group, tmp)
     joiner.SetConnex True
     joiner.SetTangencyContinuity True
     group.AppendHybridShape joiner
-    joiner.Name = "F94_接合整线_" & n
+    joiner.Name = prefix & "_接合整线_" & n
     p.UpdateObject joiner
     Set rj = p.CreateReferenceFromObject(joiner)
     total = LengthOf(doc,rj)
@@ -342,13 +350,13 @@ Function BuildResult(doc, curve, anchor, endpoint, path, ext, group, tmp)
         ' A second independent import keeps the blue support free of exterior knots.
         Dim basisCopy, basisRef
         Set basisCopy = PasteWire(doc,inner,path,tmp)
-        basisCopy.Name = "F94_延伸支撑"
+        basisCopy.Name = prefix & "_延伸支撑"
         p.UpdateObject basisCopy
         Set basisRef = p.CreateReferenceFromObject(basisCopy)
         Set checkLine = f.AddNewExtrapolLength(re,basisRef,CDbl(ext))
         checkLine.ContinuityType = 1
         group.AppendHybridShape checkLine
-        checkLine.Name = "F94_端部曲率延伸检查_" & n
+        checkLine.Name = prefix & "_端部曲率延伸检查_" & n
         p.UpdateObject checkLine
         Style doc,checkLine,255,200,0,1
     End If
@@ -359,9 +367,17 @@ Function BuildResult(doc, curve, anchor, endpoint, path, ext, group, tmp)
 End Function
 
 Function WriteResult(curve,anchor,endpoint,path,ext)
+    WriteResult = WriteResultTagged(curve,anchor,endpoint,path,ext,"F94")
+End Function
+
+Function WriteResultTagged(curve,anchor,endpoint,path,ext,prefix)
+    If prefix <> "F94" And prefix <> "F94_MinDeviation" Then
+        WriteResultTagged = "ERROR|不支持的结果集前缀"
+        Exit Function
+    End If
     Dim doc, old, prior, group, tmp, result, problem, sel, redraw
     Set doc = CATIA.ActiveDocument
-    If TypeName(doc) <> "PartDocument" Then WriteResult = "ERROR|当前文档不是 CATPart" : Exit Function
+    If TypeName(doc) <> "PartDocument" Then WriteResultTagged = "ERROR|当前文档不是 CATPart" : Exit Function
     Set prior = doc.Part.InWorkObject
     Set tmp = Nothing
     Set group = Nothing
@@ -370,7 +386,7 @@ Function WriteResult(curve,anchor,endpoint,path,ext)
     On Error Resume Next
     CATIA.DisplayFileAlerts = False
     CATIA.RefreshDisplay = False
-    result = BuildResult(doc,curve,anchor,endpoint,path,ext,group,tmp)
+    result = BuildResult(doc,curve,anchor,endpoint,path,ext,group,tmp,prefix)
     If Err.Number <> 0 Then problem = Err.Description
     Err.Clear
     If Not tmp Is Nothing Then tmp.Close
@@ -387,8 +403,8 @@ Function WriteResult(curve,anchor,endpoint,path,ext)
     CATIA.DisplayFileAlerts = old
     On Error GoTo 0
     If problem <> "" Then
-        WriteResult = "ERROR|写入失败：" & problem
+        WriteResultTagged = "ERROR|写入失败：" & problem
     Else
-        WriteResult = result
+        WriteResultTagged = result
     End If
 End Function

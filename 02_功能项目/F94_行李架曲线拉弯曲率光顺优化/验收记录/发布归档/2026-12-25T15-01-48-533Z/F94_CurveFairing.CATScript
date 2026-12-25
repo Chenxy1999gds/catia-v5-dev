@@ -1,0 +1,246 @@
+Language="VBSCRIPT"
+Const SCRIPT_VERSION = "v0.4"
+
+Function CurveFilters()
+    CurveFilters = Array("MonoDim", "Edge")
+End Function
+
+Function PointFilters()
+    PointFilters = Array("Point", "ZeroDim", "Vertex")
+End Function
+
+Sub CATMain()
+    Dim sel
+    Dim d, resolved, fields, fs, shell, token, file, status, i, items(2), prompt
+    If CATIA.Documents.Count = 0 Then MsgBox "请先打开 CATPart。", 48, "F94" : Exit Sub
+    Set d = CATIA.ActiveDocument
+    If TypeName(d) <> "PartDocument" Then MsgBox "当前活动文档不是 CATPart。", 48, "F94" : Exit Sub
+    Set sel = d.Selection
+    ' Store the selected feature or Boundary itself, never retain a SelectedElement after Clear.
+    If sel.Count2 = 3 Then
+        For i = 0 To 2
+            Set items(i) = sel.Item2(i+1).Value
+        Next
+    Else
+        For i = 0 To 2
+            sel.Clear
+            If i = 0 Then
+                prompt = "1/3 请选择待调开放曲线或边线"
+                status = sel.SelectElement2(CurveFilters(), prompt, False)
+            Else
+                If i = 1 Then prompt = "2/3 请选择曲线上分界点 A"
+                If i = 2 Then prompt = "3/3 请选择待调端点"
+                status = sel.SelectElement2(PointFilters(), prompt, False)
+            End If
+            If status <> "Normal" Then sel.Clear : Exit Sub
+            Set items(i) = sel.Item2(1).Value
+        Next
+    End If
+    sel.Clear
+    resolved = ResolveLaunchCommand("", True)
+    If Left(resolved,3) <> "OK|" Then
+        If resolved <> "ERROR|Cancelled" Then MsgBox Mid(resolved,7),48,"F94 " & SCRIPT_VERSION
+        Exit Sub
+    End If
+    fields = Split(resolved,"|",3)
+    Set fs = CreateObject("Scripting.FileSystemObject")
+    token = fs.BuildPath(fs.GetSpecialFolder(2),fs.GetTempName)
+    Set file = fs.CreateTextFile(token,False)
+    file.Write "F94"
+    file.Close
+    Set shell = CreateObject("WScript.Shell")
+    shell.Run fields(2) & " --session " & Quote(token),0,False
+    status = ConnectSession(token,d,items(0),items(1),items(2))
+    If status <> "OK" Then MsgBox status,48,"F94 " & SCRIPT_VERSION
+End Sub
+
+Function ConnectSession(token,doc,curve,anchor,endpoint)
+    Dim bag, fs, begin, elapsed
+    Set fs = CreateObject("Scripting.FileSystemObject")
+    begin = Timer
+    Do Until fs.FileExists(token & ".ready")
+        elapsed = Timer-begin
+        If elapsed < 0 Then elapsed = elapsed+86400
+        If elapsed > 25 Then ConnectSession = "引擎启动超时，请运行 --self-check 检查解压目录。" : Exit Function
+    Loop
+    On Error Resume Next
+    Set bag = GetObject(token)
+    bag.Add "doc",doc
+    bag.Add "curve",curve
+    bag.Add "anchor",anchor
+    bag.Add "endpoint",endpoint
+    bag.Add "app",CATIA
+    If Err.Number <> 0 Then
+        ConnectSession = "无法传递当前会话，请检查引擎路径和进程权限。" & Err.Description
+    Else
+        ConnectSession = "OK"
+    End If
+End Function
+
+Function Quote(value)
+    Quote = Chr(34) & value & Chr(34)
+End Function
+
+Function Probe(unused)
+    Probe = SCRIPT_VERSION
+End Function
+
+Function MacroFolder(fs, folder)
+    Dim d
+    MacroFolder = ""
+    If folder = "" Then Exit Function
+    For Each d In Array(folder, fs.BuildPath(folder, ChrW(28304) & ChrW(30721)))
+        If fs.FileExists(fs.BuildPath(d, "F94_CatiaBridge.CATScript")) Then
+            MacroFolder = fs.GetAbsolutePathName(d)
+            Exit Function
+        End If
+    Next
+End Function
+
+Function LibraryFolder(fs)
+    Dim libs, d, found, ctrl
+    LibraryFolder = ""
+    On Error Resume Next
+    Set ctrl = CATIA.SettingControllers.Item("CATSysMacrosSettingCtrl")
+    If Err.Number <> 0 Then
+        Err.Clear
+        Set ctrl = CATIA.SettingControllers.Item("CATScriptMacrosSettingCtrl")
+    End If
+    libs = ctrl.GetDefaultMacroLibraries()
+    If Err.Number <> 0 Then Exit Function
+    For Each d In libs
+        found = MacroFolder(fs, CStr(d))
+        If found <> "" Then LibraryFolder = found : Exit Function
+    Next
+End Function
+
+Function Launch(fs, exe, folder)
+    Dim script, tail, leaf
+    Launch = ""
+    If exe = "" Then Exit Function
+    If Not fs.FileExists(exe) Then Exit Function
+    leaf = LCase(fs.GetFileName(exe))
+    tail = " --from-catia --bridge-dir " & Quote(folder)
+    If leaf = "f94_engine.exe" Then
+        Launch = "OK|exe|" & Quote(exe) & tail
+    ElseIf leaf = "python.exe" Then
+        script = fs.BuildPath(folder, "F94_FairingEngine.py")
+        If fs.FileExists(script) Then Launch = "OK|python|" & Quote(exe) & " -B -X utf8 " & Quote(script) & tail
+    End If
+End Function
+
+Function ReadMemory(fs, file)
+    Dim stream
+    On Error Resume Next
+    ReadMemory = ""
+    If Not fs.FileExists(file) Then Exit Function
+    Set stream = fs.OpenTextFile(file, 1, False, -1)
+    If Not stream.AtEndOfStream Then ReadMemory = Trim(stream.ReadLine)
+    stream.Close
+    If fs.FileExists(ReadMemory) Then Exit Function
+    Err.Clear
+    Set stream = CreateObject("ADODB.Stream")
+    stream.Type = 2
+    stream.Charset = "utf-8"
+    stream.Open
+    stream.LoadFromFile file
+    ReadMemory = Trim(Replace(Replace(stream.ReadText, vbCr, ""), vbLf, ""))
+    stream.Close
+End Function
+
+Sub Remember(fs, file, value)
+    Dim folder, stream
+    On Error Resume Next
+    folder = fs.GetParentFolderName(file)
+    If Not fs.FolderExists(folder) Then fs.CreateFolder folder
+    Set stream = fs.CreateTextFile(file, True, True)
+    stream.WriteLine value
+    stream.Close
+End Sub
+
+Function ResolveLaunchCommand(overrideDir, allowPrompt)
+    Dim fs, shell, env, d, parent, grand, home, chosen, result, config, candidate, subpath, paths
+    Set fs = CreateObject("Scripting.FileSystemObject")
+    Set shell = CreateObject("WScript.Shell")
+    Set env = shell.Environment("PROCESS")
+    config = env.Item("LOCALAPPDATA")
+    If config <> "" Then config = fs.BuildPath(config, "CATIA_F94\runtime_path.txt")
+    home = CStr(overrideDir)
+    If home = "" Then home = env.Item("F94_HOME")
+    If home = "" Then home = env.Item("F94_PROJECT_DIR")
+    If home <> "" Then
+        d = MacroFolder(fs, home)
+    Else
+        d = LibraryFolder(fs)
+        If d = "" Then
+            For Each candidate In Array(env.Item("F94_ENGINE_EXE"), ReadMemory(fs, config))
+                d = FolderFromEngine(fs, CStr(candidate))
+                If d <> "" Then Exit For
+            Next
+        End If
+    End If
+    ResolveLaunchCommand = "ERROR|未找到 F94_CatiaBridge.CATScript。请添加完整解压目录为宏库，或设置 F94_HOME。"
+    If d = "" Then
+        If Not allowPrompt Or home <> "" Then Exit Function
+        chosen = ChooseEngine()
+        If chosen = "" Then ResolveLaunchCommand = "ERROR|Cancelled" : Exit Function
+        d = FolderFromEngine(fs, chosen)
+        If d = "" Then Exit Function
+        result = Launch(fs, chosen, d)
+        If result = "" Then Exit Function
+        If config <> "" Then Remember fs, config, chosen
+        ResolveLaunchCommand = result
+        Exit Function
+    End If
+    parent = fs.GetParentFolderName(d)
+    grand = fs.GetParentFolderName(parent)
+    If parent = "" Then parent = d
+    If grand = "" Then grand = parent
+    paths = Array(env.Item("F94_ENGINE_EXE"), fs.BuildPath(d, "runtime\F94_Engine\F94_Engine.exe"), _
+        fs.BuildPath(d, "F94_Engine\F94_Engine.exe"), fs.BuildPath(d, "F94_Engine.exe"), _
+        fs.BuildPath(parent, "runtime\F94_Engine\F94_Engine.exe"), ReadMemory(fs, config), _
+        fs.BuildPath(d, "python\python.exe"), fs.BuildPath(d, "runtime\python\python.exe"), _
+        fs.BuildPath(parent, "python\python.exe"), fs.BuildPath(parent, "runtime\python\python.exe"), _
+        fs.BuildPath(parent, "_runtime\F94_Engine\F94_Engine.exe"), fs.BuildPath(grand, "_runtime\F94_Engine\F94_Engine.exe"), _
+        fs.BuildPath(parent, "_runtime\python\python.exe"), fs.BuildPath(grand, "_runtime\python\python.exe"), _
+        fs.BuildPath(d, ".venv\Scripts\python.exe"), fs.BuildPath(parent, ".venv\Scripts\python.exe"))
+    For Each candidate In paths
+        result = Launch(fs, CStr(candidate), d)
+        If result <> "" Then ResolveLaunchCommand = result : Exit Function
+    Next
+    If env.Item("PATHEXT") = "" Or InStr(1, ";" & env.Item("PATHEXT") & ";", ";.EXE;", 1) > 0 Then
+        For Each subpath In Split(env.Item("PATH"), ";")
+            candidate = Trim(Replace(subpath, Chr(34), ""))
+            If candidate <> "" And InStr(1, candidate, "\WindowsApps", 1) = 0 Then
+                If fs.FolderExists(candidate) Then
+                    result = Launch(fs, fs.BuildPath(candidate, "python.exe"), d)
+                    If result <> "" Then ResolveLaunchCommand = result : Exit Function
+                End If
+            End If
+        Next
+    End If
+    ResolveLaunchCommand = "ERROR|未找到匹配的引擎。请完整解压免安装包，检查 runtime 目录或源码版 Python 环境。"
+    If Not allowPrompt Then Exit Function
+    chosen = ChooseEngine()
+    If chosen = "" Then ResolveLaunchCommand = "ERROR|Cancelled" : Exit Function
+    result = Launch(fs, chosen, d)
+    If result = "" Then Exit Function
+    If config <> "" Then Remember fs, config, chosen
+    ResolveLaunchCommand = result
+End Function
+
+Function ChooseEngine()
+    ChooseEngine = CATIA.FileSelectionBox("F94 - locate F94_Engine.exe or python.exe", "*.exe", 0)
+End Function
+
+Function FolderFromEngine(fs, exe)
+    Dim root, rel, found
+    FolderFromEngine = ""
+    If exe = "" Then Exit Function
+    If Not fs.FileExists(exe) Then Exit Function
+    root = fs.GetParentFolderName(exe)
+    For Each rel In Array(".", "..", "..\..")
+        found = MacroFolder(fs, fs.BuildPath(root, rel))
+        If found <> "" Then FolderFromEngine = found : Exit Function
+    Next
+End Function

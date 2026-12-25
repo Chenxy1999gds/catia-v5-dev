@@ -13,7 +13,12 @@ from itertools import product
 
 import numpy as np
 
-VERSION = "v0.4"
+VERSION = "v0.5"
+PROFILES = ("default", "min-deviation")
+TITLES = {
+    "default": "F94  ·  行李架曲线拉弯光顺   "+VERSION,
+    "min-deviation": "F94  ·  Curve Fairing (MinDeviation / v0.3)   "+VERSION,
+}
 BRIDGE = "F94_CatiaBridge.CATScript"
 PLANES = ("XY", "ZX")
 
@@ -599,7 +604,7 @@ def retained_comb(tail,jet,span):
                 **{name:np.array(k)[:,i].tolist() for i,name in enumerate(PLANES)})
 
 
-def solve(q, tail, radius=(250, 250), max_dkds=None, target=1., extrema=1, degree=0,
+def _solve_default(q, tail, radius=(250, 250), max_dkds=None, target=1., extrema=1, degree=0,
           output_extrapol=False, extension=100., style="balanced"):
     require(style in ("balanced","fair","tight"), "请选择有效光顺策略")
     start = time.perf_counter()
@@ -672,6 +677,311 @@ def solve(q, tail, radius=(250, 250), max_dkds=None, target=1., extrema=1, degre
                 extension=extension if output_extrapol else 0)
 
 
+def _min_deviation_solver():
+    """Unmodified solver functions from a07cf61. Shared helpers are identical in v0.3 and v0.4."""
+    def fairness(p, samples, ret):
+        """Use each projection's own length and arc-length quadrature, not parameter averages."""
+        vectors = derivatives(p,samples)
+        k, dk, dd = curvature(*vectors)
+        return measures(vectors[0],dk,dd,ret)
+
+    def measures(velocity,dk,dd,ret):
+        samples = velocity.shape[-2]
+        speed = np.hypot(velocity[..., :1],velocity[..., 1:])
+        weights = speed.copy()
+        weights[..., [0,-1],:] *= .5
+        total = weights.sum(axis=-2)
+        length = total/(samples-1)
+        def rms(f):
+            return np.sqrt((f*f*weights).sum(axis=-2)/total)
+        peak, peak2 = abs(dk).max(axis=-2), abs(dd).max(axis=-2)
+        jump = abs(dd[..., -1,:]-ret)
+        inf = changes(dd, np.maximum(1e-14, peak2[...,None,:]*1e-6))
+        return dict(length=length, comb_inf=inf, max_dkds=peak, max_d2kds2=peak2,
+                    d2k_new_A=dd[..., -1,:], g4_jump=jump,
+                    e_dk=length**2*rms(dk), e_dk_peak=length**2*peak,
+                    e_d2k=length**3*rms(dd), e_d2k_peak=length**3*peak2,
+                    e_g4=length**3*jump, e_cinf=np.maximum(0,inf-1))
+
+    def describe(k, dk, dd=None):
+        out = {}
+        for j, name in enumerate(PLANES):
+            peak = float(abs(k[:, j]).max())
+            out[name] = dict(reversals=int(changes(k, 1e-12)[j]), extrema=int(changes(dk, 1e-14)[j]),
+                             min_radius=1/peak if peak > 1e-15 else None, max_dkds=float(abs(dk[:, j]).max()),
+                             comb=k[:, j].tolist())
+            if dd is not None:
+                peak2 = abs(dd[:,j]).max()
+                out[name].update(max_d2kds2=float(peak2),comb_inf=int(changes(dd[:,j:j+1],max(1e-14,peak2*1e-6))[0]))
+        return out
+
+    def critical_grid(p):
+        """Add all stationary candidates for signed curvature and rate to the dense audit."""
+        from numpy.polynomial import Polynomial as Poly
+        n = len(p)-1
+        # Centered power basis reduces cancellation near the two ends.
+        u = Poly([.5, .5])
+        pol = [sum(float(v)*math.comb(n, i)*u**i*(1-u)**(n-i)
+                   for i, v in enumerate(col-col[0])).deriv() for col in p.T]
+        x = pol[0]
+        grid = list(np.linspace(0, 1, 401))
+        for v in pol[1:]:
+            q = x*x+v*v
+            c = x*v.deriv()-v*x.deriv()
+            g = c.deriv()*q-1.5*c*q.deriv()
+            for polynomial in (g, g.deriv()*q-3*g*q.deriv()):
+                for root in polynomial.roots():
+                    if abs(root.imag) < 1e-6 and -1 < root.real < 1:
+                        grid.append((1+root.real)/2)
+        t = np.unique(grid)
+        t = np.sort(np.r_[t, .5*(t[1:]+t[:-1])])
+        return curvature(*(basis(n-i, t)@np.diff(p, i, axis=0)*math.prod(range(n-i+1, n+1))
+                           for i in (1, 2, 3)))
+
+    def objective(maximum, rms, metrics, opt):
+        # Projected arc lengths nondimensionalize all derivatives. One score unit is one mm of deviation.
+        style = opt["style"]
+        smooth = (.09*metrics["e_dk"]+.27*metrics["e_dk_peak"]
+                  +.018*(metrics["e_d2k"]+.4*metrics["e_d2k_peak"])
+                  +(.045 if style == "fair" else .009)*metrics["e_g4"]
+                  +.95*metrics["e_cinf"]).sum(-1)
+        proximity = maximum+.012*rms
+        regularity = {"fair":1., "balanced":.45, "tight":.006}[style]*smooth
+        cost = regularity+(.035 if style == "fair" else 1.)*proximity
+        return np.where(maximum <= opt["target"], cost,
+                        1000+proximity+.001*regularity)
+
+    def evaluate(p, dense, opt, count):
+        vec = derivatives(p,count)
+        k, dk, dd = curvature(*vec)
+        ok = valid(k,dk,opt).all(-1)
+        delta = errors(p,dense,count)
+        # Tangent-normal projection for the population. Final candidates use bidirectional nearest segments.
+        v = vec[0]
+        h = (delta*delta).sum(-1)-(delta*v[:,:,1:]).sum(-1)**2/(v*v).sum(-1)
+        peak = np.sqrt(np.maximum(0,h.max(-1)))
+        rms = np.sqrt(np.maximum(0,h.mean(-1)))
+        terms = measures(vec[0],dk,dd,opt["ret"])
+        score = objective(peak,rms,terms,opt)
+        return np.where(ok,score,1e5+peak+terms["e_d2k"].sum(-1)*.001),peak
+
+    def starts(n,q,jet,opt,dense):
+        w = distributions(n)
+        p = control_net(w,q,jet)
+        free = slice(1,n-3)
+        p[:,free,1:] = fit_free(p,dense)
+        rank,dist = evaluate(p,dense,opt,41)
+        # Include least-squares, regular and dispersed abscissae even when a plane is initially infeasible.
+        idx = np.unique(np.r_[np.arange(9),rank.argsort()[:32],dist.argsort()[:25],np.arange(0,len(p),22)])
+        p,w = p[idx],w[idx]
+        b = matrix(n,41)[:,free]
+        delta = errors(p,dense,41)
+        scale = np.maximum(abs(delta).max(1),.003)[:,None,:]/b.max(0)[:,None]
+        grid = [0., .07,-.07,.25,-.25,.65,-.65,1.4,-1.4,3.,-3.]
+        steps = np.array(list(product(grid,repeat=n-4)))
+        shifts = scale[:,None,:,:]*steps[None,:,:,None]
+        # Exact fourth-order pole and best remaining ordinate in least squares.
+        g4 = boundary_g4(p,jet,opt["fourth"])-p[:,n-4,1:]
+        exact = np.zeros_like(scale)
+        exact[:,-1] = g4
+        if n==6:
+            exact[:,0] = -g4*(b[:,1]@b[:,0])/(b[:,0]@b[:,0])
+        shifts = np.concatenate([shifts,exact[:,None]],axis=1)
+        # Independently select each plane at fixed X. Chunk to cap transient memory.
+        selected = []
+        for i in range(0,len(w),12):
+            sub = shifts[i:i+12]
+            batch = np.repeat(p[i:i+12],sub.shape[1],axis=0)
+            batch[:,free,1:] += sub.reshape(-1,n-4,2)
+            k,dk = comb(batch,41)
+            feasible = valid(k,dk,opt).reshape(len(sub),-1,2)
+            residual = delta[i:i+12,None]-b@sub
+            loss = abs(residual).max(2)+.01*np.sqrt((residual**2).mean(2))
+            pick = np.argmin(loss+1e5*(~feasible),axis=1)
+            selected.append(sub[np.arange(len(sub))[:,None],pick,:,np.arange(2)].transpose(0,2,1))
+        fitted = np.concatenate(selected)
+        return np.vstack([np.column_stack([w,a.reshape(len(w),-1)]) for a in (fitted,exact,0*fitted)])
+
+    def refine(z,n,q,jet,opt,dense):
+        """Elitist population in the constrained spacing simplex and residual pole coordinates."""
+        rng = np.random.default_rng(904+n)
+        def unpack(rows):
+            p = control_net(rows[:,:n],q,jet)
+            p[:,1:n-3,1:] = fit_free(p,dense)+rows[:,n:].reshape(-1,n-4,2)
+            return p
+        history = []
+        for iteration in range(45):
+            count = 51 if iteration < 25 else 101
+            p = unpack(z)
+            score,dist = evaluate(p,dense,opt,count)
+            ids = score.argsort()
+            if score[ids[0]] >= 1e5:
+                return []
+            history.extend(p[ids[:2]])
+            # Keep some low-deviation feasible parents, even for the smoothest strategy.
+            low = np.where(score<1e5,dist,np.inf).argsort()[:5]
+            elite = z[np.r_[ids[:20],low]]
+            size = 112
+            a,b,c = elite[rng.integers(0,len(elite),(3,size))]
+            a[:24] = elite[0]
+            trial = a+.64*(b-c)
+            scale = .82**(iteration//2)
+            trial[:72] = a[:72]
+            jitter = rng.normal(size=trial.shape)
+            jitter[:, :n] -= jitter[:, :n].mean(1,keepdims=True)
+            jitter[:, :n] *= .022*scale
+            jitter[:, n:] *= max(.006,min(2.,dist[ids[0]]))*scale
+            jitter[24:43,:n] = 0
+            jitter[43:66,n:] = 0
+            trial[:72] += jitter[:72]
+            # Intersect a -> trial with every linear inequality. Preserve the sum exactly.
+            def margins(r):
+                x = r[:,:n]
+                return np.hstack([x-.10000005,1.549998*x[:,1:]-x[:,:-1],1.549998*x[:,:-1]-x[:,1:]])
+            start, end = margins(a), margins(trial)
+            factor = np.min(np.where(end<0,start/np.maximum(start-end,1e-16),1.),axis=1)
+            trial = a+factor[:,None]*(trial-a)
+            trial[:,n-1] = 1-trial[:,:n-1].sum(1)
+            z = np.vstack([elite,trial[weights_ok(trial[:,:n])]])
+        # Adapt joint directions to narrow feasible valleys (budget, rate and spacing can be active together).
+        if score[ids[0]]<1e5:
+            center = elite[0].copy()
+            step = np.r_[np.full(n,.007),np.full(2*(n-4),max(.002,min(.35,dist[ids[0]]*.32)))]
+            cov = np.diag(step**2)
+            path = np.zeros_like(step)
+            for it in range(52):
+                noise = rng.multivariate_normal(path*.55,cov,size=63,method="eigh")
+                noise[:,:n] -= noise[:,:n].mean(1,keepdims=True)
+                trial = center+noise
+                a0,b0 = margins(center[None]),margins(trial)
+                frac = np.where(b0<0,a0/np.maximum(a0-b0,1e-16),1.).min(1)
+                trial = center+frac[:,None]*noise
+                trial[:,n-1] = 1-trial[:,:n-1].sum(1)
+                trial = np.vstack([center,trial[weights_ok(trial[:,:n])]])
+                p = unpack(trial)
+                cost,_ = evaluate(p,dense,opt,81)
+                ids = cost.argsort()
+                history.append(p[ids[0]])
+                # Exclude stalled steps on active faces when estimating covariance.
+                moves = trial[ids]-center
+                usable = moves[np.linalg.norm(moves/step,axis=1)>1e-5][:10]
+                if len(usable)<3:
+                    break
+                path = .65*path+1.4*moves[0]
+                center = trial[ids[0]]
+                cov = .79*cov+.16*(usable.T@usable/len(usable))+.05*np.outer(path,path)
+        return np.asarray(history)
+
+    def solve_degree(n, q, jet, opt, dense):
+        # A small search reserve covers fine rediscretization near an active budget.
+        search = dict(opt,target=opt["target"]-min(.004,.005*opt["target"]))
+        seeds = starts(n,q,jet,search,dense)
+        if n==6 and "lower" in opt:
+            low = opt["lower"]
+            alpha = np.arange(1,6)[:,None]/6
+            up = np.vstack([low[0],alpha*low[:-1]+(1-alpha)*low[1:],low[-1]])
+            w = np.diff(up[:,0])/(q[-1,0]-q[0,0])
+            # Lift a feasible quintic where its degree-elevated spacings also satisfy the new bounds.
+            if weights_ok(w):
+                fit = fit_free(control_net(w[None],q,jet),dense)[0]
+                seeds = np.vstack([seeds,np.r_[w,(up[1:3,1:]-fit).ravel()]])
+        pool = refine(seeds,n,q,jet,search,dense)
+        if not len(pool):
+            return
+        pool = np.unique(pool,axis=0)
+        rank,_ = evaluate(pool,dense,opt,401)
+        choices = []
+        for i in rank.argsort():
+            p = pool[i]
+            if rank[i]>=1e5 or not valid(*critical_grid(p), opt).all():
+                continue
+            dev = deviation(dense, matrix(n,len(dense))@p)
+            terms = fairness(p,1001,opt["ret"])
+            cost = float(objective(dev["max_mm"],dev["rms_mm"],terms,opt))
+            choices.append((cost,p,dev))
+            if len(choices)>=5 and min(x[0] for x in choices)<1000:
+                break
+            if len(choices)>=10 and rank[i]>=1000:
+                break
+        if choices:
+            return min(choices,key=lambda x:x[0])
+
+    def solve(q, tail, radius=(250, 250), max_dkds=None, target=1., extrema=1, degree=0,
+              output_extrapol=False, extension=100., style="balanced"):
+        require(style in ("balanced","fair","tight"), "请选择有效光顺策略")
+        start = time.perf_counter()
+        require(degree in (0, 5, 6) and extrema in (0, 1), "请检查阶次和单调性")
+        require(len(radius) == 2 and all(math.isfinite(v) and v > 0 for v in (*radius, target, extension)) and
+                (max_dkds is None or (math.isfinite(max_dkds) and max_dkds > 0)), "半径、变化率、偏差目标及延伸长度须为正数")
+        s = np.sign(q[-1, 0]-q[0, 0])
+        require(np.min(np.diff(q[:, 0])*s) > 1e-8, "待调段沿绝对 X 方向不严格单调，存在折返或垂直段")
+        require(s*(tail[1, 0]-tail[0, 0]) > 0, "点 A 附近 X 方向折返")
+        jet, fit = fit_jet(tail)
+        k = s*jet[1]/(1+jet[0]**2)**1.5
+        chord = q[0, 1:]+np.outer((q[:, 0]-q[0, 0])/(q[-1, 0]-q[0, 0]), q[-1, 1:]-q[0, 1:])
+        sign = np.where(abs(k) >= 1e-6, np.sign(k), s*np.sign((chord-q[:, 1:]).mean(0)))
+        sign[sign == 0] = 1
+        opt = dict(radius=np.array(radius), rate=max_dkds if max_dkds is not None else np.inf,
+                   extrema=extrema, sign=sign, style=style, target=target,
+                   ret=np.array(fit["d2k_ret_A"]), fourth=np.array(fit["fourth"]))
+        dense = resample(q, 1601)
+        require(np.min(s*np.diff(dense[:, 0])) > 0, "待调段 X 方向存在折返")
+        candidates = {}
+        for n in ([degree] if degree else [5, 6]):
+            result = solve_degree(n, q, jet, opt, dense)
+            if result:
+                candidates[n] = result
+                if n==5:
+                    opt["lower"] = result[1]
+        require(candidates, "未找到满足硬约束的解，请检查点 A 保留侧曲率、变化率及主弯方向，尝试移动点 A")
+        costs = {n: dev["max_mm"] for n, (_,p,dev) in candidates.items()}
+        scores = {n: cost for n,(cost,p,dev) in candidates.items()}
+        n = min(scores, key=lambda n: (costs[n]>target, scores[n]+(.005 if n==6 else 0)))
+        _, p, dev = candidates[n]
+        weights = np.diff(p[:,0])/(p[-1,0]-p[0,0])
+        ratio = weights[1:]/weights[:-1]
+        require(weights_ok(weights), "控制点间距超限")
+        metrics = fairness(p,1001,opt["ret"])
+        excess = dev['max_mm'] > target
+        plane = "XY" if dev["y_mm"] > dev["z_mm"] else "ZX"
+        before = describe(*original_comb(q))
+        after = describe(*comb(p, 401))
+        # Plot the two combs against the same absolute-X progress, independent of pole spacing.
+        xx = matrix(n, 401)@p[:, 0]
+        for i,name in enumerate(PLANES):
+            after[name].update({key:val[i].item() for key,val in metrics.items()})
+            before[name]['progress'] = ((q[:, 0]-q[0, 0])/(q[-1, 0]-q[0, 0])).tolist()
+            after[name]['progress'] = ((xx-xx[0])/(xx[-1]-xx[0])).tolist()
+            after[name]['rate_gain'] = before[name]['max_dkds']/max(1e-30, after[name]['max_dkds'])
+        reason = ""
+        if excess:
+            reason = (f"{plane} 偏差主导，原段反弯 {before[plane]['reversals']} 次、极值 {before[plane]['extrema']} 个。"
+                      f"在 G3、无反弯、极值和半径约束下当前最优 {dev['max_mm']:.4f} mm 超出目标，"
+                      "禁止写入。建议向内移动点 A 后重试。")
+        return dict(version=VERSION, degree=n, spans=1, poles=p.tolist(), deviation=dev, fit=fit,
+                    jet=jet.tolist(), continuity=continuity(p, q, jet), before=before, after=after,
+                    best_by_degree=costs, scores=scores, style=style, weights=weights.tolist(),
+                    min_weight=float(weights.min()), max_ratio=float(np.maximum(ratio,1/ratio).max()),
+                    retained_comb=retained_comb(tail,jet,(q[-1,0]-q[0,0])), exceeds_target_dev=bool(excess), bottleneck=reason,
+                    seconds=time.perf_counter()-start, sign=sign.tolist(), target=target,
+                    radius=list(radius), max_dkds=max_dkds, extrema=extrema,
+                    extension=extension if output_extrapol else 0)
+
+    return solve
+
+
+_solve_min_deviation = _min_deviation_solver()
+
+
+def solve(q, tail, radius=(250, 250), max_dkds=None, target=1., extrema=1, degree=0,
+          output_extrapol=False, extension=100., style="balanced", profile="default"):
+    require(profile in PROFILES, "不支持的 F94 求解配置")
+    solver = _solve_min_deviation if profile=="min-deviation" else _solve_default
+    report = solver(q, tail, radius, max_dkds, target, extrema, degree, output_extrapol, extension, style)
+    report.update(profile=profile, kernel="v0.3" if profile=="min-deviation" else "v0.4")
+    return report
+
+
 def session(token):
     """The initiating CATScript supplies the exact document and selected COM identities."""
     import pythoncom
@@ -697,6 +1007,7 @@ def session(token):
 
 class Job:
     def __init__(self, args):
+        self.profile = args.profile
         self.folder = args.bridge_dir
         self.app, self.doc, *self.items = session(args.session)
         self.source = self.call("Sample")
@@ -712,12 +1023,18 @@ class Job:
         return value
 
     def write(self, report):
+        require(report["profile"]==self.profile, "预览配置已变更，请重新计算")
         require(not report["exceeds_target_dev"], report["bottleneck"])
         require(self.call("Sample") == self.source, "预览后输入曲线发生变化，请重新运行宏")
         with tempfile.TemporaryDirectory(prefix="F94_wire_") as directory:
             path = Path(directory)/"F94.stp"
             step(path, report['poles'])
-            values = self.call("WriteResult", str(path), float(report["extension"])).split("|")
+            args = (str(path),float(report["extension"]))
+            if self.profile=="min-deviation":
+                reply = self.call("WriteResultTagged",*args,"F94_MinDeviation")
+            else:
+                reply = self.call("WriteResult",*args)
+            values = reply.split("|")
             report["catia"] = dict(zip(("index", "blue", "kept", "join", "endpoint", "G0"), map(float, values)))
 
 
@@ -730,7 +1047,8 @@ def panel(job):
     from tkinter import ttk, messagebox
     root = tk.Tk()
     root.withdraw()
-    root.title("F94  ·  行李架曲线拉弯光顺   "+VERSION)
+    profile = getattr(job,"profile","default")
+    root.title(TITLES[profile])
     root.option_add("*Font", ("Microsoft YaHei UI", 9))
     root.configure(background="#f3f6fa")
     root.columnconfigure(0, weight=1)
@@ -805,7 +1123,7 @@ def panel(job):
             r = solve(job.q, job.tail, (float(xy.get()), float(zx.get() if separate.get() else xy.get())),
                       float(rate.get()) if rate.get().strip() else None, float(dev.get()), 1-mode.current(),
                       [0,5,6][degree.current()], extend.get(), float(length.get()) if extend.get() else 100.,
-                      ("balanced","fair","tight")[strategy.current()])
+                      ("balanced","fair","tight")[strategy.current()],profile=profile)
             d, g = r["deviation"], r["continuity"]
             lines = [f"{r['degree']} 阶  ·  1 段     双向法向偏差 (mm)     原线基准 0 → 候选值",
                      f"最大 {d['max_mm']:.5f}    RMS {d['rms_mm']:.5f}    Y {d['y_mm']:.5f}    Z {d['z_mm']:.5f}",
@@ -816,7 +1134,8 @@ def panel(job):
                 lines += [f"{name}    反弯 {a['reversals']} → {b['reversals']}    极值 {a['extrema']} → {b['extrema']}    Rmin {format_radius(a['min_radius'])} → {format_radius(b['min_radius'])}",
                           f"峰值 |dκ/ds|   {a['max_dkds']:.3e} → {b['max_dkds']:.3e}    改善 {b['rate_gain']:.2f} 倍"]
                 lines += [f"曲率梳拐折 {a['comb_inf']} → {b['comb_inf']}    峰值 |d²κ/ds²| {a['max_d2kds2']:.2e} → {b['max_d2kds2']:.2e}",
-                          f"点 A 跳变 {b['g4_jump']:.3e} mm⁻³    多余拐折 {b['e_terrace']}    斜率塌陷 {'有' if b['slope_collapse'] else '无'}"]
+                          (f"点 A 曲率加速度跳变 {b['g4_jump']:.3e} mm⁻³" if profile=="min-deviation" else
+                           f"点 A 跳变 {b['g4_jump']:.3e} mm⁻³    多余拐折 {b['e_terrace']}    斜率塌陷 {'有' if b['slope_collapse'] else '无'}")]
                 origin = 62+117*j
                 tail = r["retained_comb"]
                 width = 470/tail["progress"][-1]
@@ -836,7 +1155,9 @@ def panel(job):
             if r['exceeds_target_dev']:
                 status.configure(text=r["bottleneck"], fg="#ba2714")
             else:
-                if r["zero_terrace"]:
+                if profile=="min-deviation":
+                    status.configure(text="通过硬约束与偏差检查。红色为原线，蓝色为候选线，绿色为保留段。写入后请自行保存。", fg="#176443")
+                elif r["zero_terrace"]:
                     status.configure(text="通过约束与零平台检查。红色为原线，蓝色为候选线，绿色为保留段。写入后请自行保存。", fg="#176443")
                 else:
                     status.configure(text="满足偏差及硬约束，仍有多余拐折或斜率塌陷。请核对曲率梳，可切换策略、放宽偏差或移动点 A。", fg="#985100")
@@ -885,6 +1206,7 @@ def main():
     home = Path(sys.executable).resolve().parents[2] if frozen else Path(__file__).resolve().parent
     if frozen and not (home/BRIDGE).exists():
         home = home/"源码"
+    parser.add_argument("--profile", choices=PROFILES, default="default")
     parser.add_argument("--bridge-dir", type=Path, default=home)
     parser.add_argument("--session", type=Path)
     parser.add_argument("--json", type=Path)
@@ -904,7 +1226,7 @@ def main():
             import tkinter
             import win32com.client
             import pythoncom
-            r = dict(version=VERSION, frozen=frozen, engine=sys.executable, numpy=np.__version__,
+            r = dict(version=VERSION, profiles=list(PROFILES), frozen=frozen, engine=sys.executable, numpy=np.__version__,
                      tcl=tkinter.Tcl().eval('info patchlevel'), bridge=str(args.bridge_dir/BRIDGE))
             require(np.allclose(matrix(6, 401).sum(axis=1), 1), "Bernstein 自检失败")
             win32com.client.Dispatch("Scripting.Dictionary")
@@ -914,7 +1236,7 @@ def main():
                 panel(job)
                 return 0
             r = solve(job.q, job.tail, args.radius*2 if len(args.radius)==1 else args.radius,
-                      args.max_dkds, args.target, args.extrema, args.degree, args.output_extrapol, args.extension, args.style)
+                      args.max_dkds, args.target, args.extrema, args.degree, args.output_extrapol, args.extension, args.style, profile=args.profile)
             r["samples"] = job.q.tolist()
             r["retained"] = job.tail.tolist()
             if args.write and not r['exceeds_target_dev']:

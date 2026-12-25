@@ -45,8 +45,8 @@ def terrace_regression():
                 priority=True,fallback=True)
 
 
-def verify(row):
-    job=SimpleNamespace(q=np.array(row["samples"]),tail=np.array(row["retained"]))
+def verify(row,profile="default"):
+    job=SimpleNamespace(profile=profile,q=np.array(row["samples"]),tail=np.array(row["retained"]))
     jet,fit=engine.fit_jet(job.tail)
     # Verify closed fourth-order seed and scale invariance separately from the optimizer.
     ret=np.array(fit["d2k_ret_A"])
@@ -71,12 +71,19 @@ def verify(row):
     solve=engine.solve
     def calculate(*args,**kwargs):
         r=solve(*args,**kwargs)
+        assert r["profile"]==profile
+        if profile=="min-deviation":
+            assert "zero_terrace" not in r and r["kernel"]=="v0.3"
+            if r["target"]==1 and r["style"] in ("balanced","fair"):
+                baseline=json.loads(Path(__file__).with_name("M6_v03.json").read_text(encoding="utf8"))
+                assert r["poles"]==baseline["M6_F"+r["style"][0].upper()]["poles"]
         results.append(dict(style=r["style"],target=r["target"],max_mm=r["deviation"]["max_mm"],
-                            zero_terrace=r["zero_terrace"],exceeds=r["exceeds_target_dev"]))
+                            zero_terrace=r.get("zero_terrace"),exceeds=r["exceeds_target_dev"]))
         return r
 
     def test(root):
         root.update()
+        assert root.title()==engine.TITLES[profile]
         children=list(widgets(root))
         buttons={w.cget("text"):w for w in children if isinstance(w,ttk.Button)}
         style=[w for w in children if isinstance(w,ttk.Combobox)][-1]
@@ -110,6 +117,9 @@ def verify(row):
             assert buttons["写入 CATIA"].instate(["disabled"])
             assert [r["style"] for r in results]==["balanced","fair","tight","tight","tight"]
             assert [r["target"] for r in results]==[1.,1.,1.,.5,.05]
+            if profile=="min-deviation":
+                assert all("斜率塌陷" not in str(w.cget("text")) for w in children if isinstance(w,tk.Label))
+                return
             # A tighter source budget may require some extra turning. Expose the warning and keep
             # the feasible preview, without weakening the hard limits.
             target.delete(0,tk.END)
@@ -131,5 +141,7 @@ def verify(row):
 if __name__=="__main__":
     source=Path(sys.argv[1]) if len(sys.argv)>1 else Path(__file__).with_name("机验数据.json")
     data=json.loads(source.read_text(encoding="utf8"))
-    print(json.dumps(verify(data["M6_FB"])))
+    report=verify(data["M6_FB"])
+    report["min_deviation"]=verify(data["M6_FB"],"min-deviation")["previews"]
+    print(json.dumps(report))
 

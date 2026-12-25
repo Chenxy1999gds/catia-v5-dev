@@ -25,9 +25,14 @@ try {
     } finally {
         Remove-Item -LiteralPath $checkFile
     }
-    if (!$info.ok -or !$info.frozen -or $info.version -ne 'v0.4') {throw "Unexpected F94 engine version"}
+    if (!$info.ok -or !$info.frozen -or $info.version -ne 'v0.5') {throw "Unexpected F94 engine version"}
+    if (($info.profiles -join ',') -ne 'default,min-deviation') {throw "Missing F94 profile"}
+    $scripts = @("F94_CurveFairing.CATScript","F94_CurveFairing_MinDeviation.CATScript","F94_CatiaBridge.CATScript")
+    foreach ($script in $scripts) {
+        if (!(Test-Path -LiteralPath (Join-Path "源码" $script) -PathType Leaf)) {throw "Missing $script"}
+    }
     $probe
-    & $py -c "import zipfile,pathlib; P=pathlib.Path; z=zipfile.ZipFile('打包构建/F94_v0.4_免安装.zip','w',zipfile.ZIP_DEFLATED); z.write('README.md'); [z.write(f,f.name) for f in P('源码').glob('F94_*.CATScript')]; [z.write(f) for f in sorted(P('runtime/F94_Engine').rglob('*')) if f.is_file()]; z.close()"
+    & $py -c "import zipfile,pathlib; P=pathlib.Path; z=zipfile.ZipFile('打包构建/F94_v0.5_免安装.zip','w',zipfile.ZIP_DEFLATED); z.write('README.md'); [z.write(f,f.name) for f in P('源码').glob('F94_*.CATScript')]; [z.write(f) for f in sorted(P('runtime/F94_Engine').rglob('*')) if f.is_file()]; z.close()"
     if ($LASTEXITCODE) {throw "zip"}
 } finally {
     Pop-Location
