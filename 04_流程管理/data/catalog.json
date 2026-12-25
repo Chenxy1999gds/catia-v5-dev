@@ -9572,7 +9572,20 @@
         "manualVerifiedAt": null,
         "manualVerifyNote": null,
         "releasedAt": "2026-12-25T15:54:31.633Z",
-        "portableRelease": null,
+        "portableRelease": {
+          "ok": true,
+          "skipped": false,
+          "status": "uploaded",
+          "tag": "F62-v0.1",
+          "repo": "Chenxy1999gds/catia-v5-dev",
+          "releaseUrl": "https://github.com/Chenxy1999gds/catia-v5-dev/releases/tag/F62-v0.1",
+          "assetName": "F62_v0.1_Portable_Win64.zip",
+          "assetUrl": "https://github.com/Chenxy1999gds/catia-v5-dev/releases/download/F62-v0.1/F62_v0.1_Portable_Win64.zip",
+          "sourceZip": "02_功能项目/F62_跨零件公差链关键尺寸自动提取/打包构建/F62_v0.1_免安装.zip",
+          "size": 51653089,
+          "sha256": "EFB296CDAA98BAF63DBEB94A7311DBFD4DB87DBC13C108A2CD4C7E83CA90B9E4",
+          "uploadedAt": "2026-12-25T15:55:37Z"
+        },
         "planVersion": "v0.1",
         "machineFingerprint": "[[\"F62_CatiaBridge.CATScript\",\"CC76E8B2D92336AF2470CBDC76E0C2392E87B31586A31C770D986E462171AD9C\"],[\"F62_StartPython.CATScript\",\"0EAB8A59145E058271C29F4BB1FB9DF31BFF1D784CC7C672269BE578D114685A\"],[\"F62_ToleranceStackup.py\",\"C353051B57A30730E7EC3EDF9DE88BDC6832AB27162322583E6A9049BDADAEA2\"]]",
         "manualFingerprint": null,
@@ -9596,7 +9609,78 @@
             "version": "v0.1",
             "sha256": "C353051B57A30730E7EC3EDF9DE88BDC6832AB27162322583E6A9049BDADAEA2"
           }
-        ]
+        ],
+        "gitPush": {
+          "ok": true,
+          "skipped": false,
+          "status": "pushed",
+          "branch": "main",
+          "remote": "origin",
+          "remoteUrl": "https://github.com/Chenxy1999gds/catia-v5-dev.git",
+          "commit": "85a98e4a9502825b20f3e17d9a3d56295a8eeb6d",
+          "shortCommit": "85a98e4",
+          "committedFiles": [
+            "02_功能项目/F62_跨零件公差链关键尺寸自动提取/README.md",
+            "02_功能项目/F62_跨零件公差链关键尺寸自动提取/打包构建/F62_Engine.spec",
+            "02_功能项目/F62_跨零件公差链关键尺寸自动提取/打包构建/build_runtime.ps1",
+            "02_功能项目/F62_跨零件公差链关键尺寸自动提取/打包构建/portable_zip.py",
+            "02_功能项目/F62_跨零件公差链关键尺寸自动提取/打包构建/requirements-build.txt",
+            "02_功能项目/F62_跨零件公差链关键尺寸自动提取/测试样件/F62_1D.json",
+            "02_功能项目/F62_跨零件公差链关键尺寸自动提取/测试样件/F62_1D_AxialStackup.CATProduct",
+            "02_功能项目/F62_跨零件公差链关键尺寸自动提取/测试样件/F62_3D.json",
+            "02_功能项目/F62_跨零件公差链关键尺寸自动提取/测试样件/F62_3D_AngledBracketAsm.CATProduct",
+            "02_功能项目/F62_跨零件公差链关键尺寸自动提取/测试样件/F62_BaseBlock.CATPart",
+            "02_功能项目/F62_跨零件公差链关键尺寸自动提取/测试样件/F62_CustomTemplate_Sample.xlsx",
+            "02_功能项目/F62_跨零件公差链关键尺寸自动提取/测试样件/F62_EndCap.CATPart",
+            "02_功能项目/F62_跨零件公差链关键尺寸自动提取/测试样件/F62_GearHub.CATPart",
+            "02_功能项目/F62_跨零件公差链关键尺寸自动提取/测试样件/F62_Housing.CATPart",
+            "02_功能项目/F62_跨零件公差链关键尺寸自动提取/测试样件/F62_InclinedArm.CATPart",
+            "02_功能项目/F62_跨零件公差链关键尺寸自动提取/测试样件/F62_SensorStop.CATPart",
+            "02_功能项目/F62_跨零件公差链关键尺寸自动提取/测试样件/F62_Single.json",
+            "02_功能项目/F62_跨零件公差链关键尺寸自动提取/测试样件/F62_SinglePart_StepBlock.CATPart",
+            "02_功能项目/F62_跨零件公差链关键尺寸自动提取/测试样件/F62_Spacer.CATPart",
+            "02_功能项目/F62_跨零件公差链关键尺寸自动提取/测试样件/F62_UnrelatedBracket.CATPart",
+            "02_功能项目/F62_跨零件公差链关键尺寸自动提取/源码/F62_CatiaBridge.CATScript",
+            "02_功能项目/F62_跨零件公差链关键尺寸自动提取/源码/F62_StartPython.CATScript",
+            "02_功能项目/F62_跨零件公差链关键尺寸自动提取/源码/F62_ToleranceStackup.py",
+            "02_功能项目/F62_跨零件公差链关键尺寸自动提取/源码/requirements.txt",
+            "02_功能项目/F62_跨零件公差链关键尺寸自动提取/验收记录/SHA256.txt",
+            "02_功能项目/F62_跨零件公差链关键尺寸自动提取/验收记录/交付清单.md",
+            "02_功能项目/F62_跨零件公差链关键尺寸自动提取/验收记录/发布记录.md",
+            "02_功能项目/F62_跨零件公差链关键尺寸自动提取/验收记录/复验/build_benchmarks.py",
+            "02_功能项目/F62_跨零件公差链关键尺寸自动提取/验收记录/复验/offline.py",
+            "02_功能项目/F62_跨零件公差链关键尺寸自动提取/验收记录/复验/verify.py",
+            "02_功能项目/F62_跨零件公差链关键尺寸自动提取/验收记录/机验产物/F62_v01_1D_AxialStackup_Report.xlsx",
+            "02_功能项目/F62_跨零件公差链关键尺寸自动提取/验收记录/机验产物/F62_v01_1D_Stackup_Viz.CATPart",
+            "02_功能项目/F62_跨零件公差链关键尺寸自动提取/验收记录/机验产物/F62_v01_3D_AngledBracket_Report.xlsx",
+            "02_功能项目/F62_跨零件公差链关键尺寸自动提取/验收记录/机验产物/F62_v01_3D_Stackup_Viz.CATPart",
+            "02_功能项目/F62_跨零件公差链关键尺寸自动提取/验收记录/机验产物/F62_v01_SinglePart_Report.xlsx",
+            "02_功能项目/F62_跨零件公差链关键尺寸自动提取/验收记录/机验产物/F62_v01_SinglePart_Viz.CATPart",
+            "02_功能项目/F62_跨零件公差链关键尺寸自动提取/验收记录/机验截图/1D_after.png",
+            "02_功能项目/F62_跨零件公差链关键尺寸自动提取/验收记录/机验截图/1D_before.png",
+            "02_功能项目/F62_跨零件公差链关键尺寸自动提取/验收记录/机验截图/3D_after.png",
+            "02_功能项目/F62_跨零件公差链关键尺寸自动提取/验收记录/机验截图/3D_before.png",
+            "02_功能项目/F62_跨零件公差链关键尺寸自动提取/验收记录/机验截图/Single_after.png",
+            "02_功能项目/F62_跨零件公差链关键尺寸自动提取/验收记录/机验截图/Single_before.png",
+            "02_功能项目/F62_跨零件公差链关键尺寸自动提取/验收记录/机验数据/Case0.json",
+            "02_功能项目/F62_跨零件公差链关键尺寸自动提取/验收记录/机验数据/Case1.json",
+            "02_功能项目/F62_跨零件公差链关键尺寸自动提取/验收记录/机验数据/Case2.json",
+            "02_功能项目/F62_跨零件公差链关键尺寸自动提取/验收记录/机验数据/Case3.json",
+            "02_功能项目/F62_跨零件公差链关键尺寸自动提取/验收记录/机验数据/Case4.json",
+            "02_功能项目/F62_跨零件公差链关键尺寸自动提取/验收记录/机验数据/Case5.json",
+            "02_功能项目/F62_跨零件公差链关键尺寸自动提取/验收记录/机验数据/Case6.json",
+            "02_功能项目/F62_跨零件公差链关键尺寸自动提取/验收记录/自动验证.md",
+            "03_发布包/F62_跨零件公差链关键尺寸自动提取/F62_CatiaBridge.CATScript",
+            "03_发布包/F62_跨零件公差链关键尺寸自动提取/F62_StartPython.CATScript",
+            "03_发布包/F62_跨零件公差链关键尺寸自动提取/F62_ToleranceStackup.py",
+            "03_发布包/F62_跨零件公差链关键尺寸自动提取/README.md",
+            "03_发布包/F62_跨零件公差链关键尺寸自动提取/requirements.txt",
+            "03_发布包/README.md",
+            "04_流程管理/data/catalog.json",
+            "README.md"
+          ],
+          "pushedAt": "2026-12-25T15:54:36.932Z"
+        }
       },
       "manualChecks": {},
       "history": [
@@ -9680,6 +9764,24 @@
           "toStatus": "released",
           "version": "v0.1",
           "note": "CATIA V5-6R2023 B33 SP4 实机自动验证 Case 0-6 全部通过（含 1D/3D 装配、单零件回退、Excel 16.0 独立重算最大误差 3.55e-15、50,000 次蒙特卡洛、3 份可视化 CATPart 重开与脱离工作区免安装 ZIP 纯净复验），报告见 验收记录/自动验证.md"
+        },
+        {
+          "at": "2026-12-25T15:55:45.607Z",
+          "actor": "agy",
+          "action": "git-push",
+          "fromStatus": "released",
+          "toStatus": "released",
+          "version": "v0.1",
+          "note": "origin/main · 85a98e4"
+        },
+        {
+          "at": "2026-12-25T15:55:45.607Z",
+          "actor": "agy",
+          "action": "github-release",
+          "fromStatus": "released",
+          "toStatus": "released",
+          "version": "v0.1",
+          "note": "F62-v0.1 · https://github.com/Chenxy1999gds/catia-v5-dev/releases/tag/F62-v0.1"
         }
       ],
       "artifacts": {
@@ -19097,5 +19199,5 @@
     }
   ],
   "createdAt": "2026-12-06T05:22:55.505Z",
-  "updatedAt": "2026-12-25T15:54:31.804Z"
+  "updatedAt": "2026-12-25T15:55:45.609Z"
 }
